@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Gpf extends CI_Controller {
+class Gpf extends MY_Controller {
 	function __construct() {
         parent::__construct();
         $this->load->model('common_model');
@@ -3866,6 +3866,45 @@ class Gpf extends CI_Controller {
 		$this->load->view('agadmin/layout/header');
 		$this->load->view('agadmin/pages/gpf/missingcract_all',$data);
 		$this->load->view('agadmin/layout/footer');
+	}
+
+	public function missreplyqry(){
+		if(!$this->session->userdata('admin_details')){
+			echo json_encode(['result' => 'unsuccess', 'error' => 'Authentication required']);
+			return;
+		}
+
+		if (!$this->input->post('id')) {
+			echo json_encode(['result' => 'unsuccess', 'error' => 'ID missing']);
+			return;
+		}
+
+		$id = intval($this->input->post('id', true));
+		$mid = intval($this->input->post('mid', true));
+		$sts = $this->input->post('sts', true);
+		$remarks = $this->input->post('remarks', true);
+		$admin_info = $this->session->userdata('admin_details');
+		$usr = $admin_info['email'] ?? ($admin_info['username'] ?? '');
+		$ip = $this->input->ip_address();
+		$clear_dt = date('Y-m-d');
+
+		$this->db->where('id', $id)->update('agb_missingcr_reply', array(
+			'reply_sts'  => $sts,
+			'rply_rem'   => $remarks,
+			'userid'     => $usr,
+			'clear_date' => $clear_dt,
+			'ipaddress'  => $ip
+		));
+
+		$crdr_flag = ($sts === 'C') ? 'Y' : (($sts === 'I') ? 'I' : 'N');
+		if ($mid > 0) {
+			$this->db->where('id', $mid)->update('agb_missingcr', array(
+				'crdr_flag' => $crdr_flag,
+				'remarks'   => $remarks
+			));
+		}
+
+		echo json_encode(['result' => 'success']);
 	}
 	//Hirani
 	public function missing_reports_download(){

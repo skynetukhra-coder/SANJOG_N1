@@ -21,10 +21,16 @@ if($this->session->userdata('admin_details')){
 <title>AG Bengal</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="<?php echo SITE_BASE_URL ?>assets/images/favicon.png" type="image/png" sizes="16x16">
+<!-- Google Fonts: Inter & Outfit -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/vendors/jquery-ui.min.css" rel="stylesheet" />
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen">
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/css/styles.css" rel="stylesheet" media="screen">
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/css/responsive.css" rel="stylesheet" media="screen">
+<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/font-awesome.css"/>
+<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/modern_ui.css?v=3.5"/>
 <!--<link href="<?php echo SITE_BASE_URL ?>assets/admin/css/menu.css" rel="stylesheet">-->
 </head>
 <body>

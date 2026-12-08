@@ -1,12 +1,3 @@
-<style>
-.table1 th{text-align:center;font-size:12px;
-}
-.table1 td{text-align:center; font-size:12px;
-}
-button{ background-color:#6FF88E; text-align: center; font-size:14px;}
-button:hover{ background-color: #48BBF9; }
-</style>
-
 <div class="row-fluid">
 	<div class="span12" id="content">
 		<div class="block" style="padding:3px 0; border-top:1px solid #ccc">

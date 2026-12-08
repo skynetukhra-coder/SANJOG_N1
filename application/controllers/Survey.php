@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Survey extends CI_Controller {
+class Survey extends MY_Controller {
 	public function index(){
 		$this->load->helper('security');
 		$data['csrf'] = array(

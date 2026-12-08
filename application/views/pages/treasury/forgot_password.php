@@ -80,7 +80,7 @@
 						</div>
 					</div>
 				</div>
-				<p><b><u>Note:</u></b> Please submit your <strong>"Email and Mobile"</strong> to <a href="mailto:edpacc-agae-wb@nic.in">edpacc-agae-wb@nic.in</a>. Please ignore if you already submited.</p>
+				<p><b><u>Note:</u></b> Please submit your <strong>"Email and Mobile"</strong> to <a href="mailto:edpacc-agae-wb@nic.in">edpacc-agae-wb@nic.in</a>. Please ignore if you have already submitted.</p>
 			</div>
 	</div>
 </div>

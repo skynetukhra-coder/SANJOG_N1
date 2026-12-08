@@ -1,89 +1,82 @@
-<!--
-<div class="col-md-3 col-sm-4">
-	<div class="left-panel">
-  <?php //$this->load->view('layout/left_panel');?>
-   </div>
-</div>
-
-<div class="col-md-9 col-sm-8">
-
--->
-<div align= "center" >
-	<div class="right-panel">
-		<div class="breadcrumb" align= "left"><a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('ddo'); ?> &raquo; <?php echo $this->lang->line('forgot_pass'); ?>													
-		</div>
-		<div class="msg_cont">
-			<div class="success">
-				<?php if(isset($success) && !empty($success)){
-						echo '<div class="msg">'.$success.'</div>';
-					  }else if($this->session->flashdata('success')){
-					  	echo '<div class="msg">'.$this->session->flashdata('success').'</div>';
-					  }
-				 ?>
+<div class="row">
+	<div class="col-xs-12">
+		<div class="right-panel">
+			<div class="breadcrumb">
+				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('ddo'); ?> &raquo; <?php echo $this->lang->line('forgot_pass'); ?>
 			</div>
-			<div class="err">
-				<?php if(isset($error) && !empty($error)){
-						echo '<div class="msg">'.$error.'</div>';
-					  }else if($this->session->flashdata('error')){
-					  	echo '<div class="msg">'.$this->session->flashdata('error').'</div>';
-					  }
-				 ?>
-			</div>
-		</div>
-		<div class="login-box">
-				<div class="row">
-					<div class="col-sm-9">
-						<div class="login">
-							<div class="heading"><?php echo $this->lang->line('forgot_pass'); ?></div>
-							<div class="error" style="color:red; margin-bottom:5px;">
-								
-							</div>
-							<form id="login_form" method="post" onsubmit="return check_validation()">
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('ddo_code'); ?>:</label>
-									</div>
-									<div class="col-sm-8">
-										<input id="ddo_code" type="text" name="ddo_code" class="form-control" placeholder="<?php echo $this->lang->line('enter_ddo_code'); ?>" required>
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('mobile'); ?>:</label>
-									</div>
-									<div class="col-sm-8">
-										<input id="mobile" type="tel" name="mobile" placeholder="xxxxxxxxxx" pattern="[0-9]{10}" class="form-control" required>
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('write_image_code'); ?>:</label>
-									</div>
-									<div class="col-sm-8"> <?php echo $cap['image'];?>
-										<button type="button" style="width:40px;height:40px" onclick="reload_captcha()" title="Re-Generate"><i class="fa fa-refresh" style="font-size:20px" aria-hidden="true"></i></button>
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4"></div>
-									<div class="col-sm-8">
-										<input type="text" name="c_image" class="form-control" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required >
-									</div>
-								</div>
-								<div>
-									<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4"></div>
-									<div class="col-sm-8">
-										<input type="submit" class="btn btn-primary" Value="<?php echo $this->lang->line('submit'); ?>" />
-									</div>
-								</div>
-							</form>
-						</div>
-					</div>
+			<div class="msg_cont">
+				<div class="success">
+					<?php if(isset($success) && !empty($success)){
+							echo '<div class="msg alert alert-success">'.$success.'</div>';
+						  }else if($this->session->flashdata('success')){
+							echo '<div class="msg alert alert-success">'.$this->session->flashdata('success').'</div>';
+						  }
+					 ?>
 				</div>
-				<p><b><u><?php echo $this->lang->line('note'); ?>:</u></b> <?php echo $this->lang->line('submit_your'); ?> <strong>"<?php echo $this->lang->line('email_and_mobile'); ?>"</strong> to <a href="mailto:edpfnd-agae-wb@nic.in">edpfnd-agae-wb@nic.in</a>. <?php echo $this->lang->line('ignore_already_submited'); ?>.</p>
+				<div class="err">
+					<?php if(isset($error) && !empty($error)){
+							echo '<div class="msg alert alert-danger">'.$error.'</div>';
+						  }else if($this->session->flashdata('error')){
+							echo '<div class="msg alert alert-danger">'.$this->session->flashdata('error').'</div>';
+						  }
+					 ?>
+				</div>
 			</div>
+			<div class="login-box-single">
+				<div class="login-inner-card">
+					<div class="heading">
+						<i class="fa fa-key"></i> <?php echo $this->lang->line('forgot_pass'); ?>
+					</div>
+					<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
+					<form id="login_form" method="post" onsubmit="return check_validation()">
+						<div class="form-group row">
+							<label class="col-sm-4 control-label"><?php echo $this->lang->line('ddo_code'); ?>: <span class="required_star">*</span></label>
+							<div class="col-sm-8">
+								<input id="ddo_code" type="text" name="ddo_code" class="form-control" placeholder="Enter DDO Code" required>
+							</div>
+						</div>
+						<div class="form-group row">
+							<label class="col-sm-4 control-label"><?php echo $this->lang->line('mobile'); ?>: <span class="required_star">*</span></label>
+							<div class="col-sm-8">
+								<input id="mobile" type="tel" name="mobile" placeholder="10-digit registered mobile" pattern="[0-9]{10}" class="form-control" maxlength="10" required>
+							</div>
+						</div>
+						<div class="form-group row">
+							<label class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
+							<div class="col-sm-8">
+								<div class="captcha-control-wrap">
+									<div class="captcha-img-holder">
+										<?php echo $cap['image'];?>
+									</div>
+									<button type="button" class="btn btn-default btn-refresh-captcha" onclick="reload_captcha()" title="Re-Generate Captcha" aria-label="Reload Captcha">
+										<i class="fa fa-refresh" aria-hidden="true"></i>
+									</button>
+								</div>
+								<input type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
+							</div>
+						</div>
+						<div>
+							<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
+						</div>
+						<div class="form-group row" style="margin-top:20px;">
+							<div class="col-sm-8 col-sm-offset-4">
+								<button type="submit" class="btn btn-primary btn-block btn-login-submit">
+									<i class="fa fa-paper-plane"></i> <?php echo $this->lang->line('submit'); ?>
+								</button>
+							</div>
+						</div>
+						<div class="text-center" style="margin-top:15px;">
+							<a href="<?php echo base_url('ddo/login'); ?>" style="font-size:13px; font-weight:600; color:var(--cag-blue-600);">
+								<i class="fa fa-arrow-left"></i> Back to Login
+							</a>
+						</div>
+					</form>
+				</div>
+				<div class="login-note-card" style="margin-top:20px;">
+					<i class="fa fa-info-circle text-info"></i> <strong><u><?php echo $this->lang->line('note'); ?>:</u></strong> <?php echo $this->lang->line('submit_your'); ?> <strong>"<?php echo $this->lang->line('email_and_mobile'); ?>"</strong> to <a href="mailto:edpfnd-agae-wb@nic.in">edpfnd-agae-wb@nic.in</a>. <?php echo $this->lang->line('ignore_already_submited'); ?>.
+				</div>
+			</div>
+		</div>
 	</div>
 </div>
 <script>

@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Dashboard extends CI_Controller {
+class Dashboard extends MY_Controller {
 	function __construct() {
         parent::__construct();
         $this->load->model('admin_model');
@@ -39,6 +39,7 @@ class Dashboard extends CI_Controller {
 		$data['total_visitors'] = $this->admin_model->total_visitors();
 		$data['visitors_current_month'] = $this->admin_model->visitors_current_month();
 		$data['visitors_last_7_day'] = $this->admin_model->visitors_last_7_day();
+		$data['visitor_trend'] = $this->admin_model->visitors_monthly_trend();
 		$this->load->view('agadmin/layout/header');
 		$this->load->view('agadmin/pages/dashboard',$data);
 		$this->load->view('agadmin/layout/footer');

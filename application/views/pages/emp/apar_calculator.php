@@ -1,8 +1,4 @@
-<style>
-td{text-align: ;
-width: 50%";
-}
-</style>
+
 
 <div class="row">
 	<div class="col-md-3 col-sm-4">

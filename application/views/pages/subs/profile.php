@@ -1,143 +1,134 @@
-<style>
-	td{padding:5px 0;padding-left:10px; width:50%}
-	.col_1{width:150px;}
-	.col_3,.col_4{width:50px;text-align:center}
-</style>
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
-			<?php $this->load->view('layout/subscribers_left_panel',$header);?>
+			<?php $this->load->view('layout/subscribers_left_panel', $header); ?>
 		</div>
 	</div>
 	<div class="col-md-9 col-sm-8">
 		<div class="right-panel">
 			<div class="breadcrumb">
-				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; Subscriber &raquo;  Login												
+				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; 
+				<?php echo $this->lang->line('subscriber'); ?> &raquo; 
+				<span><?php echo $this->lang->line('update_profile') ?: 'Profile & Security'; ?></span>												
 			</div>
+
 			<div class="msg_cont">
-				<div class="success">
-					<?php if(isset($success) && !empty($success)){
-							echo '<div class="msg">'.$success.'</div>';
-						  }else if($this->session->flashdata('success')){
-							echo '<div class="msg">'.$this->session->flashdata('success').'</div>';
-						  }
-					 ?>
+				<?php if(isset($success) && !empty($success)): ?>
+					<div class="alert alert-success"><i class="fa fa-check-circle"></i> <?php echo $success; ?></div>
+				<?php elseif($this->session->flashdata('success')): ?>
+					<div class="alert alert-success"><i class="fa fa-check-circle"></i> <?php echo $this->session->flashdata('success'); ?></div>
+				<?php endif; ?>
+
+				<?php if(isset($error) && !empty($error)): ?>
+					<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> <?php echo $error; ?></div>
+				<?php elseif($this->session->flashdata('error')): ?>
+					<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> <?php echo $this->session->flashdata('error'); ?></div>
+				<?php endif; ?>
+			</div>
+
+			<!-- Subscriber Master Profile Card -->
+			<div class="portal-card">
+				<div class="portal-card-header">
+					<h3 class="portal-card-title">
+						<i class="fa fa-user-circle"></i>
+						Subscriber Registered Profile
+					</h3>
 				</div>
-				<div class="err">
-					<?php if(isset($error) && !empty($error)){
-							echo '<div class="msg">'.$error.'</div>';
-						  }else if($this->session->flashdata('error')){
-							echo '<div class="msg">'.$this->session->flashdata('error').'</div>';
-						  }
-					 ?>
+				<div class="portal-card-body portal-card-body--flush">
+					<div class="table-responsive">
+						<table class="table modern-datatable-profile" style="margin-bottom: 0;">
+							<tbody>
+								<tr>
+									<td class="lbl-cell">Subscriber Name</td>
+									<td class="val-cell"><strong><?php echo htmlspecialchars(trim(($profile['fst_nme'] ?? '').' '.($profile['mid_nme'] ?? '').' '.($profile['lst_nme'] ?? ''))); ?></strong></td>
+									<td class="lbl-cell">Date of Birth</td>
+									<td class="val-cell"><?php echo get_datepicker_date($profile['dob'] ?? ''); ?></td>
+								</tr>
+								<tr>
+									<td class="lbl-cell">GPF Series & A/C No.</td>
+									<td class="val-cell">
+										<span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 12.5px; padding: 4px 10px; border: 1px solid #bfdbfe;">
+											<?php echo htmlspecialchars(($profile['series'] ?? '').' / WB / '.($profile['ac_code'] ?? '')); ?>
+										</span>
+									</td>
+									<td class="lbl-cell">IFMS Employee ID</td>
+									<td class="val-cell"><strong><?php echo htmlspecialchars($profile['emp_code'] ?? 'N/A'); ?></strong></td>
+								</tr>
+								<tr>
+									<td class="lbl-cell">Registered Mobile</td>
+									<td class="val-cell"><i class="fa fa-phone" style="color: #64748b; margin-right: 6px;"></i> <?php echo htmlspecialchars($profile['mobile_no'] ?? 'Not Provided'); ?></td>
+									<td class="lbl-cell">Registered Email</td>
+									<td class="val-cell"><i class="fa fa-envelope-o" style="color: #64748b; margin-right: 6px;"></i> <?php echo htmlspecialchars($profile['email_id'] ?? 'Not Provided'); ?></td>
+								</tr>
+								<tr>
+									<td class="lbl-cell">Current Mapped DDO</td>
+									<td class="val-cell" colspan="3"><?php echo htmlspecialchars($profile['cur_ddo'] ?? 'N/A'); ?></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
 				</div>
 			</div>
-			<div class="login-box">
-				<div class="heading">Update Profile:</div>
-				<div class="error" style="color:red; margin-bottom:5px;">
-					
+
+			<!-- Password & Security Update Card -->
+			<div class="portal-card">
+				<div class="portal-card-header">
+					<h3 class="portal-card-title">
+						<i class="fa fa-lock"></i>
+						Update Portal Password
+					</h3>
 				</div>
-				<br />
-				<div class="row">
+				<div class="portal-card-body" style="max-width: 680px;">
 					<form id="login_form" method="post">
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label>Subscriber's Name:</label>
+						<div class="form-group row">
+							<label class="col-sm-4 control-label">New Password: <span class="required_star">*</span></label>
+							<div class="col-sm-8">
+								<input type="password" name="password" class="form-control" placeholder="Enter new strong password" required autocomplete="new-password">
+								<small style="color: #64748b; margin-top: 4px; display: block;">Use at least 8 characters with a mix of letters, numbers, and symbols.</small>
+							</div>
+						</div>
+						<div class="form-group row">
+							<label class="col-sm-4 control-label">Confirm Password: <span class="required_star">*</span></label>
+							<div class="col-sm-8">
+								<input type="password" name="confirm_password" class="form-control" placeholder="Re-enter new password" required autocomplete="new-password">
+							</div>
+						</div>
+						<div class="form-group row">
+							<label class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
+							<div class="col-sm-8">
+								<div class="captcha-control-wrap" style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+									<div class="captcha-img-holder">
+										<?php echo $cap['image'];?>
 									</div>
-									<div class="col-sm-8">
-										<input id="user_name" type="text" name="user_name" class="form-control" value="<?php echo isset($profile['fst_nme']) ? $profile['fst_nme']: '' ?> <?php echo isset($profile['mid_nme']) ? $profile['mid_nme']: '' ?> <?php echo isset($profile['lst_nme']) ? $profile['lst_nme']: '' ?>" placeholder="Enter name here" readonly>
-									</div>
+									<button type="button" class="btn btn-default btn-refresh-captcha" onclick="reload_captcha()" title="Re-Generate Captcha" style="height: 38px; width: 38px; padding: 0;">
+										<i class="fa fa-refresh"></i>
+									</button>
 								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label>Date of Birth:</label>
-									</div>
-									<div class="col-sm-8">
-										<input id="dob" type="text" name="dob" class="form-control" value="<?php echo get_datepicker_date(isset($profile['dob']) ? $profile['dob']: '') ?>"  readonly>
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label>GPF Account No :</label>
-									</div>
-									<div class="col-sm-8">
-										<input id="series" type="text" name="series" class="form-control" value="<?php echo isset($profile['series']) ? $profile['series']: '' ?> / WB / <?php echo isset($profile['ac_code']) ? $profile['ac_code']: '' ?>"  readonly> 
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label>Mobile No:</label>
-									</div>
-									<div class="col-sm-8">
-										<input id="mobile_no" type="text" name="mobile_no" class="form-control" value="<?php echo isset($profile['mobile_no']) ? $profile['mobile_no']: '' ?>" readonly> 
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label>Present DDO :</label>
-									</div>
-									<div class="col-sm-8">
-										<input id="cur_ddo" type="text" name="cur_ddo" class="form-control" value="<?php echo isset($profile['cur_ddo']) ? $profile['cur_ddo']: '' ?>"  readonly> 
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label>Email:</label>
-									</div>
-									<div class="col-sm-8">
-										<input id="email_id" type="text" name="email_id" class="form-control" value="<?php echo isset($profile['email_id']) ? $profile['email_id']: '' ?>" placeholder="Send your Email ID to update" readonly>
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label>Employee ID:</label>
-									</div>
-									<div class="col-sm-8">
-										<input id="emp_code" type="text" name="emp_code" class="form-control" value="<?php echo isset($profile['emp_code']) ? $profile['emp_code']: '' ?>" placeholder="Send your IFMS ID to update" readonly>
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label>New Password:</label>
-									</div>
-									<div class="col-sm-8">
-										<input type="password" name="password" class="form-control">
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label>Confirm Password:</label>
-									</div>
-									<div class="col-sm-8">
-										<input type="password" name="confirm_password" class="form-control">
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('write_image_code'); ?>:</label>
-									</div>
-									<div class="col-sm-8"> <?php echo $cap['image'];?>
-										<button type="button" style="width:40px;height:40px" onclick="reload_captcha()" title="Re-Generate"><i class="fa fa-refresh" style="font-size:20px" aria-hidden="true"></i></button>
-									</div>
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4"></div>
-									<div class="col-sm-8">
-										<input type="text" name="c_image" class="form-control" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required >
-									</div>
-								</div>
-								<div>
-									<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-								</div>
-								<div class="form-group row">
-									<div class="col-sm-4"></div>
-									<div class="col-sm-8">
-										<input type="submit" class="btn btn-primary" Value="Submit" />
-									</div>
-								</div>
-							</form>
+								<input type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
+							</div>
+						</div>
+						<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
+						<div class="form-group row" style="margin-top: 18px;">
+							<div class="col-sm-8 col-sm-offset-4">
+								<button type="submit" class="btn btn-primary" style="padding: 9px 24px; border-radius: 6px; font-weight: 700;">
+									<i class="fa fa-check-circle"></i> Update Password
+								</button>
+							</div>
+						</div>
+					</form>
 				</div>
 			</div>
+
+			<!-- Official Helpdesk & Update Advisory Notice -->
+			<div class="advisory-notice advisory-notice--info">
+				<i class="fa fa-info-circle fa-lg"></i>
+				<div>
+					<strong>Need to update your personal details (Name, DOB, Mobile, or Email)?</strong><br>
+					Please submit a formal written request through your Drawing & Disbursing Officer (DDO) or email the Fund Section at: 
+					<a href="mailto:edpfnd-agae-wb@nic.in" style="font-weight: 700; color: #0284c7; text-decoration: underline;">edpfnd-agae-wb@nic.in</a>.
+				</div>
+			</div>
+
 		</div>
 	</div>
 </div>

@@ -19,6 +19,9 @@ class Agae extends CI_Controller {
 	}
 	public function page(){
 		$page_url = $this->uri->segment(3);
+		if(trim($page_url) == 'final-payment'){
+			$page_url = 'final-paymnent';
+		}
 		if(trim($page_url) == 'accounts-departmental-files' || trim($page_url) == 'treasury-inspection'){
 			if(!$this->session->userdata('admin_details')){
 				show_404();
@@ -58,9 +61,8 @@ class Agae extends CI_Controller {
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
 		);
-/*		
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
-		$response = $this->wing_model->get_circular_office_order($page_no);
+		$response = $this->wing_model->get_circular_office_order($page_no, 'AGAE');
 		$data['results'] = $response['results'];
 		
 		$config['base_url'] = base_url().'/agae/circular_office_order';
@@ -69,8 +71,6 @@ class Agae extends CI_Controller {
 		$this->pagination->initialize($config);
 		
 		$data['language_id']=$this->language_id;
-*/	
-		redirect('https://cag.gov.in/ae/west-bengal/en/ae-circulars-office-orders?cat=853');
 		$this->load->view('layout/header');
 		$this->load->view('pages/circular_office_order/agae',$data);
 		$this->load->view('layout/footer');
@@ -82,9 +82,8 @@ class Agae extends CI_Controller {
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
 		);
-/*
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
-		$response = $this->wing_model->get_tender_notice($page_no);
+		$response = $this->wing_model->get_tender_notice($page_no, 'AGAE');
 		$data['results'] = $response['results'];
 		
 		$config['base_url'] = base_url().'/agae/tender_notice';
@@ -93,8 +92,6 @@ class Agae extends CI_Controller {
 		$this->pagination->initialize($config);
 		
 		$data['language_id']=$this->language_id;
-*/		
-		redirect('https://cag.gov.in/ae/west-bengal/en/tenders');
 		$this->load->view('layout/header');
 		$this->load->view('pages/tender_notice/agae',$data);
 		$this->load->view('layout/footer');
@@ -107,7 +104,6 @@ public function exam_result(){
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
 		);
-/*		
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->wing_model->get_exam_result($page_no);
 		$data['result'] = $response['results'];
@@ -117,8 +113,6 @@ public function exam_result(){
 		$config['total_rows'] = $response['total'];
 		$this->pagination->initialize($config);		
 		$data['language_id']=$this->language_id;
-*/
-		redirect('https://agwb.cag.gov.in');
 		
 		$this->load->view('layout/header');
 		$this->load->view('pages/exam_result/agae',$data);

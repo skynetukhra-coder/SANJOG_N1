@@ -1,12 +1,3 @@
-<style>
-.table1 th{text-align:center;
-}
-.table1 td{text-align:center;
-}
-button{ background-color:#6FF88E; text-align: center; font-size:14px;}
-button:hover{ background-color: #48BBF9; }
-</style>
-
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -77,7 +68,7 @@ button:hover{ background-color: #48BBF9; }
 								</div>
 						</form>
 					
-					<table class="table1" border="1" style="width:100%">
+					<table class="table1 table table-bordered table-striped table-hover" border="1" style="width:100%">
 						<thead>
 							<tr style="text-align:center" >
 								<th style="text-align:center">Sl No</th>
@@ -99,8 +90,8 @@ button:hover{ background-color: #48BBF9; }
 											foreach($results as $row){?>
 												<tr>
 													<td><?php echo $sl++ ?>
-													</td><td><?php echo $row['fin_year'] ?></td>
-													</td><td><?php echo $row['month_tr'] ?></td>
+													<td><?php echo $row['fin_year'] ?></td>
+													<td><?php echo $row['month_tr'] ?></td>
 													<td><?php echo $row['major_head'] ?></td>
 													<td><?php echo $row['lop_cac'] ?></td>
 													<td><?php echo $row['voucher_challan'] ?></td>
@@ -118,8 +109,7 @@ button:hover{ background-color: #48BBF9; }
 													<td>
 														<?php
 														if($row['action_status'] == 'Pending'){?>
-														<button id ="Upload" " 
-														onclick="goUpload('<?php echo $row['ob_recd_id'] ?>')" style="display:inline-block; padding:5px; margin:2px; width:auto" >
+														<button type="button" class="btn btn-sm btn-primary" onclick="goUpload('<?php echo $row['ob_recd_id'] ?>')"><i class="icon-upload icon-white"></i> Upload</button>
 														<i class="icon-pencil icon-white"></i>Upload</button>
 														<?php }
 														else{ 

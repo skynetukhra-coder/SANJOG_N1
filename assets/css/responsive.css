@@ -242,6 +242,97 @@ img {
 		word-break: break-all;
 	}
 
+	/* Modals & Popups on Mobile */
+	.modal {
+		padding: 10px 5px !important;
+	}
+
+	.modal-dialog {
+		width: 95% !important;
+		max-width: 95% !important;
+		margin: 15px auto !important;
+	}
+
+	.modal-content {
+		width: 100% !important;
+		border-radius: 8px !important;
+	}
+
+	.modal-small,
+	.modal-medium,
+	.empmodal {
+		padding: 15px 8px !important;
+	}
+
+	.modal-small .modal-content, 
+	.modal-medium .modal-content, 
+	.empmodal .modal-content {
+		width: 98% !important;
+		max-width: 98% !important;
+		margin: 10px auto !important;
+	}
+
+	.modal-header {
+		padding: 12px 16px !important;
+	}
+
+	.modal-header .modal-title,
+	.modal-header h2,
+	.modal-header h3 {
+		font-size: 16px !important;
+	}
+
+	.modal-body {
+		padding: 15px 16px !important;
+		max-height: calc(85vh - 110px) !important;
+		font-size: 13.5px !important;
+	}
+
+	.modal-footer {
+		padding: 10px 16px !important;
+		flex-direction: column !important;
+		gap: 8px !important;
+	}
+
+	.modal-footer .btn {
+		width: 100% !important;
+	}
+
+	/* Floating Write Button & Chat Popup on Mobile */
+	.open-button {
+		bottom: 15px !important;
+		right: 15px !important;
+		padding: 10px 18px !important;
+		font-size: 13px !important;
+	}
+
+	.chat-popup {
+		bottom: 68px !important;
+		right: 10px !important;
+		left: 10px !important;
+		width: auto !important;
+		max-width: 100% !important;
+	}
+
+	.chat-container {
+		padding: 12px !important;
+	}
+
+	.chat-textarea {
+		min-height: 90px !important;
+	}
+
+	/* Mobile Table Layout Protection */
+	.page-details table,
+	.application-formwrap table,
+	.office-links-table,
+	.table {
+		display: block !important;
+		width: 100% !important;
+		overflow-x: auto !important;
+		-webkit-overflow-scrolling: touch !important;
+	}
+
 	/* Footer on Mobile */
 	.footer-top {
 		padding: 20px 0 15px;
@@ -384,7 +475,8 @@ img {
    -------------------------------------------------------------------------- */
 @media only screen and (min-width: 1200px) {
 	.container {
-		width: 1170px;
+		width: 100%;
+		max-width: 1260px;
 	}
 
 	.brand-main-title {
@@ -393,5 +485,26 @@ img {
 
 	.brand-sub-title {
 		font-size: 16px;
+	}
+}
+
+@media only screen and (min-width: 1400px) {
+	.container {
+		width: 100%;
+		max-width: 1380px;
+	}
+}
+
+@media only screen and (min-width: 1600px) {
+	.container {
+		width: 100%;
+		max-width: 1540px;
+	}
+}
+
+@media only screen and (min-width: 1920px) {
+	.container {
+		width: 100%;
+		max-width: 1680px;
 	}
 }

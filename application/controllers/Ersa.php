@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Ersa extends CI_Controller {
+class Ersa extends MY_Controller {
 	function __construct(){
 		parent::__construct();
 		$this->lang->load('main','english');
@@ -50,7 +50,7 @@ class Ersa extends CI_Controller {
 		
 		$this->pagination->initialize($config);
 		$data['language_id']=$this->language_id;
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/circular_office_order/ersa',$data);
 		$this->load->view('layout/footer');
@@ -70,7 +70,7 @@ class Ersa extends CI_Controller {
 		
 		$this->pagination->initialize($config);
 		$data['language_id']=$this->language_id;
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/tender_notice/ersa',$data);
 		$this->load->view('layout/footer');

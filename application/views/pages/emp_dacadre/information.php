@@ -1,8 +1,3 @@
-<style>
-td{	padding:5px;}
-tr{	height: 30px;}
-</style>
-
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -38,7 +33,7 @@ tr{	height: 30px;}
 					<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
 				</div>
 				<fieldset>
-				<table border="1" style="width:100%">
+				<table class="table table-bordered table-striped" style="width:100%">
 					<tbody>
 					
 						<?php

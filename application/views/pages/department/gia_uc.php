@@ -1,16 +1,3 @@
-<style>
-.table1 tr{text-align:center;
-   font-size:11px;
-}
-.table1 d{text-align:center;
-   font-size:11px;
-}
-.table1 th{text-align:center;
-   font-size:11px;
-}
-button{ background-color:#6FF88E; text-align: center; font-size:10px;}
-button:hover{ background-color: #48BBF9; }
-</style>
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -91,7 +78,7 @@ button:hover{ background-color: #48BBF9; }
 									</div>
 								</div>
 						</form>
-					<table class="table1" border="1" style="width:100% font-size:12px">
+					<table class="table1 table table-bordered table-striped table-hover" border="1" style="width:100% font-size:12px">
 						<thead>
 							<tr style="text-align:center ">
 								<th >Sl no.</th>
@@ -134,8 +121,7 @@ button:hover{ background-color: #48BBF9; }
 										<td align="center">
 											<?php
 											if(strtolower($row['utilised_amt']) == ''|| $row['uc_ref_no'] == '' || $row['uc_ref_date'] == '' || $row['credit_to_bank'] == '' ){?>
-												<button id ="edit" 
-												onclick="goEdit('<?php echo $row['recd_id'] ?>')" style="display:inline-block; padding:5px; margin:2px; width:auto"><i 
+												<button type="button" class="btn btn-sm btn-primary" onclick="goEdit('<?php echo $row['recd_id'] ?>')"><i 
 												class="icon-pencil icon-white"></i> Update</button>
 												&nbsp;
 											<?php } else {?>

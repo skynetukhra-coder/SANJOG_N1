@@ -1,12 +1,3 @@
-<style>
-.table1 td{
-	text-align:left;
-	font-size:14px;
-	font-weight: ; 
-	line-height: 3.5;
-	letter-spacing:1.2px;
-}
-</style>
 <?php
 $d = new DateTime(); 
 //echo get_datepicker_date($d->format('Y-m-t' ));

@@ -28,3 +28,14 @@
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Secrets and environment configuration
+/.env
+/otp.txt
+
+# Composer dependencies
+/vendor/
+
+# Secure document storage
+/storage/secure_documents/*
+!/storage/secure_documents/.gitkeep

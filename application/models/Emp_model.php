@@ -726,7 +726,7 @@ class Emp_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}	
 		if(isset($res['mobile']) && empty($res['mobile'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to itsc-agae-wb@nic.in.";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to itsc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
@@ -752,7 +752,7 @@ class Emp_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}	
 		if(isset($res['mobile']) && empty($res['mobile'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to itsc-agae-wb@nic.in.";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to itsc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);

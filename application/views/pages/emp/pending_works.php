@@ -1,10 +1,4 @@
 
-<style>
-table, th{
-	text-align:center;
-    border: 1px solid black;
-}
-</style>
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -17,7 +11,7 @@ table, th{
 			<div class="login-box">
 				<h4><strong>Pending Works Report</strong></h4>
 				<hr />
-				<table class="table" border="1" style="width:100%">
+				<table class="table table-bordered table-striped table-hover" style="width:100%">
 						<thead>
 							<tr>
 								<th style = "border: 1px solid black;" >Sl No</th>

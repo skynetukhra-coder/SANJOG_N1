@@ -6,10 +6,13 @@
 
 // 1. Boot Configuration
 define('BASEPATH', true);
+defined('FCPATH') or define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR);
 define('ENVIRONMENT', 'development');
+require_once __DIR__ . '/application/config/env_loader.php';
 require_once 'application/config/constants.php';
 require_once 'application/config/config.php';
 require_once 'application/config/database.php';
+
 
 // 2. Helper function to unserialize CodeIgniter 3 session data stored in DB
 function unserialize_session($session_data) {
@@ -57,7 +60,7 @@ $emp_name = '';
 $isLoggedIn = false;
 $error = '';
 $files = [];
-$folder = "application/views/pages/emp/FORM_16__AY_2026-27_FINAL/";
+$folder = "storage/secure_documents/form16/";
 
 if ($session_id) {
     $session_table = isset($config['sess_save_path']) ? $config['sess_save_path'] : 'sessions';

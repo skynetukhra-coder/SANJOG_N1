@@ -10,8 +10,14 @@
 <div class="row">
 	<div class="col-xs-12">
 		<div class="right-panel">
-			<div class="breadcrumb">
-				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('login'); ?>												
+			<div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+				<a href="<?php echo base_url()?>"><i class="fa fa-home"></i> <?php echo $this->lang->line('home') ?: 'Home'; ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<a href="<?php echo base_url()?>"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<a href="<?php echo base_url('emp/login_page')?>"><?php echo $this->lang->line('employee') ?: 'Employee'; ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<span class="breadcrumb-active"><?php echo $this->lang->line('login') ?: 'Login'; ?></span>
 			</div>
 			<div class="msg_cont">
 				<div class="success">
@@ -32,8 +38,17 @@
 				</div>
 			</div>
 			<div class="login-box">
-				<div class="emp-hero-banner">
-					<img src="<?php echo base_url()?>assets/images/sanjog3.png" alt="SANJOG Portal" class="img-responsive center-block">
+				<div class="portal-auth-header-band portal-band--blue">
+					<div class="band-left">
+						<div class="band-icon"><i class="fa fa-id-card"></i></div>
+						<div>
+							<h2><?php echo $this->lang->line('emp_ess_title') ?: 'A &amp; E Employee Self-Service (ESS)'; ?></h2>
+							<p><?php echo $this->lang->line('emp_ess_subtitle') ?: 'Principal Accountant General (A&amp;E), West Bengal &bull; Secure Staff Portal'; ?></p>
+						</div>
+					</div>
+					<div class="band-right hidden-xs">
+						<span class="band-badge"><i class="fa fa-shield"></i> <?php echo $this->lang->line('authorized_personnel') ?: 'Authorized Personnel'; ?></span>
+					</div>
 				</div>
 				<div class="row">
 					<div class="col-md-7 col-sm-12">
@@ -84,14 +99,25 @@
 					</div>
 					<div class="col-md-5 col-sm-12">
 						<div class="instruction-box">
-							<div class="subheading"><i class="fa fa-link text-primary"></i> Quick Actions</div>
-							<div class="action-links-list">
-								<a href="<?php echo base_url()?>emp/forgot_password" class="action-link-item">
-									<i class="fa fa-key"></i> <strong><?php echo $this->lang->line('forgot_pass'); ?> ?</strong>
-								</a>
-								<a href="<?php echo base_url()?>emp/registration" class="action-link-item">
-									<i class="fa fa-user-plus"></i> <strong><?php echo $this->lang->line('first_time_login'); ?> ? <?php echo $this->lang->line('click_here'); ?></strong>
-								</a>
+							<div>
+								<div class="subheading"><i class="fa fa-shield text-primary"></i> Staff Entitlements &amp; SSO</div>
+								<ul class="instruction-list">
+									<li>Monthly Salary Payslips &amp; Tax Statement (Form-16)</li>
+									<li>Online GPF Balance, Subscriptions &amp; Missing Credits</li>
+									<li>Digital Leave Applications, Approvals &amp; Balances</li>
+									<li>Secure Staff Access compliant with GIGW 3.0 &amp; TLS 1.3</li>
+								</ul>
+							</div>
+							<div>
+								<div class="subheading" style="margin-top:16px;"><i class="fa fa-link text-primary"></i> Account Assistance</div>
+								<div class="action-links-list">
+									<a href="<?php echo base_url()?>emp/forgot_password" class="action-link-item">
+										<i class="fa fa-key"></i> <div><strong><?php echo $this->lang->line('forgot_pass'); ?> ?</strong><br><small style="color:#64748b; font-weight:normal;">Reset password via OTP on registered mobile</small></div>
+									</a>
+									<a href="<?php echo base_url()?>emp/registration" class="action-link-item">
+										<i class="fa fa-user-plus"></i> <div><strong><?php echo $this->lang->line('first_time_login'); ?> ? <?php echo $this->lang->line('click_here'); ?></strong><br><small style="color:#64748b; font-weight:normal;">First-time officer &amp; staff onboarding</small></div>
+									</a>
+								</div>
 							</div>
 						</div>
 					</div>

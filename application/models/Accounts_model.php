@@ -156,7 +156,7 @@ class Accounts_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}	
 		if(isset($res['mb_no']) && empty($res['mb_no'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to edpacc-agae-wb@nic.in.";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpacc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
@@ -178,7 +178,7 @@ class Accounts_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}	
 		if(isset($res['mb_no']) && empty($res['mb_no'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to edpacc-agae-wb@nic.in.";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpacc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
@@ -203,7 +203,7 @@ class Accounts_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}	
 		if(isset($res['mb_no']) && empty($res['mb_no'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to edpacc-agae-wb@nic.in.";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpacc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
@@ -225,7 +225,7 @@ class Accounts_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}	
 		if(isset($res['mb_no']) && empty($res['mb_no'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to edpacc-agae-wb@nic.in.";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpacc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);

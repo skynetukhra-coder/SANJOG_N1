@@ -1,18 +1,4 @@
-<style>
-<style>
-.table1 tr{text-align:center;
-   font-size:13px;
-}
-.table1 td{text-align:center;
-   font-size:13px;
-}
-.table1 th{text-align:center;
-   font-size:13px;
-}
-button{ background-color:#6FF88E; text-align: center; font-size:10px;}
-button:hover{ background-color: #48BBF9; }
-</style>
-</style>
+
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -90,7 +76,7 @@ button:hover{ background-color: #48BBF9; }
 											<td><?php echo $details['series'] ?> / WB/ <?php echo $details['ac_code'] ?></td>
 											<td><?php echo $details['cur_ddo'] ?></td>
 											<td align="center">
-												<button id ="edit" 
+												<button class="btn btn-sm btn-primary" id ="edit" 
 												onclick="goEdit('<?php echo $details['subs_id'] ?>')" style="display:inline-block; padding:5px; margin:2px; width:auto"><i 
 												class="icon-pencil icon-white"></i> Update</button>
 												&nbsp;

@@ -8,6 +8,6 @@
 </div>
 <script>
 function ppoView() {
-  window.location.href = 'https://www.agwb.cag.gov.in/';
+  window.location.href = '<?php echo base_url(); ?>';
 }
 </script>

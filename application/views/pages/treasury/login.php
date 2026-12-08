@@ -1,8 +1,12 @@
 <div class="row">
 	<div class="col-xs-12">
 		<div class="right-panel">
-			<div class="breadcrumb">
-				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('treasury'); ?> &raquo; <?php echo $this->lang->line('login'); ?> 
+			<div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+				<a href="<?php echo base_url()?>"><i class="fa fa-home"></i> <?php echo $this->lang->line('home') ?: 'Home'; ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<a href="<?php echo base_url()?>"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<span class="breadcrumb-active"><?php echo $this->lang->line('treasury_login') ?: 'Treasury Portal Login'; ?></span>
 			</div>
 			<div class="msg_cont">
 				<div class="success">
@@ -23,6 +27,18 @@
 				</div>
 			</div>
 			<div class="login-box">
+				<div class="portal-auth-header-band portal-band--blue">
+					<div class="band-left">
+						<div class="band-icon"><i class="fa fa-university"></i></div>
+						<div>
+							<h2>Treasury Officers &amp; Staff Portal</h2>
+							<p>State Accounts, Monthly Accounts Compilation &amp; Inspection Reports</p>
+						</div>
+					</div>
+					<div class="band-right hidden-xs">
+						<span class="band-badge"><i class="fa fa-shield"></i> Treasury Officer</span>
+					</div>
+				</div>
 				<div class="row">
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">
@@ -72,17 +88,28 @@
 					</div>
 					<div class="col-md-5 col-sm-12">
 						<div class="instruction-box">
-							<div class="subheading"><i class="fa fa-link text-primary"></i> Quick Actions</div>
-							<div class="action-links-list">
-								<a href="<?php echo base_url()?>treasury/forgot_password" class="action-link-item">
-									<i class="fa fa-key"></i> <strong><?php echo $this->lang->line('forgot_pass'); ?> ?</strong>
-								</a>
-								<a href="<?php echo base_url()?>treasury/registration" class="action-link-item">
-									<i class="fa fa-user-plus"></i> <strong><?php echo $this->lang->line('first_time_login'); ?> ? <?php echo $this->lang->line('click_here'); ?></strong>
-								</a>
-								<a href="<?php echo base_url()?>files/agae/circular_order/User_Manual_Treasury_Login.pdf" target="_blank" class="action-link-item manual-download-link" rel="noopener noreferrer">
-									<i class="fa fa-file-pdf-o text-danger"></i> <strong>Download User Manual for Treasury</strong>
-								</a>
+							<div>
+								<div class="subheading"><i class="fa fa-university text-primary"></i> Treasury Officer Services</div>
+								<ul class="instruction-list">
+									<li>Monthly State Accounts Compilation &amp; Submissions</li>
+									<li>Treasury Inspection Reports (IR) &amp; Compliance Slips</li>
+									<li>Audit Matrix, Misclassification Review &amp; OB Suspense</li>
+									<li>GIGW 3.0 Certified Institutional Treasury Gateway</li>
+								</ul>
+							</div>
+							<div>
+								<div class="subheading" style="margin-top:16px;"><i class="fa fa-link text-primary"></i> Treasury Actions</div>
+								<div class="action-links-list">
+									<a href="<?php echo base_url()?>treasury/forgot_password" class="action-link-item">
+										<i class="fa fa-key"></i> <div><strong><?php echo $this->lang->line('forgot_pass'); ?> ?</strong><br><small style="color:#64748b; font-weight:normal;">Password reset for Treasury Officials</small></div>
+									</a>
+									<a href="<?php echo base_url()?>treasury/registration" class="action-link-item">
+										<i class="fa fa-user-plus"></i> <div><strong><?php echo $this->lang->line('first_time_login'); ?> ? <?php echo $this->lang->line('click_here'); ?></strong><br><small style="color:#64748b; font-weight:normal;">New Treasury account activation</small></div>
+									</a>
+									<a href="<?php echo base_url()?>files/agae/circular_order/User_Manual_Treasury_Login.pdf" target="_blank" class="action-link-item manual-download-link" rel="noopener noreferrer">
+										<i class="fa fa-file-pdf-o" style="color:#dc2626; background:#fee2e2;"></i> <div><strong>Download User Manual (PDF)</strong><br><small style="color:#64748b; font-weight:normal;">Official Treasury Portal operations manual</small></div>
+									</a>
+								</div>
 							</div>
 						</div>
 					</div>

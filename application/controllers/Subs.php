@@ -13,6 +13,9 @@ class Subs extends CI_Controller {
 		}
 		
 	}
+	public function index(){
+		redirect('subs/login');
+	}
 /*	
 	public function login(){
 		if($this->session->userdata('subscribers_data')){
@@ -130,11 +133,9 @@ class Subs extends CI_Controller {
 		if($this->session->userdata('subscribers_data')){
 			redirect('subs/dashboard');
 		}
-		if(!$this->session->has_userdata('subs_login')){
-			show_404();
-		}
-		if(!$this->session->has_userdata('agot')){
-			show_404();
+		if(!$this->session->has_userdata('subs_login') || !$this->session->has_userdata('agot')){
+			$this->session->set_flashdata('error', 'Your verification session has expired. Please enter your credentials again.');
+			redirect('subs/login');
 		}
 		$this->load->helper('security');
 		$data['csrf'] = array(
@@ -203,18 +204,32 @@ class Subs extends CI_Controller {
 					$gpf_account = $this->input->post('gpf_account',true);
 					$dob = $this->input->post('dob',true);
 					$pass = $this->input->post('password',true);
-					$login_allowed = $this->gpf_model->subscriber_login_allowed($gpf_account,$series,$dob);
-					if($login_allowed['account_active'] == 'No'){
-						$this->session->set_flashdata('error','You are not allowed to login');
-					}else{
-						$login_details = $this->gpf_model->subscriber_password_login($gpf_account,$series,$dob,$pass);
-						if(empty($login_details )){
-						$data['error'] = $this->lang->line('wrong_credentials');
+					$gpf_key_ident = $series . '/' . $gpf_account;
+					$rateKey = $this->rate_limiter->key('login_subs', $gpf_key_ident);
+					if (!$this->rate_limiter->is_allowed($rateKey)) {
+						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
+						$lockoutMin = max(1, ceil($lockoutSec / 60));
+						$this->audit_model->log('LOGIN_BLOCKED', 'subs', $gpf_key_ident, 'subscriber', null, 'BLOCKED', array('reason' => 'Rate limit exceeded', 'lockout_seconds' => $lockoutSec));
+						$data['error'] = "Too many failed login attempts. Please wait {$lockoutMin} minute(s) before trying again.";
+					} else {
+						$login_allowed = $this->gpf_model->subscriber_login_allowed($gpf_account,$series,$dob);
+						if($login_allowed['account_active'] == 'No'){
+							$this->audit_model->log('LOGIN_BLOCKED', 'subs', $gpf_key_ident, 'subscriber', null, 'BLOCKED', array('reason' => 'Account inactive'));
+							$this->session->set_flashdata('error','You are not allowed to login');
 						}else{
-							$this->session->set_userdata('subscribers_data',$login_details);
-							$is_uopdate = $this->gpf_model->update_subscriber_last_login($gpf_account,$series,$dob);
-							$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
-							redirect('subs/dashboard');
+							$login_details = $this->gpf_model->subscriber_password_login($gpf_account,$series,$dob,$pass);
+							if(empty($login_details )){
+								$this->rate_limiter->hit($rateKey);
+								$this->audit_model->log('LOGIN_FAILED', 'subs', $gpf_key_ident, 'subscriber', null, 'FAILURE', array('reason' => 'Wrong credentials'));
+								$data['error'] = $this->lang->line('wrong_credentials');
+							}else{
+								$this->rate_limiter->reset($rateKey);
+								$this->audit_model->log('LOGIN_SUCCESS', 'subs', $gpf_key_ident, 'subscriber', null, 'SUCCESS');
+								$this->session->set_userdata('subscribers_data',$login_details);
+								$is_uopdate = $this->gpf_model->update_subscriber_last_login($gpf_account,$series,$dob);
+								$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
+								redirect('subs/dashboard');
+							}
 						}
 					}
 					
@@ -702,6 +717,7 @@ class Subs extends CI_Controller {
 		if(!$this->session->userdata('subscribers_data')){
 			redirect('subs/login');
 		}else{
+			$this->audit_model->log('LOGOUT', 'subs', $arr_feed['id'] ?? null, 'subscriber', null, 'SUCCESS');
 			$this->session->unset_userdata('subscribers_data');
 			$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
 			redirect('feedback');

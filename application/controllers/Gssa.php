@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Gssa extends CI_Controller {
+class Gssa extends MY_Controller {
 	function __construct(){
 		parent::__construct();
 		$this->lang->load('main','english');
@@ -49,7 +49,7 @@ class Gssa extends CI_Controller {
 		
 		$this->pagination->initialize($config);
 		$data['language_id']=$this->language_id;
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/circular_office_order/gssa',$data);
 		$this->load->view('layout/footer');
@@ -69,7 +69,7 @@ class Gssa extends CI_Controller {
 		
 		$this->pagination->initialize($config);
 		$data['language_id']=$this->language_id;
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/tender_notice/gssa',$data);
 		$this->load->view('layout/footer');

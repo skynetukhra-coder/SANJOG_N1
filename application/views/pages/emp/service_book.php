@@ -6,12 +6,12 @@
 	</div>
 	<div class="col-md-9 col-sm-8">
 		<div class="right-panel">
-			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('my_documents'); ?> &raquo; Documemts</div>
+			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('my_documents'); ?> &raquo; Documents</div>
 			<div class="login-box">
 					<div class="new-cont medium whats-new">
 						<ul class="nav nav-tabs " style="background-color: ">
 							<li class="active" ><a data-toggle="tab" href="#tab" onclick="mySBook()" >Service Book</a></li>
-							<li><a data-toggle="tab" href="#tab1" onclick="myApar()" >Aprisal Report</a></li>
+							<li><a data-toggle="tab" href="#tab1" onclick="myApar()" >Appraisal Report</a></li>
 							<li><a data-toggle="tab" href="#tab2" onclick="myProSt()" >Property Statement</a></li>
 							<li><a data-toggle="tab" href="#tab3" onclick="myGpf()" >GPF Statement</a></li>
 							<li><a data-toggle="tab" href="#tab4" onclick="myFSixteen()" >Form-16</a></li>

@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Feedback extends CI_Controller {
+class Feedback extends MY_Controller {
 	public function index(){
 		$this->load->helper('security');
 		$data['csrf'] = array(

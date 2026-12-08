@@ -1,7 +1,13 @@
 <div class="row">
 	<div class="col-xs-12">
 		<div class="right-panel">
-			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('gpf_status_login'); ?></div>
+			<div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+				<a href="<?php echo base_url()?>"><i class="fa fa-home"></i> <?php echo $this->lang->line('home') ?: 'Home'; ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<a href="<?php echo base_url()?>"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<span class="breadcrumb-active"><?php echo $this->lang->line('gpf_status_login') ?: 'GPF Subscriber Login'; ?></span>
+			</div>
 			<div class="msg_cont">
 				<div class="success">
 					<?php if(isset($success) && !empty($success)){
@@ -21,6 +27,18 @@
 				</div>
 			</div>
 			<div class="login-box">
+				<div class="portal-auth-header-band portal-band--sapphire">
+					<div class="band-left">
+						<div class="band-icon"><i class="fa fa-calculator"></i></div>
+						<div>
+							<h2><?php echo $this->lang->line('gpf_portal_title') ?: 'General Provident Fund (GPF) Portal'; ?></h2>
+							<p><?php echo $this->lang->line('gpf_portal_subtitle') ?: 'Subscriber Account Statements, Annual Ledgers &amp; Missing Credit Claims'; ?></p>
+						</div>
+					</div>
+					<div class="band-right hidden-xs">
+						<span class="band-badge"><i class="fa fa-shield"></i> <?php echo $this->lang->line('citizen_service_gigw') ?: 'Citizen Service &bull; GIGW 3.0'; ?></span>
+					</div>
+				</div>
 				<div class="row">
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">
@@ -106,9 +124,9 @@
 								<li><strong><?php echo $this->lang->line('email_to_register_msg'); ?><a href="mailto:edpfnd-agae-wb@nic.in">edpfnd-agae-wb@nic.in</a></strong></li>
 								<li><?php echo $this->lang->line('mention_gpf_acno'); ?></li>
 							</ol>
-							<div class="forgot-pass-wrap">
-								<a href="<?php echo base_url('subs/forgot_password')?>" class="forgot-pass-link">
-									<i class="fa fa-key"></i> <strong><?php echo $this->lang->line('forgot_pass'); ?> ?</strong>
+							<div class="action-links-list" style="margin-top:16px;">
+								<a href="<?php echo base_url('subs/forgot_password')?>" class="action-link-item">
+									<i class="fa fa-key"></i> <div><strong><?php echo $this->lang->line('forgot_pass'); ?> ?</strong><br><small style="color:#64748b; font-weight:normal;">Reset credentials using Series, GPF A/C &amp; DOB</small></div>
 								</a>
 							</div>
 						</div>

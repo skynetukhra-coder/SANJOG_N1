@@ -116,4 +116,15 @@ function visitors_last_7_day(){
 	return $res->num_rows();
 }
 
+function visitors_monthly_trend(){
+	$res = $this->db->select("DATE_FORMAT(last_visit, '%b %Y') as month_label, COUNT(*) as visit_count")
+					->from('visitor_tracker')
+					->group_by("DATE_FORMAT(last_visit, '%b %Y'), YEAR(last_visit), MONTH(last_visit)")
+					->order_by("YEAR(last_visit) DESC, MONTH(last_visit) DESC")
+					->limit(6)
+					->get()
+					->result_array();
+	return array_reverse($res);
+}
+
 }// End of class

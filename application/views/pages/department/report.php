@@ -1,8 +1,4 @@
-<style>
-	td{padding:5px 0;padding-left:10px; width:50%}
-	.col_1{width:150px;}
-	.col_3,.col_4{width:50px;text-align:center}
-</style>
+
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">

@@ -5,7 +5,7 @@ date_default_timezone_set("Asia/Kolkata");
 $config['base_url'] = SITE_BASE_URL;
 
 $config['index_page'] = '';
-$config['uri_protocol'] = 'REQUEST_URI';
+$config['uri_protocol'] = 'AUTO';
 $config['url_suffix'] = '';
 $config['language'] = 'english';
 $config['charset'] = 'UTF-8';
@@ -34,13 +34,18 @@ $config['error_views_path'] = '';
 $config['cache_path'] = '';
 $config['cache_query_string'] = FALSE;
 
-$config['encryption_key'] = 'kF8r!c92*Wvn@xQtGp6M$EyZBua3#hLp'; // 🔐 Replace with 32+ character strong key
+$config['encryption_key'] = getenv('APP_KEY') ?: 'kF8r!c92*Wvn@xQtGp6M$EyZBua3#hLp';
 
-// SESSION SECURITY
-$config['sess_driver'] = 'database';
+// SESSION SECURITY (Hybrid Redis / Database Architecture)
+if (getenv('REDIS_ENABLED') === 'true') {
+    $config['sess_driver'] = 'redis';
+    $config['sess_save_path'] = 'tcp://' . (getenv('REDIS_HOST') ?: '127.0.0.1') . ':' . (getenv('REDIS_PORT') ?: 6379);
+} else {
+    $config['sess_driver'] = 'database';
+    $config['sess_save_path'] = 'agb_sessions';       // DB table fallback
+}
 $config['sess_cookie_name'] = 'aegwbsess';        // Renamed to avoid CSRF collision
 $config['sess_expiration'] = 1800;                // 30 minutes
-$config['sess_save_path'] = 'agb_sessions';       // DB table
 $config['sess_match_ip'] = FALSE;                 // Optional: Set TRUE if you want IP match
 $config['sess_time_to_update'] = 300;             // ID regen every 5 min
 $config['sess_regenerate_destroy'] = TRUE;        // Destroy old session on ID change
@@ -61,7 +66,8 @@ $config['csrf_expire'] = 1800;                     // 30 min
 $config['csrf_regenerate'] = TRUE;
 $config['csrf_exclude_uris'] = array(
 	'digilocker_api(/.*)?',
-	'api(/.*)?'
+	'api(/.*)?',
+	'auth/meripehchan(/.*)?'
 );
 
 // OUTPUT

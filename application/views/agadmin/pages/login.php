@@ -20,8 +20,9 @@
             </div>
           </div>
           <div class="control-group">
-            <div class="">
-              <input autocomplete="off" type="password" name="password" required="required" class="span12 m-wrap" placeholder="Password">
+            <div class="password-toggle-group">
+              <input autocomplete="off" type="password" id="admin_password" name="password" required="required" class="span12 m-wrap" placeholder="Password">
+              <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('admin_password', this)" title="Show/Hide Password" aria-label="Toggle password visibility"><i class="fa fa-eye"></i></button>
             </div>
           </div>
           <div class="control-group">

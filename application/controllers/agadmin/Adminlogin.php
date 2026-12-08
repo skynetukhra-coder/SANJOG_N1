@@ -31,39 +31,55 @@ class Adminlogin extends CI_Controller {
 				if($cap_code != $this->input->post('c_image',true)){
 					$data['errors'] = 'Image code not matched!';
 				}else{
-					// Check username
-					$result = $this->user_model->getAdminByUsername($this->input->post('username',true));
-					if(empty($result)){
-						$data['errors'] = '<p>Username and password not matched</p>';
-					}else{
-						// check password
-						$hash = $result['admin_password'];
-						$password = $this->input->post('password',true);
-						$is_matched = $this->user_model->checkPasswordHashMatched($password,$hash);
-						$status = strtolower($result['admin_status']);
-						if(!$is_matched){
+					$username = $this->input->post('username',true);
+					$rateKey = $this->rate_limiter->key('login_admin', $username);
+					if (!$this->rate_limiter->is_allowed($rateKey)) {
+						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
+						$lockoutMin = max(1, ceil($lockoutSec / 60));
+						$this->audit_model->log('LOGIN_BLOCKED', 'admin', $username, 'admin', null, 'BLOCKED', array('reason' => 'Rate limit exceeded', 'lockout_seconds' => $lockoutSec));
+						$data['errors'] = "<p>Too many failed login attempts. Please wait {$lockoutMin} minute(s) before trying again.</p>";
+					} else {
+						// Check username
+						$result = $this->user_model->getAdminByUsername($username);
+						if(empty($result)){
+							$this->rate_limiter->hit($rateKey);
+							$this->audit_model->log('LOGIN_FAILED', 'admin', $username, 'admin', null, 'FAILURE', array('reason' => 'Username not found'));
 							$data['errors'] = '<p>Username and password not matched</p>';
-						}else if($status != 'active'){
-							$data['errors'] = '<p>Your account is '.ucfirst($status).'</p>';
 						}else{
-							// Store Admin user data
-							$admin_data = array(
-											'id'	=> $result['admin_id'],
-											'name'	=> $result['admin_name'],
-											'admin_type_id'		=> $result['admin_type_id'],
-											'admin_type_name'	=> $result['admin_type_name'],
-							);
-							$this->session->set_userdata('admin_details',$admin_data);
-							$this->session->set_userdata('admin_type',$admin_data['admin_type_name']);
-							if (session_status() === PHP_SESSION_NONE) {
-								@session_start();
+							// check password
+							$hash = $result['admin_password'];
+							$password = $this->input->post('password',true);
+							$is_matched = $this->user_model->checkPasswordHashMatched($password,$hash,$result['admin_id']);
+							$status = strtolower($result['admin_status']);
+							if(!$is_matched){
+								$this->rate_limiter->hit($rateKey);
+								$this->audit_model->log('LOGIN_FAILED', 'admin', $username, 'admin', null, 'FAILURE', array('reason' => 'Wrong password'));
+								$data['errors'] = '<p>Username and password not matched</p>';
+							}else if($status != 'active'){
+								$this->audit_model->log('LOGIN_BLOCKED', 'admin', $username, 'admin', null, 'BLOCKED', array('reason' => 'Account inactive: '.$status));
+								$data['errors'] = '<p>Your account is '.ucfirst($status).'</p>';
+							}else{
+								$this->rate_limiter->reset($rateKey);
+								$this->audit_model->log('LOGIN_SUCCESS', 'admin', $username, 'admin', null, 'SUCCESS');
+								// Store Admin user data
+								$admin_data = array(
+												'id'	=> $result['admin_id'],
+												'name'	=> $result['admin_name'],
+												'admin_type_id'		=> $result['admin_type_id'],
+												'admin_type_name'	=> $result['admin_type_name'],
+								);
+								$this->session->set_userdata('admin_details',$admin_data);
+								$this->session->set_userdata('admin_type',$admin_data['admin_type_name']);
+								if (session_status() === PHP_SESSION_NONE) {
+									@session_start();
+								}
+								$_SESSION['admin_logged_in'] = true;
+								$_SESSION['admin_details'] = $admin_data;
+								$_SESSION['admin_type'] = $admin_data['admin_type_name'];
+								$this->session->set_flashdata('success','Successfully logged in.');
+								$this->user_model->updateAdminLogin($result['admin_id']);
+								redirect(ADMIN_BASE_URL.'dashboard');
 							}
-							$_SESSION['admin_logged_in'] = true;
-							$_SESSION['admin_details'] = $admin_data;
-							$_SESSION['admin_type'] = $admin_data['admin_type_name'];
-							$this->session->set_flashdata('success','Successfully logged in.');
-							$this->user_model->updateAdminLogin($result['admin_id']);
-							redirect(ADMIN_BASE_URL.'dashboard');
 						}
 					}
 				}				
@@ -143,6 +159,8 @@ class Adminlogin extends CI_Controller {
 		return implode($pass); //turn the array into a string
 	}
 	public function logout(){
+		$admin_id = $this->session->userdata('admin_details')['name'] ?? ($this->session->userdata('admin_details')['id'] ?? 'admin');
+		$this->audit_model->log('LOGOUT', 'admin', $admin_id, 'admin', null, 'SUCCESS');
 		$this->session->unset_userdata('admin_details');
 		$this->session->unset_userdata('admin_type');
 		if (session_status() === PHP_SESSION_NONE) {

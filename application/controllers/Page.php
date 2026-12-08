@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Page extends CI_Controller {
+class Page extends MY_Controller {
 	function __construct(){
 		parent::__construct();
 		$this->lang->load('main','english');
@@ -15,12 +15,15 @@ class Page extends CI_Controller {
 	}
 	public function index(){
 		$page_url = $this->uri->segment(2);
-		if(trim($page_url) == 'accounts-departmental-files' || trim($page_url) == 'treasury-inspection'){
-			if(!$this->session->userdata('admin_details')){
-				show_404();
+		if(trim($page_url) == 'accounts-departmental-files'){
+			if(!$this->session->userdata('admin_details') && !$this->session->userdata('dept_data')){
+				redirect('department/login');
 			}
 		}
 		$data['row'] = $this->page_model->getPageByURL($this->language_id,$page_url,'AGAE');
+		if(empty($data['row'])){
+			$data['row'] = $this->page_model->getPageByURLAnyOffice($this->language_id, $page_url);
+		}
 		$data['breadcrumb'] = array();
 		$breadcrumb_str = $this->input->get('c',true);
 		if($breadcrumb_str != ''){

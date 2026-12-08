@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Sitemap extends CI_Controller {
+class Sitemap extends MY_Controller {
 
 	public function index(){
 		$data['AGAE_menu'] = $this->menu_model->getOfficeMenu('AGAE');

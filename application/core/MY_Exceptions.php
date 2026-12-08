@@ -9,7 +9,7 @@ class MY_Exceptions extends CI_Exceptions {
 
 
     public function show_404($page = '', $log_error = TRUE) {
-		
+		set_status_header(404);
         $CI =& get_instance();
 		$request_uri = $_SERVER['REQUEST_URI'] ?? '';
 		if(substr_count($request_uri, "/".ADMIN_BASE) > 0 ){
@@ -26,6 +26,7 @@ class MY_Exceptions extends CI_Exceptions {
     }
 	
 	public function show_admin_404() {
+		set_status_header(404);
         $CI =& get_instance();
         $CI->load->view('agadmin/layout/header');
 		$CI->load->view('agadmin/pages/pagenotfound');

@@ -1,8 +1,14 @@
 <div class="row">
 	<div class="col-xs-12">
 		<div class="right-panel">
-			<div class="breadcrumb">
-				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('login'); ?>												
+			<div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+				<a href="<?php echo base_url()?>"><i class="fa fa-home"></i> <?php echo $this->lang->line('home') ?: 'Home'; ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<a href="<?php echo base_url()?>"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<a href="<?php echo base_url('emp/login_page')?>">DA Cadre</a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<span class="breadcrumb-active"><?php echo $this->lang->line('login') ?: 'Login'; ?></span>
 			</div>
 			<div class="msg_cont">
 				<div class="success">
@@ -23,14 +29,23 @@
 				</div>
 			</div>
 			<div class="login-box">
-				<div class="emp-hero-banner">
-					<img src="<?php echo base_url()?>assets/images/sanjog3.png" alt="SANJOG Portal" class="img-responsive center-block">
+				<div class="portal-auth-header-band portal-band--amber">
+					<div class="band-left">
+						<div class="band-icon"><i class="fa fa-balance-scale"></i></div>
+						<div>
+							<h2><?php echo $this->lang->line('da_cadre_portal_title') ?: 'DA Cadre Employee Portal'; ?></h2>
+							<p><?php echo $this->lang->line('da_cadre_portal_subtitle') ?: 'Divisional Accountants &bull; Works &amp; Irrigation Divisions &bull; West Bengal'; ?></p>
+						</div>
+					</div>
+					<div class="band-right hidden-xs">
+						<span class="band-badge"><i class="fa fa-shield"></i> <?php echo $this->lang->line('cadre_administration') ?: 'Cadre Administration'; ?></span>
+					</div>
 				</div>
 				<div class="row">
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">
 							<div class="heading">
-								<i class="fa fa-id-card"></i> DA Cadre Employee Login
+								<i class="fa fa-id-card"></i> <?php echo $this->lang->line('da_cadre_portal_title') ?: 'DA Cadre Employee Login'; ?>
 							</div>
 							<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 							<form id="login_form" method="post" onsubmit="return check_validation()">
@@ -75,14 +90,25 @@
 					</div>
 					<div class="col-md-5 col-sm-12">
 						<div class="instruction-box">
-							<div class="subheading"><i class="fa fa-link text-primary"></i> Quick Actions</div>
-							<div class="action-links-list">
-								<a href="<?php echo base_url()?>emp_dacadre/forgot_password" class="action-link-item">
-									<i class="fa fa-key"></i> <strong><?php echo $this->lang->line('forgot_pass'); ?> ?</strong>
-								</a>
-								<a href="<?php echo base_url()?>emp_dacadre/registration" class="action-link-item">
-									<i class="fa fa-user-plus"></i> <strong><?php echo $this->lang->line('first_time_login'); ?> ? <?php echo $this->lang->line('click_here'); ?></strong>
-								</a>
+							<div>
+								<div class="subheading"><i class="fa fa-balance-scale text-primary"></i> DA Cadre Services &amp; Portal</div>
+								<ul class="instruction-list">
+									<li>Divisional Cadre Profile, Postings &amp; Service History</li>
+									<li>Annual Performance Assessment (APAR) E-Filing Desk</li>
+									<li>Gradation List, Seniority Hierarchy &amp; Mutual Transfers</li>
+									<li>Departmental Examination Announcements &amp; Results</li>
+								</ul>
+							</div>
+							<div>
+								<div class="subheading" style="margin-top:16px;"><i class="fa fa-link text-primary"></i> Account Assistance</div>
+								<div class="action-links-list">
+									<a href="<?php echo base_url()?>emp_dacadre/forgot_password" class="action-link-item">
+										<i class="fa fa-key"></i> <div><strong><?php echo $this->lang->line('forgot_pass'); ?> ?</strong><br><small style="color:#64748b; font-weight:normal;">Reset password via registered mobile number</small></div>
+									</a>
+									<a href="<?php echo base_url()?>emp_dacadre/registration" class="action-link-item">
+										<i class="fa fa-user-plus"></i> <div><strong><?php echo $this->lang->line('first_time_login'); ?> ? <?php echo $this->lang->line('click_here'); ?></strong><br><small style="color:#64748b; font-weight:normal;">New DA / DAE / Sr. DA cadre onboarding</small></div>
+									</a>
+								</div>
 							</div>
 						</div>
 					</div>

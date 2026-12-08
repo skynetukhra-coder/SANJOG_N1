@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Faq extends CI_Controller {
+class Faq extends MY_Controller {
 	function __construct() {
        parent::__construct();
 		$this->lang->load('main','english');
@@ -20,7 +20,7 @@ class Faq extends CI_Controller {
 		$config['base_url'] = base_url().'/faq/index';
 		$config['total_rows'] = $this->faq_model->get_TotalFAQs();
 		$this->pagination->initialize($config);
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/faq',$data);
 		$this->load->view('layout/footer');
@@ -33,7 +33,7 @@ class Faq extends CI_Controller {
 		$config['base_url'] = base_url().'/faq/fund';
 		$config['total_rows'] = $this->faq_model->get_Fund_TotalFAQs();
 		$this->pagination->initialize($config);
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/faq',$data);
 		$this->load->view('layout/footer');
@@ -46,7 +46,7 @@ class Faq extends CI_Controller {
 		$config['base_url'] = base_url().'/faq/pension';
 		$config['total_rows'] = $this->faq_model->get_Pensoins_TotalFAQs();
 		$this->pagination->initialize($config);
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/faq',$data);
 		$this->load->view('layout/footer');
@@ -59,7 +59,7 @@ class Faq extends CI_Controller {
 		$config['base_url'] = base_url().'/faq/accounts';
 		$config['total_rows'] = $this->faq_model->get_Accounts_TotalFAQs();
 		$this->pagination->initialize($config);
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/faq',$data);
 		$this->load->view('layout/footer');
@@ -72,7 +72,7 @@ class Faq extends CI_Controller {
 		$config['base_url'] = base_url().'/faq/administrator';
 		$config['total_rows'] = $this->faq_model->get_Administrator_TotalFAQs();
 		$this->pagination->initialize($config);
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/faq',$data);
 		$this->load->view('layout/footer');
@@ -85,7 +85,7 @@ class Faq extends CI_Controller {
 		$config['base_url'] = base_url().'/faq/dacadre';
 		$config['total_rows'] = $this->faq_model->get_Dacadre_TotalFAQs();
 		$this->pagination->initialize($config);
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/faq',$data);
 		$this->load->view('layout/footer');
@@ -98,7 +98,7 @@ class Faq extends CI_Controller {
 		$config['base_url'] = base_url().'/faq/gssa';
 		$config['total_rows'] = $this->faq_model->get_gssa_TotalFAQs();
 		$this->pagination->initialize($config);
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/faq',$data);
 		$this->load->view('layout/footer');
@@ -111,7 +111,7 @@ class Faq extends CI_Controller {
 		$config['base_url'] = base_url().'/faq/ersa';
 		$config['total_rows'] = $this->faq_model->get_ersa_TotalFAQs();
 		$this->pagination->initialize($config);
-		redirect('https://agwb.cag.gov.in');
+		// redirect('https://agwb.cag.gov.in');
 		$this->load->view('layout/header');
 		$this->load->view('pages/faq',$data);
 		$this->load->view('layout/footer');

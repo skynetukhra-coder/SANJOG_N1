@@ -16,6 +16,9 @@ class Treasury extends CI_Controller {
 		}
 		
 	}
+	public function index(){
+		redirect('treasury/login');
+	}
 	public function login(){
 		if($this->session->userdata('treasury_data')){
 			redirect('treasury/dashboard');
@@ -39,14 +42,26 @@ class Treasury extends CI_Controller {
 				}else{
 					$code = $this->input->post('users',true);
 					$pass = $this->input->post('password',true);
-					$login_details = $this->accounts_model->treasury_login($code,$pass);
-					if(empty($login_details)){
-						$data['error'] = $this->lang->line('wrong_credentials');
-					}else{
-						$this->session->set_userdata('treasury_data',$login_details);
-						$is_uopdate = $this->accounts_model->update_treasury_last_login($code);
-						$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
-						redirect('treasury/dashboard');
+					$rateKey = $this->rate_limiter->key('login_treasury', $code);
+					if (!$this->rate_limiter->is_allowed($rateKey)) {
+						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
+						$lockoutMin = max(1, ceil($lockoutSec / 60));
+						$this->audit_model->log('LOGIN_BLOCKED', 'treasury', $code, 'treasury', null, 'BLOCKED', array('reason' => 'Rate limit exceeded', 'lockout_seconds' => $lockoutSec));
+						$data['error'] = "Too many failed login attempts. Please wait {$lockoutMin} minute(s) before trying again.";
+					} else {
+						$login_details = $this->accounts_model->treasury_login($code,$pass);
+						if(empty($login_details)){
+							$this->rate_limiter->hit($rateKey);
+							$this->audit_model->log('LOGIN_FAILED', 'treasury', $code, 'treasury', null, 'FAILURE', array('reason' => 'Wrong credentials'));
+							$data['error'] = $this->lang->line('wrong_credentials');
+						}else{
+							$this->rate_limiter->reset($rateKey);
+							$this->audit_model->log('LOGIN_SUCCESS', 'treasury', $code, 'treasury', null, 'SUCCESS');
+							$this->session->set_userdata('treasury_data',$login_details);
+							$is_uopdate = $this->accounts_model->update_treasury_last_login($code);
+							$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
+							redirect('treasury/dashboard');
+						}
 					}
 				}
 			}
@@ -387,6 +402,7 @@ class Treasury extends CI_Controller {
 		if(!$this->session->userdata('treasury_data')){
 			redirect('treasury/login');
 		}else{
+			$this->audit_model->log('LOGOUT', 'treasury', $arr_feed['tryid'] ?? null, 'treasury', null, 'SUCCESS');
 			$this->session->unset_userdata('treasury_data');
 			$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
 			redirect('feedback');

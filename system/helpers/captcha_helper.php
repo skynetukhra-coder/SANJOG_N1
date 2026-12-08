@@ -284,7 +284,7 @@ if ( ! function_exists('create_captcha'))
 			$rad1 = $radius * (($i + 1) / $points);
 			$x1 = ($rad1 * cos($theta)) + $x_axis;
 			$y1 = ($rad1 * sin($theta)) + $y_axis;
-			imageline($im, $x, $y, $x1, $y1, $colors['grid']);
+			imageline($im, (int) round($x), (int) round($y), (int) round($x1), (int) round($y1), $colors['grid']);
 			$theta -= $thetac;
 		}
 
@@ -296,13 +296,13 @@ if ( ! function_exists('create_captcha'))
 		if ($use_font === FALSE)
 		{
 			($font_size > 5) && $font_size = 5;
-			$x = mt_rand(0, $img_width / ($length / 3));
+			$x = mt_rand(0, (int) ($img_width / ($length / 3)));
 			$y = 0;
 		}
 		else
 		{
 			($font_size > 30) && $font_size = 30;
-			$x = mt_rand(0, $img_width / ($length / 1.5));
+			$x = mt_rand(0, (int) ($img_width / ($length / 1.5)));
 			$y = $font_size + 2;
 		}
 
@@ -310,15 +310,15 @@ if ( ! function_exists('create_captcha'))
 		{
 			if ($use_font === FALSE)
 			{
-				$y = mt_rand(0 , $img_height / 2);
-				imagestring($im, $font_size, $x, $y, $word[$i], $colors['text']);
-				$x += ($font_size * 2);
+				$y = mt_rand(0 , (int) ($img_height / 2));
+				imagestring($im, (int) $font_size, (int) $x, (int) $y, $word[$i], $colors['text']);
+				$x += (int) ($font_size * 2);
 			}
 			else
 			{
-				$y = mt_rand($img_height / 2, $img_height - 3);
-				imagettftext($im, $font_size, $angle, $x, $y, $colors['text'], $font_path, $word[$i]);
-				$x += $font_size;
+				$y = mt_rand((int) ($img_height / 2), (int) ($img_height - 3));
+				imagettftext($im, $font_size, $angle, (int) $x, (int) $y, $colors['text'], $font_path, $word[$i]);
+				$x += (int) $font_size;
 			}
 		}
 

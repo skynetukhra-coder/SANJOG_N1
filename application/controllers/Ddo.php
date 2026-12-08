@@ -13,6 +13,9 @@ class Ddo extends CI_Controller {
 		}
 		
 	}
+	public function index(){
+		redirect('ddo/login');
+	}
 	public function login(){
 		if($this->session->userdata('ddo_data')){
 			redirect('ddo/dashboard');
@@ -38,14 +41,26 @@ class Ddo extends CI_Controller {
 				}else{
 					$code = $this->input->post('ddo_code',true);
 					$pass = $this->input->post('password',true);
-					$login_details = $this->gpf_model->ddo_login($code,$pass);
-					if(empty($login_details)){
-						$data['error'] = $this->lang->line('wrong_credentials');
-					}else{
-						$this->session->set_userdata('ddo_data',$login_details);
-						$is_uopdate = $this->gpf_model->update_ddo_last_login($code);
-						$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
-						redirect('ddo/dashboard');
+					$rateKey = $this->rate_limiter->key('login_ddo', $code);
+					if (!$this->rate_limiter->is_allowed($rateKey)) {
+						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
+						$lockoutMin = max(1, ceil($lockoutSec / 60));
+						$this->audit_model->log('LOGIN_BLOCKED', 'ddo', $code, 'ddo', null, 'BLOCKED', array('reason' => 'Rate limit exceeded', 'lockout_seconds' => $lockoutSec));
+						$data['error'] = "Too many failed login attempts. Please wait {$lockoutMin} minute(s) before trying again.";
+					} else {
+						$login_details = $this->gpf_model->ddo_login($code,$pass);
+						if(empty($login_details)){
+							$this->rate_limiter->hit($rateKey);
+							$this->audit_model->log('LOGIN_FAILED', 'ddo', $code, 'ddo', null, 'FAILURE', array('reason' => 'Wrong credentials'));
+							$data['error'] = $this->lang->line('wrong_credentials');
+						}else{
+							$this->rate_limiter->reset($rateKey);
+							$this->audit_model->log('LOGIN_SUCCESS', 'ddo', $code, 'ddo', null, 'SUCCESS');
+							$this->session->set_userdata('ddo_data',$login_details);
+							$is_uopdate = $this->gpf_model->update_ddo_last_login($code);
+							$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
+							redirect('ddo/dashboard');
+						}
 					}
 				}
 			}
@@ -355,6 +370,7 @@ class Ddo extends CI_Controller {
 		$arr_feed['mobile'] = $this->session->userdata('ddo_data')['mb_no'];
 		$arr_feed['email']  = $this->session->userdata('ddo_data')['emailid'];
 		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
+		$this->audit_model->log('LOGOUT', 'ddo', $arr_feed['id'] ?? null, 'ddo', null, 'SUCCESS');
 		$this->session->unset_userdata('ddo_data');
 		$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
 		redirect('feedback');

@@ -1,7 +1,3 @@
-<style>
-.table1 td{text-align:center}
-</style>
-
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -10,12 +6,12 @@
 	</div>
 	<div class="col-md-9 col-sm-8">
 		<div class="right-panel">
-			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('my_documents'); ?> &raquo; Documemts </div>
+			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('my_documents'); ?> &raquo; Documents </div>
 			<div class="login-box">
 					<div class="new-cont medium whats-new">
 						<ul class="nav nav-tabs " style="background-color: ">
 							<li><a data-toggle="tab" href="#tab" onclick="mySBook()" >Service Book</a></li>
-							<li><a data-toggle="tab" href="#tab1" onclick="myApar()" >Aprisal Report</a></li>
+							<li><a data-toggle="tab" href="#tab1" onclick="myApar()" >Appraisal Report</a></li>
 							<li><a data-toggle="tab" href="#tab2" onclick="myProSt()" >Property Statement</a></li>
 							<li class="active" ><a data-toggle="tab" href="#tab3" onclick="myGpf()" >GPF Statement</a></li>
 							<li><a data-toggle="tab" href="#tab4" onclick="myFSixteen()" >Form-16</a></li>
@@ -24,7 +20,7 @@
 					<div>&nbsp;</div>
 				<h4><strong><?php echo $this->lang->line('my_gpf_statement'); ?></strong></h4>
 				<hr />
-					<table class="table1" border="1" style="width:100%">
+					<table class="table1 table table-bordered table-striped table-hover" style="width:100%">
 						<thead>
 							<tr style="text-align:center">
 								<th style="text-align:center">Sl No</th>

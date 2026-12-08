@@ -32,7 +32,7 @@ width: 50%";
 				<h4><strong><?php echo $this->lang->line('circular_office_orde'); ?> Commutation Value</strong><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 				</span></h4>
 					<hr class = "rounded">
-					<table border="1" style="width:100%">
+					<table class="table table-bordered table-striped table-hover" style="width:100%">
 						<thead>
 							<tr style="text-align:center">
 								<th style="text-align:center"><strong>Description</strong></th>

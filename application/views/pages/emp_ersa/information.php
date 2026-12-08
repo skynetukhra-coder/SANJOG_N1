@@ -1,6 +1,3 @@
-<style>
-td{padding:5px;}
-</style>
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -31,7 +28,7 @@ td{padding:5px;}
 			<div class="login-box">
 				<h4><strong>Welcome,</strong> <?php echo $emp_data['empname'] ?></h4>
 				<hr />
-				<table border="1" style="width:100%">
+				<table class="table table-bordered table-striped" style="width:100%">
 					<tbody>
 						<?php
 						if($profile['da_cadare']){?>

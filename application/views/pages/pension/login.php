@@ -1,8 +1,12 @@
 <div class="row">
 	<div class="col-xs-12">
 		<div class="right-panel">
-			<div class="breadcrumb">
-				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('pension') ? $this->lang->line('pension') : 'Pension'; ?> &raquo; <?php echo $this->lang->line('login'); ?>												
+			<div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+				<a href="<?php echo base_url()?>"><i class="fa fa-home"></i> <?php echo $this->lang->line('home') ?: 'Home'; ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<a href="<?php echo base_url()?>"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator"></i>
+				<span class="breadcrumb-active"><?php echo $this->lang->line('pen_login') ?: 'Pension Status & Login'; ?></span>
 			</div>
 			<div class="msg_cont">
 				<div class="success">
@@ -23,6 +27,18 @@
 				</div>
 			</div>
 			<div class="login-box">
+				<div class="portal-auth-header-band portal-band--emerald" style="background: linear-gradient(135deg, #064e3b 0%, #059669 100%);">
+					<div class="band-left">
+						<div class="band-icon"><i class="fa fa-id-card-o"></i></div>
+						<div>
+							<h2>Pension Verification &amp; Tracking Portal</h2>
+							<p>Final Payment Cases, PPO Dispatch Status &amp; Pensioner Services</p>
+						</div>
+					</div>
+					<div class="band-right hidden-xs">
+						<span class="band-badge"><i class="fa fa-shield"></i> Pensioner Desk</span>
+					</div>
+				</div>
 				<div class="row">
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">
@@ -72,14 +88,25 @@
 					</div>
 					<div class="col-md-5 col-sm-12">
 						<div class="instruction-box">
-							<div class="subheading"><i class="fa fa-link text-primary"></i> Quick Actions</div>
-							<div class="action-links-list">
-								<a href="<?php echo base_url()?>ddo/forgot_password" class="action-link-item">
-									<i class="fa fa-key"></i> <strong><?php echo $this->lang->line('forgot_pass'); ?> ?</strong>
-								</a>
-								<a href="<?php echo base_url()?>ddo/registration" class="action-link-item">
-									<i class="fa fa-user-plus"></i> <strong><?php echo $this->lang->line('first_time_login'); ?> ? <?php echo $this->lang->line('click_here'); ?></strong>
-								</a>
+							<div>
+								<div class="subheading"><i class="fa fa-id-card-o text-primary"></i> Pension Tracking &amp; Entitlements</div>
+								<ul class="instruction-list">
+									<li>Track Final Payment Cases &amp; Pension Sanctions</li>
+									<li>Real-time PPO / FPPO Dispatch Status Check</li>
+									<li>Online Verification &amp; Pensioner's Half Download</li>
+									<li>GIGW 3.0 Compliant Citizen Entitlement Services</li>
+								</ul>
+							</div>
+							<div>
+								<div class="subheading" style="margin-top:16px;"><i class="fa fa-link text-primary"></i> Direct Citizen Services</div>
+								<div class="action-links-list">
+									<a href="<?php echo base_url('pension/final_payment_cases'); ?>" class="action-link-item">
+										<i class="fa fa-search"></i> <div><strong>Track Final Payment Cases</strong><br><small style="color:#64748b; font-weight:normal;">Direct search by Receipt No or Employee Name</small></div>
+									</a>
+									<a href="<?php echo base_url('pension/pensioners_copy'); ?>" class="action-link-item">
+										<i class="fa fa-download"></i> <div><strong>Download Pensioner Copy</strong><br><small style="color:#64748b; font-weight:normal;">Access authenticated PPO / FPPO documents</small></div>
+									</a>
+								</div>
 							</div>
 						</div>
 					</div>

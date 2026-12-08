@@ -40,7 +40,12 @@
 								<div class="form-group row">
 									<label class="col-sm-4 control-label"><?php echo $this->lang->line('password'); ?>: <span class="required_star">*</span></label>
 									<div class="col-sm-8">
-										<input id="password" type="password" name="password" autocomplete="off" class="form-control" placeholder="******" required>
+										<div class="password-toggle-group">
+											<input id="password" type="password" name="password" autocomplete="off" class="form-control" placeholder="Enter password" required>
+											<button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('password', 'pwdToggleIcon')" title="Toggle Password Visibility" aria-label="Toggle Password Visibility">
+												<i class="fa fa-eye" id="pwdToggleIcon" aria-hidden="true"></i>
+											</button>
+										</div>
 									</div>
 								</div>
 								<div class="form-group row">

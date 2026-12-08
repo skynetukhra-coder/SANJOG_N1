@@ -1,34 +1,433 @@
-#tree ul.nav ul,
-#tree ul.nav ul li {
-    margin-top: 1px;
-    margin-bottom: 1px;
+@charset "utf-8";
+/* ==========================================================================
+   SANJOG 2.0 Modern Tree Menu & Left Panel Navigation Architecture (2026)
+   Faithful to Authentic AG Bengal Institutional Hierarchy & Workflows
+   Powered by Global Semantic Design Tokens for Flawless Theme Switching
+   ========================================================================== */
+
+.modern-tree-card {
+    background: var(--bg-surface);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    margin-bottom: 20px;
+    transition: var(--transition-base);
 }
-#tree ul.nav ul {
-    padding-left: 0;
-    width: auto;
+.modern-tree-card:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: var(--border-strong);
 }
-#tree ul.nav ul.children {
-    padding-left: 12px;
-	padding-top:1px;
-    width: auto;
+.tree-header-badge {
+    background: linear-gradient(135deg, var(--brand-navy-800) 0%, var(--brand-blue-800, #1E3A8A) 100%);
+    color: #FFFFFF;
+    padding: 13px 18px;
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.02em;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    border-bottom: 2px solid var(--brand-blue);
 }
-#tree ul.nav ul.children li{
-    margin-left: 0px;
+.tree-header-badge i {
+    font-size: 16px;
+    color: #38BDF8;
 }
-#tree ul.nav li.parent a {
-    padding: 0px;
+.tree-header-badge.quicklinks {
+    background: linear-gradient(135deg, var(--brand-navy-900) 0%, var(--brand-navy-800) 100%);
+    border-bottom: 2px solid var(--brand-saffron);
 }
-#tree ul.nav li.parent ul li a {
-    display:block;
-    padding-left: 5px;    
+.tree-header-badge.quicklinks i {
+    color: var(--brand-saffron);
 }
+
+#tree {
+    width: 100%;
+    padding: 10px 10px 12px;
+}
+#tree ul.nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+#tree ul.nav li {
+    margin: 3px 0;
+    position: relative;
+}
+#tree ul.nav > li > a,
+#tree ul.nav li.parent > a.tree-parent {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: var(--transition-fast);
+    gap: 8px;
+}
+#tree ul.nav > li > a:hover,
+#tree ul.nav > li > a:focus,
+#tree ul.nav li.parent > a.tree-parent:hover,
+#tree ul.nav li.parent > a.tree-parent:focus {
+    background: var(--bg-surface-subtle);
+    color: var(--text-accent);
+    text-decoration: none;
+}
+#tree ul.nav li.parent > a.tree-parent:not(.collapsed) {
+    background: var(--bg-surface-subtle);
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+/* Right-pinned Action Arrow & Caret Indicator */
+.tree-action-arrow,
 #tree ul.nav li .sign {
+    margin-left: auto;
+    color: var(--brand-blue, #2563eb);
+    font-size: 12px;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s ease;
+}
+.tree-action-arrow i,
+#tree ul.nav li .sign i {
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     display: inline-block;
-	width:8px;
 }
+#tree ul.nav li.parent > a.tree-parent:not(.collapsed) .tree-action-arrow i,
+#tree ul.nav li.parent > a.tree-parent:not(.collapsed) .sign i {
+    transform: rotate(180deg);
+    color: var(--text-primary);
+}
+#tree ul.nav > li > a:hover .tree-action-arrow i {
+    transform: translateX(3px);
+}
+
+/* Modern Category Icon Badges */
+.tree-cat-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-xs, 6px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--brand-blue, #2563eb);
+    background: var(--bg-surface-subtle, #f1f5f9);
+    flex-shrink: 0;
+    margin-right: 2px;
+    transition: var(--transition-fast, all 0.18s ease);
+}
+#tree ul.nav > li > a:hover .tree-cat-icon,
+#tree ul.nav li.parent > a.tree-parent:hover .tree-cat-icon,
+#tree ul.nav li.parent > a.tree-parent:not(.collapsed) .tree-cat-icon {
+    background: var(--brand-blue, #2563eb);
+    color: #FFFFFF;
+    transform: scale(1.05);
+}
+
 #tree ul.nav li .lbl {
-	padding-left:4px;
+    flex: 1;
+    line-height: 1.35;
 }
-#tree ul.nav li .lbl:hover {
-	color: #c25700;
+
+/* Submenu Children Accordion */
+#tree ul.nav ul.children {
+    list-style: none;
+    padding: 6px 0 8px 14px;
+    margin: 2px 0 6px 20px;
+    border-left: 2px solid var(--border-subtle);
+    position: relative;
+}
+#tree ul.nav ul.children li {
+    margin: 2px 0;
+}
+#tree ul.nav ul.children li a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: var(--transition-fast);
+}
+#tree ul.nav ul.children li a .child-marker {
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: var(--transition-fast);
+}
+#tree ul.nav ul.children li a:hover {
+    background: var(--bg-surface-subtle);
+    color: var(--text-accent);
+    transform: translateX(3px);
+    text-decoration: none;
+}
+#tree ul.nav ul.children li a:hover .child-marker {
+    color: var(--text-accent);
+    transform: translateX(2px);
+}
+
+/* ==========================================================================
+   Left Panel Modern Action Cards (Quick Citizen/Employee Services)
+   ========================================================================== */
+.left-action-cards-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+.left-action-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    text-decoration: none !important;
+    color: var(--text-primary) !important;
+    transition: var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+}
+.left-action-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    transition: width 0.2s ease;
+}
+.left-action-card.pension-theme::before { background: #0284C7; }
+.left-action-card.gpf-theme::before { background: var(--brand-emerald); }
+.left-action-card.accounts-theme::before { background: var(--brand-saffron); }
+.left-action-card.audit1-theme::before { background: var(--brand-indigo); }
+.left-action-card.audit2-theme::before { background: var(--brand-navy-800); }
+
+.left-action-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--border-strong);
+}
+.left-action-card:hover::before {
+    width: 6px;
+}
+.left-action-card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+}
+.left-action-card:hover .left-action-card-icon {
+    transform: scale(1.08);
+}
+.pension-theme .left-action-card-icon { background: #E0F2FE; color: #0284C7; }
+.gpf-theme .left-action-card-icon { background: #ECFDF5; color: var(--brand-emerald); }
+.accounts-theme .left-action-card-icon { background: #FEF3C7; color: var(--brand-saffron); }
+.audit1-theme .left-action-card-icon { background: #EEF2FF; color: var(--brand-indigo); }
+.audit2-theme .left-action-card-icon { background: var(--bg-surface-subtle); color: var(--text-primary); }
+
+.left-action-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+.left-action-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    line-height: 1.2;
+    margin-bottom: 2px;
+}
+.pension-theme .left-action-tag { color: #0284C7; }
+.gpf-theme .left-action-tag { color: var(--brand-emerald); }
+.accounts-theme .left-action-tag { color: var(--brand-saffron); }
+.audit1-theme .left-action-tag { color: var(--brand-indigo); }
+.audit2-theme .left-action-tag { color: var(--text-muted); }
+
+.left-action-card-text {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-primary);
+}
+.left-action-card:hover .left-action-card-text {
+    color: var(--text-accent);
+}
+.left-action-card-arrow {
+    color: var(--text-muted);
+    font-size: 12px;
+    transition: var(--transition-fast);
+    margin-left: 6px;
+}
+.left-action-card:hover .left-action-card-arrow {
+    transform: translateX(3px);
+    color: var(--text-accent);
+}
+
+/* ==========================================================================
+   External Government Portals Cards (Left Panel)
+   ========================================================================== */
+.left-external-cards-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+.left-ext-portal-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-lg);
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFFFFF !important;
+    text-decoration: none !important;
+    box-shadow: var(--shadow-subtle);
+    transition: var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+}
+.left-ext-portal-card.saffron {
+    background: linear-gradient(135deg, #F59E0B 0%, var(--brand-saffron) 100%);
+}
+.left-ext-portal-card.navy {
+    background: linear-gradient(135deg, var(--brand-navy-800) 0%, var(--brand-blue-900, #1E3A8A) 100%);
+}
+.left-ext-portal-card.blue {
+    background: linear-gradient(135deg, #1E40AF 0%, var(--brand-blue) 100%);
+}
+.left-ext-portal-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    color: #FFFFFF !important;
+    text-decoration: none !important;
+}
+.ext-card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+.ext-card-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+.ext-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.ext-card-subtitle {
+    font-size: 10.5px;
+    opacity: 0.9;
+    font-weight: 500;
+    line-height: 1.2;
+    margin-top: 2px;
+}
+.ext-card-arrow {
+    font-size: 12px;
+    opacity: 0.85;
+    transition: var(--transition-fast);
+}
+.left-ext-portal-card:hover .ext-card-arrow {
+    transform: translateX(3px);
+    opacity: 1;
+}
+
+/* ==========================================================================
+   Quick External Links Directory Card (Left Panel)
+   ========================================================================== */
+.modern-quicklinks-card {
+    background: var(--bg-surface);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    margin-bottom: 22px;
+    transition: var(--transition-base);
+}
+.modern-quicklinks-card:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: var(--border-strong);
+}
+.modern-quicklinks-card ul {
+    list-style: none;
+    padding: 8px 10px;
+    margin: 0;
+}
+.modern-quicklinks-card ul li {
+    border-bottom: 1px solid var(--border-subtle);
+}
+.modern-quicklinks-card ul li:last-child {
+    border-bottom: none;
+}
+.modern-quicklinks-card ul li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    transition: var(--transition-fast);
+}
+.modern-quicklinks-card ul li a span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.modern-quicklinks-card ul li a span::before {
+    content: '\f105';
+    font-family: 'FontAwesome';
+    color: var(--brand-blue);
+    font-size: 12px;
+    transition: var(--transition-fast);
+}
+.modern-quicklinks-card ul li a i.fa-external-link {
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: var(--transition-fast);
+}
+.modern-quicklinks-card ul li a:hover {
+    background: var(--bg-surface-subtle);
+    color: var(--text-accent);
+    text-decoration: none;
+    transform: translateX(2px);
+}
+.modern-quicklinks-card ul li a:hover span::before {
+    transform: translateX(2px);
+}
+.modern-quicklinks-card ul li a:hover i.fa-external-link {
+    color: var(--text-accent);
 }

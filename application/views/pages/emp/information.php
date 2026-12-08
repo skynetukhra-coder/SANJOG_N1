@@ -4,10 +4,7 @@ $nomination = isset($profile['nomination']) ? $profile['nomination'] : '';
 $family_memb = isset($profile['family_memb']) ? $profile['family_memb'] : '';
 ?>
 
-<style>
-.table1 td{	padding:5px;}
-.table1 tr{	height: 30px;}
-</style>
+
 
 <div  class="row" >
 	<div class="col-md-3 col-sm-4">
@@ -53,7 +50,7 @@ $family_memb = isset($profile['family_memb']) ? $profile['family_memb'] : '';
 									} ?>
 							</div>
 							<div class="col-md-6 col-sm-12" style = "text-align:left;"><strong>&nbsp; Welcome <br>&nbsp;&nbsp;<?php echo $emp_data['empname'] ?></br></strong><br><font style = "color:red; font-size:18px;">&nbsp;&nbsp;[Please update your information.]</font></br></div>
-							<div class="col-md-3 col-sm-12" style = "text-align:center;"><button type="button" class="btn-primary btn-xm" onclick="myPassword()" style="padding-top: 5px">Change Password</button></div>
+							<div class="col-md-3 col-sm-12" style = "text-align:center;"><button type="button" class="btn btn-primary btn-sm" onclick="myPassword()" style="padding-top: 5px">Change Password</button></div>
 						</div>
 					</h4>
 					<hr class = "rounded"/>
@@ -66,7 +63,7 @@ $family_memb = isset($profile['family_memb']) ? $profile['family_memb'] : '';
 				</div>
 				<fieldset>
 				
-				<table class="table1" border="1" style="width:104%">
+				<table class="table1" border="1" style="width:100%">
 					<thead>
 						<tr style="text-align:center">
 							<th style="text-align:center; width:40%;"><strong>Description</strong></th>
@@ -79,8 +76,8 @@ $family_memb = isset($profile['family_memb']) ? $profile['family_memb'] : '';
 						if($profile['da_cadare']){?>
 						<tr>
 							<td class="col_1">DA Cadre ID</td>
-							<td class="col_2">
-							</td><input type="text" id="empid" name="empid" value="<?php echo isset($profile['empid']) ? $profile['empid']: ''?>" class="form-control" readonly></tr>
+							<td class="col_2"><input type="text" id="empid" name="empid" value="<?php echo isset($profile['empid']) ? $profile['empid']: ''?>" class="form-control" readonly></td>
+						</tr>
 						<?php
 						}else{?>
 						<tr>

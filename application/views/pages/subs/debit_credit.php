@@ -1,6 +1,4 @@
-<style>
-th,td{line-height:15px; padding:5px}
-</style>
+
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -10,9 +8,9 @@ th,td{line-height:15px; padding:5px}
 	<div class="col-md-9 col-sm-8">
 		<div class="right-panel">
 			<div class="login-box">
-				<h4>Credit and Debit details of this financial year</h4>
+				<div class="heading"><i class="fa fa-balance-scale"></i> Credit and Debit details of this financial year</div>
 				<hr />
-				<table border="1" style="width:100%">
+				<div class="table-responsive"><table class="table1" style="width:100%">
 					<thead>
 						<tr style="text-align:center">
 							<th style="text-align:center">Year</th>
@@ -43,7 +41,7 @@ th,td{line-height:15px; padding:5px}
 						<?php
 						}?>					
 					</tbody>
-				</table>
+				</table></div>
 			</div>
 		</div>
 	</div>

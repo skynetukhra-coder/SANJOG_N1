@@ -1,6 +1,3 @@
-<style>
-.table1 td{text-align:center font:5px}
-</style>
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -40,7 +37,7 @@
 									</div>
 								</div>
 						</form>
-					<table class="table1" border="1" style="width:100%">
+					<table class="table1 table table-bordered table-striped table-hover" style="width:100%">
 						<thead>
 							<tr style="text-align:center">
 								<th style="text-align:center ">Sl No</th>

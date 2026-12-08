@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Pensioners_copy_download extends CI_Controller {
+class Pensioners_copy_download extends MY_Controller {
 	function __construct(){
 		parent::__construct();
 		$this->lang->load('main','english');
@@ -11,7 +11,13 @@ class Pensioners_copy_download extends CI_Controller {
 		}else{
 			$this->language_id = 1;
 		}
-		
+	}
+
+	public function index(){
+		if(!$this->session->has_userdata('pension_auth')){
+			redirect('pension/auth');
+		}
+		redirect('pension/pensioners_copy_download');
 	}
 	
 	public function ppo(){

@@ -1,6 +1,3 @@
-<style>
-td{text-align:center}
-</style>
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -13,7 +10,7 @@ td{text-align:center}
 			<div class="login-box">
 				<h4><strong>My Documents</strong></h4>
 				<hr />
-					<table border="1" style="width:100%">
+					<table class="table table-bordered table-striped table-hover" style="width:100%">
 						<thead>
 							<tr style="text-align:center">
 								<th style="text-align:center">Sl no</th>

@@ -37,8 +37,18 @@ class User_model extends CI_Model {
         return password_hash($password, PASSWORD_DEFAULT);
     }
 
-    public function checkPasswordHashMatched($password = '', $hash = ''){
-        return password_verify($password, $hash);
+    public function checkPasswordHashMatched($password = '', $hash = '', $admin_id = null){
+        if (password_verify($password, $hash)) {
+            return true;
+        }
+        if ($hash === md5($password) || hash_equals($hash, md5($password))) {
+            if ($admin_id) {
+                $new_hash = password_hash($password, PASSWORD_DEFAULT);
+                $this->db->where('admin_id', $admin_id)->update('admin', ['admin_password' => $new_hash]);
+            }
+            return true;
+        }
+        return false;
     }
 
     public function getAllOtherAdmins($admin_id = ''){

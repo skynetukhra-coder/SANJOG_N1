@@ -1,16 +1,3 @@
-<style>
-tr{text-align:center;
-   font-size:13px;
-}
-td{text-align:center;
-   font-size:13px;
-}
-th{text-align:center;
-   font-size:13px;
-}
-button{ background-color:#6FF88E; text-align: center; font-size:10px;}
-button:hover{ background-color: #48BBF9; }
-</style>
 <link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
 <table width="1169">

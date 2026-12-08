@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Administration extends CI_Controller {
+class Administration extends MY_Controller {
 	function __construct() {
         parent::__construct();
         $this->load->model('common_model');

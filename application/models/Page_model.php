@@ -220,6 +220,11 @@ public function deleteFooterPage($page_id = ''){
 }
 
 public function getPageByURL($language_id = 1,$page_url = '',$office='AGAE'){
+	static $page_cache = [];
+	$cache_key = "{$language_id}_{$page_url}_{$office}";
+	if (isset($page_cache[$cache_key])) {
+		return $page_cache[$cache_key];
+	}
 	$res = $this->db->select('*')
 					->from('page p')
 					->join('page_details pd','p.page_id = pd.page_id')
@@ -228,9 +233,15 @@ public function getPageByURL($language_id = 1,$page_url = '',$office='AGAE'){
 					->where('page_office_code',$office)
 					->get()
 					->row_array();
+	$page_cache[$cache_key] = $res;
 	return $res;
 }
 public function getFooterPageByURL($language_id = 1,$page_url = ''){
+	static $footer_cache = [];
+	$cache_key = "{$language_id}_{$page_url}";
+	if (isset($footer_cache[$cache_key])) {
+		return $footer_cache[$cache_key];
+	}
 	$res = $this->db->select('*')
 					->from('page_common_cms p')
 					->join('page_details_common_cms pd','p.page_id = pd.page_id')
@@ -238,9 +249,14 @@ public function getFooterPageByURL($language_id = 1,$page_url = ''){
 					->where('language_id',$language_id)
 					->get()
 					->row_array();
+	$footer_cache[$cache_key] = $res;
 	return $res;
 }
 public function getAllBlocks($language_id = 1){
+	static $blocks_cache = [];
+	if (isset($blocks_cache[$language_id])) {
+		return $blocks_cache[$language_id];
+	}
 	$res = $this->db->select('*')
 					->from('page p')
 					->join('page_details pd','p.page_id = pd.page_id')
@@ -248,6 +264,7 @@ public function getAllBlocks($language_id = 1){
 					->where('language_id',$language_id)
 					->get()
 					->result_array();
+	$blocks_cache[$language_id] = $res;
 	return $res;
 }
 }// End of class

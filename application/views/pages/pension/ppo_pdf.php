@@ -11,7 +11,7 @@ if(isset($dispatched[0]['inout_out_type']) && strtolower($dispatched[0]['inout_o
 	$T3A = $dispatched[0];
 }
 ?>
-<div style="width:800px;background:#fff;color:#018401;margin:0px auto; padding:5px 5px 0 5px;border:3px solid #018401; font-size:13px; font-family:Georgia, "Times New Roman", Times, serif">
+<div style="width:800px;background:#fff;color:#018401;margin:0px auto; padding:5px 5px 0 5px;border:3px solid #018401; font-size:13px; font-family:Georgia, 'Times New Roman', Times, serif">
 	<div style="width:100%;">
 		<div style="width:60px; float:left"><img src="<?php echo FCPATH; ?>assets/images/ashok-charka-green.png" style="height:80px;" /></div>
 		<div style=" float:left;text-align:center;font-weight:bold">
@@ -22,7 +22,7 @@ if(isset($dispatched[0]['inout_out_type']) && strtolower($dispatched[0]['inout_o
 		<div style="clear:both;"></div>
 	</div>
 	<div style="width:100%; display:block; text-align:right">
-		<div style="width:220px; display:inline-block; padding:4px 10px; margin:2% 0% 0 62%; border:1px solid #018401; font-size:12px; font-family:"Times New Roman", Times, serif"><b>By Regd./Speed Post/Express Parcel</b></div>
+		<div style="width:220px; display:inline-block; padding:4px 10px; margin:2% 0% 0 62%; border:1px solid #018401; font-size:12px; font-family:'Times New Roman', Times, serif"><b>By Regd./Speed Post/Express Parcel</b></div>
 	</div>
 	<div style="width:94%; float:left; padding:0 20px"> <span>No. &nbsp;&nbsp;<span class="data"><?php echo $case[0]['section'] .'/'. $case[0]['file_no'] .'/'. $case[0]['appln_chg_no'] .'/'. $case[0]['application_no'] .'/'. $T3X['inout_no']?></span></span> <br />
 		<br />

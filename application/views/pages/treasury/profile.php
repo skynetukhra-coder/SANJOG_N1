@@ -1,8 +1,3 @@
-<style>
-	td{padding:5px 0;padding-left:10px; width:50%}
-	.col_1{width:150px;}
-	.col_3,.col_4{width:50px;text-align:center}
-</style>
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -76,7 +71,12 @@
 										<label>New Password :</label>
 									</div>
 									<div class="col-sm-8">
-										<input type="password" name="password" class="form-control">
+										<div class="password-toggle-group">
+											<input type="password" id="password" name="password" class="form-control" placeholder="Leave blank if not changing" autocomplete="new-password">
+											<button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('password', 'pwdToggleIcon1')" title="Toggle Password Visibility" aria-label="Toggle Password Visibility">
+												<i class="fa fa-eye" id="pwdToggleIcon1" aria-hidden="true"></i>
+											</button>
+										</div>
 									</div>
 								</div>
 								<div class="form-group row">
@@ -84,15 +84,25 @@
 										<label>Confirm Password :</label>
 									</div>
 									<div class="col-sm-8">
-										<input type="password" name="confirm_password" class="form-control">
+										<div class="password-toggle-group">
+											<input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Confirm new password" autocomplete="new-password">
+											<button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('confirm_password', 'pwdToggleIcon2')" title="Toggle Password Visibility" aria-label="Toggle Password Visibility">
+												<i class="fa fa-eye" id="pwdToggleIcon2" aria-hidden="true"></i>
+											</button>
+										</div>
 									</div>
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
 										<label>Write Image Code:</label>
 									</div>
-									<div class="col-sm-8"> <?php echo $cap['image'];?>
-										<button type="button" style="width:40px;height:40px" onclick="reload_captcha()" title="Re-Generate"><i class="fa fa-refresh" style="font-size:20px" aria-hidden="true"></i></button>
+									<div class="col-sm-8"> <div class="captcha-control-wrap">
+											<div class="captcha-img-holder"><?php echo $cap['image'];?></div>
+											<button type="button" class="btn btn-default btn-refresh-captcha" onclick="reload_captcha()" title="Re-Generate Captcha" aria-label="Reload Captcha">
+												<i class="fa fa-refresh" aria-hidden="true"></i>
+											</button>
+										</div>
+										
 									</div>
 								</div>
 								<div class="form-group row">
@@ -107,7 +117,9 @@
 								<div class="form-group row">
 									<div class="col-sm-4"></div>
 									<div class="col-sm-8">
-										<input type="submit" class="btn btn-primary" Value="Submit" />
+										<button type="submit" class="btn btn-primary btn-block btn-login-submit" style="max-width:280px;">
+										<i class="fa fa-save"></i> Save Changes
+									</button>
 									</div>
 								</div>
 							</form>

@@ -1,17 +1,3 @@
-<style>
-.table1 tr{text-align:center;
-   font-size:11px;
-}
-.table1 td{text-align:center;
-   font-size:11px;
-}
-.table1 th{text-align:center;
-   font-size:11px;
-}
-button{ background-color:#6FF88E; text-align: center; font-size:10px;}
-button:hover{ background-color: #48BBF9; }
-</style>
-
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -92,7 +78,7 @@ button:hover{ background-color: #48BBF9; }
 									</div>
 								</div>
 						</form>
-					<table class="table1" border="1" style="width:100%">
+					<table class="table1 table table-bordered table-striped table-hover" border="1" style="width:100%">
 						<thead>
 							<tr style="text-align:center ">
 								<th >Sl no.</th>
@@ -135,8 +121,7 @@ button:hover{ background-color: #48BBF9; }
 										<td align="center">
 											<?php
 											if(strtolower($row['dept_attachment']) == '' || strtolower($row['dept_remark']) == '' ){?>
-												<button id ="edit" 
-												onclick="goUpload('<?php echo $row['la_recd_id'] ?>')" style="display:inline-block; padding:5px; margin:2px; width:auto"><i 
+												<button type="button" class="btn btn-sm btn-primary" onclick="goUpload('<?php echo $row['la_recd_id'] ?>')"><i 
 												class="icon-pencil icon-white"></i> Upload</button>
 												&nbsp;
 											<?php } else {?>

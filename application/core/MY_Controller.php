@@ -1,18 +1,53 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+/**
+ * SANJOG 2.0 Base Controller
+ * Provides PHP 8.2 - 8.5 dynamic properties compatibility,
+ * token validation against session hijacking, and institutional security headers.
+ */
 #[\AllowDynamicProperties]
 class MY_Controller extends CI_Controller {
+
     public function __construct() {
         parent::__construct();
 
-        // Enforce token match for logged-in admins
-        if ($this->session->userdata('admin_details')) {
+        // 1. Unified Multi-Lingual Architecture (English, Hindi, Bengali)
+        $site_lang = 'english';
+        if (isset($this->session) && $this->session->userdata('site_lang')) {
+            $sess_lang = strtolower(trim((string)$this->session->userdata('site_lang')));
+            if (in_array($sess_lang, ['english', 'hindi', 'bengali'])) {
+                $site_lang = $sess_lang;
+            }
+        }
+        $this->lang->load('main', $site_lang);
+        $this->language_id = ($site_lang === 'hindi') ? 2 : (($site_lang === 'bengali') ? 3 : 1);
+
+        // Enforce global security headers
+        if (!is_cli() && isset($this->output)) {
+            $this->output->set_header('X-Frame-Options: SAMEORIGIN');
+            $this->output->set_header('X-Content-Type-Options: nosniff');
+            $this->output->set_header('X-XSS-Protection: 1; mode=block');
+            $this->output->set_header('Referrer-Policy: strict-origin-when-cross-origin');
+            if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') {
+                $this->output->set_header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
+            }
+        }
+
+        // Validate active admin token to mitigate concurrent session hijacking
+        if (isset($this->session) && $this->session->userdata('admin_details')) {
             $admin = $this->session->userdata('admin_details');
-            $stored_token = $this->user_model->getLoginToken($admin['id']);
-            if ($stored_token !== $admin['login_token']) {
-                $this->session->sess_destroy();
-                redirect(ADMIN_BASE_URL);
+            if (!empty($admin['id']) && !empty($admin['login_token'])) {
+                if (!isset($this->user_model)) {
+                    $this->load->model('user_model');
+                }
+                if (isset($this->user_model) && method_exists($this->user_model, 'getLoginToken')) {
+                    $stored_token = $this->user_model->getLoginToken($admin['id']);
+                    if ($stored_token && $stored_token !== $admin['login_token']) {
+                        $this->session->sess_destroy();
+                        redirect(ADMIN_BASE_URL);
+                    }
+                }
             }
         }
     }

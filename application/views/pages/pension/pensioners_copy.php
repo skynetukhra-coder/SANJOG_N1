@@ -1,14 +1,6 @@
-<style>
-th,td{line-height:15px; padding:5px}
-</style>
-<div class="col-md-2 col-sm-2">
-	<div class="left-panel">
-		<?php //$this->load->view('layout/left_panel');
-		?>
-		
-	</div>
-</div>
-<div class="col-md-9 col-sm-8">
+
+<div class="row">
+<div class="col-xs-12">
 	<div class="right-panel">
 		<div class="breadcrumb"><a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; Pension &raquo; Pensioners Copy Download </div>
 		<div class="msg_cont">
@@ -30,7 +22,7 @@ th,td{line-height:15px; padding:5px}
 			</div>
 		</div>
 		<div class="login-box">
-			<div style = "float: right"><span><button type="button" class="btn-primary btn-lg" onclick="ppoView()">View Payment Orders</button></span></div>
+			<div style = "float: right"><span><button type="button" class="btn btn-primary" onclick="ppoView()">View Payment Orders</button></span></div>
 			<div><p>&nbsp;</p></div>
 			<div>
 			<div><p>&nbsp; **</p></div>
@@ -77,6 +69,7 @@ th,td{line-height:15px; padding:5px}
 			</div>
 		</div>
 	</div>
+</div>
 </div>
 
 <script>

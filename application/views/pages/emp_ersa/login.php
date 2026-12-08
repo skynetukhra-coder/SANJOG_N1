@@ -23,8 +23,17 @@
 				</div>
 			</div>
 			<div class="login-box">
-				<div class="emp-hero-banner">
-					<img src="<?php echo base_url()?>assets/images/sanjog3.png" alt="SANJOG Portal" class="img-responsive center-block">
+				<div class="portal-auth-header-band portal-band--blue">
+					<div class="band-left">
+						<div class="band-icon"><i class="fa fa-id-card"></i></div>
+						<div>
+							<h2>Audit-II (ERSA) Employee Portal</h2>
+							<p>Principal Accountant General (Audit-II), West Bengal &bull; Kolkata</p>
+						</div>
+					</div>
+					<div class="band-right hidden-xs">
+						<span class="band-badge"><i class="fa fa-shield"></i> Authorized Personnel</span>
+					</div>
 				</div>
 				<div class="row">
 					<div class="col-md-7 col-sm-12">

@@ -430,7 +430,7 @@ class Gpf_model extends CI_Model {
 			return array('success'=>false,'msg'=>'Wrong Credentials!');
 		}
 		if(isset($res['mobile_no']) && empty($res['mobile_no'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to edpfnd-agae-wb@nic.in.";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpfnd-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		return array('success'=>true,'msg'=>"SUbmit OTP",'details'=>$res);
@@ -625,10 +625,28 @@ class Gpf_model extends CI_Model {
 		return false;
 	}
 	public function get_all_series_code(){
+		static $series_cache = null;
+		if ($series_cache !== null) {
+			return $series_cache;
+		}
+		$cache_file = APPPATH . 'cache/gpf_series_codes.json';
+		if (file_exists($cache_file) && (time() - filemtime($cache_file) < 86400)) {
+			$cached = @json_decode(file_get_contents($cache_file), true);
+			if (is_array($cached) && !empty($cached)) {
+				$series_cache = $cached;
+				return $series_cache;
+			}
+		}
 		$res = $this->db->select('distinct series',false)
 						->from('subscriber_master')
+						->where('series !=', '')
+						->order_by('series', 'asc')
 						->get()
 						->result_array();
+		if (!empty($res)) {
+			@file_put_contents($cache_file, json_encode($res));
+		}
+		$series_cache = $res;
 		return $res;
 	}
 	public function get_subscribers_financial_years($ac_code = '',$series = '',$year = ''){
@@ -855,7 +873,7 @@ class Gpf_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}	
 		if(isset($res['mb_no']) && empty($res['mb_no'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to edpfnd-agae-wb@nic.in.";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpfnd-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
@@ -877,7 +895,7 @@ class Gpf_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}	
 		if(isset($res['mb_no']) && empty($res['mb_no'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to edpfnd-agae-wb@nic.in.";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpfnd-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);

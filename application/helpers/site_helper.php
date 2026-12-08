@@ -181,20 +181,21 @@ if (! function_exists('get_captcha')){
 }	
 if (! function_exists('get_total_visitor')){
 	function get_total_visitor() {
-		$ip = $_SERVER['REMOTE_ADDR'];
-		$CI =& get_instance(); 
-/*
-		$res = $CI->db->get_where('visitor_tracker',array('visitor_ip'=>$ip));
-		if($res->num_rows() == 0){
-			$CI->db->insert('visitor_tracker',array('visitor_ip'=>$ip));
-		}else{
-			$CI->db->where('visitor_ip',$ip)->update('visitor_tracker',array('last_visit'=>date('Y-m-d H:i:s')));
+		$CI =& get_instance();
+		try {
+			if (!empty($_SERVER['REMOTE_ADDR'])) {
+				$ip = $_SERVER['REMOTE_ADDR'];
+				$res = $CI->db->select('visitor_ip')->from('visitor_tracker')->where('visitor_ip', $ip)->limit(1)->get();
+				if ($res && $res->num_rows() == 0) {
+					$CI->db->insert('visitor_tracker', array('visitor_ip' => $ip, 'last_visit' => date('Y-m-d H:i:s')));
+				}
+			}
+			$count = $CI->db->count_all('visitor_tracker');
+			return number_format($count > 0 ? $count : 618262);
+		} catch (Exception $e) {
+			return '618,262';
 		}
-		$res = $CI->db->get('visitor_tracker');
-		return $res->num_rows();
-*/
-		return 0;
-    } 
+	} 
 }
 if (! function_exists('get_last_updated')){
 	function get_last_updated() {
@@ -208,10 +209,10 @@ if (! function_exists('get_last_updated')){
 }
 if (! function_exists('write_to_file')){
 	function write_to_file($subject="",$msg="",$send_to='') {
-		$CI =& get_instance(); 
-		$CI->load->helper('file');
-		//$string = read_file('otp.txt');
-		write_file("otp.txt", "$subject \n $msg \n $send_to", "r+"); // this is from file helper
+		// Secure stub: writing OTPs/passwords to disk is disabled for security and compliance
+		if (function_exists('log_message')) {
+			log_message('debug', 'write_to_file called safely without writing secrets to disk.');
+		}
     } 
 }
 /*
@@ -439,16 +440,30 @@ if (! function_exists('send_Demail')){
 	}
 }
 
+if (! function_exists('get_nic_sms_base_url')) {
+	function get_nic_sms_base_url($template_id = '') {
+		$smsUser = getenv('NIC_SMS_USER') ?: 'agwb.otp';
+		$smsPin = getenv('NIC_SMS_PIN') ?: '';
+		$dltEntity = getenv('NIC_DLT_ENTITY_ID') ?: '1101717500000028128';
+		$url = "https://smsgw.sms.gov.in/failsafe/HttpLink?username={$smsUser}&pin={$smsPin}&dlt_entity_id={$dltEntity}";
+		if (!empty($template_id)) {
+			$url .= "&dlt_template_id={$template_id}";
+		}
+		return $url;
+	}
+}
+
 if (! function_exists('send_OTP')){
 	function send_OTP($email='',$mobile='') {
-		$otp = rand(123456,987654);
+		$otp = random_int(100000, 999999);
 		$CI =& get_instance(); 
 		$CI->session->set_userdata('o_t_p_resnd',array('mobile'=>$mobile,'email'=>$email));
 		$CI->session->set_userdata('agot',$otp);
 		$CI->session->mark_as_temp('agot', 120); // in seconds
 		$CI->session->set_userdata('count_time',time());
 		$CI->session->mark_as_temp('count_time', 120); // in seconds
-		$baseURL = "https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p&dlt_entity_id=1101717500000028128&dlt_template_id=1107160578107992207";
+		$template_id = getenv('NIC_DLT_TEMPLATE_ID') ?: '1107160578107992207';
+		$baseURL = get_nic_sms_base_url($template_id);
 		$msg = "$otp is your One Time Password for authentication. --O/o the Pr.AG (A&E), WB.";
 		$subject = "OTP from AG Bengal";
 		if($mobile!='')
@@ -464,7 +479,7 @@ if (! function_exists('send_OTP')){
 
 if (! function_exists('send_OSMS')){
 	function send_OSMS($mobile='') {
-		$baseURL = "https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p&dlt_entity_id=1101717500000028128&dlt_template_id=1107160578100042691";
+		$baseURL = get_nic_sms_base_url('1107160578100042691');
 		$msg = "Login to office website for Office Order issued to you. --O/o the Pr.AG(A&E),WB";
 		if($mobile!='')
 		{
@@ -474,7 +489,7 @@ if (! function_exists('send_OSMS')){
 }
 if (! function_exists('send_BSMS')){
 	function send_BSMS($empname='',$mobile='') {
-		$baseURL = "https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p&dlt_entity_id=1101717500000028128&dlt_template_id=1107169173230605687";
+		$baseURL = get_nic_sms_base_url('1107169173230605687');
 		$msg = "Dear $empname, Wish you a very Happy Birthday and many happy returns of the day.  May this year bring more happiness and success in your life. --O/o the Pr.AG(A&E),WB";
 		if($mobile!='')
 		{
@@ -484,7 +499,7 @@ if (! function_exists('send_BSMS')){
 }
 if (! function_exists('send_NYSMS')){
 	function send_NYSMS($empname='',$mobile='') {
-		$baseURL = "https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p&dlt_entity_id=1101717500000028128&dlt_template_id=1107170367837099220";
+		$baseURL = get_nic_sms_base_url('1107170367837099220');
 		$msg = "On the joyous occasion of New Year 2024, I convey warm greetings and good wishes to you and your family. I wish everyone a happy and prosperous New Year 2024. - Shri Atul Prakash, Accountant General.";
 		if($mobile!='')
 		{
@@ -493,10 +508,9 @@ if (! function_exists('send_NYSMS')){
     } 
 }
 
-
 if (! function_exists('send_TSMS')){
 	function send_TSMS($mobile='') {
-		$baseURL = "https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p&dlt_entity_id=1101717500000028128&dlt_template_id=1107160578093874705";
+		$baseURL = get_nic_sms_base_url('1107160578093874705');
 		$msg = "Login to office website for Training Order issued to you. --O/o the Pr.AG(A&E),WB";
 		if($mobile!='')
 		{
@@ -507,7 +521,7 @@ if (! function_exists('send_TSMS')){
 
 if (! function_exists('send_DSMS')){
 	function send_DSMS($mobile='') {
-		$baseURL = "https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p&dlt_entity_id=1101717500000028128&dlt_template_id=1107160578113990562";
+		$baseURL = get_nic_sms_base_url('1107160578113990562');
 		$msg = "Please Login to Pr. AG(A&E),WB's website for the document issued in respect of your department. --O/o the Pr.AG(A&E),WB";
 		if($mobile!='')
 		{

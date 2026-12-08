@@ -11,7 +11,7 @@ if(isset($dispatched[0]['inout_out_type']) && strtolower($dispatched[0]['inout_o
 	$T3A = $dispatched[0];
 }
 ?>
-<div style="width:800px;background:#fff;color:#e97900;margin:0px auto; padding:5px 5px 0 5px;border:3px solid #e97900; font-size:13px; font-family:Georgia, "Times New Roman", Times, serif">
+<div style="width:800px;background:#fff;color:#e97900;margin:0px auto; padding:5px 5px 0 5px;border:3px solid #e97900; font-size:13px; font-family:Georgia, 'Times New Roman', Times, serif">
 	<div style="width:100%;float:left;text-align:center;font-weight:bold; padding:10px 0 0">
 		<div style="font-size:11px; font-family:serif; text-decoration:underline; margin-bottom:11px">BY SPECOAL MESSENGER / REGISTERED POST / SPEED POST</div>
 		<div style="font-size:14px; font-family:serif; margin-bottom:3px">OFFICE OF THE PR. ACCOUNTANT GENERAL (A & E), WEST BENGAL</div>

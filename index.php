@@ -53,17 +53,46 @@
  *
  * NOTE: If you change these, also change the error_reporting() code below
  */
-//header('Access-Control-Allow-Origin: *');
-header('Referrer-Policy: same-origin');
+/*
+ *---------------------------------------------------------------
+ * LOAD ENVIRONMENT CONFIGURATION (.env)
+ *---------------------------------------------------------------
+ */
+$dotenvFile = __DIR__ . DIRECTORY_SEPARATOR . '.env';
+if (file_exists($dotenvFile)) {
+    $envLines = file($dotenvFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($envLines as $envLine) {
+        $envLine = trim($envLine);
+        if ($envLine === '' || strpos($envLine, '#') === 0) continue;
+        if (strpos($envLine, '=') !== false) {
+            list($envKey, $envVal) = explode('=', $envLine, 2);
+            $envKey = trim($envKey);
+            $envVal = trim($envVal, " \t\n\r\0\x0B\"'");
+            putenv("{$envKey}={$envVal}");
+            $_ENV[$envKey] = $envVal;
+            $_SERVER[$envKey] = $envVal;
+        }
+    }
+}
+
+if (isset($_SERVER['REQUEST_URI'])) {
+    $_SERVER['REQUEST_URI'] = rawurldecode($_SERVER['REQUEST_URI']);
+}
+
+// Enterprise HTTP Security Response Headers (CERT-In / GIGW 3.0 Compliance)
+header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
+header('X-Content-Type-Options: nosniff');
+header('X-XSS-Protection: 1; mode=block');
+header('Permissions-Policy: geolocation=(), camera=(), microphone=()');
 if (function_exists('header_remove')) {
     header_remove('X-Powered-By'); // PHP 5.3+
 } else {
     @ini_set('expose_php', 'off');
 }
 
-
-	define('ENVIRONMENT', isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'production');
+$ciEnv = getenv('ENVIRONMENT') ?: ($_ENV['ENVIRONMENT'] ?? (isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'development'));
+define('ENVIRONMENT', $ciEnv);
 
 /*
  *---------------------------------------------------------------
@@ -76,7 +105,7 @@ if (function_exists('header_remove')) {
 switch (ENVIRONMENT)
 {
 	case 'development':
-		error_reporting(-1);
+		error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 		ini_set('display_errors', 1);
 	break;
 

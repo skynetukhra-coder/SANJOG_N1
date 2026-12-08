@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Press_release extends CI_Controller {
+class Press_release extends MY_Controller {
 	function __construct(){
 		parent::__construct();
 		$this->lang->load('main','english');

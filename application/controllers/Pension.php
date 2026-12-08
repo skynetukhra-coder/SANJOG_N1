@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Pension extends CI_Controller {
+class Pension extends MY_Controller {
 	function __construct(){
 		parent::__construct();
 		$this->lang->load('main','english');
@@ -11,7 +11,7 @@ class Pension extends CI_Controller {
 		}else{
 			$this->language_id = 1;
 		}
-		
+		$this->pensionService = new PensionCaseService();
 	}
 	public function auth(){
 		$this->load->helper('security');
@@ -52,11 +52,8 @@ class Pension extends CI_Controller {
 		$this->load->view('layout/footer');
 	}
 	public function otp(){
-		if(!$this->session->userdata('pension_auth')){
-			show_404();
-		}
-		if(!$this->session->has_userdata('agot')){
-			show_404();
+		if(!$this->session->userdata('pension_auth') || !$this->session->has_userdata('agot')){
+			redirect('pension/auth');
 		}
 		$this->load->helper('security');
 		$data['csrf'] = array(
@@ -87,7 +84,7 @@ class Pension extends CI_Controller {
 	}
 	public function pensioners_copy_download(){
 		if(! $this->session->has_userdata('pension_auth')){
-			show_404();
+			redirect('pension/auth');
 		}
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -147,7 +144,7 @@ class Pension extends CI_Controller {
 	}
 	public function ppo_pdf(){
 		if(! $this->session->has_userdata('pension_auth')){
-			show_404();
+			redirect('pension/auth');
 		}
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -188,7 +185,7 @@ class Pension extends CI_Controller {
 				$data['is_ppo'] = true;
 			}
 		}
-		if($data['is_ppo'] == false){
+		if(empty($data['is_ppo'])){
 			show_404();
 		}else{
 		$html = $this->load->view('pages/pension/ppo_pdf',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
@@ -205,7 +202,7 @@ class Pension extends CI_Controller {
 	
 	public function fppo_pdf(){
 		if(! $this->session->has_userdata('pension_auth')){
-			show_404();
+			redirect('pension/auth');
 		}
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -247,7 +244,7 @@ class Pension extends CI_Controller {
 				$data['is_fppo'] = true;
 			}
 		}
-		if($data['is_ppo'] == false){
+		if(empty($data['is_fppo'])){
 			show_404();
 		}else{
 			$html = $this->load->view('pages/pension/fppo',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
@@ -264,7 +261,7 @@ class Pension extends CI_Controller {
 
 	public function ppo_download(){
 		if(! $this->session->has_userdata('pension_auth')){
-			show_404();
+			redirect('pension/auth');
 		}
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -304,7 +301,7 @@ class Pension extends CI_Controller {
 				$data['is_ppo'] = true;
 			}
 		}
-		if($data['is_ppo'] == false){
+		if(empty($data['is_ppo'])){
 			show_404();
 		}else{
 			$html = $this->load->view('pages/pension/ppo',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
@@ -321,7 +318,7 @@ class Pension extends CI_Controller {
 	}
 	public function fppo_download(){
 		if(! $this->session->has_userdata('pension_auth')){
-			show_404();
+			redirect('pension/auth');
 		}
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -405,7 +402,7 @@ class Pension extends CI_Controller {
 			$mobile = preg_replace("/[^0-9]+/", "",  $mobile_no);	
 			$fname = preg_replace("/[^a-zA-Z]+/", "", $f_name);
 	
-			if(is_numeric($application_no) || is_numeric($mobile) || $fname=''){	
+			if(!empty($application_no) || !empty($mobile) || !empty($fname)){	
 				if ($this->form_validation->run() == FALSE){
 				   $data['error'] = validation_errors();
 				}else{
@@ -442,6 +439,7 @@ class Pension extends CI_Controller {
 		$data['error'] = '';
 		$data['results'] =[];
 		if($this->input->post()){
+			$error = '';
 			$cap_code = $this->session->userdata('cap_data');
 				if($cap_code != $this->input->post('c_image')){
 					$data['error'] = $this->lang->line('image_code_not_matched');
@@ -482,7 +480,7 @@ class Pension extends CI_Controller {
 	
 	public function ppogpocpo_view(){	
 		if(! $this->session->has_userdata('pension_auth')){
-			show_404();
+			redirect('pension/auth');
 		}
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),

@@ -12,6 +12,9 @@ class Emp_dacadre extends CI_Controller {
 			$this->language_id = 1;
 		}
 	}
+	public function index(){
+		redirect('emp_dacadre/login');
+	}
 	public function login(){
 		if($this->session->has_userdata('emp_dacadre_data')){
 			redirect('emp_dacadre/information');
@@ -36,15 +39,27 @@ class Emp_dacadre extends CI_Controller {
 				}else{
 					$emp_id = $this->input->post('emp_id',true);
 					$pass = $this->input->post('password',true);
-					$login_details = $this->emp_model->employee_dacadare_login($emp_id,$pass);
-					
-					if(empty($login_details)){
-						$data['error'] = $this->lang->line('wrong_credentials');
-					}else{
-						$this->session->set_userdata('emp_dacadre_data',$login_details);
-						$is_uopdate = $this->emp_model->update_employee_last_login($emp_id);
-						$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
-						redirect('emp_dacadre/information');
+					$rateKey = $this->rate_limiter->key('login_dacadre', $emp_id);
+					if (!$this->rate_limiter->is_allowed($rateKey)) {
+						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
+						$lockoutMin = max(1, ceil($lockoutSec / 60));
+						$this->audit_model->log('LOGIN_BLOCKED', 'emp_dacadre', $emp_id, 'dacadre', null, 'BLOCKED', array('reason' => 'Rate limit exceeded', 'lockout_seconds' => $lockoutSec));
+						$data['error'] = "Too many failed login attempts. Please wait {$lockoutMin} minute(s) before trying again.";
+					} else {
+						$login_details = $this->emp_model->employee_dacadare_login($emp_id,$pass);
+						
+						if(empty($login_details)){
+							$this->rate_limiter->hit($rateKey);
+							$this->audit_model->log('LOGIN_FAILED', 'emp_dacadre', $emp_id, 'dacadre', null, 'FAILURE', array('reason' => 'Wrong credentials'));
+							$data['error'] = $this->lang->line('wrong_credentials');
+						}else{
+							$this->rate_limiter->reset($rateKey);
+							$this->audit_model->log('LOGIN_SUCCESS', 'emp_dacadre', $emp_id, 'dacadre', null, 'SUCCESS');
+							$this->session->set_userdata('emp_dacadre_data',$login_details);
+							$is_uopdate = $this->emp_model->update_employee_last_login($emp_id);
+							$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
+							redirect('emp_dacadre/information');
+						}
 					}
 				}
 			}
@@ -415,6 +430,7 @@ class Emp_dacadre extends CI_Controller {
 		if(!$this->session->userdata('emp_dacadre_data')){
 			redirect('emp_dacadre/login');
 		}else{
+			$this->audit_model->log('LOGOUT', 'emp_dacadre', $arr_feed['id'] ?? null, 'dacadre', null, 'SUCCESS');
 			$this->session->unset_userdata('emp_dacadre_data');
 			$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
 			redirect('feedback');

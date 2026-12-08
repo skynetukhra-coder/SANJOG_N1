@@ -46,3 +46,22 @@ function open_fms_file_location (location,id_input){
 function upload_fms_file_location (location){
     window.open('/agwb/editor/fms/browse.php?type=files&dir=files', 'kcfinder_single','width=800,height=500');
 }
+
+function togglePasswordVisibility(inputId, btnOrIconId) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    var icon = typeof btnOrIconId === 'string' ? document.getElementById(btnOrIconId) : (btnOrIconId.querySelector ? btnOrIconId.querySelector('i') : null);
+    if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) {
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        }
+    } else {
+        input.type = 'password';
+        if (icon) {
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+}

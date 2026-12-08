@@ -1,12 +1,3 @@
-<style>
-.table1 th{text-align:center;
-}
-.table1 td{text-align:center;
-}
-button{ background-color:#6FF88E; text-align: center; font-size:14px;}
-button:hover{ background-color: #48BBF9; }
-</style>
-
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -77,7 +68,7 @@ button:hover{ background-color: #48BBF9; }
 								</div>
 						</form>
 					
-					<table class="table1" border="1" style="width:100%">
+					<table class="table1 table table-bordered table-striped table-hover" border="1" style="width:100%">
 						<thead>
 							<tr style="text-align:center" >
 								<th style="text-align:center">Sl No</th>
@@ -107,13 +98,11 @@ button:hover{ background-color: #48BBF9; }
 													<td>
 														<?php
 														if($row['action_status'] == 'Pending'){?>
-														<button id ="Upload" class="btn btn-mini btn-warning
-														onclick="goUpload('<?php echo $row['cs_record_id'] ?>')" style="display:inline-block; padding:5px; margin:2px; width:auto" >
+														<button type="button" class="btn btn-sm btn-warning" onclick="goUpload('<?php echo $row['cs_record_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
 														<i class="icon-pencil icon-white"></i>Edit</button>
 														<?php }
 														else{ ?>
-														<button id ="view" class="btn btn-mini btn-warning"
-														onclick="goView('<?php echo $row['cs_record_id'] ?>')" style="display:inline-block; padding:5px; margin:2px; width:auto" >
+														<button type="button" class="btn btn-sm btn-info" onclick="goView('<?php echo $row['cs_record_id'] ?>')"><i class="icon-eye-open icon-white"></i> View</button>
 														<i class="icon-pencil icon-white"></i>View</button>
 														<?php }?>
 													</td>

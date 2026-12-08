@@ -575,59 +575,7 @@ $level_pay = isset($emp_data['level_pay']) ? $emp_data['level_pay']: '';
 }
 </style>
 
-<!-- Modal -->
-<!--
-<div id="myModal" class="empmodal fade" tabindex="-1" role="dialog" style="width: 50%; height: 42%;">
-	<div class="modal-dialog" >
-		<div class="modal-content" style="width: 100%;">
-			<div class="modal-header">
-				<button type="button" class="close"  data-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">x</span>
-				</button>
-				<h5 class="modal-title" id="UpdateModal">NOTICE</h5>
-			</div>
-			<div>&nbsp;</div>
-			<div class="modal-body">
-				<form class="control-form" id="updmiss" name="updmiss" method="post" class="was-validated">
-						<div >
-							<div class="form-group">
-								<table class="table table-striped table-bordered table-hover">
-									<thead>
-										<tr>
-											<th>Attention !!!</th>
-										</tr>
-									</thead>
-									<tbody>
-										<tr>
-											<td><p style = "color:red; font-size:18px;">Always keep your information updated in "My Information" page, whenever there is any change.</p>
-											</td>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-						</div>
-				</form>
-			</div>
-		</div>
-	</div>
-</div>
--->
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
-<script>
-    $(window).load(function()
-    {
-    $('#myModal').modal('show');});
 
-    $(window).load(function()
-    {
-    setTimeout(function(){
-    $('#myModal').modal('hide')
-    }, 4500);});
-
-	$("#myBtn").click(function() {
-        $("#myModal").modal("hide");
-    });
-</script>
 
 
 <script>

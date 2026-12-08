@@ -329,8 +329,7 @@ function get_details(id){
 function submitReplyForm(){
 	$.ajax({
 			type: "POST",
-			//url: "<?php echo base_url()?>application/views/agadmin/pages/gpf/missreplyqry.php" ,
-			url: "<?php echo base_url()?>sus/admin/gpf/missreplyqry.php" ,
+			url: "<?php echo ADMIN_BASE_URL?>gpf/missreplyqry" ,
 			cache:false,
 			data: $('form#updmiss').serialize(),
 			success: function(response){

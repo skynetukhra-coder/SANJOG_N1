@@ -1,7 +1,9 @@
 <?php
 if (!defined('BASEPATH')) exit('No direct script access allowed');  
 
-require_once APPPATH . "/third_party/PhpSpreadsheet/vendor/autoload.php";
+if (!class_exists('\PhpOffice\PhpSpreadsheet\Spreadsheet', false) && file_exists(FCPATH . 'vendor/autoload.php')) {
+    require_once FCPATH . 'vendor/autoload.php';
+}
 
 if (!class_exists('PHPExcel_Style_Alignment', false)) {
     class_alias(\PhpOffice\PhpSpreadsheet\Style\Alignment::class, 'PHPExcel_Style_Alignment');

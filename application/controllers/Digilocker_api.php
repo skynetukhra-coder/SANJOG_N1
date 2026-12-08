@@ -4,14 +4,10 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Digilocker_api extends CI_Controller {
 	function __construct(){
 		parent::__construct();
-		//$this->lang->load('main','english');
-		////$this->load->database(); //extra - used for local only
 		$this->load->model('gpf_model');
-		/*if($this->session->userdata('language_id')){
-			$this->language_id = $this->session->userdata('language_id');
-		}else{*/
-			$this->language_id = 1;
-		/*}*/
+		$this->load->model('audit_model');
+		$this->load->library('digilocker_service');
+		$this->language_id = 1;
 
 		$baseKey = getenv('DIGILOCKER_SECRET_KEY') ?: 'M2RmMjBhYjMxMjJjNzBhNWRlOWVhOTY0';
 		$this->apiKey = $baseKey . date('Y-m-d h:i');
@@ -21,7 +17,10 @@ class Digilocker_api extends CI_Controller {
 		return $this->output->set_content_type('application/json')
 			    ->set_status_header(200)
 			    ->set_output(json_encode([
-			        'message' => 'Service is running.'
+			        'status'  => 'READY',
+			        'service' => 'SANJOG 2.0 DigiLocker Issuer Gateway',
+			        'org_id'  => 'IN-AGWB',
+			        'active'  => $this->digilocker_service->is_ready()
 			    ]));
 	}
 

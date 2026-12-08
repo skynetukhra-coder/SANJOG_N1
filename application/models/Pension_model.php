@@ -179,7 +179,7 @@ class Pension_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}
 		if(isset($results['mobile_no']) && empty($results['mobile_no']) && isset($results['mobile_num']) && empty($results['mobile_num'])){
-			$msg = "You do not submited your mobile no. Please submit mobile no to edppen-agae-wb@nic.in";
+			$msg = "You have not submitted your mobile number. Please submit your mobile number to edppen-agae-wb@nic.in";
 			return array('success'=>false,'msg'=>$msg);
 		}
 		$pension_class = trim(strtolower($results['pension_class']));

@@ -104,7 +104,7 @@ jQuery(document).ready(function(){
 	//console.log(header_height,footer_height,window_height,document_height);
    // $('.bodysec').css('min-height',bodysec+'px');
    var carausal = document.getElementsByClassName('banner');
-   if(carausal.length > 0){
+   if(carausal.length > 0 && $('.home-banner-wrapper').length === 0){
   	 carousel();
    }
    $('.parent').click(function(){
@@ -212,31 +212,37 @@ function change_site_lang(lang){
 	});	
 }
 function carousel() {
-	var i;
-	var x = $('.banner img');
-	for (i = 0; i < x.length; i++) {
-	   x[i].style.display = "none";  
+	if ($('.home-banner-wrapper').length > 0 && typeof showBannerSlide === 'function') {
+		return;
 	}
+	var x = $('.banner img');
+	if (!x.length) return;
 	myIndex++;
-	if (myIndex > x.length) {myIndex = 1}    
-	x.eq(myIndex-1).css('display',"block");  
-	setTimeout(carousel, 5000); // Change image every 5 seconds
+	if (myIndex > x.length) { myIndex = 1; }
+	x.stop(true, true).fadeOut(600);
+	x.eq(myIndex - 1).stop(true, true).fadeIn(800);
+	setTimeout(carousel, 4500);
 }
 function increseFont(){
 	$('body').css('font-size','17px');
 	$('.navi a').css('font-size','14px');
 	$.get(BASEPATH + 'ajax/increase_font');
 }
+var increaseFont = increseFont;
+
 function defaultFont(){
 	$('body').css('font-size','15px');
 	$('.navi a').css('font-size','12px');
 	$.get(BASEPATH + 'ajax/default_font');
 }
+
 function decreseFont(){
 	$('body').css('font-size','12px');
 	$('.navi a').css('font-size','11px');
 	$.get(BASEPATH + 'ajax/decrese_font');
 }
+var decreaseFont = decreseFont;
+
 function linkTOPage(page_url){
 	if(page_url != undefined && page_url != '#'){
 		// 
@@ -246,9 +252,10 @@ function linkTOPage(page_url){
 }
 function selectTheam(theam){
 	$.get(BASEPATH + 'ajax/change_theam/'+theam,function(){
-		window.location.reload(true);
+		window.location.reload();
 	});
 }
+var selectTheme = selectTheam;
 
  $(document).on("click","#tree ul.nav li.parent > a.tree-parent", function(){          
         $(this).find('i:first').toggleClass("fa-caret-right");  

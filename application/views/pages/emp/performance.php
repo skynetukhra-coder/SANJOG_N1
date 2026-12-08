@@ -1,12 +1,3 @@
-<style>
-.table1 td{
-	text-align:left;
-	font-size:14px;
-	font-weight: ; 
-	line-height: 3.5;
-	letter-spacing:1.2px;
-}
-</style>
 <?php
 $d = new DateTime(); 
 //echo get_datepicker_date($d->format('Y-m-t' ));
@@ -38,7 +29,7 @@ $d = new DateTime();
 						<img width="100%" height="300" src="<?php echo base_url()?>assets/images/quotation.jpg" alt="not_loaded.png">
 					</div>	
 					<div align = "center" style ="background-color:  #275e93; font-weight: bold; font-size: 22px; letter-spacing:1.5px; color: #fff" >Performance</div>  
-					<table class="table1" border="1" style="width:100%">
+					<table class="table1 table table-bordered table-striped table-hover" style="width:100%">
 						<thead>
 							<tr style="text-align:center">
 								<th width="8%" style="text-align:center ">Sl No</th>

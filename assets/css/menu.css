@@ -1,247 +1,337 @@
+/* ==============================================================================
+   SANJOG 2.0 - Enterprise Navigation System & Dropdown Styling (2026)
+   WCAG 2.1 AA Compliant • GIGW 3.0 Compatible • High Contrast & Dark Mode Ready
+   ============================================================================== */
 
 .toggleMenu {
-    background: #275e93;
-    color: #fff;
+    background: #1e3a8a;
+    color: #ffffff;
     display: none;
     font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
-    height: 40px;
-    padding: 8px 18px;
-    border-radius: 6px;
-    border: 1px solid rgba(255,255,255,0.2);
+    height: 42px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.25);
     cursor: pointer;
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
     margin: 10px auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 .toggleMenu:hover, .toggleMenu:focus, .toggleMenu.active {
-    background: #1e4b7a;
-    color: #fff;
+    background: #1d4ed8;
+    color: #ffffff;
     text-decoration: none;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
 }
+
 nav {
     width: 100%;
 }
 
-/*-----Main Menu adjustment----*/
+/* Primary Top Navigation Strip */
+.menupart.charcoal {
+    background: #0f172a;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 2px solid #2563eb;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+    position: relative;
+    z-index: 990;
+}
+
 .navi {
     list-style: none;
     margin: 0 auto;
     padding: 0;
     width: 100%;
-    max-width: 1200px;
-    text-align: left;
+    max-width: 1240px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
 }
-	 
+
 .navi:before,
 .navi:after {
-    content: " "; 
-    display: table; 
+    content: " ";
+    display: table;
 }
 .navi:after {
     clear: both;
 }
-.navi ul {
-    list-style: none;
-    width: 9em;	
-
-}
-.navi a {
-    font-size:12px;
-    padding:0 14px;
-    color:#fff; 	
-}
-.navi li {
-    position: relative; 
-	text-transform:uppercase; 
-}
 
 .navi > li {
-	display:inline-block;
-	/*float:left;*/
-   
-}
-.navi > li > .parent {
-    /*background-image: url("../images/downArrow.png");
-    background-repeat: no-repeat;
-    background-position: right;*/
-}
-.navi > li > .parent:hover {
-/*	font-weight: bold;		*/
-    color:#d35400; 
-}
-.menu-right-arrow{
-	float:right;
-	background-image: url("../images/next.png");
-	width: 20px;
-    height: 20px;
-    margin-top: 4px;
-	top:5px;
-	bottom:10px;
-	right:10px;
-	position:absolute;
-	
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
-
-/*.navi > li > ul .parent {
-    background-image: url("../images/arrow-right.png");
-    background-repeat: no-repeat;
-    background-position: right;
-}*/
-
-.navi li.active a{/*color:#e5353a;*/}
 .navi > li > a {
-    display: block; 
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    color: #e2e8f0 !important;
+    text-decoration: none;
+    padding: 13px 15px;
+    border-radius: 0;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
 }
-.navi li  ul {
+
+.navi > li > a i.fa-angle-down,
+.navi > li > a i.fa-caret-down {
+    font-size: 11px;
+    margin-left: 3px;
+    opacity: 0.75;
+    transition: transform 0.2s ease;
+}
+
+.navi > li:hover > a,
+.navi > li.hover > a,
+.navi > li.active > a {
+    background: rgba(37, 99, 235, 0.25);
+    color: #ffffff !important;
+    text-decoration: none;
+}
+
+.navi > li:hover > a i.fa-angle-down,
+.navi > li.hover > a i.fa-angle-down {
+    transform: rotate(180deg);
+}
+
+/* ==============================================================================
+   Dropdown Containers (Tier 2 & Tier 3 Flyouts)
+   ============================================================================== */
+.navi ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.navi li ul {
     position: absolute;
     left: -9999px;
-	width:auto;
-	z-index:999;
-	min-width:150px;
-	max-width:400px;
+    top: 100%;
+    min-width: 320px;
+    width: max-content;
+    max-width: 460px;
+    z-index: 999999;
+    background: #ffffff;
+    box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.28), 0 8px 18px -4px rgba(15, 23, 42, 0.15);
+    border: 1px solid rgba(226, 232, 240, 0.95);
+    border-radius: 12px;
+    padding: 8px;
+    margin-top: 2px;
+    list-style: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s;
 }
+
+/* Visible Top-level Dropdown */
+.navi > li:hover > ul,
 .navi > li.hover > ul {
     left: 0;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
-.navi li li{margin:0;}
-.navi li li.hover > ul {
-    left: 100%;
-    top: 0;
+
+/* Dropdown Menu Items */
+.navi li li {
+    position: relative;
+    margin: 2px 0;
+    background: transparent;
+    border: none;
+    list-style: none;
 }
-.navi li:hover li a{color:#fff; }
-
-
 
 .navi li li a {
-    display: block;
-    /*background: url(../images/bullet.jpg) no-repeat 10px 15px;*/
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #1e293b !important;
+    text-transform: none;
+    text-decoration: none;
+    transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
     position: relative;
-	border-bottom:1px solid #bfbdbd;
-    z-index:100;
-    text-transform:none;  font-family: Courier New ; font-weight: bold; color:#fff; line-height:16px; padding:6px 10px 6px 10px; display:block;
-}
-.navi > li:hover > ul {padding-top:0px;  }
-
-/* --------------Sub menu list --SuperSub menu text color -------   */	
-.navi li:hover ul li a{color:#000000; padding:10px 20px 10px 10px; display:block; text-align:left;}
-
-/* --------------Sub menu list --SuperSub menu hover text color -------   */	
-.navi li li a:hover, .navi ul li.hover > a{background:#275e93 ; color:#fff !important;}
-.navi li:hover ul li a:hover{color:#fff;}
-
-
-.navi > li a{
-	padding:13px 14px;
 }
 
-
-/* --------------Main Menu background-------   */
-.navi li{
-/*	background:#062f4f;		*/
-	background:#333333;
-	
+/* Menu Item Iconography - Cohesive, Elegant, Subtly Themed */
+.nav-menu-icon {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #475569;
+    margin-right: 10px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: rgba(241, 245, 249, 0.85);
+    transition: all 0.15s ease;
 }
-/* --------------Main Menu /hover background-------   */
-.navi li:hover{
-/*	background:#3671aa;		*/
-/*    background:#64666d;	*/
-	text-transform:upercase; 
-	color:#D35400;
+
+/* Right-pinned Cascading Submenu Chevron Indicator */
+.navi li li a .sub-indicator,
+.navi li li a i.sub-indicator {
+    margin-left: auto;
+    font-size: 11px;
+    color: #94a3b8;
+    padding-left: 18px;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, color 0.15s ease;
 }
 
-/* --------------Sub menu list --1st list -------   */	
-.navi li ul li{
-/*	background:#062f4f;		*/
-	background:#fff;
-	border-bottom:2px 
-	
-	}
-
-/* --------------SuperSub menu-- child list---------   */	
-.navi li li li a {
-/*    background:#062f4f;	*/
-	background:#fff;
-    z-index:200;
-	
+/* Hover States for Dropdown Items */
+.navi li li a:hover,
+.navi li li.hover > a,
+.navi li:hover ul li a:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
 }
-	
+
+.navi li li a:hover .nav-menu-icon,
+.navi li li.hover > a .nav-menu-icon {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff !important;
+    transform: scale(1.08);
+}
+
+.navi li li a:hover .sub-indicator,
+.navi li li.hover > a .sub-indicator {
+    color: #ffffff !important;
+    transform: translateX(3px);
+}
+
+/* ==============================================================================
+   Third-tier Cascading Flyouts (Submenus of Submenus)
+   ============================================================================== */
+.navi li li ul {
+    top: -6px;
+    left: calc(100% + 4px);
+    margin-top: 0;
+    border-radius: 12px;
+}
+
+.navi li li:hover > ul,
+.navi li li.hover > ul {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+}
+
+/* ==============================================================================
+   High Contrast / Dark Theme Synchronization
+   ============================================================================== */
+[data-theme="dark"] .menupart.charcoal,
+.theme-high-contrast .menupart.charcoal {
+    background: #020617;
+    border-bottom: 2px solid #38bdf8;
+}
+
+[data-theme="dark"] .navi li ul,
+.theme-high-contrast .navi li ul {
+    background: #0f172a;
+    border: 1px solid #334155;
+    box-shadow: 0 20px 40px -6px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .navi li li a,
+.theme-high-contrast .navi li li a {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .nav-menu-icon,
+.theme-high-contrast .nav-menu-icon {
+    background: #1e293b;
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .navi li li a:hover,
+.theme-high-contrast .navi li li a:hover {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+}
+
+/* ==============================================================================
+   Mobile Responsive Navigation Drawer (< 1024px)
+   ============================================================================== */
 @media screen and (max-width: 1023px) {
-    .active {
-        display: block;
+    .toggleMenu {
+        display: inline-flex;
+    }
+    .navi {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        background: #0f172a;
+        border-top: 1px solid #334155;
+        padding: 8px 0;
+    }
+    .navi.active {
+        display: flex;
     }
     .navi > li {
-        float: none; display:block;
-    }
-
-	/*.navi > li a{
-		padding:11px 10px 11px 10px;
-	}*/
-    .navi > li > .parent {
-        background-position: 95% 50%;
-    }
-	.navi > li > .parent,.navi > ul > li:hover > .parent {
-	   /* background-image: url("../images/downArrow.png");
-		background-repeat: no-repeat;
-		background-position: 95%;*/
-	}
-	.navi > li > .parent > .fa{
-		right: 10px;
-		position: absolute;
-		top: 18px;
-	}
-	.navi > li.hover > ul{width:100%;}
-	
-	
-	.navi li li a{line-height:16px; background:#fff; border-bottom:1px solid #3671aa; color:#000}
-	/*.navi li:hover ul li a{padding:11px 10px 11px 25px; }*/
-	.navi li:hover ul {padding-top:0;}
-	.navi li ul{
-		max-width:100%;
-	}
-    .navi ul {
-        display: block;
         width: 100%;
+        display: block;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
-   .navi > li.hover > ul , .navi li li.hover > ul {
-        position: static;
+    .navi > li > a {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 18px;
+        font-size: 14px;
+        color: #f8fafc !important;
     }
-	.navi {
-		padding-left: 0 !important;
-		position: static !important;
-		width: 100%;
-		text-align: left;
-		background: #333333;
-		border-top: 1px solid #444;
-	}
-	.navi a {padding:7px 15px; border-bottom:1px solid #3671aa; color:#fff;}
-	.navi li:hover a:hover{color:#fff;}
-	li.hover > .parent > .menu-right-arrow{
-		float:right;
-		background-image: url("../images/downArrow.png");
-		width: 8px;
-		height: 4px;
-		margin-top: 4px;
-		top: 12px;
-		right:10px;
-		position:absolute;
-		
-	}
-	/*.navi > li:hover ul li:hover ul a{
-		padding-left:40px
-	}
-	.navi > li:hover ul li:hover ul li:hover ul a{
-		padding-left:60px
-	}*/
-	.navi > li a{padding:11px 10px 11px 10px !important; }
-	.navi li ul li a{padding:11px 10px 11px 25px !important; }
-	.navi li ul li ul li a{padding-left:40px !important; }
-	.navi li ul li ul li ul li a{padding-left:60px !important; }
-	.navi li ul li ul li ul li ul li a{padding-left:80px !important; }
-	.navi li ul li ul li ul li ul li ul li a{padding-left:100px !important; }
+    .navi li ul {
+        position: static !important;
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        display: none;
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        background: rgba(15, 23, 42, 0.85);
+        min-width: 100%;
+        padding: 4px 0;
+        margin: 0;
+    }
+    .navi > li.hover > ul,
+    .navi > li.active-open > ul,
+    .navi li li.hover > ul,
+    .navi li li.active-open > ul {
+        display: block !important;
+    }
+    .navi li li a {
+        padding: 11px 18px 11px 32px;
+        color: #cbd5e1 !important;
+        font-size: 13px;
+        border-radius: 0;
+    }
+    .navi li li ul li a {
+        padding-left: 48px;
+    }
 }

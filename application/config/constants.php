@@ -87,12 +87,16 @@ defined('EXIT__AUTO_MAX')      	OR define('EXIT__AUTO_MAX', 125); // highest aut
 defined('DATE_FORMAT')       	OR define('DATE_FORMAT', 'd/m/Y');
 defined('DATETIME_FORMAT')   	OR define('DATETIME_FORMAT', 'd/m/Y H:i');
 
-// EXTERNAL INTEGRATION CONFIGURATION (Environment overridable)
+// EXTERNAL INTEGRATION CONFIGURATION (Strictly loaded from .env)
 defined('NIC_SMTP_HOST')    	OR define('NIC_SMTP_HOST', getenv('NIC_SMTP_HOST') ?: 'smtp.nic.in');
-defined('NIC_SMTP_USER')    	OR define('NIC_SMTP_USER', getenv('NIC_SMTP_USER') ?: 'itsc-agae-wb@nic.in');
-defined('NIC_SMTP_PASS')    	OR define('NIC_SMTP_PASS', getenv('NIC_SMTP_PASS') ?: 'Itsc#2014$');
+defined('NIC_SMTP_USER')    	OR define('NIC_SMTP_USER', getenv('NIC_SMTP_USER') ?: '');
+defined('NIC_SMTP_PASS')    	OR define('NIC_SMTP_PASS', getenv('NIC_SMTP_PASS') ?: '');
 defined('NIC_SMTP_PORT')    	OR define('NIC_SMTP_PORT', getenv('NIC_SMTP_PORT') ?: 25);
-defined('NIC_SMS_GATEWAY')  	OR define('NIC_SMS_GATEWAY', getenv('NIC_SMS_GATEWAY') ?: 'https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p');
+defined('NIC_SMS_GATEWAY')  	OR define('NIC_SMS_GATEWAY', getenv('NIC_SMS_GATEWAY') ?: '');
+defined('NIC_SMS_USER')     	OR define('NIC_SMS_USER', getenv('NIC_SMS_USER') ?: '');
+defined('NIC_SMS_PIN')      	OR define('NIC_SMS_PIN', getenv('NIC_SMS_PIN') ?: '');
+defined('NIC_DLT_ENTITY_ID')	OR define('NIC_DLT_ENTITY_ID', getenv('NIC_DLT_ENTITY_ID') ?: '');
+defined('NIC_DLT_TEMPLATE_ID')	OR define('NIC_DLT_TEMPLATE_ID', getenv('NIC_DLT_TEMPLATE_ID') ?: '');
 if (isset($_SERVER['HTTP_HOST'])) {
     $dynamic_protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https://' : 'http://';
     $dynamic_base_dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
@@ -103,7 +107,7 @@ if (isset($_SERVER['HTTP_HOST'])) {
     }
     $dynamic_site_base = $dynamic_protocol . $_SERVER['HTTP_HOST'] . $dynamic_base_dir;
 } else {
-    $dynamic_site_base = 'http://localhost/SANJOG/';
+    $dynamic_site_base = 'http://localhost/SANJOG -2.0/';
 }
 defined('SITE_BASE_URL')       	OR define('SITE_BASE_URL', $dynamic_site_base);
 defined('ADMIN_BASE')      	   	OR define('ADMIN_BASE', 'admin');

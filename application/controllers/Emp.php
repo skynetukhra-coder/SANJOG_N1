@@ -15,6 +15,9 @@ class Emp extends CI_Controller {
 			$this->language_id = 1;
 		}
 	}
+	public function index(){
+		redirect('emp/login');
+	}
 	public function login_page(){
 		if($this->session->userdata('subscribers_data')){
 			//redirect('emp/dashboard');
@@ -55,12 +58,23 @@ class Emp extends CI_Controller {
 				}else{
 					$emp_id = $this->input->post('emp_id',true);
 					$pass = $this->input->post('password',true);
-					$login_details = $this->emp_model->employee_agae_login($emp_id,$pass);
-					if(empty($login_details)){
-						$data['error'] = $this->lang->line('wrong_credentials');
-					}else{
-						$this->session->set_userdata('emp_data',$login_details);
-						$is_uopdate = $this->emp_model->update_employee_last_login($emp_id);
+					$rateKey = $this->rate_limiter->key('login_emp', $emp_id);
+					if (!$this->rate_limiter->is_allowed($rateKey)) {
+						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
+						$lockoutMin = max(1, ceil($lockoutSec / 60));
+						$this->audit_model->log('LOGIN_BLOCKED', 'emp', $emp_id, 'employee', null, 'BLOCKED', array('reason' => 'Rate limit exceeded', 'lockout_seconds' => $lockoutSec));
+						$data['error'] = "Too many failed login attempts. Please wait {$lockoutMin} minute(s) before trying again.";
+					} else {
+						$login_details = $this->emp_model->employee_agae_login($emp_id,$pass);
+						if(empty($login_details)){
+							$this->rate_limiter->hit($rateKey);
+							$this->audit_model->log('LOGIN_FAILED', 'emp', $emp_id, 'employee', null, 'FAILURE', array('reason' => 'Wrong credentials'));
+							$data['error'] = $this->lang->line('wrong_credentials');
+						}else{
+							$this->rate_limiter->reset($rateKey);
+							$this->audit_model->log('LOGIN_SUCCESS', 'emp', $emp_id, 'employee', null, 'SUCCESS');
+							$this->session->set_userdata('emp_data',$login_details);
+							$is_uopdate = $this->emp_model->update_employee_last_login($emp_id);
 					
 						$check_sms = $this->emp_model->check_BirthDaySMS();
 						$hour = date('H');
@@ -72,16 +86,7 @@ class Emp extends CI_Controller {
 							$this->session->set_flashdata('success','Successfully logged in.  **Please update your information in "My Information."');
 							redirect('emp/notice_board');
 						}
-/*
-						$data['notices'] = $this->emp_model->get_employee_notice_board();
-						if(empty($data['notices'])){
-							$this->session->set_flashdata('success','Successfully logged in.  **Please update your information.');
-							redirect('emp/information');
-						}else{
-							$this->session->set_flashdata('success','Successfully logged in.  **Please update your information in "My Information."');
-							redirect('emp/notice_board');
 						}
-*/
 					}
 				}
 			}
@@ -3334,6 +3339,7 @@ class Emp extends CI_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}else{
+			$this->audit_model->log('LOGOUT', 'emp', $arr_feed['empid'] ?? null, 'employee', null, 'SUCCESS');
 			$this->session->unset_userdata('emp_data');
 			$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
 			redirect('feedback');

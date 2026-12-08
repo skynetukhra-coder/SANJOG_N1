@@ -1,24 +1,4 @@
 <div class="row">
-<style>
-.col_1{font-weight:bold;}
-.hide_res{display:none;}
-.show_res{display:block;}
-.return_reason_li{
-	border-bottom:1px solid gray;
-	padding:5px 5px 5px 5px; 
-	font-size:13px;
-}
-.show_more,.show_less{
-	cursor: pointer;
-    color: #c25700;
-    font-weight: bold;
-    font-size: 12px;
-}
-.show_less{
-	display:none;
-}
-</style>
-<div class="row">
 	<div class="col-xs-12">
 		<div class="right-panel">
 			<div class="breadcrumb">
@@ -42,8 +22,8 @@
 					 ?>
 				</div>
 			</div>
-			<div class="login-box">
-				<div class="login-inner-card" style="max-width: 600px; margin: 0 auto; padding-right: 0;">
+			<div class="login-box-single">
+				<div class="login-inner-card">
 					<div class="heading">
 						<i class="fa fa-shield"></i> <?php echo $this->lang->line('authentication'); ?>
 					</div>
@@ -54,7 +34,7 @@
 						<div class="form-group row">
 							<label class="col-sm-5 control-label"><?php echo $this->lang->line('enter_application_no'); ?>: <span class="required_star">*</span></label>
 							<div class="col-sm-7">
-								<input id="gpf_ac_no" type="text" name="application_no" class="form-control" value="<?php echo $this->input->post('application_no',true)?>" placeholder="9999999999" autocomplete="off" required>
+								<input id="gpf_ac_no" type="text" name="application_no" class="form-control" value="<?php echo $this->input->post('application_no',true)?>" placeholder="10-digit Application No" autocomplete="off" required>
 							</div>
 						</div>
 						<div class="form-group row">

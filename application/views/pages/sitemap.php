@@ -6,7 +6,8 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 				foreach($submenu as $r){
 					$target = '_parent';
 					if(trim($r['url_link']) != ''){
-						$href = $r['url_link'];
+						$ul = trim($r['url_link']);
+						$href = (preg_match('#^(https?://|mailto:|javascript:)#i', $ul)) ? $ul : base_url(ltrim($ul, '/'));
 					}else if($r['type'] == 'LINK'){
 						if(trim($r['filename'] != '')){
 							$href = $r['filename'];
@@ -78,7 +79,8 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 										$href = '';
 										$target = '_parent';
 										if(trim($row['url_link']) != ''){
-											$href = $row['url_link'];
+											$ul = trim($row['url_link']);
+											$href = (preg_match('#^(https?://|mailto:|javascript:)#i', $ul)) ? $ul : base_url(ltrim($ul, '/'));
 										}else if($row['type'] == 'LINK'){
 											if(trim($row['filename'] != '')){
 												$href = $row['filename'];
@@ -129,7 +131,8 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 										$href = '';
 										$target = '_parent';
 										if(trim($row['url_link']) != ''){
-											$href = $row['url_link'];
+											$ul = trim($row['url_link']);
+											$href = (preg_match('#^(https?://|mailto:|javascript:)#i', $ul)) ? $ul : base_url(ltrim($ul, '/'));
 										}else if($row['type'] == 'LINK'){
 											if(trim($row['filename'] != '')){
 												$href = $row['filename'];
@@ -180,7 +183,8 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 										$href = '';
 										$target = '_parent';
 										if(trim($row['url_link']) != ''){
-											$href = $row['url_link'];
+											$ul = trim($row['url_link']);
+											$href = (preg_match('#^(https?://|mailto:|javascript:)#i', $ul)) ? $ul : base_url(ltrim($ul, '/'));
 										}else if($row['type'] == 'LINK'){
 											if(trim($row['filename'] != '')){
 												$href = $row['filename'];

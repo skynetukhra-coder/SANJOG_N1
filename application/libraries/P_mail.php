@@ -1,16 +1,14 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 
+/**
+ * SANJOG 2.0 PHPMailer Library Wrapper
+ * Backed by Composer phpmailer/phpmailer v6.9+
+ */
+#[\AllowDynamicProperties]
 class p_mail {
-    
-    function __construct()
-    {
-        $CI =& get_instance();
-		
-		include_once APPPATH.'/third_party/PHPMailer/src/Exception.php';
-		include_once APPPATH.'/third_party/PHPMailer/src/PHPMailer.php';
-		include_once APPPATH.'/third_party/PHPMailer/src/SMTP.php';
-        //log_message('Debug', 'PHPMailer class is loaded.');
+    public function __construct() {
+        if (!class_exists('PHPMailer\PHPMailer\PHPMailer', false) && file_exists(FCPATH . 'vendor/autoload.php')) {
+            require_once FCPATH . 'vendor/autoload.php';
+        }
     }
- 
-	
 }

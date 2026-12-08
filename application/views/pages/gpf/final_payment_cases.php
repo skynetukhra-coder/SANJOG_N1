@@ -55,8 +55,15 @@
 				</div>
 			</div >
 			<div>***************</div>
-			<div class="form-group row">
-				<div class="col-md-8 col-sm-8"><b>Click on <a href="https://agwb.cag.gov.in/subs/login" target="_blank" ><button class= "btn btn-success"> Login </button></a> to view GPF Statement, Currnet Balance etc. </b></div>
+			<div class="form-group row" style="margin-top: 20px;">
+				<div class="col-md-8 col-sm-12">
+					<p style="font-size: 14px; color: #334155;">
+						<b><?php echo $this->lang->line('click_to_view_gpf_statement') ?: 'Click to view GPF Statement, Current Balance &amp; Missing Credits:'; ?></b>
+						<a href="<?php echo base_url('subs/login'); ?>" class="btn btn-primary btn-sm" style="margin-left: 8px;">
+							<i class="fa fa-sign-in"></i> <?php echo $this->lang->line('login') ?: 'Login'; ?>
+						</a>
+					</p>
+				</div>
 			</div>
 		</div>
 	</div>

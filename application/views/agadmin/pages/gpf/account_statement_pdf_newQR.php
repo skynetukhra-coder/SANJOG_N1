@@ -4,7 +4,7 @@ td{padding:2.5px;}
 tr.transaction td{padding:0px}
 </style>
 <?php
-include_once APPPATH.'/third_party/qrcode/phpqrcode/qrlib.php';
+if (!class_exists('QRcode', false)) { $CI =& get_instance(); $CI->load->library('ci_qrcode'); }
 	$yr = str_replace('/','-',$f_year);
 	$f_yr = date('Y',strtotime($yr));
 	$fin_yr = ($f_yr-1).'-'.$f_yr;

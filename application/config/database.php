@@ -75,12 +75,12 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'root',
-	'password' => '1234',
-	'database' => 'agwb',
+	'hostname' => getenv('DB_HOST') ?: 'localhost',
+	'username' => getenv('DB_USER') ?: 'root',
+	'password' => getenv('DB_PASS') !== false ? getenv('DB_PASS') : '1234',
+	'database' => getenv('DB_NAME') ?: 'agwb',
 	'dbdriver' => 'mysqli',
-	'dbprefix' => 'agb_',
+	'dbprefix' => getenv('DB_PREFIX') ?: 'agb_',
 	'pconnect' => FALSE,
 	'db_debug' => (ENVIRONMENT !== 'production'),
 	'cache_on' => FALSE,

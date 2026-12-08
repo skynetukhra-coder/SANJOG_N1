@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Faq extends CI_Controller {
+class Faq extends MY_Controller {
 	function __construct() {
         parent::__construct();
         $this->load->model('faq_model');

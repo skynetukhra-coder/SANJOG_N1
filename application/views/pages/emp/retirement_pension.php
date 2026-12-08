@@ -36,7 +36,7 @@ width: 50%";
 					<span><button type="button" class="btn-warning btn-lg" onclick="enCash()">Leave Encashment</button></span>
 				</div>
 -->
-					<table border="1" style="width:100%">
+					<table class="table table-bordered table-striped table-hover" style="width:100%">
 						<thead>
 							<tr style="text-align:center">
 								<th style="text-align:center"><strong>Description</strong></th>

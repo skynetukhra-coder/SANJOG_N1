@@ -42,6 +42,7 @@ $desig = isset($leaves['desig']) ? $leaves['desig'] : '';
 			<div class="login-box">
 				<div class="application-formwrap">
 					<form method="post">
+						<input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>">
 						<div class="row">
 							<div class="col-sm-12">
 								<div class="sub-heading" style="text-align:center"> OFFICE OF THE PR. ACCOUNTANT GENERAL (A&E) , WEST BENGAL<br />
