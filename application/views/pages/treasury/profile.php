@@ -36,7 +36,7 @@
 					<form id="login_form" method="post">
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label>Name :</label>
+										<label for="user_name">Name :</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="user_name" type="text" name="user_name" class="form-control" value="<?php echo isset($profile['user_name']) ? $profile['user_name'] : get_value('user_name')?>" placeholder="Enter Name" required>
@@ -44,7 +44,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label>Designation :</label>
+										<label for="user_desig">Designation :</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="user_desig" type="text" name="user_desig" class="form-control" value="<?php echo isset($profile['user_desig']) ? $profile['user_desig'] : get_value('user_desig')?>" placeholder="Enter Designation" required> 
@@ -52,7 +52,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label>Email :</label>
+										<label for="email">Email :</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="email" type="text" name="email" class="form-control" value="<?php echo isset($profile['emailid']) ? $profile['emailid'] : get_value('email')?>" placeholder="Enter email id" required>
@@ -60,7 +60,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label>Phone :</label>
+										<label for="phone">Phone :</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="phone" type="text" name="phone" class="form-control" value="<?php echo isset($profile['mb_no']) ? $profile['mb_no'] : get_value('phone')?>" placeholder="Enter Mobile No" required> 
@@ -68,7 +68,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label>New Password :</label>
+										<label for="password">New Password :</label>
 									</div>
 									<div class="col-sm-8">
 										<div class="password-toggle-group">
@@ -81,7 +81,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label>Confirm Password :</label>
+										<label for="confirm_password">Confirm Password :</label>
 									</div>
 									<div class="col-sm-8">
 										<div class="password-toggle-group">

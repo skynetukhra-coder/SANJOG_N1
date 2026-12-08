@@ -212,7 +212,7 @@ $try_official_contact = isset($profile['try_official_contact']) ? $profile['try_
 									<div class="col-md-8 col-sm-12">
 										<label class="control-label">Uploaded Document(.pdf)</i></label>
 										<input id="attachment" type="file" name="try_attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick=""><i class="icon-arrow-up icon-white"></i> | </button><span id="up_file_display"><?php if($try_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/department/'.$try_attachment.'" target="_blank">'.$try_attachment.'</a>';}?></span>
+										<button type="button" class="" onclick=""><i class="icon-arrow-up icon-white"></i> | </button><span id="up_file_display"><?php if($try_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/department/'.$try_attachment.'" target="_blank" rel="noopener noreferrer">'.$try_attachment.'</a>';}?></span>
 									</div>
 									<div class="form-group row">
 									<div class="col-md-4 col-sm-12" >

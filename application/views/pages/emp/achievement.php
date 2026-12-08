@@ -30,7 +30,7 @@ $d = new DateTime();
 					</div>	
 					<div align = "center" style ="background-color:  #275e93; font-weight: bold; font-size: 22px; letter-spacing:1.5px; color: #fff" >Special Achievement</div>
 					<div align = "center" >
-						<a target = "_blank" href="<?php echo base_url()?>assets/images/news.pdf" >
+						<a target="_blank" rel="noopener noreferrer" href="<?php echo base_url()?>assets/images/news.pdf" >
 						<img style="width:100%; height: 700px;"  src="<?php echo SITE_BASE_URL?>assets/images/news-papers.jpg" alt="" />
 						</a>
 					</div>
@@ -42,7 +42,7 @@ $d = new DateTime();
 				<div id="ag" class="tab-pane fade in active" style="width:100%; height: 250px; background-color:  #fff;" >
 					<!------------Banner Display---------->
 					<div class="banner img-container ">
-						<a target="_blank" href = "https://agwb.cag.gov.in/userfiles/files/A&EWB/Administration/C_V_RAMAN_PDF.pdf"><img style="width:100%; height: 250px;"  src="<?php echo SITE_BASE_URL?>assets/images/cv_raman.jpg" alt="" /></a>
+						<a target="_blank" rel="noopener noreferrer" href = "https://agwb.cag.gov.in/userfiles/files/A&EWB/Administration/C_V_RAMAN_PDF.pdf"><img style="width:100%; height: 250px;"  src="<?php echo SITE_BASE_URL?>assets/images/cv_raman.jpg" alt="" /></a>
 						<img style="width:100%; height: 250px;"  src="<?php echo SITE_BASE_URL?>assets/images/cv_raman1.jpg" alt="" />
 						<img style="width:100%; height: 250px;"  src="<?php echo SITE_BASE_URL?>assets/images/office.png" alt="" />
 						<img style="width:100%; height: 250px;"  src="<?php echo SITE_BASE_URL?>assets/images/banner.jpg" alt="" />
@@ -72,7 +72,7 @@ $d = new DateTime();
 											<img width="20" height="20" src="<?php echo base_url()?>assets/images/arrow_img.png" alt="arrow_img.png">
 										<?php 
 											if(trim($feed['url_link']) != ''){
-												echo '<a target="_blank" href="'.$feed['url_link'].'" target="_blank">';
+												echo '<a target="_blank" rel="noopener noreferrer" href="'.$feed['url_link'].'" target="_blank">';
 												 
 												if($language_id == 1){
 														
@@ -87,7 +87,7 @@ $d = new DateTime();
 													echo '</a>';
 											}
 											else if(trim($feed['link_file']) != ''){
-												echo '<a target="_blank" href="'.(($feed['link_file']) != '' ? base_url().'files/agae/tender_whatsnew/'.$feed['link_file']: 'javascript:void(0)').'">';
+												echo '<a target="_blank" rel="noopener noreferrer" href="'.(($feed['link_file']) != '' ? base_url().'files/agae/tender_whatsnew/'.$feed['link_file']: 'javascript:void(0)').'">';
 												if($language_id == 1){
 														echo  $feed['title'];
 													} 

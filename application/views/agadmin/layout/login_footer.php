@@ -1,5 +1,5 @@
 </div>
-<script src="<?php echo SITE_BASE_URL ?>assets/admin/vendors/jquery-1.9.1.js"></script>
+<script src="<?php echo SITE_BASE_URL ?>assets/js/jquery.min.js"></script>
 <script src="<?php echo SITE_BASE_URL ?>assets/admin/bootstrap/js/bootstrap.min.js"></script>
 <script src="<?php echo SITE_BASE_URL ?>assets/admin/assets/scripts.js"></script>
 <script>

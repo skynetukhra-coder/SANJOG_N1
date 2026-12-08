@@ -91,7 +91,7 @@
 						<?php
 							}else{?>
 							<tr>
-								<td colspan="4">No data found!</td>
+								<td colspan="5">No data found!</td>
 							</tr>
 						<?php
 							}?>

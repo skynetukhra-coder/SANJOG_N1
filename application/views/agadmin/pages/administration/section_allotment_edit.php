@@ -12,7 +12,6 @@ $section_desc = isset($row['section_desc']) ? $row['section_desc'] : '';
 $charge_type = isset($row['charge_type']) ? $row['charge_type'] : '';
 
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

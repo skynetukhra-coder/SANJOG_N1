@@ -10,7 +10,6 @@ $order_dt = isset($row['order_dt']) ? date('d-m-Y',strtotime($row['order_dt'])) 
 $attachment = isset($row['attachment']) ? $row['attachment'] : '';
 $title_circular = isset($row['title_circular']) ? $row['title_circular'] : '';
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

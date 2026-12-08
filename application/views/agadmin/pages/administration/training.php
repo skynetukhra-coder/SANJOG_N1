@@ -1,4 +1,3 @@
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
 <table width="1169">
     <tr>
@@ -207,7 +206,7 @@
 										<?php
 										if($row['eval_status'] == 'Pending'){
 											if(trim($row['evaluation_link']) != ''){
-												echo '<a target="_blank" href="'.$row['evaluation_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/Laptop.png" style="max-height:40px;"/></a><br/>';
+												echo '<a target="_blank" rel="noopener noreferrer" href="'.$row['evaluation_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/Laptop.png" style="max-height:40px;"/></a><br/>';
 											}
 										}else{
 											echo $row['evaluation_link'] ;

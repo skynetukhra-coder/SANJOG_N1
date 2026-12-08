@@ -51,10 +51,10 @@
 							<td style="text-align:center;">
 							<?php
 							if(trim($row['url_link']) != ''){
-								echo '<a target="_blank" href="'.$row['url_link'].'" target="_blank">Open URL</a><br/>';
+								echo '<a target="_blank" rel="noopener noreferrer" href="'.$row['url_link'].'" target="_blank">Open URL</a><br/>';
 							}
 							else if(trim($row['pdf_name']) != ''){
-								echo '<a href="'.base_url().'files/ersa/'.$row['pdf_name'].'" target="_blank">'.$row['pdf_name'].'</a>';
+								echo '<a href="'.base_url().'files/ersa/'.$row['pdf_name'].'" target="_blank" rel="noopener noreferrer">'.$row['pdf_name'].'</a>';
 							}?>
 							</td>
 							<td><?php echo isset($row['closing_date']) ? date('d-m-Y',strtotime($row['closing_date'])) : '' ?></td>

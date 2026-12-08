@@ -14,7 +14,6 @@ $officer_name_hindi = isset($row['officer_name_hindi']) ? $row['officer_name_hin
 $sign_tag = isset($row['sign_tag']) ? $row['sign_tag'] : '';
 $update_dt = isset($row['update_dt']) ? $row['update_dt'] : '';
 ?>  
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">
@@ -80,7 +79,7 @@ $update_dt = isset($row['update_dt']) ? $row['update_dt'] : '';
             <div class="controls">
               <span>
                 <input id="attachment" type="file" name="sign_tag[]" multiple class="span12 m-wrap" onchange="previewMultipleImage(this,'up_file_display')" style="display:none"/>
-                <div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($sign_tag != ''){echo '&nbsp;<a href="'.base_url().'files/agae/signature/'.$sign_tag.'" target="_blank">'.$sign_tag.'</a>';}?></span></div>
+                <div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($sign_tag != ''){echo '&nbsp;<a href="'.base_url().'files/agae/signature/'.$sign_tag.'" target="_blank" rel="noopener noreferrer">'.$sign_tag.'</a>';}?></span></div>
 			  </span>
             </div>
           </div>

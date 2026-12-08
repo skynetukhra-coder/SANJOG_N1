@@ -36,7 +36,7 @@
 													if(trim($document['attachment']) != '')	{
 														$attachments = explode(';',$document['attachment']);
 														foreach($attachments as $filename){
-															echo '<a target="_blank" href="'.base_url().'files/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:50px;"/></a> &nbsp;';
+															echo '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:50px;"/></a> &nbsp;';
 														}
 														
 													}

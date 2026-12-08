@@ -20,7 +20,6 @@ $allot_autho_nm = isset($row['allot_autho_nm']) ? $row['allot_autho_nm'] : '';
 $allot_autho_desig = isset($row['allot_autho_desig']) ? $row['allot_autho_desig'] : '';
 $status = isset($row['status']) ? $row['status'] : '';
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

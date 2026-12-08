@@ -65,7 +65,7 @@
 									if(trim($row['sign_tag']) != '')	{
 										$attachments = explode(';',$row['sign_tag']);
 										foreach($attachments as $filename){
-											echo '<a target="_blank" href="'.base_url().'files/agae/signature/'.$filename.'">'.$filename.'</a> &nbsp; &nbsp; &nbsp; &nbsp;';
+											echo '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/agae/signature/'.$filename.'">'.$filename.'</a> &nbsp; &nbsp; &nbsp; &nbsp;';
 										}
 										
 									}

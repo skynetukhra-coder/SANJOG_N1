@@ -450,7 +450,7 @@ $member_dob = isset($members['member_dob']) ? $members['member_dob'] : '';
 									<div class="col-md-9 col-sm-9">
 										<label class="control-label">Upload supporting copies of medical certificates (.pdf)</label>
 										<input id="attachment" type="file" name="link_file" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank">'.$link_file.'</a>';}?></span>
+										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank" rel="noopener noreferrer">'.$link_file.'</a>';}?></span>
 									</div>
 								</div>
 							</div>

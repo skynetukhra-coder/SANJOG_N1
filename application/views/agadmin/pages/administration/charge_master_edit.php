@@ -10,7 +10,6 @@ $section_nm = isset($row['section_nm']) ? $row['section_nm'] : '';
 $charge_desc = isset($row['charge_desc']) ? $row['charge_desc'] : '';
 $update_dt = isset($row['update_dt']) ? $row['update_dt'] : '';
 ?>  
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

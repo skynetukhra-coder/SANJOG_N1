@@ -68,7 +68,7 @@
 								<td>
 								<?php
 									if(trim($row['dept_attachment']) != ''){
-										echo '<a href="'.base_url().'files/agae/department/'.$row['dept_attachment'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+										echo '<a href="'.base_url().'files/agae/department/'.$row['dept_attachment'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 									}
 								?>
 								</td>

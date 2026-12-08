@@ -85,10 +85,10 @@
 											<td>
 											<?php
 												if(trim($documents['url_link']) != ''){
-													echo '<a target="_blank" href="'.$documents['url_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
+													echo '<a target="_blank" rel="noopener noreferrer" href="'.$documents['url_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
 												}
 												else if(trim($documents['attachment']) != ''){
-													echo '<a href="'.base_url().'files/agae/department/'.$documents['attachment'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+													echo '<a href="'.base_url().'files/agae/department/'.$documents['attachment'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 												}
 											?>
 											</td>
@@ -96,7 +96,7 @@
 													if(trim($documents['dept_attachment']) != '')	{
 														$attachments = explode(';',$documents['dept_attachment']);
 														foreach($attachments as $filename){
-															echo '<a target="_blank" href="'.base_url().'files/agae/department/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a> &nbsp;';
+															echo '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/agae/department/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a> &nbsp;';
 														}
 														
 													}

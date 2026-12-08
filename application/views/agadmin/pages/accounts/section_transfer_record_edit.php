@@ -23,7 +23,6 @@ $trans_join_dt = isset($row['trans_join_dt']) ? $row['trans_join_dt'] : '';
 $status = isset($row['status']) ? $row['status'] : '';
 
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

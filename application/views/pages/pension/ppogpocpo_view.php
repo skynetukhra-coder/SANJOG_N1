@@ -54,10 +54,7 @@
 					<div class="Search-Result" id="Result"></div>
 					<div class="col-md-2"><input type="submit" class="submit-btn btn-success btn-lg" value="Search" /></div>
 					</div>
-					</div>
-					</div>
-					<div><input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-				</div>
+					<div><input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" /></div>
 				</form>
 				<div>&nbsp;</div>
 
@@ -87,14 +84,12 @@
 			echo $pgc;
 			?>
 			<div>
-				<iframe id="ppogpocpo" width="90%" height="750px;"></iframe>
+				<iframe id="ppogpocpo" title="Pension Order PDF Preview" width="90%" height="750px;"></iframe>
 			</div>
 
 				</div>
 			</div>
 		</div>
-	</div>
-
 </div>
 <script>
 function show_all_return(){
@@ -105,19 +100,15 @@ function show_all_return(){
 </script>
 
 <script type="text/javascript">
-	$(document).ready(function () {
-  	$("#lnk, #lnk1, #lnk2").click(function (e) {
+$(document).ready(function () {
+	$("#lnk, #lnk1, #lnk2").on("click", function (e) {
 		e.preventDefault();
-    	var url = $(this).attr('data-link');
-      $("#ppogpocpo").attr('src', url);
-    });
-    });
-    $("#lnk2").click(function () {
-    	var url = $(this).attr('data-link');
-		var f_url = b_url.concat(url);
-      $("#ppogpocpo").attr('src', f_url);
-    });
-  });
+		var url = $(this).attr('data-link');
+		if (url) {
+			$("#ppogpocpo").attr('src', url);
+		}
+	});
+});
 </script>
 
 <div id="myBtn" class="scroll-top-btn" onclick="topFunction()"><i class="fa fa-angle-up" style="font-size:35px;"></i></div>

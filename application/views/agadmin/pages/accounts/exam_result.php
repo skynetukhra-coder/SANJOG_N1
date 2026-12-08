@@ -69,10 +69,10 @@
 							<td style="text-align:center;">
 							<?php
 							if(trim($row['url_link']) != ''){
-								echo '<a target="_blank" href="'.$row['url_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
+								echo '<a target="_blank" rel="noopener noreferrer" href="'.$row['url_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
 							}
 							else if(trim($row['pdf_name']) != ''){
-								echo '<a href="'.base_url().'files/'.$row['pdf_name'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+								echo '<a href="'.base_url().'files/'.$row['pdf_name'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 							}?>
 							</td>
 							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['ror_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['ror_id'] ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>

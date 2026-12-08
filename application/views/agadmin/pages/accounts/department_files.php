@@ -66,10 +66,10 @@
 								<td>
 								<?php
 									if(trim($row['url_link']) != ''){
-										echo '<a target="_blank" href="'.$row['url_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
+										echo '<a target="_blank" rel="noopener noreferrer" href="'.$row['url_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
 									}
 								else if(trim($row['attachment']) != ''){
-										echo '<a href="'.base_url().'files/agae/department/'.$row['attachment'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+										echo '<a href="'.base_url().'files/agae/department/'.$row['attachment'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 									}
 								?>
 								</td>
@@ -77,7 +77,7 @@
 								<td>
 								<?php
 									if(trim($row['dept_attachment']) != ''){
-										echo '<a href="'.base_url().'files/agae/department/'.$row['dept_attachment'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+										echo '<a href="'.base_url().'files/agae/department/'.$row['dept_attachment'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 									}
 								?>
 								</td>

@@ -108,7 +108,7 @@
 												<?php
 												if($trainings['eval_status'] == 'Pending'){
 													if(trim($trainings['evaluation_link']) != ''){
-														echo '<a target="_blank" href="'.$trainings['evaluation_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/Laptop.png" style="max-height:40px;"/></a><br/>';
+														echo '<a target="_blank" rel="noopener noreferrer" href="'.$trainings['evaluation_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/Laptop.png" style="max-height:40px;"/></a><br/>';
 													}
 												}else{
 													echo $trainings['evaluation_link'] ;

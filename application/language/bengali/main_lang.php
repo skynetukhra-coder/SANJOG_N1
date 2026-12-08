@@ -245,7 +245,7 @@ $lang['my_el'] = "Earned Leave";
 $lang['my_leave_debit'] = "আমার ছুটি খরচ";
 $lang['my_leave_encashment'] = "আমার ছুটিনগদীকরণ";
 $lang['leave_sanction_reco_approval'] = "Leave Recommendation / Sanction / Approval / CL Adjustment";
-$lang['leave_for_reccomendation'] = "ছুটি প্রস্তাবের অপেক্ষায়";
+$lang['leave_for_recommendation'] = "ছুটি প্রস্তাবের অপেক্ষায়";
 $lang['leave_for_sanction'] = "ছুটি অনুমোদনের অপেক্ষায়";
 $lang['exam_application'] = "পরীক্ষার জন্য আবেদন করুন";
 $lang['leave_application'] = "অন্যান্য ছুটির জন্য আবেদন করুন";
@@ -673,3 +673,17 @@ $lang['authorized_personnel'] = 'অনুমোদিত কর্মী';
 $lang['da_cadre_portal_title'] = 'ডিএ ক্যাডার কর্মচারী পোর্টাল';
 $lang['da_cadre_portal_subtitle'] = 'বিভাগীয় হিসাবরক্ষক • পূর্ত ও সেচ বিভাগ • পশ্চিমবঙ্গ';
 $lang['cadre_administration'] = 'ক্যাডার প্রশাসন';
+
+// --- Phase 3 GIGW 3.0 & Portal Parity Keys ---
+$lang['skip_to_main'] = 'মূল বিষয়বস্তুতে যান';
+$lang['online_services'] = 'অনলাইন পরিষেবা';
+$lang['office_name_header'] = 'প্রধান মহাগাণনিক (এ অ্যান্ড ই)-এর কার্যালয়, পশ্চিমবঙ্গ';
+$lang['iaad_cag_sub'] = 'ভারতীয় নিরীক্ষা ও হিসাব বিভাগ | ভারতের নিয়ন্ত্রক ও মহাহিসাব নিরীক্ষক';
+$lang['emp_circulars_orders'] = 'বিজ্ঞপ্তি ও গুরুত্বপূর্ণ অফিস আদেশ';
+$lang['emp_my_training_orders'] = 'আমার প্রশিক্ষণ আদেশ';
+$lang['emp_as_trainee'] = 'প্রশিক্ষণার্থী হিসাবে';
+$lang['emp_as_faculty'] = 'অনুষদ হিসাবে';
+$lang['carousel_pause'] = 'ব্যানার স্লাইডশো থামান';
+$lang['carousel_play'] = 'ব্যানার স্লাইডশো চালান';
+$lang['carousel_previous'] = 'পূর্ববর্তী স্লাইড';
+$lang['carousel_next'] = 'পরবর্তী স্লাইড';

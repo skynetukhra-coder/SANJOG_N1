@@ -18,9 +18,9 @@
 			</div>
 
 			<div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
-				<a href="https://cag.gov.in/" target="_blank" style="color:#60A5FA; font-size:12.5px; font-weight:600;"><i class="fa fa-external-link"></i> <?php echo $this->lang->line('footer_cag_portal') ?: 'CAG India Portal'; ?></a>
+				<a href="https://cag.gov.in/" target="_blank" rel="noopener noreferrer" style="color:#60A5FA; font-size:12.5px; font-weight:600;"><i class="fa fa-external-link"></i> <?php echo $this->lang->line('footer_cag_portal') ?: 'CAG India Portal'; ?></a>
 				<span style="color:#475569;">&bull;</span>
-				<a href="https://india.gov.in/" target="_blank" style="color:#60A5FA; font-size:12.5px; font-weight:600;"><i class="fa fa-external-link"></i> <?php echo $this->lang->line('footer_national_portal') ?: 'National Portal'; ?></a>
+				<a href="https://india.gov.in/" target="_blank" rel="noopener noreferrer" style="color:#60A5FA; font-size:12.5px; font-weight:600;"><i class="fa fa-external-link"></i> <?php echo $this->lang->line('footer_national_portal') ?: 'National Portal'; ?></a>
 			</div>
 		</div>
 
@@ -89,10 +89,9 @@
 	</div>
   </div>
 </footer>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery-ui.js"></script>
 <script src="<?php echo SITE_BASE_URL?>assets/js/bootstrap.js"></script>
-<script src="<?php echo SITE_BASE_URL?>assets/js/script.js?v=3.3"></script>
+<script src="<?php echo SITE_BASE_URL?>assets/js/script.js?v=3.4"></script>
 <script>
 <?php
 if($this->session->userdata('set_font')){
@@ -207,6 +206,23 @@ if($this->session->userdata('set_font')){
 	</div>
 </div>
 
+<div class="modal fade" id="sanjogConfirmModal" tabindex="-1" role="dialog" aria-labelledby="sanjogConfirmTitle" aria-hidden="true">
+	<div class="modal-dialog modal-sm" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				<h4 class="modal-title" id="sanjogConfirmTitle">Confirm Action</h4>
+			</div>
+			<div class="modal-body">
+				<p id="sanjogConfirmMessage" style="margin:0;color:#1e293b;"></p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
+				<button type="button" class="btn btn-primary btn-sm" id="sanjogConfirmOkBtn">Confirm</button>
+			</div>
+		</div>
+	</div>
+</div>
 <div id="myBtn" class="scroll-top-btn" onclick="topFunction()"><i class="fa fa-angle-up" style="font-size:35px;"></i></div>
 <script>
 window.SANJOG_BASE_URL = "<?php echo base_url(); ?>";
@@ -258,4 +274,5 @@ if (typeof jQuery !== 'undefined') {
 }
 </script>
 <script src="<?php echo SITE_BASE_URL?>assets/js/sanjog_assistant.js?v=4.5"></script>
+</div><!-- /#wrapper -->
 </body></html>

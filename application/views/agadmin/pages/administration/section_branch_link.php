@@ -10,7 +10,6 @@ $section = isset($row['section']) ? $row['section'] : '';
 $officer_nm = isset($row['officer_nm']) ? $row['officer_nm'] : '';
 
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

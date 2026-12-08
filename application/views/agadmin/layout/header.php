@@ -13,8 +13,12 @@ if($this->session->userdata('admin_details')){
 	redirect(ADMIN_BASE_URL);
 }
 ?>
+<?php
+$adminLangSession = strtolower((string) $this->session->userdata('site_lang'));
+$adminLangCode = ($adminLangSession === 'hindi') ? 'hi' : (($adminLangSession === 'bengali') ? 'bn' : 'en');
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo $adminLangCode; ?>">
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="origin">
@@ -30,15 +34,15 @@ if($this->session->userdata('admin_details')){
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/css/styles.css" rel="stylesheet" media="screen">
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/css/responsive.css" rel="stylesheet" media="screen">
 <link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/font-awesome.css"/>
-<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/modern_ui.css?v=3.5"/>
+<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/design-tokens.css?v=4.3"/>
+<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/modern_ui.css?v=4.3"/>
 <!--<link href="<?php echo SITE_BASE_URL ?>assets/admin/css/menu.css" rel="stylesheet">-->
 </head>
 <body>
-<script src="<?php echo SITE_BASE_URL ?>assets/admin/vendors/jquery-1.9.1.js"></script>
+<script src="<?php echo SITE_BASE_URL ?>assets/js/jquery.min.js"></script>
 
 <script src="<?php echo SITE_BASE_URL ?>assets/admin/bootstrap/js/bootstrap.min.js"></script>
-<!--<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>-->
-<script src="<?php echo SITE_BASE_URL ?>assets/admin/vendors/jquery-ui-1.10.3.js"></script>
+<script src="<?php echo SITE_BASE_URL ?>assets/js/jquery-ui.min.js"></script>
 <script src="<?php echo SITE_BASE_URL ?>assets/admin/assets/scripts.js"></script>
 <!--<script src="<?php echo SITE_BASE_URL ?>assets/admin/assets/menu.js"></script>-->
 <script defer src="https://use.fontawesome.com/releases/v5.0.10/js/all.js" integrity="sha384-slN8GvtUJGnv6ca26v8EzVaR9DC58QEwsIk9q1QXdCU8Yu8ck/tL/5szYlBbqmS+" crossorigin="anonymous"></script>

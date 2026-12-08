@@ -14,7 +14,6 @@ $upload_dt = isset($row['upload_dt']) ? date('d-m-Y',strtotime($row['upload_dt']
 $attachment = isset($row['attachment']) ? $row['attachment'] : '';
 
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">
@@ -92,7 +91,7 @@ $attachment = isset($row['attachment']) ? $row['attachment'] : '';
             <div class="controls">
               <span>
                 <input id="attachment" type="file" name="attachment[]" multiple class="span12 m-wrap" onchange="previewMultipleImage(this,'up_file_display')" style="display:none"/>
-                <div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/form_sixteen/'.$attachment.'" target="_blank">'.$attachment.'</a>';}?></span></div>
+                <div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/form_sixteen/'.$attachment.'" target="_blank" rel="noopener noreferrer">'.$attachment.'</a>';}?></span></div>
               </span>
     			  <?php /* ?>
             <span>

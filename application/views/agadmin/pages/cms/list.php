@@ -46,7 +46,7 @@
 							<td><?php echo $sl++?></td>
 							<td><?php echo $row['page_name']?></td>
 							<td><?php 
-								echo !empty($row['page_url']) ? '<a href="'.base_url().'content/'.$row['page_url'].'" target="_blank">'.base_url().'content/'.$row['page_url'].'</a>' : '';
+								echo !empty($row['page_url']) ? '<a href="'.base_url().'content/'.$row['page_url'].'" target="_blank" rel="noopener noreferrer">'.base_url().'content/'.$row['page_url'].'</a>' : '';
 								?></td>
 							<td><?php echo $row['status']?></td>
 							<td>

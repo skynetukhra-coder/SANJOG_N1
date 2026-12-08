@@ -47,7 +47,7 @@
 						</div>
 						<div class="form-group row">
 							<div class="col-sm-4">
-								<label>NIC Email:</label>
+								<label for="nicmail">NIC Email:</label>
 							</div>
 							<div class="col-sm-8">
 								<input id="nicmail" type="text" name="nicmail" class="form-control" value="<?php echo isset($profile['nicmail']) ? $profile['nicmail']: ''?>">
@@ -55,7 +55,7 @@
 						</div>
 						<div class="form-group row">
 							<div class="col-sm-4">
-								<label>Email:</label>
+								<label for="email">Email:</label>
 							</div>
 							<div class="col-sm-8">
 								<input id="email" type="text" name="email" class="form-control" value="<?php echo isset($profile['email']) ? $profile['email']: ''?>">
@@ -63,7 +63,7 @@
 						</div>
 						<div class="form-group row">
 							<div class="col-sm-4">
-								<label>Phone:</label>
+								<label for="phone">Phone:</label>
 							</div>
 							<div class="col-sm-8">
 								<input id="phone" type="text" name="phone" class="form-control" value="<?php echo isset($profile['mbno']) ? $profile['mbno']: ''?>" placeholder="Enter Phone or mobile no" required>
@@ -71,7 +71,7 @@
 						</div>
 						<div class="form-group row">
 							<div class="col-sm-4">
-								<label>New Password:</label>
+								<label for="password">New Password:</label>
 							</div>
 							<div class="col-sm-8">
 								<div class="password-toggle-group">
@@ -84,7 +84,7 @@
 						</div>
 						<div class="form-group row">
 							<div class="col-sm-4">
-								<label>Confirm Password:</label>
+								<label for="confirm_password">Confirm Password:</label>
 							</div>
 							<div class="col-sm-8">
 								<div class="password-toggle-group">

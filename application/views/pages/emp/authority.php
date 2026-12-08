@@ -13,7 +13,6 @@ $empid = isset($row['empid']) ? $row['empid'] : '';
 //$leave_id=$_POST['leav_id'];
 
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 
 <div class="row-fluid">
   <div class="block">

@@ -36,7 +36,7 @@ $status = isset($row['status']) ? $row['status'] : '';
 			  <span>
 			  	<input type="text" value="<?php echo $filename != '' ? $filename : '' ?>" id="disp_name" name="file_name" class="span12 m-wrap" readonly="readonly" />
 				<br/>
-			  	<div><button type="button" class="btn btn-inverse" onclick="open_fms_file('disp_name')" style="margin-top:5px"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($filename != ''){echo '&nbsp;<a href="'.$filename.'" target="_blank">'.$filename.'</a>';}?></span></div>
+			  	<div><button type="button" class="btn btn-inverse" onclick="open_fms_file('disp_name')" style="margin-top:5px"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($filename != ''){echo '&nbsp;<a href="'.$filename.'" target="_blank" rel="noopener noreferrer">'.$filename.'</a>';}?></span></div>
 			  </span>
             </div>
           </div>

@@ -89,7 +89,7 @@
 									if(trim($row['doc_name']) != '')	{
 										$doc_name = explode(';',$row['doc_name']);
 										foreach($doc_name as $filename){
-											echo '<a target="_blank" href="'.base_url().'files/agae/pension/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a> &nbsp; &nbsp; &nbsp; &nbsp;';
+											echo '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/agae/pension/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a> &nbsp; &nbsp; &nbsp; &nbsp;';
 										}
 										
 									}

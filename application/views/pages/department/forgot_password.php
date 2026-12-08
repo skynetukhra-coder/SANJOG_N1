@@ -30,19 +30,19 @@
 					<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 					<form id="login_form" method="post" onsubmit="return check_validation()">
 						<div class="form-group row">
-							<label class="col-sm-4 control-label"><?php echo $this->lang->line('department_user_id'); ?>: <span class="required_star">*</span></label>
+							<label for="users" class="col-sm-4 control-label"><?php echo $this->lang->line('department_user_id'); ?>: <span class="required_star">*</span></label>
 							<div class="col-sm-8">
 								<input id="users" type="text" name="users" class="form-control" placeholder="Enter Department User ID" required>
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-sm-4 control-label"><?php echo $this->lang->line('mobile'); ?>: <span class="required_star">*</span></label>
+							<label for="mobile" class="col-sm-4 control-label"><?php echo $this->lang->line('mobile'); ?>: <span class="required_star">*</span></label>
 							<div class="col-sm-8">
 								<input id="mobile" type="tel" name="mobile" placeholder="10-digit registered mobile" pattern="[0-9]{10}" class="form-control" maxlength="10" required>
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
+							<label for="fld_c_image" class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
 							<div class="col-sm-8">
 								<div class="captcha-control-wrap">
 									<div class="captcha-img-holder">
@@ -52,7 +52,7 @@
 										<i class="fa fa-refresh" aria-hidden="true"></i>
 									</button>
 								</div>
-								<input type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
+								<input id="fld_c_image" type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
 							</div>
 						</div>
 						<div>

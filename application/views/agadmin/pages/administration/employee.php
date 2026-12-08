@@ -1,4 +1,3 @@
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
 		<div class="navbar navbar-inner block-header">
 			<div class="muted pull-left" style = "color:red; font-size:14px;">***Search employee first before adding into Database.    ***To add PAN No of an existing employee without PAN, contact ITSC.    ***Deactivate employee immediately on transfer, voluntary retirement or death.</div>
@@ -187,7 +186,7 @@
                                         <?php 
 									$is_applied =  is_employee_applied_form($row['empid']);
 									if($is_applied){
-										echo '<a href="'.ADMIN_BASE_URL.'administration/employee_application?id='.$row['empid'].'" target="_blank"><img src="'.base_url().'assets/images/xlsx.png"></a>';
+										echo '<a href="'.ADMIN_BASE_URL.'administration/employee_application?id='.$row['empid'].'" target="_blank" rel="noopener noreferrer"><img src="'.base_url().'assets/images/xlsx.png"></a>';
 									}else{
 										echo 'Not Applied';
 									}

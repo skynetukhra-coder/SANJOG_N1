@@ -49,10 +49,10 @@
 							<td><?php 
 								if($row['type'] == 'LINK'){
 									if($row['filename'] != ''){
-										echo '<a href="'.$row['filename'].'" target="_blank">'.$row['filename'].'</a>';
+										echo '<a href="'.$row['filename'].'" target="_blank" rel="noopener noreferrer">'.$row['filename'].'</a>';
 									}
 								}else{
-									echo !empty($row['page_url']) ? '<a href="'.AGERSA_BASE_URL.'page/'.$row['page_url'].'" target="_blank">'.AGERSA_BASE_URL.'page/'.$row['page_url'].'</a>' : '';
+									echo !empty($row['page_url']) ? '<a href="'.AGERSA_BASE_URL.'page/'.$row['page_url'].'" target="_blank" rel="noopener noreferrer">'.AGERSA_BASE_URL.'page/'.$row['page_url'].'</a>' : '';
 								}
 								?></td>
 							<td><?php echo $row['type']?></td>

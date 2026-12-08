@@ -70,10 +70,10 @@
 							<td style="text-align:center;">
 							<?php
 							if(trim($row['url_link']) != ''){
-								echo '<a target="_blank" href="'.$row['url_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
+								echo '<a target="_blank" rel="noopener noreferrer" href="'.$row['url_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
 							}
 							else if(trim($row['pdf_name']) != ''){
-								echo '<a href="'.base_url().'files/agae/tender_whatsnew/'.$row['pdf_name'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+								echo '<a href="'.base_url().'files/agae/tender_whatsnew/'.$row['pdf_name'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 							}?>
 							</td>
 							<td><?php echo isset($row['closing_date']) ? date('d-m-Y',strtotime($row['closing_date'])) : '' ?></td>

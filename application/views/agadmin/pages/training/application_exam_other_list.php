@@ -1,4 +1,3 @@
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <iv class="row-fluid">
     <div class="span12" id="filter-content">
         <div class="block">
@@ -95,7 +94,7 @@
 									<td><?php echo $row['exam_name'] ?></td>
 									<td><?php
 										 if(trim($row['attachment']) != ''){
-											echo '<a href="'.base_url().'files/agae/results/'.$row['attachment'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+											echo '<a href="'.base_url().'files/agae/results/'.$row['attachment'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 									}?></td>
 									<td><?php echo $row['reccomendation'] ?></td>
 									<td><?php echo $row['appli_status'] ?></td>

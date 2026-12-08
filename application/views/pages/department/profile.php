@@ -31,7 +31,7 @@
 					<form id="login_form" method="post">
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('name'); ?>:</label>
+										<label for="user_name"><?php echo $this->lang->line('name'); ?>:</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="user_name" type="text" name="user_name" class="form-control" value="<?php echo isset($profile['user_name']) ? $profile['user_name']: '' ?>" placeholder="Enter name here" required>
@@ -39,7 +39,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('designation'); ?>:</label>
+										<label for="user_desig"><?php echo $this->lang->line('designation'); ?>:</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="user_desig" type="text" name="user_desig" class="form-control" value="<?php echo isset($profile['user_desig']) ? $profile['user_desig']: '' ?>" placeholder="Enter designation here" required>
@@ -47,7 +47,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('email'); ?>:</label>
+										<label for="email"><?php echo $this->lang->line('email'); ?>:</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="email" type="text" name="email" class="form-control" value="<?php echo isset($profile['emailid']) ? $profile['emailid']: get_value('email')?>" placeholder="Enter email id here" required>
@@ -55,7 +55,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('phone'); ?>:</label>
+										<label for="phone"><?php echo $this->lang->line('phone'); ?>:</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="phone" type="text" name="phone" class="form-control" value="<?php echo isset($profile['mb_no']) ? $profile['mb_no']: get_value('phone')?>" placeholder="Enter Mobile No" required> 
@@ -63,7 +63,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('new_pass'); ?>:</label>
+										<label for="password"><?php echo $this->lang->line('new_pass'); ?>:</label>
 									</div>
 									<div class="col-sm-8">
 										<div class="password-toggle-group">
@@ -76,7 +76,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label><?php echo $this->lang->line('confirm_pass'); ?>:</label>
+										<label for="confirm_password"><?php echo $this->lang->line('confirm_pass'); ?>:</label>
 									</div>
 									<div class="col-sm-8">
 										<div class="password-toggle-group">

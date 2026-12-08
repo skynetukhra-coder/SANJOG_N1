@@ -56,8 +56,12 @@ foreach($contact_us_menu as $row){
 	}
 }
 ?>
+<?php
+$siteLangSession = strtolower((string) $this->session->userdata('site_lang'));
+$siteLangCode = ($siteLangSession === 'hindi') ? 'hi' : (($siteLangSession === 'bengali') ? 'bn' : 'en');
+?>
 <!doctype html>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en" dir="ltr" data-theme="<?php echo ($this->session->userdata('site_theme') == 'black') ? 'dark' : 'light'; ?>" <?php if($this->session->userdata('site_theme') == 'black') echo 'class="theme-high-contrast"'; ?>>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="<?php echo $siteLangCode; ?>" lang="<?php echo $siteLangCode; ?>" dir="ltr" data-theme="<?php echo ($this->session->userdata('site_theme') == 'black') ? 'dark' : 'light'; ?>" <?php if($this->session->userdata('site_theme') == 'black') echo 'class="theme-high-contrast"'; ?>>
 
 <head>
 <meta charset="utf-8" >
@@ -92,6 +96,7 @@ if(($this->session->userdata('site_theme') && $this->session->userdata('site_the
 <script>
 var BASEPATH = '<?php echo SITE_BASE_URL?>';
 </script>
+<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 
 </head>
 <body <?php if($this->session->userdata('site_theme') == 'black') echo 'class="theme-high-contrast"'; ?>>
@@ -104,11 +109,11 @@ var BASEPATH = '<?php echo SITE_BASE_URL?>';
 		<div class="header-top-flex">
 			<div class="header-top-left-nav">
 				<ul class="quick-service-links">
-					<li><a href="https://cag.gov.in" target="_blank" rel="noopener"><i class="fa fa-external-link" aria-hidden="true"></i> <?php echo $this->lang->line('cag'); ?></a></li>
-					<li><a href="https://cag.eoffice.gov.in" target="_blank" rel="noopener"><i class="fa fa-desktop" aria-hidden="true"></i> <?php echo $this->lang->line('e_office'); ?></a></li>
-					<li><a href="https://email.gov.in" target="_blank" rel="noopener"><i class="fa fa-envelope-o" aria-hidden="true"></i> <?php echo $this->lang->line('mail_srvr'); ?></a></li>
-					<li><a href="https://saccess.nic.in/" target="_blank" rel="noopener"><i class="fa fa-shield" aria-hidden="true"></i> <?php echo $this->lang->line('vpn'); ?></a></li>
-					<li><a href="https://pfms.nic.in/Users/LoginDetails/NewLayoutLogin.aspx" target="_blank" rel="noopener"><i class="fa fa-inr" aria-hidden="true"></i> <?php echo $this->lang->line('pfms'); ?></a></li>
+					<li><a href="https://cag.gov.in" target="_blank" rel="noopener noreferrer"><i class="fa fa-external-link" aria-hidden="true"></i> <?php echo $this->lang->line('cag'); ?></a></li>
+					<li><a href="https://cag.eoffice.gov.in" target="_blank" rel="noopener noreferrer"><i class="fa fa-desktop" aria-hidden="true"></i> <?php echo $this->lang->line('e_office'); ?></a></li>
+					<li><a href="https://email.gov.in" target="_blank" rel="noopener noreferrer"><i class="fa fa-envelope-o" aria-hidden="true"></i> <?php echo $this->lang->line('mail_srvr'); ?></a></li>
+					<li><a href="https://saccess.nic.in/" target="_blank" rel="noopener noreferrer"><i class="fa fa-shield" aria-hidden="true"></i> <?php echo $this->lang->line('vpn'); ?></a></li>
+					<li><a href="https://pfms.nic.in/Users/LoginDetails/NewLayoutLogin.aspx" target="_blank" rel="noopener noreferrer"><i class="fa fa-inr" aria-hidden="true"></i> <?php echo $this->lang->line('pfms'); ?></a></li>
 					<li><a href="<?php echo base_url('emp/login_page'); ?>"><i class="fa fa-user" aria-hidden="true"></i> <?php echo $this->lang->line('employee'); ?></a></li>
 					<li><a href="<?php echo base_url('admin'); ?>" class="admin-login-pill"><i class="fa fa-lock" aria-hidden="true"></i> <?php echo $this->lang->line('login'); ?></a></li>
 				</ul>
@@ -163,7 +168,7 @@ var BASEPATH = '<?php echo SITE_BASE_URL?>';
     <div class="container">
 		<div class="header-brand-flex">
 			<div class="brand-emblem-left flag">
-				<a href="https://www.india.gov.in/" target="_blank" title="National Portal of India">
+				<a href="https://www.india.gov.in/" target="_blank" rel="noopener noreferrer" title="National Portal of India">
 					<img src="<?php echo SITE_BASE_URL?>assets/images/logo1.png" alt="National Emblem of India" class="emblem-img" />
 				</a>
 			</div>
@@ -173,7 +178,7 @@ var BASEPATH = '<?php echo SITE_BASE_URL?>';
 				<span class="brand-dept-tag">Comptroller and Auditor General of India &bull; Govt. of India</span>
 			</div>
 			<div class="brand-logo-right">
-				<a href="https://cag.gov.in/" target="_blank" title="Comptroller and Auditor General of India">
+				<a href="https://cag.gov.in/" target="_blank" rel="noopener noreferrer" title="Comptroller and Auditor General of India">
 					<img src="<?php echo SITE_BASE_URL?>assets/images/logo2.png" alt="CAG of India Logo" class="cag-logo-img" />
 				</a>
 			</div>

@@ -84,7 +84,7 @@
 													if(trim($row['attachment']) != '')	{
 														$attachments = explode(';',$row['attachment']);
 														foreach($attachments as $filename){
-															echo '<a target="_blank" href="'.base_url().'files/agae/circular_order/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/download_img.png" style="max-height:40px;"/></a> &nbsp;';
+															echo '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/agae/circular_order/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/download_img.png" style="max-height:40px;"/></a> &nbsp;';
 														}
 													}
 														?>

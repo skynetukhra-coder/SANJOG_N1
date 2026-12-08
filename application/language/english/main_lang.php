@@ -673,3 +673,17 @@ $lang['authorized_personnel'] = 'Authorized Personnel';
 $lang['da_cadre_portal_title'] = 'DA Cadre Employee Portal';
 $lang['da_cadre_portal_subtitle'] = 'Divisional Accountants • Works & Irrigation Divisions • West Bengal';
 $lang['cadre_administration'] = 'Cadre Administration';
+
+// --- Phase 3 GIGW 3.0 & Portal Parity Keys ---
+$lang['skip_to_main'] = 'Skip to main content';
+$lang['online_services'] = 'Online Services';
+$lang['office_name_header'] = 'O/o the Principal Accountant General (A&E), West Bengal';
+$lang['iaad_cag_sub'] = 'Indian Audit & Accounts Department | Comptroller and Auditor General of India';
+$lang['emp_circulars_orders'] = 'Circulars & Imp Office Orders';
+$lang['emp_my_training_orders'] = 'My Training Orders';
+$lang['emp_as_trainee'] = 'As a Trainee';
+$lang['emp_as_faculty'] = 'As a Faculty';
+$lang['carousel_pause'] = 'Pause banner slideshow';
+$lang['carousel_play'] = 'Play banner slideshow';
+$lang['carousel_previous'] = 'Previous Slide';
+$lang['carousel_next'] = 'Next Slide';

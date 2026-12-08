@@ -110,7 +110,7 @@ $do_exp = isset($row['do_exp']) ? $row['do_exp'] : '';
             <label class="control-label">Employee's Picture<span class="required">*</span></label>
             <div class="controls">
               <input id="attachment" type="file" name="picture" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-			  <button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($picture != ''){echo '&nbsp;<a href="'.base_url().'files/agae/picture/'.$picture.'" target="_blank">'.$picture.'</a>';}?></span>
+			  <button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($picture != ''){echo '&nbsp;<a href="'.base_url().'files/agae/picture/'.$picture.'" target="_blank" rel="noopener noreferrer">'.$picture.'</a>';}?></span>
             </div>
          </div>
 -->
@@ -118,14 +118,14 @@ $do_exp = isset($row['do_exp']) ? $row['do_exp'] : '';
             <label class="control-label">Nomination Copy<span class="required">*</span></label>
             <div class="controls">
               <input id="attachment" type="file" name="nomination" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-			  <button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($nomination != ''){echo '&nbsp;<a href="'.base_url().'files/agae/picture/'.$nomination.'" target="_blank">'.$nomination.'</a>';}?></span>
+			  <button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($nomination != ''){echo '&nbsp;<a href="'.base_url().'files/agae/picture/'.$nomination.'" target="_blank" rel="noopener noreferrer">'.$nomination.'</a>';}?></span>
             </div>
          </div>
 		 <div class="control-group">
             <label class="control-label">Family Members<span class="required">*</span></label>
             <div class="controls">
               <input id="attachment2" type="file" name="family_memb" class="span12 m-wrap" onchange="previewImage2(this,'up_file_display2')" style="display:none"/>
-			  <button type="button" class="" onclick="browse2()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display2"><?php if($family_memb != ''){echo '&nbsp;<a href="'.base_url().'files/agae/picture/'.$family_memb.'" target="_blank">'.$family_memb.'</a>';}?></span>
+			  <button type="button" class="" onclick="browse2()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display2"><?php if($family_memb != ''){echo '&nbsp;<a href="'.base_url().'files/agae/picture/'.$family_memb.'" target="_blank" rel="noopener noreferrer">'.$family_memb.'</a>';}?></span>
             </div>
          </div>
 		  <div>

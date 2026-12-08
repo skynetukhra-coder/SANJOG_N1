@@ -23,7 +23,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
                     <p>
                         Once the official Department <strong>Client ID</strong> and <strong>Client Secret</strong> are registered and provided from the 
-                        <a href="https://epramaan.meripehchan.gov.in/" target="_blank" rel="noopener" style="font-weight: 700; color: #2563eb;">e-Pramaan Onboarding Portal</a>, 
+                        <a href="https://epramaan.meripehchan.gov.in/" target="_blank" rel="noopener noreferrer" style="font-weight: 700; color: #2563eb;">e-Pramaan Onboarding Portal</a>, 
                         federated authentication will activate immediately for all AG West Bengal personnel and subscribers.
                     </p>
 

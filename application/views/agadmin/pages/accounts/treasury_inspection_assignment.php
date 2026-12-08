@@ -25,7 +25,6 @@ $nos_ir_paras = isset($row['nos_ir_paras']) ? $row['nos_ir_paras'] : '';
 $ir_file_link = isset($row['ir_file_link']) ? $row['ir_file_link'] : '';
 
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

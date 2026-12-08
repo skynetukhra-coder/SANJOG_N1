@@ -203,11 +203,11 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 							</div><div class="col-sm-12" title ="Borwse to upload supporting docuemnts.">
 								<div class="form-group row">
 									<div class="col-md-9 col-sm-9">
-										<label class="control-label">Uploaded file : <span ><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank">'.$link_file.'</a>';} else{ echo 'No file was uploaded earlier';}?></span>
+										<label class="control-label">Uploaded file : <span ><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank" rel="noopener noreferrer">'.$link_file.'</a>';} else{ echo 'No file was uploaded earlier';}?></span>
 										<br>Upload supporting copies of medical certificates (.pdf)</label>
 										
 										<input id="attachment" type="file" name="linkmc_file" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($linkmc_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$linkmc_file.'" target="_blank">'.$linkmc_file.'</a>';}?></span>
+										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($linkmc_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$linkmc_file.'" target="_blank" rel="noopener noreferrer">'.$linkmc_file.'</a>';}?></span>
 									</div>
 								</div>
 							</div>

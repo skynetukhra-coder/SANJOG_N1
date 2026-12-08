@@ -340,7 +340,7 @@ $pag_dt = isset($records['pag_dt']) ? $records['pag_dt'] : '';
 									<div class="col-md-8 col-sm-8">
 										<label class="control-label">Upload supporting documents. (single .pdf only)</label>
 										<input id="attachment" type="file" name="attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-									<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$attachment.'" target="_blank">'.$attachment.'</a>';}?></span>
+									<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$attachment.'" target="_blank" rel="noopener noreferrer">'.$attachment.'</a>';}?></span>
 									</div>
 								</div>
 							</div>

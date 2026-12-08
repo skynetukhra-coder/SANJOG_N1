@@ -41,7 +41,7 @@ $expiry_dt = isset($row['expiry_dt']) && $row['expiry_dt'] != '0000-00-00' ? dat
             <div class="controls">
 			  <span>
 			  	<input id="attachment" type="file" name="link_file" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-			  	<div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.$link_file.'" target="_blank">'.$link_file.'</a>';}?></span></div>
+			  	<div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.$link_file.'" target="_blank" rel="noopener noreferrer">'.$link_file.'</a>';}?></span></div>
 			  </span>
             </div>
           </div>

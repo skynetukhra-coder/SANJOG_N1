@@ -1,4 +1,3 @@
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div>
 	<div class="row-fluid">
 		<div class="block" style="padding:10px 0; border-top:1px solid #ccc">

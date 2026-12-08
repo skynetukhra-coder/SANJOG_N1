@@ -292,7 +292,7 @@ $level_pay = isset($emp_data['level_pay']) ? $emp_data['level_pay']: '';
 											<img width="35" height="40" src="<?php echo base_url()?>assets/images/new_arrow.gif" alt="arrow_img.png">
 										<?php 
 											if(trim($feed['url_link']) != ''){
-												echo '<a target="_blank" href="'.$feed['url_link'].'" target="_blank">';
+												echo '<a target="_blank" rel="noopener noreferrer" href="'.$feed['url_link'].'" target="_blank">';
 												 
 												if($language_id == 1){
 														
@@ -307,7 +307,7 @@ $level_pay = isset($emp_data['level_pay']) ? $emp_data['level_pay']: '';
 													echo '</a>';
 											}
 											else if(trim($feed['link_file']) != ''){
-												echo '<a target="_blank" href="'.(($feed['link_file']) != '' ? base_url().'files/agae/tender_whatsnew/'.$feed['link_file']: 'javascript:void(0)').'">';
+												echo '<a target="_blank" rel="noopener noreferrer" href="'.(($feed['link_file']) != '' ? base_url().'files/agae/tender_whatsnew/'.$feed['link_file']: 'javascript:void(0)').'">';
 												if($language_id == 1){
 														echo  $feed['title_hindi'];
 													} 
@@ -427,7 +427,7 @@ $level_pay = isset($emp_data['level_pay']) ? $emp_data['level_pay']: '';
 											<img width="15" height="16" src="<?php echo base_url()?>assets/images/new_btn.png" alt="arrow_img.png">
 										<?php 
 											if(trim($feed['url_link']) != ''){
-												echo '<a target="_blank" href="'.$feed['url_link'].'" target="_blank">';
+												echo '<a target="_blank" rel="noopener noreferrer" href="'.$feed['url_link'].'" target="_blank">';
 												 
 												if($language_id == 1){
 														
@@ -442,7 +442,7 @@ $level_pay = isset($emp_data['level_pay']) ? $emp_data['level_pay']: '';
 													echo '</a>';
 											}
 											else if(trim($feed['link_file']) != ''){
-												echo '<a target="_blank" href="'.(($feed['link_file']) != '' ? base_url().'files/agae/tender_whatsnew/'.$feed['link_file']: 'javascript:void(0)').'">';
+												echo '<a target="_blank" rel="noopener noreferrer" href="'.(($feed['link_file']) != '' ? base_url().'files/agae/tender_whatsnew/'.$feed['link_file']: 'javascript:void(0)').'">';
 												if($language_id == 1){
 														echo  $feed['title'];
 													} 
@@ -497,7 +497,7 @@ $level_pay = isset($emp_data['level_pay']) ? $emp_data['level_pay']: '';
 											<img width="20" height="20" src="<?php echo base_url()?>assets/images/arrow_img.png" alt="arrow_img.png">
 										<?php 
 											if(trim($feed['url_link']) != ''){
-												echo '<a target="_blank" href="'.$feed['url_link'].'" target="_blank">';
+												echo '<a target="_blank" rel="noopener noreferrer" href="'.$feed['url_link'].'" target="_blank">';
 												 
 												if($language_id == 1){
 														
@@ -512,7 +512,7 @@ $level_pay = isset($emp_data['level_pay']) ? $emp_data['level_pay']: '';
 													echo '</a>';
 											}
 											else if(trim($feed['link_file']) != ''){
-												echo '<a target="_blank" href="'.(($feed['link_file']) != '' ? base_url().'files/agae/tender_whatsnew/'.$feed['link_file']: 'javascript:void(0)').'">';
+												echo '<a target="_blank" rel="noopener noreferrer" href="'.(($feed['link_file']) != '' ? base_url().'files/agae/tender_whatsnew/'.$feed['link_file']: 'javascript:void(0)').'">';
 												if($language_id == 1){
 														echo  $feed['title'];
 													} 

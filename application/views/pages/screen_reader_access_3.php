@@ -19,47 +19,47 @@
 						<tbody>
 							<tr>
 								<td data-label="Screen Reader">Screen Access For All (SAFA)</td>
-								<td data-label="Website"><a href="http://safa-reader.software.informer.com/download/" target="_blank" title="External website that opens in a new window">http://safa-reader.software.informer.com/download/</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
+								<td data-label="Website"><a href="http://safa-reader.software.informer.com/download/" target="_blank" rel="noopener noreferrer" title="External website that opens in a new window">http://safa-reader.software.informer.com/download/</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
 								<td data-label="Free / Commercial ">Free</td>
 							</tr>
 							<tr>
 								<td data-label="Screen Reader">Non Visual Desktop Access (NVDA)</td>
-								<td data-label="Website"><a href="http://www.nvda-project.org/" target="_blank" title="External website that opens in a new window">http://www.nvda-project.org/</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
+								<td data-label="Website"><a href="http://www.nvda-project.org/" target="_blank" rel="noopener noreferrer" title="External website that opens in a new window">http://www.nvda-project.org/</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
 								<td data-label="Free / Commercial ">Free</td>
 							</tr>
 							<tr>
 								<td data-label="Screen Reader">System Access To Go</td>
-								<td data-label="Website"><a href="http://www.satogo.com/" target="_blank" title="External website that opens in a new window">http://www.satogo.com/</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
+								<td data-label="Website"><a href="http://www.satogo.com/" target="_blank" rel="noopener noreferrer" title="External website that opens in a new window">http://www.satogo.com/</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
 								<td data-label="Free / Commercial ">Free</td>
 							</tr>
 							<tr>
 								<td data-label="Screen Reader">Thunder</td>
-								<td data-label="Website"><a href="http://www.screenreader.net/index.php?pageid=2" target="_blank" title="External website that opens in a new window">http://www.screenreader.net/index.php?pageid=2</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
+								<td data-label="Website"><a href="http://www.screenreader.net/index.php?pageid=2" target="_blank" rel="noopener noreferrer" title="External website that opens in a new window">http://www.screenreader.net/index.php?pageid=2</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
 								<td data-label="Free / Commercial ">Free</td>
 							</tr>
 							<tr>
 								<td data-label="Screen Reader">WebAnywhere</td>
-								<td data-label="Website"><a href="http://webanywhere.cs.washington.edu/wa.php" target="_blank" title="External website that opens in a new window">http://webanywhere.cs.washington.edu/wa.php</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
+								<td data-label="Website"><a href="http://webanywhere.cs.washington.edu/wa.php" target="_blank" rel="noopener noreferrer" title="External website that opens in a new window">http://webanywhere.cs.washington.edu/wa.php</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
 								<td data-label="Free / Commercial ">Free</td>
 							</tr>
 							<tr>
 								<td data-label="Screen Reader">Hal</td>
-								<td data-label="Website"><a href="http://www.yourdolphin.co.uk/productdetail.asp?id=5" target="_blank" title="External website that opens in a new window">http://www.yourdolphin.co.uk/productdetail.asp?id=5</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
+								<td data-label="Website"><a href="http://www.yourdolphin.co.uk/productdetail.asp?id=5" target="_blank" rel="noopener noreferrer" title="External website that opens in a new window">http://www.yourdolphin.co.uk/productdetail.asp?id=5</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
 								<td data-label="Free / Commercial ">Commercial</td>
 							</tr>
 							<tr>
 								<td data-label="Screen Reader">JAWS</td>
-								<td data-label="Website"><a href="http://www.freedomscientific.com/jaws-hq.asp" target="_blank" title="External website that opens in a new window">http://www.freedomscientific.com/jaws-hq.asp</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
+								<td data-label="Website"><a href="http://www.freedomscientific.com/jaws-hq.asp" target="_blank" rel="noopener noreferrer" title="External website that opens in a new window">http://www.freedomscientific.com/jaws-hq.asp</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
 								<td data-label="Free / Commercial ">Commercial</td>
 							</tr>
 							<tr>
 								<td data-label="Screen Reader">Supernova</td>
-								<td data-label="Website"><a href="http://www.yourdolphin.co.uk/productdetail.asp?id=1" target="_blank" title="External website that opens in a new window">http://www.yourdolphin.co.uk/productdetail.asp?id=1</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
+								<td data-label="Website"><a href="http://www.yourdolphin.co.uk/productdetail.asp?id=1" target="_blank" rel="noopener noreferrer" title="External website that opens in a new window">http://www.yourdolphin.co.uk/productdetail.asp?id=1</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
 								<td data-label="Free / Commercial ">Commercial</td>
 							</tr>
 							<tr>
 								<td data-label="Screen Reader">Window-Eyes</td>
-								<td data-label="Website"><a href="http://www.gwmicro.com/Window-Eyes/" target="_blank" title="External website that opens in a new window">http://www.gwmicro.com/Window-Eyes/</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
+								<td data-label="Website"><a href="http://www.gwmicro.com/Window-Eyes/" target="_blank" rel="noopener noreferrer" title="External website that opens in a new window">http://www.gwmicro.com/Window-Eyes/</a><img alt="External website that opens in a new window" src="https://cag.gov.in/sites/all/themes/cag/images/extlink-icon.png" title="External website that opens in a new window" /></td>
 								<td data-label="Free / Commercial ">Commercial</td>
 							</tr>
 						</tbody>

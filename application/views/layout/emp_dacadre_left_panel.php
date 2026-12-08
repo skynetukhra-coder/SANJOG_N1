@@ -15,7 +15,7 @@
 			<li class="deeper parent ">
 				<a href="<?php echo SITE_BASE_URL?>emp_dacadre/circular">
 					<span class="sign"><i class="fa fa-lg fa-caret-right"></i></span>
-					<span class="lbl"><?php echo $this->lang->line('cir'); ?> Imp Office Order</span>                      
+					<span class="lbl"><?php echo $this->lang->line('emp_circulars_orders') ?: 'Circulars &amp; Imp Office Orders'; ?></span>                      
 				</a>
 			</li>
 			<li class="deeper parent ">
@@ -27,17 +27,17 @@
 			<li class="deeper parent ">
 				<a class="tree-parent" data-toggle="collapse" data-parent="#menu-group-1" href="#sub-1">
 					<span class="sign"><i class="fa fa-lg fa-caret-right"></i></span>
-					<span class="lbl"><?php echo $this->lang->line('_training'); ?>My Training Order</span>                      
+					<span class="lbl"><?php echo $this->lang->line('emp_my_training_orders') ?: 'My Training Orders'; ?></span>                      
 				</a>
 				<ul class="children nav-child unstyled small collapse" id="sub-1">
 					<li>
 					    <a href="<?php echo SITE_BASE_URL?>emp_dacadre/training_details">
-						<span class="lbl"><?php echo $this->lang->line('exam_applicati'); ?>As a Trainee</span>                      
+						<span class="lbl"><?php echo $this->lang->line('emp_as_trainee') ?: 'As a Trainee'; ?></span>                      
 						</a>
                     </li>
                     <li>
 					    <a href="<?php echo SITE_BASE_URL?>emp_dacadre/faculty_details">
-						<span class="lbl"><?php echo $this->lang->line('exam_applicati'); ?>As a Faculty</span>                      
+						<span class="lbl"><?php echo $this->lang->line('emp_as_faculty') ?: 'As a Faculty'; ?></span>                      
 						</a>
                     </li>
 				</ul>

@@ -95,8 +95,16 @@ nav {
     transition: transform 0.2s ease;
 }
 
+.navi > li > a:focus-visible,
+.navi li li a:focus-visible,
+.toggleMenu:focus-visible {
+    outline: 2px solid #f59e0b !important;
+    outline-offset: 2px;
+}
+
 .navi > li:hover > a,
 .navi > li.hover > a,
+.navi > li:focus-within > a,
 .navi > li.active > a {
     background: rgba(37, 99, 235, 0.25);
     color: #ffffff !important;
@@ -104,7 +112,8 @@ nav {
 }
 
 .navi > li:hover > a i.fa-angle-down,
-.navi > li.hover > a i.fa-angle-down {
+.navi > li.hover > a i.fa-angle-down,
+.navi > li:focus-within > a i.fa-angle-down {
     transform: rotate(180deg);
 }
 
@@ -140,7 +149,8 @@ nav {
 
 /* Visible Top-level Dropdown */
 .navi > li:hover > ul,
-.navi > li.hover > ul {
+.navi > li.hover > ul,
+.navi > li:focus-within > ul {
     left: 0;
     opacity: 1;
     visibility: visible;
@@ -201,9 +211,11 @@ nav {
     transition: transform 0.15s ease, color 0.15s ease;
 }
 
-/* Hover States for Dropdown Items */
+/* Hover & Focus States for Dropdown Items */
 .navi li li a:hover,
+.navi li li a:focus,
 .navi li li.hover > a,
+.navi li li:focus-within > a,
 .navi li:hover ul li a:hover {
     background: #2563eb !important;
     color: #ffffff !important;
@@ -212,14 +224,18 @@ nav {
 }
 
 .navi li li a:hover .nav-menu-icon,
-.navi li li.hover > a .nav-menu-icon {
+.navi li li a:focus .nav-menu-icon,
+.navi li li.hover > a .nav-menu-icon,
+.navi li li:focus-within > a .nav-menu-icon {
     background: rgba(255, 255, 255, 0.25);
     color: #ffffff !important;
     transform: scale(1.08);
 }
 
 .navi li li a:hover .sub-indicator,
-.navi li li.hover > a .sub-indicator {
+.navi li li a:focus .sub-indicator,
+.navi li li.hover > a .sub-indicator,
+.navi li li:focus-within > a .sub-indicator {
     color: #ffffff !important;
     transform: translateX(3px);
 }
@@ -235,7 +251,8 @@ nav {
 }
 
 .navi li li:hover > ul,
-.navi li li.hover > ul {
+.navi li li.hover > ul,
+.navi li li:focus-within > ul {
     opacity: 1;
     visibility: visible;
     transform: translateX(0);

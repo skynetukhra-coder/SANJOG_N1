@@ -9,6 +9,22 @@
 </div>
 </div>
 <script>
+window.togglePasswordVisibility = function(inputId, iconOrBtn) {
+	var input = document.getElementById(inputId);
+	if (!input) return;
+	var icon = null;
+	if (typeof iconOrBtn === 'string') {
+		icon = document.getElementById(iconOrBtn);
+	} else if (iconOrBtn && iconOrBtn.nodeType === 1) {
+		icon = (iconOrBtn.tagName === 'I') ? iconOrBtn : iconOrBtn.querySelector('i');
+	}
+	var show = (input.type === 'password');
+	input.type = show ? 'text' : 'password';
+	if (icon) {
+		icon.classList.remove(show ? 'fa-eye' : 'fa-eye-slash');
+		icon.classList.add(show ? 'fa-eye-slash' : 'fa-eye');
+	}
+};
 window.sanjogGetCookie = function(name) {
 	var parts = ('; ' + document.cookie).split('; ' + name + '=');
 	if (parts.length === 2) {

@@ -30,7 +30,7 @@
 					<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 					<form id="login_form" method="post" onsubmit="return check_validation()">
 						<div class="form-group row">
-							<label class="col-sm-4 control-label">OTP: <span class="required_star">*</span></label>
+							<label for="otp" class="col-sm-4 control-label">OTP: <span class="required_star">*</span></label>
 							<div class="col-sm-8">
 								<input id="otp" type="text" name="otp" class="form-control" placeholder="Enter 6-digit OTP" required>
 								<div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">

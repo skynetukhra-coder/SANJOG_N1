@@ -66,7 +66,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $ins_prog_year_1 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $ins_prog_year_1 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			  <input type="file" name="ins_prog_file_1"/><?php echo $ins_prog_file_1 != '' ? '<a target="_blank" href="'.base_url().'files/'.$ins_prog_file_1.'">'.$ins_prog_file_1.'</a>' : '' ?>
+			  <input type="file" name="ins_prog_file_1"/><?php echo $ins_prog_file_1 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$ins_prog_file_1.'">'.$ins_prog_file_1.'</a>' : '' ?>
             </div>
           </div>
 		  
@@ -81,7 +81,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $ins_prog_year_2 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $ins_prog_year_2 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			 <input type="file" name="ins_prog_file_2"/><?php echo $ins_prog_file_2 != '' ? '<a target="_blank" href="'.base_url().'files/'.$ins_prog_file_2.'">'.$ins_prog_file_2.'</a>' : ''  ?>
+			 <input type="file" name="ins_prog_file_2"/><?php echo $ins_prog_file_2 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$ins_prog_file_2.'">'.$ins_prog_file_2.'</a>' : ''  ?>
             </div>
           </div>
 		  
@@ -96,7 +96,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $ins_prog_year_3 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $ins_prog_year_3 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			  <input type="file" name="ins_prog_file_3"/><?php echo $ins_prog_file_3 != '' ? '<a target="_blank" href="'.base_url().'files/'.$ins_prog_file_3.'">'.$ins_prog_file_3.'</a>' : ''  ?>
+			  <input type="file" name="ins_prog_file_3"/><?php echo $ins_prog_file_3 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$ins_prog_file_3.'">'.$ins_prog_file_3.'</a>' : ''  ?>
             </div>
           </div>
 		  
@@ -113,7 +113,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $ins_report_year_1 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $ins_report_year_1 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			  <input type="file" name="ins_report_file_1"/><?php echo $ins_report_file_1 != '' ? '<a target="_blank" href="'.base_url().'files/'.$ins_report_file_1.'">'.$ins_report_file_1.'</a>' : ''  ?>
+			  <input type="file" name="ins_report_file_1"/><?php echo $ins_report_file_1 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$ins_report_file_1.'">'.$ins_report_file_1.'</a>' : ''  ?>
             </div>
           </div>
 		  <div class="control-group">
@@ -127,7 +127,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $ins_report_year_2 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $ins_report_year_2 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			 <input type="file" name="ins_report_file_2"/><?php echo $ins_report_file_2 != '' ? '<a target="_blank" href="'.base_url().'files/'.$ins_report_file_2.'">'.$ins_report_file_2.'</a>' : ''  ?>
+			 <input type="file" name="ins_report_file_2"/><?php echo $ins_report_file_2 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$ins_report_file_2.'">'.$ins_report_file_2.'</a>' : ''  ?>
             </div>
           </div>
 		  <div class="control-group">
@@ -141,7 +141,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $ins_report_year_3 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $ins_report_year_3 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			  <input type="file" name="ins_report_file_3"/><?php echo $ins_report_file_3 != '' ? '<a target="_blank" href="'.base_url().'files/'.$ins_report_file_3.'">'.$ins_report_file_3.'</a>' : ''  ?>
+			  <input type="file" name="ins_report_file_3"/><?php echo $ins_report_file_3 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$ins_report_file_3.'">'.$ins_report_file_3.'</a>' : ''  ?>
             </div>
           </div>
 		  
@@ -158,7 +158,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $outs_para_year_1 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $outs_para_year_1 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			   <input type="file" name="outs_para_file_1"/><?php echo $outs_para_file_1 != '' ? '<a target="_blank" href="'.base_url().'files/'.$outs_para_file_1.'">'.$outs_para_file_1.'</a>' : ''  ?>
+			   <input type="file" name="outs_para_file_1"/><?php echo $outs_para_file_1 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$outs_para_file_1.'">'.$outs_para_file_1.'</a>' : ''  ?>
             </div>
           </div>
 		  <div class="control-group">
@@ -172,7 +172,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $outs_para_year_2 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $outs_para_year_2 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			  <input type="file" name="outs_para_file_2"/><?php echo $outs_para_file_2 != '' ? '<a target="_blank" href="'.base_url().'files/'.$outs_para_file_2.'">'.$outs_para_file_2.'</a>' : ''  ?>
+			  <input type="file" name="outs_para_file_2"/><?php echo $outs_para_file_2 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$outs_para_file_2.'">'.$outs_para_file_2.'</a>' : ''  ?>
             </div>
           </div>
 		  <div class="control-group">
@@ -186,7 +186,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $outs_para_year_3 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $outs_para_year_3 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			   <input type="file" name="outs_para_file_3"/><?php echo $outs_para_file_3 != '' ? '<a target="_blank" href="'.base_url().'files/'.$outs_para_file_3.'">'.$outs_para_file_3.'</a>' : ''  ?>
+			   <input type="file" name="outs_para_file_3"/><?php echo $outs_para_file_3 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$outs_para_file_3.'">'.$outs_para_file_3.'</a>' : ''  ?>
             </div>
           </div>
 		  
@@ -203,7 +203,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $annual_report_year_1 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $annual_report_year_1 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			  <input type="file" name="annual_report_file_1"/><?php echo $annual_report_file_1 != '' ? '<a target="_blank" href="'.base_url().'files/'.$annual_report_file_1.'">'.$annual_report_file_1.'</a>' : ''  ?>
+			  <input type="file" name="annual_report_file_1"/><?php echo $annual_report_file_1 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$annual_report_file_1.'">'.$annual_report_file_1.'</a>' : ''  ?>
             </div>
           </div>
 		  <div class="control-group">
@@ -217,7 +217,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $annual_report_year_2 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $annual_report_year_2 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			  <input type="file" name="annual_report_file_2"/><?php echo $annual_report_file_2 != '' ? '<a target="_blank" href="'.base_url().'files/'.$annual_report_file_2.'">'.$annual_report_file_2.'</a>' : ''  ?>
+			  <input type="file" name="annual_report_file_2"/><?php echo $annual_report_file_2 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$annual_report_file_2.'">'.$annual_report_file_2.'</a>' : ''  ?>
             </div>
           </div>
 		  <div class="control-group">
@@ -231,7 +231,7 @@ $annual_report_file_3 = isset($row['annual_report_file_3']) && !empty($row['annu
 					<option value="<?php echo $year_range_4 ?>" <?php echo $annual_report_year_3 == $year_range_4 ? 'selected' : ''?> ><?php echo $year_range_4 ?></option>
 					<option value="<?php echo $year_range_5 ?>" <?php echo $annual_report_year_3 == $year_range_5 ? 'selected' : ''?> ><?php echo $year_range_5 ?></option>
 			  </select>
-			   <input type="file" name="annual_report_file_3"/><?php echo $annual_report_file_3 != '' ? '<a target="_blank" href="'.base_url().'files/'.$annual_report_file_3.'">'.$annual_report_file_3.'</a>' : ''  ?>
+			   <input type="file" name="annual_report_file_3"/><?php echo $annual_report_file_3 != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/'.$annual_report_file_3.'">'.$annual_report_file_3.'</a>' : ''  ?>
             </div>
           </div>
 		  

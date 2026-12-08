@@ -55,7 +55,7 @@
 							<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 							<form id="login_form" method="post" onsubmit="return check_validation()">
 								<div class="form-group row">
-									<label class="col-sm-4 control-label"><?php echo $this->lang->line('series_code'); ?>: <span class="required_star">*</span></label>
+									<label for="series_code" class="col-sm-4 control-label"><?php echo $this->lang->line('series_code'); ?>: <span class="required_star">*</span></label>
 									<div class="col-sm-8">
 										<select id="series_code" name="series" class="form-control" required>
 											<option value="">--- <?php echo $this->lang->line('choose_series_code'); ?> ---</option>
@@ -70,25 +70,25 @@
 									</div>
 								</div>
 								<div class="form-group row">
-									<label class="col-sm-4 control-label"><?php echo $this->lang->line('gpf_no'); ?>: <span class="required_star">*</span></label>
+									<label for="gpf_no" class="col-sm-4 control-label"><?php echo $this->lang->line('gpf_no'); ?>: <span class="required_star">*</span></label>
 									<div class="col-sm-8">
 										<input id="gpf_no" type="number" name="gpf_account" class="form-control" placeholder="9999 (Numeric part only)" required>
 									</div>
 								</div>
 								<div class="form-group row">
-									<label class="col-sm-4 control-label"><?php echo $this->lang->line('date_of_birth'); ?>: <span class="required_star">*</span></label>
+									<label for="datepicker" class="col-sm-4 control-label"><?php echo $this->lang->line('date_of_birth'); ?>: <span class="required_star">*</span></label>
 									<div class="col-sm-8">
 										<input id="datepicker" type="text" name="dob" class="form-control" placeholder="dd-mm-yyyy" autocomplete="off" required>
 									</div>
 								</div>
 								<div class="form-group row">
-									<label class="col-sm-4 control-label"><?php echo $this->lang->line('password'); ?>: <span class="required_star">*</span></label>
+									<label for="password" class="col-sm-4 control-label"><?php echo $this->lang->line('password'); ?>: <span class="required_star">*</span></label>
 									<div class="col-sm-8">
 										<input id="password" type="password" name="password" class="form-control" autocomplete="off" placeholder="******" required>
 									</div>
 								</div>
 								<div class="form-group row">
-									<label class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
+									<label for="fld_c_image" class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
 									<div class="col-sm-8">
 										<div class="captcha-control-wrap">
 											<div class="captcha-img-holder">
@@ -98,7 +98,7 @@
 												<i class="fa fa-refresh" aria-hidden="true"></i>
 											</button>
 										</div>
-										<input type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
+										<input id="fld_c_image" type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
 									</div>
 								</div>
 								<div>

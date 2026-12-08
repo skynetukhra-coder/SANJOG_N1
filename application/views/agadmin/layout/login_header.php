@@ -18,7 +18,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/css/styles.css" rel="stylesheet" media="screen">
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/css/login_style.css" rel="stylesheet" media="screen">
 <link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/font-awesome.css"/>
-<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/modern_ui.css?v=2.0"/>
+<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/design-tokens.css?v=4.3"/>
+<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/modern_ui.css?v=4.3"/>
 </head>
 <body>
 <div class="login-container">

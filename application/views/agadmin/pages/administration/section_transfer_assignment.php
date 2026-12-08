@@ -19,7 +19,6 @@ $order_file_link = isset($row['order_file_link']) ? $row['order_file_link'] : ''
 $pdf_name = isset($row['pdf_name']) ? $row['pdf_name'] : '';
 
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">
@@ -150,7 +149,7 @@ $pdf_name = isset($row['pdf_name']) ? $row['pdf_name'] : '';
       			 <span class="help-block" style = "color: red;">Add Full Url as Attachment Link if already uploaded,  otherwise Upload Attachment.</span>
 				 <span>
 					<input id="attachment" type="file" name="attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-      			  	<div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($pdf_name != ''){echo '&nbsp;<a href="'.base_url().'files/'.$pdf_name.'" target="_blank">'.$pdf_name.'</a>';}?></span></div>
+      			  	<div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($pdf_name != ''){echo '&nbsp;<a href="'.base_url().'files/'.$pdf_name.'" target="_blank" rel="noopener noreferrer">'.$pdf_name.'</a>';}?></span></div>
       			  </span>
             </div>
           </div>

@@ -52,10 +52,10 @@
 							<td style="text-align:center;">
 							<?php
 							if(trim($row['url_link']) != ''){
-								echo '<a target="_blank" href="'.$row['url_link'].'" target="_blank">Open URL</a><br/>';
+								echo '<a target="_blank" rel="noopener noreferrer" href="'.$row['url_link'].'" target="_blank">Open URL</a><br/>';
 							}
 							if(trim($row['pdf_name']) != ''){
-								echo '<a href="'.base_url().'files/gssa/'.$row['pdf_name'].'" target="_blank">'.$row['pdf_name'].'</a>';
+								echo '<a href="'.base_url().'files/gssa/'.$row['pdf_name'].'" target="_blank" rel="noopener noreferrer">'.$row['pdf_name'].'</a>';
 							}?>
 							</td>
 							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['cor_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['cor_id'] ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>

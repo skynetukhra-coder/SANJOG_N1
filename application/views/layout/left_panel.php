@@ -58,13 +58,13 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                 </a>
                 <ul class="children nav-child unstyled small collapse" id="sub-5">
                     <li>
-                        <a href="http://cagofindia.delhi.nic.in/cagtel/" target="_blank" rel="noopener">
+                        <a href="http://cagofindia.delhi.nic.in/cagtel/" target="_blank" rel="noopener noreferrer">
                             <i class="fa fa-external-link child-marker" aria-hidden="true"></i>
                             <span class="lbl"><?php echo $this->lang->line('iaad_phone_directory'); ?></span> 
                         </a>
                     </li>
                     <li>
-                        <a href="https://email.gov.in/" target="_blank" rel="noopener">
+                        <a href="https://email.gov.in/" target="_blank" rel="noopener noreferrer">
                             <i class="fa fa-external-link child-marker" aria-hidden="true"></i>
                             <span class="lbl"><?php echo $this->lang->line('iaad_mail_srvr'); ?></span> 
                         </a>
@@ -179,7 +179,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                 </a>
                 <ul class="children nav-child unstyled small collapse" id="sub-8">
                     <li>
-                        <a href="http://cagofindia.delhi.nic.in/cmis/main.asp" target="_blank" rel="noopener">
+                        <a href="http://cagofindia.delhi.nic.in/cmis/main.asp" target="_blank" rel="noopener noreferrer">
                             <i class="fa fa-external-link child-marker" aria-hidden="true"></i>
                             <span class="lbl"><?php echo $this->lang->line('register_cmplnt'); ?></span> 
                         </a>

@@ -14,7 +14,6 @@ $upload_dt = isset($row['upload_dt']) ? date('d-m-Y',strtotime($row['upload_dt']
 $attachment = isset($row['attachment']) ? $row['attachment'] : '';
 
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

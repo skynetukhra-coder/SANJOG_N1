@@ -39,7 +39,7 @@
 							<form id="login_form" method="post" onsubmit="return check_validation()">
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label>Treasury User Id :</label>
+										<label for="users">Treasury User Id :</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="users" type="text" name="users" class="form-control" placeholder="Enter Treasury User Id" required>
@@ -47,7 +47,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label>Registered Mobile :</label>
+										<label for="mobile">Registered Mobile :</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="mobile" type="tel" name="mobile" placeholder="xxxxxxxxxx" pattern="[0-9]{10}" class="form-control" required>

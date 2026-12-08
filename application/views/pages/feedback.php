@@ -43,7 +43,7 @@
 							<form id="feedback_form" onsubmit="return check_validation_feed()" action="<?php echo base_url()?>feedback" method="post">
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label class="input-label"><?php echo $this->lang->line('name'); ?>  <span class="required_star">*</span>:</label>
+										<label for="name" class="input-label"><?php echo $this->lang->line('name'); ?>  <span class="required_star">*</span>:</label>
 										<input id="empid" type="hidden" name="empid" class="form-control" value="<?php echo set_value('empid',$empid)?>" readonly />
 										<input id="deptid" type="hidden" name="deptid" class="form-control" value="<?php echo set_value('deptid',$deptid)?>" readonly />
 										<input id="tryid" type="hidden" name="tryid" class="form-control" value="<?php echo set_value('tryid',$tryid)?>" readonly />
@@ -55,7 +55,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label class="input-label"><?php echo $this->lang->line('mobile_number'); ?>  <span class="required_star">*</span>:</label>
+										<label for="mobile" class="input-label"><?php echo $this->lang->line('mobile_number'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
 										<input  id="mobile" type="text" name="mobile" class="form-control" value="<?php echo set_value('mobile',$mobile)?>" <?php echo $mobile !== '' ? 'readonly' : ''; ?> >
@@ -65,7 +65,7 @@
                                 
                                 <div class="form-group row">
 									<div class="col-sm-4">
-										<label class="input-label"><?php echo $this->lang->line('email'); ?>:</label>
+										<label for="email" class="input-label"><?php echo $this->lang->line('email'); ?>:</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="email" type="text" name="email" class="form-control" value="<?php echo set_value('email',$email)?>" <?php echo $email !== '' ? 'readonly' : ''; ?> >
@@ -89,7 +89,7 @@
                                 
                                 <div id="ppo_no_block" class="form-group row visit_for_pension"   <?php echo $this->input->post('visit_for') == 'Pension' ? '': 'style="display:none"' ?>>
 									<div class="col-sm-4">
-										<label class="input-label"><?php echo $this->lang->line('ppo_no'); ?>/<?php echo $this->lang->line('file_id'); ?>/<?php echo $this->lang->line('application_no'); ?><span class="required_star">*</span></label>
+										<label for="ppo_no" class="input-label"><?php echo $this->lang->line('ppo_no'); ?>/<?php echo $this->lang->line('file_id'); ?>/<?php echo $this->lang->line('application_no'); ?><span class="required_star">*</span></label>
 									</div>
 									<div class="col-sm-8">
                                         <input  id="ppo_no" type="text" name="ppo_no" value="<?php echo html_escape((string)$this->input->post('ppo_no',true))?>" class="form-control">
@@ -99,7 +99,7 @@
                                 
                                 <div id="gpf_no_block" class="form-group row visit_for_gpf"  <?php echo $this->input->post('visit_for') == 'Provident Fund' ? '': 'style="display:none"' ?> >
 									<div class="col-sm-4">
-										<label class="input-label"><?php echo $this->lang->line('gpf_ac_no'); ?>  <span class="required_star">*</span>:</label>
+										<label for="gpf_no" class="input-label"><?php echo $this->lang->line('gpf_ac_no'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
 <!--                                    <input  id="gpf_no" type="text" name="gpf_no" class="form-control" value="<?php echo html_escape((string)$this->input->post('gpf_no',true))?>">		-->
@@ -278,7 +278,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label class="textbox-label"><?php echo $this->lang->line('comments_suggestion_to_improve'); ?>  <span class="required_star">*</span>:</label>
+										<label for="feed" class="textbox-label"><?php echo $this->lang->line('comments_suggestion_to_improve'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
 										<textarea  id="feed" type="text" name="feed" class="form-control" maxlength="250" placeholder="<?php echo $this->lang->line('limit_100_words'); ?>" ><?php echo set_value('feed')?></textarea>
@@ -319,6 +319,7 @@
 				</div>
 			</div>
 		</div>
+	</div>
 </div>
 
 <script>

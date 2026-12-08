@@ -6,7 +6,6 @@ input[type="radio"], input[type="checkbox"]{
 <?php
 $exam_name = isset($row['exam_name']) ? $row['exam_name'] : '';
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

@@ -1,4 +1,3 @@
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
     <div class="span12" id="filter-content">
         <div class="block">
@@ -87,7 +86,7 @@
                                     <td><?php echo $row['leave_day_no']?></td>
 									<td><?php
 										 if(trim($row['link_file']) != ''){
-											echo '<a href="'.base_url().'files/agae/leave_documents/'.$row['link_file'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+											echo '<a href="'.base_url().'files/agae/leave_documents/'.$row['link_file'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 									}?></td>
 									<td><?php echo $row['leave_status'] ?></td>
 									<td><?php echo get_datepicker_date($row['joining_dt'])?></td>

@@ -32,31 +32,31 @@
 				<div class="error" style="color:red; margin-bottom:10px; font-weight:600;"></div>
 				<form id="login_form" method="post">
 					<div class="form-group row">
-						<label class="col-sm-4 control-label">Name: <span class="required_star">*</span></label>
+						<label for="user_name" class="col-sm-4 control-label">Name: <span class="required_star">*</span></label>
 						<div class="col-sm-8">
 							<input id="user_name" type="text" name="user_name" class="form-control" value="<?php echo isset($profile['user_name']) ? $profile['user_name']: get_value('user_name')?>" placeholder="Enter full name" required>
 						</div>
 					</div>
 					<div class="form-group row">
-						<label class="col-sm-4 control-label">Designation: <span class="required_star">*</span></label>
+						<label for="user_desig" class="col-sm-4 control-label">Designation: <span class="required_star">*</span></label>
 						<div class="col-sm-8">
 							<input id="user_desig" type="text" name="user_desig" class="form-control" value="<?php echo isset($profile['user_desig']) ? $profile['user_desig']: get_value('user_desig')?>" placeholder="Enter official designation" required>
 						</div>
 					</div>
 					<div class="form-group row">
-						<label class="col-sm-4 control-label">Email: <span class="required_star">*</span></label>
+						<label for="email" class="col-sm-4 control-label">Email: <span class="required_star">*</span></label>
 						<div class="col-sm-8">
 							<input id="email" type="email" name="email" class="form-control" value="<?php echo isset($profile['emailid']) ? $profile['emailid']: get_value('email')?>" placeholder="official.email@gov.in" required>
 						</div>
 					</div>
 					<div class="form-group row">
-						<label class="col-sm-4 control-label">Phone: <span class="required_star">*</span></label>
+						<label for="phone" class="col-sm-4 control-label">Phone: <span class="required_star">*</span></label>
 						<div class="col-sm-8">
 							<input id="phone" type="tel" name="phone" class="form-control" value="<?php echo isset($profile['mb_no']) ? $profile['mb_no']: get_value('phone')?>" placeholder="10-digit mobile number" maxlength="10" required> 
 						</div>
 					</div>
 					<div class="form-group row">
-						<label class="col-sm-4 control-label">New Password:</label>
+						<label for="password" class="col-sm-4 control-label">New Password:</label>
 						<div class="col-sm-8">
 							<div class="password-toggle-group">
 								<input type="password" id="password" name="password" class="form-control" placeholder="Leave blank if not changing" autocomplete="new-password">
@@ -67,7 +67,7 @@
 						</div>
 					</div>
 					<div class="form-group row">
-						<label class="col-sm-4 control-label">Confirm Password:</label>
+						<label for="confirm_password" class="col-sm-4 control-label">Confirm Password:</label>
 						<div class="col-sm-8">
 							<div class="password-toggle-group">
 								<input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Confirm new password" autocomplete="new-password">
@@ -78,7 +78,7 @@
 						</div>
 					</div>
 					<div class="form-group row">
-						<label class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
+						<label for="fld_c_image" class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
 						<div class="col-sm-8">
 							<div class="captcha-control-wrap">
 								<div class="captcha-img-holder">
@@ -88,7 +88,7 @@
 									<i class="fa fa-refresh" aria-hidden="true"></i>
 								</button>
 							</div>
-							<input type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
+							<input id="fld_c_image" type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
 						</div>
 					</div>
 					<div>

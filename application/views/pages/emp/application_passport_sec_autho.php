@@ -324,7 +324,7 @@ $currently_with = isset($records['currently_with']) ? $records['currently_with']
 									<div class="col-md-12 col-sm-12">
 										<label class="control-label">View supporting documents.</span></label>
 										<input id="attachment" type="file" name="attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-									<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i>||</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/results/'.$attachment.'" target="_blank">'.$attachment.'</a>';}?></span>
+									<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i>||</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/results/'.$attachment.'" target="_blank" rel="noopener noreferrer">'.$attachment.'</a>';}?></span>
 									</div>
 								</div>
 							</div>

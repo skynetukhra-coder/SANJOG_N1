@@ -1,24 +1,88 @@
 var myIndex = 0;
 $(document).ready(function() {
-	var ww = document.body.clientWidth;
-	$(".navi li a").each(function() {
-		if ($(this).next().length > 0) {
-			//$(this).addClass("parent");
-		};
-	})
-	
-	$(".toggleMenu").click(function(e) {
-		e.preventDefault();
-		$(this).toggleClass("active");
-		//$(".navi").toggle(5000);
-		$(".navi").slideToggle(500);
+	var $navLinks = $(".navi li a");
+	$navLinks.each(function() {
+		var $sub = $(this).siblings("ul");
+		if ($sub.length > 0) {
+			$(this).attr("aria-haspopup", "true").attr("aria-expanded", "false");
+		}
 	});
+
+	$(".toggleMenu").attr("aria-expanded", "false").click(function(e) {
+		e.preventDefault();
+		var isOpen = !$(this).hasClass("active");
+		$(this).toggleClass("active", isOpen).attr("aria-expanded", isOpen ? "true" : "false");
+		$(".navi").stop(true, true).slideToggle(250).toggleClass("active", isOpen);
+	});
+
+	// Keyboard accessibility for .navi (GIGW 3.0 / WCAG 2.1 AA)
+	$(".navi").on("focusin", "li", function() {
+		$(this).children("a[aria-haspopup='true']").attr("aria-expanded", "true");
+	}).on("focusout", "li", function() {
+		var liEl = this;
+		setTimeout(function() {
+			if (!liEl.contains(document.activeElement)) {
+				$(liEl).removeClass("hover").children("a[aria-haspopup='true']").attr("aria-expanded", "false");
+			}
+		}, 10);
+	}).on("keydown", "a", function(e) {
+		var $link = $(this);
+		var $li = $link.parent("li");
+		var isTopLevel = $li.parent().hasClass("navi");
+		var $siblings = $li.parent().children("li");
+		var idx = $siblings.index($li);
+
+		if (e.key === "Escape") {
+			$(".navi li").removeClass("hover");
+			$(".navi a[aria-haspopup='true']").attr("aria-expanded", "false");
+			var $topAnchor = $link.closest(".navi > li").children("a").first();
+			if ($topAnchor.length) $topAnchor.focus();
+			return;
+		}
+		if (isTopLevel && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+			e.preventDefault();
+			var nextIdx = e.key === "ArrowRight" ? (idx + 1) % $siblings.length : (idx - 1 + $siblings.length) % $siblings.length;
+			$siblings.eq(nextIdx).children("a").first().focus();
+		} else if (isTopLevel && (e.key === "ArrowDown" || (e.key === " " && $link.attr("href") === "javascript:void(0)"))) {
+			var $firstChild = $li.children("ul").children("li").first().children("a").first();
+			if ($firstChild.length) {
+				e.preventDefault();
+				$li.addClass("hover");
+				$link.attr("aria-expanded", "true");
+				$firstChild.focus();
+			}
+		} else if (!isTopLevel && e.key === "ArrowDown") {
+			e.preventDefault();
+			$siblings.eq((idx + 1) % $siblings.length).children("a").first().focus();
+		} else if (!isTopLevel && e.key === "ArrowUp") {
+			e.preventDefault();
+			if (idx === 0) {
+				var $parentAnchor = $li.parent().siblings("a").first();
+				if ($parentAnchor.length) $parentAnchor.focus();
+			} else {
+				$siblings.eq(idx - 1).children("a").first().focus();
+			}
+		} else if (!isTopLevel && e.key === "ArrowRight") {
+			var $subFirst = $li.children("ul").children("li").first().children("a").first();
+			if ($subFirst.length) {
+				e.preventDefault();
+				$li.addClass("hover");
+				$link.attr("aria-expanded", "true");
+				$subFirst.focus();
+			}
+		} else if (!isTopLevel && e.key === "ArrowLeft") {
+			var $parentLi = $li.parent().closest("li");
+			if ($parentLi.length) {
+				e.preventDefault();
+				$parentLi.removeClass("hover").children("a").first().attr("aria-expanded", "false").focus();
+			}
+		}
+	});
+
 	adjustMenu();
 })
 
-
 $(window).bind('resize orientationchange', function() {
-	ww = document.body.clientWidth;
 	adjustMenu();
 });
 
@@ -33,24 +97,23 @@ var adjustMenu = function() {
 		}
 		$(".navi li").unbind('mouseenter mouseleave');
 		$(".navi li a.parent").unbind('click').bind('click', function(e) {
-			// must be attached to anchor element to prevent bubbling
 			e.preventDefault();
-			$(this).parent("li").toggleClass("hover");
+			var $li = $(this).parent("li");
+			$li.toggleClass("hover active-open");
+			$(this).attr("aria-expanded", $li.hasClass("hover") ? "true" : "false");
 		});
-	} 
+	}
 	else if (ww >= 1023) {
 		$(".toggleMenu").css("display", "none");
 		$(".navi").show();
-		$(".navi li").removeClass("hover");
+		$(".navi li").removeClass("hover active-open");
 		$(".navi li a").unbind('click');
 		$(".navi li").unbind('mouseenter mouseleave');
 		$(".navi li").bind('mouseenter', function() {
-		 	// must be attached to li so that mouseleave is not triggered when hover over submenu
-		 	$(this).addClass('hover');
+			$(this).addClass('hover').children("a[aria-haspopup='true']").attr("aria-expanded", "true");
 		});
 		$(".navi li").bind('mouseleave', function() {
-		 	// must be attached to li so that mouseleave is not triggered when hover over submenu
-		 	$(this).removeClass('hover');
+			$(this).removeClass('hover').children("a[aria-haspopup='true']").attr("aria-expanded", "false");
 		});
 	}
 }
@@ -166,45 +229,69 @@ function hideMsg(){
 	$('.success').remove();
 	
 }
-var timeoutHandle,timeoutHandle2;
-function setTimer(minutes,sec,reset_tick){
-	var mins = minutes;
-	var seconds = (sec == undefined) ? 60 : sec;
-	
-    function tick() {
-        var counter = document.getElementById("timer");
-        var current_minutes = mins-1
-        seconds--;
-       $('#timer').text(current_minutes.toString() + ":" + (seconds < 10 ? "0" : "") + String(seconds));
-        if( seconds > 0 ) {
-            timeoutHandle=setTimeout(tick, 1000);
-        } else {
-            if(mins > 1){
-               // countdown(mins-1);   never reach �00? issue solved:Contributed by Victor Streithorst
-              timeoutHandle2 =  setTimeout(function () { setTimer(mins - 1); }, 1000);
-            }
-        }
-    }
-	if(reset_tick != undefined){
-		clearTimeout(timeoutHandle);	
-		clearTimeout(timeoutHandle2);
-		tick();
-	}else{
-   	 	tick();
+var timeoutHandle = null;
+var timeoutHandle2 = null;
+function setTimer(minutes, sec, reset_tick) {
+	if (timeoutHandle) clearTimeout(timeoutHandle);
+	if (timeoutHandle2) clearTimeout(timeoutHandle2);
+
+	var minsNum = parseInt(minutes, 10);
+	if (isNaN(minsNum) || minsNum < 0) minsNum = 0;
+
+	var totalSeconds;
+	if (sec !== undefined && sec !== null && sec !== '') {
+		var secNum = parseInt(sec, 10);
+		if (isNaN(secNum) || secNum < 0) secNum = 0;
+		totalSeconds = (minsNum > 0 && secNum === 60) ? (minsNum * 60) : (minsNum * 60 + secNum);
+	} else {
+		totalSeconds = minsNum * 60;
 	}
+
+	function renderAndTick() {
+		var m = Math.floor(totalSeconds / 60);
+		var s = totalSeconds % 60;
+		var formatted = (m < 10 ? "0" : "") + String(m) + ":" + (s < 10 ? "0" : "") + String(s);
+		$('#timer').text(formatted);
+
+		if (totalSeconds > 0) {
+			totalSeconds--;
+			timeoutHandle = setTimeout(renderAndTick, 1000);
+		} else {
+			$('#timer').text('00:00');
+			$('#resend_otp').prop('disabled', false).removeClass('disabled');
+		}
+	}
+	renderAndTick();
 }
-function resendOTP(){
-	$.get(BASEPATH+'ajax/resend_otp','',function(res){
-		var res_obj = $.parseJSON(res);
-		if(res_obj.success){
+/*
+               // countdown(mins-1);   never reach �00? issue solved:Contributed by Victor Streithorst
+*/
+function resendOTP() {
+	$.get(BASEPATH + 'ajax/resend_otp', '', function(res) {
+		var res_obj = null;
+		try {
+			res_obj = (typeof res === 'string') ? JSON.parse(res) : res;
+		} catch (err) {
+			res_obj = null;
+		}
+		if (res_obj && res_obj.success) {
 			var r_min = res_obj.mint;
 			var r_sec = res_obj.sec;
-			$('#timer').attr('data-minute',r_min);
-			$('#timer').attr('data-seconds',r_sec);
-			setTimer(r_min,r_sec,true);
+			$('#timer').attr('data-minute', r_min).attr('data-seconds', r_sec);
+			setTimer(r_min, r_sec, true);
 			$('.err').remove();
+		} else {
+			var $errHost = $('#timer').parent();
+			if ($errHost.length && !$errHost.find('.err-otp-live').length) {
+				$errHost.append('<span class="err err-otp-live" role="alert" style="display:block;color:#b91c1c;margin-top:4px;">Unable to resend OTP right now. Please try again.</span>');
+			}
 		}
-	});	
+	}).fail(function() {
+		var $errHost = $('#timer').parent();
+		if ($errHost.length && !$errHost.find('.err-otp-live').length) {
+			$errHost.append('<span class="err err-otp-live" role="alert" style="display:block;color:#b91c1c;margin-top:4px;">Network error while resending OTP.</span>');
+		}
+	});
 }
 function change_site_lang(lang){
 	$.get(BASEPATH+'LanguageSwitcher/switchLang/'+lang,'',function(res){
@@ -275,11 +362,67 @@ function topFunction() {
 }
 function reload_captcha(){
  	$.get(BASEPATH+'ajax/regenerate_captcha',function(data){
-		var res = $.parseJSON(data);
-		var image = BASEPATH+res.image;
-		$('#capId').attr('src',image);
+		var res = (typeof data === 'string') ? JSON.parse(data) : data;
+		if (res && res.image) {
+			var image = BASEPATH+res.image;
+			$('#capId').attr('src',image);
+		}
 	});
  }
+window.togglePasswordVisibility = function(inputId, iconOrBtn) {
+	var input = document.getElementById(inputId);
+	if (!input) return;
+	var icon = null;
+	if (typeof iconOrBtn === 'string') {
+		icon = document.getElementById(iconOrBtn);
+	} else if (iconOrBtn && iconOrBtn.nodeType === 1) {
+		icon = (iconOrBtn.tagName === 'I') ? iconOrBtn : iconOrBtn.querySelector('i');
+	}
+	var show = (input.type === 'password');
+	input.type = show ? 'text' : 'password';
+	if (icon) {
+		icon.classList.remove(show ? 'fa-eye' : 'fa-eye-slash');
+		icon.classList.add(show ? 'fa-eye-slash' : 'fa-eye');
+	}
+};
+
+window.sanjogConfirm = function(message, onConfirm) {
+	var modal = document.getElementById('sanjogConfirmModal');
+	if (modal && typeof jQuery !== 'undefined' && typeof jQuery.fn.modal === 'function') {
+		jQuery('#sanjogConfirmMessage').text(message);
+		jQuery('#sanjogConfirmOkBtn').off('click.sanjog').on('click.sanjog', function() {
+			jQuery(modal).modal('hide');
+			if (typeof onConfirm === 'function') onConfirm();
+		});
+		jQuery(modal).modal('show');
+		return;
+	}
+	if (window.confirm(message) && typeof onConfirm === 'function') {
+		onConfirm();
+	}
+};
+
+window.sanjogNotify = function(message, variant) {
+	var box = document.getElementById('sanjogLiveToast');
+	if (!box) {
+		box = document.createElement('div');
+		box.id = 'sanjogLiveToast';
+		box.setAttribute('role', 'status');
+		box.setAttribute('aria-live', 'polite');
+		box.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:10050;max-width:360px;padding:12px 16px;border-radius:8px;box-shadow:0 12px 30px rgba(15,23,42,0.2);font-weight:600;font-size:13.5px;display:none;';
+		document.body.appendChild(box);
+	}
+	var styles = {
+		success: 'background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;',
+		warning: 'background:#fffbeb;color:#92400e;border:1px solid #fcd34d;',
+		danger: 'background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;'
+	};
+	box.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:10050;max-width:360px;padding:12px 16px;border-radius:8px;box-shadow:0 12px 30px rgba(15,23,42,0.2);font-weight:600;font-size:13.5px;' + (styles[variant] || styles.danger);
+	box.textContent = message;
+	box.style.display = 'block';
+	clearTimeout(window._sanjogToastTimer);
+	window._sanjogToastTimer = setTimeout(function() { box.style.display = 'none'; }, 5000);
+};
  function toggleIcon(e) {
     $(e.target)
         .prev('.panel-heading')

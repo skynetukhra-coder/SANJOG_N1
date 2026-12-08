@@ -65,7 +65,7 @@
 								<?php 
 									$is_applied =  is_employee_applied_form($row['empid']);
 									if($is_applied){
-										echo '<a href="'.ADMIN_BASE_URL.'agersa/employee_application?id='.$row['empid'].'" target="_blank"><img src="'.base_url().'assets/images/xlsx.png"></a>';
+										echo '<a href="'.ADMIN_BASE_URL.'agersa/employee_application?id='.$row['empid'].'" target="_blank" rel="noopener noreferrer"><img src="'.base_url().'assets/images/xlsx.png"></a>';
 									}else{
 										echo 'Not Applied';
 									}

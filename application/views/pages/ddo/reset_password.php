@@ -30,7 +30,7 @@
 					<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 					<form id="login_form" method="post" onsubmit="return check_validation()">
 						<div class="form-group row">
-							<label class="col-sm-4 control-label"><?php echo $this->lang->line('new_pass'); ?>: <span class="required_star">*</span></label>
+							<label for="password" class="col-sm-4 control-label"><?php echo $this->lang->line('new_pass'); ?>: <span class="required_star">*</span></label>
 							<div class="col-sm-8">
 								<div class="password-toggle-group">
 									<input id="password" type="password" name="pass" class="form-control" placeholder="Enter new password" autocomplete="new-password" required>
@@ -41,7 +41,7 @@
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-sm-4 control-label"><?php echo $this->lang->line('confirm_pass'); ?>: <span class="required_star">*</span></label>
+							<label for="confirm_password" class="col-sm-4 control-label"><?php echo $this->lang->line('confirm_pass'); ?>: <span class="required_star">*</span></label>
 							<div class="col-sm-8">
 								<div class="password-toggle-group">
 									<input id="confirm_password" type="password" name="confirm_password" class="form-control" placeholder="Confirm new password" autocomplete="new-password" required>

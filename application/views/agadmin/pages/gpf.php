@@ -26,7 +26,7 @@
 						 <tr>
 							<td><?php echo $sl++?></td>
 							<td><?php echo html_escape($row['page_name'])?></td>
-							<td><?php echo !empty($row['page_url']) ? '<a href="'.AGAE_BASE_URL.'page/'.rawurlencode((string)$row['page_url']).'" target="_blank">'.html_escape(AGAE_BASE_URL.'page/'.$row['page_url']).'</a>' : '' ?></td>
+							<td><?php echo !empty($row['page_url']) ? '<a href="'.AGAE_BASE_URL.'page/'.rawurlencode((string)$row['page_url']).'" target="_blank" rel="noopener noreferrer">'.html_escape(AGAE_BASE_URL.'page/'.$row['page_url']).'</a>' : '' ?></td>
 							<td><?php echo html_escape($row['type'])?></td>
 							<td><?php echo html_escape($row['status'])?></td>
 							<td>

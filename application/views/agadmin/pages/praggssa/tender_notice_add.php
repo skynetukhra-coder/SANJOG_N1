@@ -8,7 +8,6 @@ $url_link = isset($row['url_link']) ? $row['url_link'] : '';
 $closing_date = isset($row['closing_date']) ? date('d-m-Y',strtotime($row['closing_date'])) : '';
 $sl_no = isset($row['sl_no']) ? $row['sl_no'] : 0;
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">
@@ -41,7 +40,7 @@ $sl_no = isset($row['sl_no']) ? $row['sl_no'] : 0;
             <div class="controls">
 			  <span>
 			  	<input id="attachment" type="file" name="attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-			  	<div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($pdf_name != ''){echo '&nbsp;<a href="'.base_url().'files/'.$pdf_name.'" target="_blank">'.$pdf_name.'</a>';}?></span></div>
+			  	<div><button type="button" class="btn btn-inverse" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($pdf_name != ''){echo '&nbsp;<a href="'.base_url().'files/'.$pdf_name.'" target="_blank" rel="noopener noreferrer">'.$pdf_name.'</a>';}?></span></div>
 			  </span>
             </div>
           </div>

@@ -81,20 +81,20 @@
 				<div class="portal-card-body" style="max-width: 680px;">
 					<form id="login_form" method="post">
 						<div class="form-group row">
-							<label class="col-sm-4 control-label">New Password: <span class="required_star">*</span></label>
+							<label for="fld_password" class="col-sm-4 control-label">New Password: <span class="required_star">*</span></label>
 							<div class="col-sm-8">
-								<input type="password" name="password" class="form-control" placeholder="Enter new strong password" required autocomplete="new-password">
+								<input id="fld_password" type="password" name="password" class="form-control" placeholder="Enter new strong password" required autocomplete="new-password">
 								<small style="color: #64748b; margin-top: 4px; display: block;">Use at least 8 characters with a mix of letters, numbers, and symbols.</small>
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-sm-4 control-label">Confirm Password: <span class="required_star">*</span></label>
+							<label for="fld_confirm_password" class="col-sm-4 control-label">Confirm Password: <span class="required_star">*</span></label>
 							<div class="col-sm-8">
-								<input type="password" name="confirm_password" class="form-control" placeholder="Re-enter new password" required autocomplete="new-password">
+								<input id="fld_confirm_password" type="password" name="confirm_password" class="form-control" placeholder="Re-enter new password" required autocomplete="new-password">
 							</div>
 						</div>
 						<div class="form-group row">
-							<label class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
+							<label for="fld_c_image" class="col-sm-4 control-label"><?php echo $this->lang->line('write_image_code'); ?>: <span class="required_star">*</span></label>
 							<div class="col-sm-8">
 								<div class="captcha-control-wrap" style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
 									<div class="captcha-img-holder">
@@ -104,7 +104,7 @@
 										<i class="fa fa-refresh"></i>
 									</button>
 								</div>
-								<input type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
+								<input id="fld_c_image" type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code'); ?>" autocomplete="off" required>
 							</div>
 						</div>
 						<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />

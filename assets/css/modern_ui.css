@@ -5691,7 +5691,7 @@ body.theme-high-contrast .footer-nav-list li a:hover {
     border-color: #d97706 !important;
 }
 
-.portal-card-body {
+.gateway-portal-card .portal-card-body {
     padding: 26px 24px !important;
     display: flex !important;
     flex-direction: column !important;
@@ -5749,7 +5749,7 @@ body.theme-high-contrast .footer-nav-list li a:hover {
     border: 1px solid #fde68a;
 }
 
-.portal-card-title {
+.gateway-portal-card .portal-card-title {
     font-family: 'Outfit', sans-serif !important;
     font-size: 21px !important;
     font-weight: 700 !important;

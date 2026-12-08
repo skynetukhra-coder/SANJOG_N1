@@ -51,6 +51,17 @@
 </div>
 
 <script>
+  window.togglePasswordVisibility = window.togglePasswordVisibility || function(inputId, iconOrBtn) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    var icon = (typeof iconOrBtn === 'string') ? document.getElementById(iconOrBtn) : (iconOrBtn && iconOrBtn.querySelector ? iconOrBtn.querySelector('i') : null);
+    var show = (input.type === 'password');
+    input.type = show ? 'text' : 'password';
+    if (icon) {
+      icon.classList.remove(show ? 'fa-eye' : 'fa-eye-slash');
+      icon.classList.add(show ? 'fa-eye-slash' : 'fa-eye');
+    }
+  };
   document.addEventListener("DOMContentLoaded", function () {
     const usernameInput = document.querySelector('input[name="username"]');
     const userCaptchaInput = document.querySelector('input[name="c_image"]');

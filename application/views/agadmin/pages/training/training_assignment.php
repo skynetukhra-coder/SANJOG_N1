@@ -20,7 +20,6 @@ $order_date = isset($row['order_date']) ? date('d-m-Y',strtotime($row['order_dat
 $attachment = isset($row['attachment']) ? $row['attachment'] : '';
 
 ?>
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
   <div class="block">
     <div class="navbar navbar-inner block-header">

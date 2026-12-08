@@ -1,5 +1,4 @@
 
-<link href="http://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" rel="stylesheet">
 <div class="row-fluid">
 		<div class="navbar navbar-inner block-header">
 			<div class="muted pull-left" style = "color:red; font-size:14px;">*** 1.   Update records of the employee(s) transferred on the basis of the New Transfer Order added.  *** 2. Update charge of the transferred official(s)</div>

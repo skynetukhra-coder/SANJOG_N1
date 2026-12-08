@@ -14,7 +14,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 		<div class="right-panel">
 
 			<!-- 1. Hero Institutional Banner Carousel (Treasury Buildings / AG Bengal) -->
-			<div class="home-banner-wrapper">
+			<div class="home-banner-wrapper" role="region" aria-roledescription="carousel" aria-label="Institutional Heritage Banner">
 				<div class="banner">
 					<img src="<?php echo SITE_BASE_URL?>assets/images/banner_1.jpg" alt="Treasury Buildings, Kolkata - Principal Accountant General (A&amp;E), West Bengal" id="bannerImg1" class="banner-slide active" />
 					<img src="<?php echo SITE_BASE_URL?>assets/images/banner_2.jpg" alt="Office of the Principal Accountant General (A&amp;E), West Bengal" id="bannerImg2" class="banner-slide" />
@@ -28,21 +28,24 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 					</div>
 				</div>
 
-				<!-- Prev / Next Carousel Controls -->
-				<button type="button" class="banner-nav-btn banner-nav-prev" onclick="manualBanner(-1)" aria-label="Previous Slide">
+				<!-- Prev / Pause / Next Carousel Controls -->
+				<button type="button" class="banner-nav-btn banner-nav-prev" onclick="manualBanner(-1)" aria-label="<?php echo htmlspecialchars($this->lang->line('carousel_previous') ?: 'Previous Slide', ENT_QUOTES, 'UTF-8'); ?>">
 					<i class="fa fa-chevron-left" aria-hidden="true"></i>
 				</button>
-				<button type="button" class="banner-nav-btn banner-nav-next" onclick="manualBanner(1)" aria-label="Next Slide">
+				<button type="button" class="banner-nav-btn banner-nav-toggle" id="bannerToggleBtn" onclick="toggleBannerPlayback()" aria-pressed="false" aria-label="<?php echo htmlspecialchars($this->lang->line('carousel_pause') ?: 'Pause banner slideshow', ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($this->lang->line('carousel_pause') ?: 'Pause banner slideshow', ENT_QUOTES, 'UTF-8'); ?>" style="right: 58px; top: 14px; left: auto; transform: none; width: 34px; height: 34px; font-size: 13px;">
+					<i class="fa fa-pause" aria-hidden="true"></i>
+				</button>
+				<button type="button" class="banner-nav-btn banner-nav-next" onclick="manualBanner(1)" aria-label="<?php echo htmlspecialchars($this->lang->line('carousel_next') ?: 'Next Slide', ENT_QUOTES, 'UTF-8'); ?>">
 					<i class="fa fa-chevron-right" aria-hidden="true"></i>
 				</button>
 
 				<!-- Slide Indicators -->
-				<div class="banner-indicators">
-					<span class="banner-dot active" onclick="jumpBanner(1)"></span>
-					<span class="banner-dot" onclick="jumpBanner(2)"></span>
-					<span class="banner-dot" onclick="jumpBanner(3)"></span>
-					<span class="banner-dot" onclick="jumpBanner(4)"></span>
-					<span class="banner-dot" onclick="jumpBanner(5)"></span>
+				<div class="banner-indicators" role="tablist" aria-label="Slide pagination">
+					<button type="button" class="banner-dot active" onclick="jumpBanner(1)" aria-label="Slide 1" aria-pressed="true"></button>
+					<button type="button" class="banner-dot" onclick="jumpBanner(2)" aria-label="Slide 2" aria-pressed="false"></button>
+					<button type="button" class="banner-dot" onclick="jumpBanner(3)" aria-label="Slide 3" aria-pressed="false"></button>
+					<button type="button" class="banner-dot" onclick="jumpBanner(4)" aria-label="Slide 4" aria-pressed="false"></button>
+					<button type="button" class="banner-dot" onclick="jumpBanner(5)" aria-label="Slide 5" aria-pressed="false"></button>
 				</div>
 
 				<!-- Caption Ribbon -->
@@ -73,7 +76,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							<div class="cag-subsite-title"><?php echo $this->lang->line('nav_dag_accounts') ?: 'Pr. Accountant General (A&amp;E)'; ?></div>
 							<div class="cag-subsite-loc"><i class="fa fa-map-marker text-primary"></i> <?php echo $this->lang->line('loc_treasury_buildings') ?: 'Treasury Buildings, Kolkata'; ?></div>
 						</div>
-						<a href="https://cag.gov.in/ae/west-bengal/en" target="_blank" rel="noopener" class="cag-subsite-link-pill">
+						<a href="https://cag.gov.in/ae/west-bengal/en" target="_blank" rel="noopener noreferrer" class="cag-subsite-link-pill">
 							<span>cag.gov.in/ae/west-bengal</span>
 							<i class="fa fa-external-link"></i>
 						</a>
@@ -85,7 +88,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							<div class="cag-subsite-title"><?php echo $this->lang->line('pr_ag_audit1') ?: 'Pr. Accountant General (Audit-I)'; ?></div>
 							<div class="cag-subsite-loc"><i class="fa fa-map-marker text-primary"></i> <?php echo $this->lang->line('loc_treasury_buildings') ?: 'Treasury Buildings, Kolkata'; ?></div>
 						</div>
-						<a href="https://cag.gov.in/ag1/west-bengal/en" target="_blank" rel="noopener" class="cag-subsite-link-pill">
+						<a href="https://cag.gov.in/ag1/west-bengal/en" target="_blank" rel="noopener noreferrer" class="cag-subsite-link-pill">
 							<span>cag.gov.in/ag1/west-bengal</span>
 							<i class="fa fa-external-link"></i>
 						</a>
@@ -97,7 +100,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							<div class="cag-subsite-title"><?php echo $this->lang->line('pr_ag_audit2') ?: 'Pr. Accountant General (Audit-II)'; ?></div>
 							<div class="cag-subsite-loc"><i class="fa fa-map-marker text-primary"></i> <?php echo $this->lang->line('loc_cgo_complex') ?: 'CGO Complex, Salt Lake'; ?></div>
 						</div>
-						<a href="https://cag.gov.in/ag2/west-bengal/en" target="_blank" rel="noopener" class="cag-subsite-link-pill">
+						<a href="https://cag.gov.in/ag2/west-bengal/en" target="_blank" rel="noopener noreferrer" class="cag-subsite-link-pill">
 							<span>cag.gov.in/ag2/west-bengal</span>
 							<i class="fa fa-external-link"></i>
 						</a>
@@ -275,7 +278,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 													$is_new = (date('Y-m-d', strtotime($feed['create_dt'])) > date('Y-m-d', strtotime('-30 days')));
 											?>
 												<li class="whats-new-feed-item">
-													<a <?php echo ($target_url != '') ? 'href="'.$target_url.'" target="_blank" rel="noopener"' : 'href="javascript:void(0)"'; ?>>
+													<a <?php echo ($target_url != '') ? 'href="'.$target_url.'" target="_blank" rel="noopener noreferrer"' : 'href="javascript:void(0)"'; ?>>
 														<?php echo htmlspecialchars($feed_title); ?>
 													</a>
 													<div class="notice-meta-row">
@@ -311,7 +314,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 													$is_new = (date('Y-m-d', strtotime($feed['create_dt'])) > date('Y-m-d', strtotime('-30 days')));
 											?>
 												<li class="whats-new-feed-item">
-													<a <?php echo ($target_url != '') ? 'href="'.$target_url.'" target="_blank" rel="noopener"' : 'href="javascript:void(0)"'; ?>>
+													<a <?php echo ($target_url != '') ? 'href="'.$target_url.'" target="_blank" rel="noopener noreferrer"' : 'href="javascript:void(0)"'; ?>>
 														<?php echo htmlspecialchars($feed_title); ?>
 													</a>
 													<div class="notice-meta-row">
@@ -347,7 +350,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 													$is_new = (date('Y-m-d', strtotime($feed['create_dt'])) > date('Y-m-d', strtotime('-30 days')));
 											?>
 												<li class="whats-new-feed-item">
-													<a <?php echo ($target_url != '') ? 'href="'.$target_url.'" target="_blank" rel="noopener"' : 'href="javascript:void(0)"'; ?>>
+													<a <?php echo ($target_url != '') ? 'href="'.$target_url.'" target="_blank" rel="noopener noreferrer"' : 'href="javascript:void(0)"'; ?>>
 														<?php echo htmlspecialchars($feed_title); ?>
 													</a>
 													<div class="notice-meta-row">
@@ -371,7 +374,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 						<!-- Official External Government Portals (Bhavishya, CPPP, PFMS) -->
 						<div class="hidden-xs external-portals-deck">
-							<a href="https://bhavishya.nic.in/Login.aspx" target="_blank" rel="noopener" class="gov-portal-banner gov-portal-bhavishya">
+							<a href="https://bhavishya.nic.in/Login.aspx" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-bhavishya">
 								<div class="gov-portal-left">
 									<div class="gov-portal-icon"><i class="fa fa-user-circle"></i></div>
 									<div>
@@ -381,7 +384,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 								</div>
 								<i class="fa fa-chevron-right"></i>
 							</a>
-							<a href="https://eprocure.gov.in/epublish/app" target="_blank" rel="noopener" class="gov-portal-banner gov-portal-cppp">
+							<a href="https://eprocure.gov.in/epublish/app" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-cppp">
 								<div class="gov-portal-left">
 									<div class="gov-portal-icon"><i class="fa fa-gavel"></i></div>
 									<div>
@@ -391,7 +394,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 								</div>
 								<i class="fa fa-chevron-right"></i>
 							</a>
-							<a href="https://pfms.nic.in/Users/LoginDetails/NewLayoutLogin.aspx" target="_blank" rel="noopener" class="gov-portal-banner gov-portal-pfms">
+							<a href="https://pfms.nic.in/Users/LoginDetails/NewLayoutLogin.aspx" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-pfms">
 								<div class="gov-portal-left">
 									<div class="gov-portal-icon"><i class="fa fa-university"></i></div>
 									<div>
@@ -420,15 +423,32 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 var bannerIdx = 1;
 var bannerTimer = null;
 var slideDuration = 6000;
+var bannerPaused = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var carouselPauseLabel = '<?php echo addslashes($this->lang->line('carousel_pause') ?: 'Pause banner slideshow'); ?>';
+var carouselPlayLabel = '<?php echo addslashes($this->lang->line('carousel_play') ?: 'Play banner slideshow'); ?>';
 
 function updateBannerDots(idx) {
 	var dots = document.querySelectorAll('.banner-dot');
 	if (!dots || !dots.length) return;
 	for (var i = 0; i < dots.length; i++) {
 		dots[i].classList.remove('active');
+		dots[i].setAttribute('aria-pressed', 'false');
 	}
 	if (dots[idx - 1]) {
 		dots[idx - 1].classList.add('active');
+		dots[idx - 1].setAttribute('aria-pressed', 'true');
+	}
+}
+
+function updateBannerToggleUi() {
+	var btn = document.getElementById('bannerToggleBtn');
+	if (!btn) return;
+	btn.setAttribute('aria-pressed', bannerPaused ? 'true' : 'false');
+	btn.setAttribute('aria-label', bannerPaused ? carouselPlayLabel : carouselPauseLabel);
+	btn.setAttribute('title', bannerPaused ? carouselPlayLabel : carouselPauseLabel);
+	var icon = btn.querySelector('i');
+	if (icon) {
+		icon.className = bannerPaused ? 'fa fa-play' : 'fa fa-pause';
 	}
 }
 
@@ -438,7 +458,7 @@ function triggerProgressBar() {
 	bar.classList.remove('animate');
 	bar.style.transition = 'none';
 	bar.style.width = '0%';
-	// Trigger reflow to restart CSS animation smoothly
+	if (bannerPaused) return;
 	void bar.offsetWidth;
 	bar.style.transition = 'width ' + (slideDuration / 1000) + 's linear';
 	bar.classList.add('animate');
@@ -472,15 +492,27 @@ function jumpBanner(n) {
 }
 
 function autoAdvanceBanner() {
-	showBannerSlide(bannerIdx + 1);
+	if (!bannerPaused) {
+		showBannerSlide(bannerIdx + 1);
+	}
 }
 
 function resetBannerTimer() {
 	if (bannerTimer) clearInterval(bannerTimer);
-	bannerTimer = setInterval(autoAdvanceBanner, slideDuration);
+	if (!bannerPaused) {
+		bannerTimer = setInterval(autoAdvanceBanner, slideDuration);
+	}
+}
+
+function toggleBannerPlayback() {
+	bannerPaused = !bannerPaused;
+	updateBannerToggleUi();
+	triggerProgressBar();
+	resetBannerTimer();
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+	updateBannerToggleUi();
 	showBannerSlide(1);
 	resetBannerTimer();
 });

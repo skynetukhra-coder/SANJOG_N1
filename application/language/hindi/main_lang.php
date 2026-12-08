@@ -243,7 +243,7 @@ $lang['my_leave_credit'] = "मेरा क्रेडिट छुट्ट�
 $lang['my_leave_debit'] = "मेरा डेबिट छुट्टियां";
 $lang['my_leave_encashment'] = "मेरा छुट्टियां नकदीकरण";
 $lang['my_el'] = "Earned Leave";
-$lang['leave_for_reccomendation'] = "छुट्टियां सिफारिश के लिए ";
+$lang['leave_for_recommendation'] = "छुट्टियां सिफारिश के लिए ";
 $lang['leave_sanction_reco_approval'] = "Leave Recommendation / Sanction / Approval / CL Adjustment";
 $lang['leave_for_sanction'] = " छुट्टियां स्वीकृति के लिए";
 $lang['exam_application'] = "परीक्षा के लिए आवेदन करें";
@@ -672,3 +672,17 @@ $lang['authorized_personnel'] = 'अधिकृत कार्मिक';
 $lang['da_cadre_portal_title'] = 'डीए संवर्ग कर्मचारी पोर्टल';
 $lang['da_cadre_portal_subtitle'] = 'प्रभागीय लेखाकार • निर्माण एवं सिंचाई प्रभाग • पश्चिम बंगाल';
 $lang['cadre_administration'] = 'संवर्ग प्रशासन';
+
+// --- Phase 3 GIGW 3.0 & Portal Parity Keys ---
+$lang['skip_to_main'] = 'मुख्य सामग्री पर जाएं';
+$lang['online_services'] = 'ऑनलाइन सेवाएं';
+$lang['office_name_header'] = 'प्रधान महालेखाकार (लेखा एवं हकदारी) का कार्यालय, पश्चिम बंगाल';
+$lang['iaad_cag_sub'] = 'भारतीय लेखापरीक्षा एवं लेखा विभाग | भारत के नियंत्रक एवं महालेखापरीक्षक';
+$lang['emp_circulars_orders'] = 'परिपत्र एवं महत्वपूर्ण कार्यालय आदेश';
+$lang['emp_my_training_orders'] = 'मेरे प्रशिक्षण आदेश';
+$lang['emp_as_trainee'] = 'प्रशिक्षु के रूप में';
+$lang['emp_as_faculty'] = 'संकाय के रूप में';
+$lang['carousel_pause'] = 'बैनर स्लाइडशो रोकें';
+$lang['carousel_play'] = 'बैनर स्लाइडशो चलाएं';
+$lang['carousel_previous'] = 'पिछली स्लाइड';
+$lang['carousel_next'] = 'अगली स्लाइड';

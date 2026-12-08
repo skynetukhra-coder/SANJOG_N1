@@ -38,7 +38,7 @@
 							<form onsubmit="return check_validation_feed()" method="post">
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label class="input-label"><?php echo $this->lang->line('name'); ?>  <span class="required_star">*</span>:</label>
+										<label for="name" class="input-label"><?php echo $this->lang->line('name'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="name" type="text" name="name" class="form-control" value="<?php echo set_value('name')?>" placeholder=""/>
@@ -48,7 +48,7 @@
 								
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label class="input-label"><?php echo $this->lang->line('mobile_number'); ?>  <span class="required_star">*</span>:</label>
+										<label for="mobile" class="input-label"><?php echo $this->lang->line('mobile_number'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
 										<input  id="mobile" type="text" name="mobile" class="form-control" value="<?php echo set_value('mobile')?>" placeholder="" >
@@ -58,7 +58,7 @@
                                 
                                 <div class="form-group row">
 									<div class="col-sm-4">
-										<label class="input-label"><?php echo $this->lang->line('email'); ?>:</label>
+										<label for="email" class="input-label"><?php echo $this->lang->line('email'); ?>:</label>
 									</div>
 									<div class="col-sm-8">
 										<input id="email" type="text" name="email" class="form-control" value="<?php echo set_value('email')?>" placeholder="">
@@ -110,7 +110,7 @@
 								</div>
 								<div class="form-group row">
 									<div class="col-sm-4">
-										<label class="textbox-label"><?php echo $this->lang->line('comments_suggestion_to_improve'); ?>  <span class="required_star">*</span>:</label>
+										<label for="feed" class="textbox-label"><?php echo $this->lang->line('comments_suggestion_to_improve'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
 										<textarea  id="feed" type="text" name="feed" class="form-control" maxlength="100" placeholder="<?php echo $this->lang->line('limit_100_words'); ?>" ><?php echo set_value('feed')?></textarea>

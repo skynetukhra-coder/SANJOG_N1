@@ -1,0 +1,19 @@
+parameters:
+    level: 4
+    paths:
+        - application/services
+        - application/helpers
+        - application/core
+    excludePaths:
+        - application/views/*
+        - application/cache/*
+        - application/logs/*
+        - vendor/*
+    ignoreErrors:
+        - '#Function defined not used#'
+        - '#Constant BASEPATH not found#'
+        - '#Constant APPPATH not found#'
+        - '#Constant FCPATH not found#'
+        - '#Constant DATE_FORMAT not found#'
+        - '#Class CI_Controller not found#'
+        - '#Class CI_Model not found#'

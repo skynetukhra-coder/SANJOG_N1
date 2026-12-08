@@ -117,6 +117,7 @@
 		</h4>
       </div>
       <div class="modal-body" style="padding: 24px;">
+		<div id="missClaimAlert" class="alert" role="alert" style="display:none; margin-bottom:14px;"></div>
 		<form class="control-form" id="updmiss" name="updmiss" method="post" enctype="multipart/form-data">
 			<input type="hidden" name="id" id="id">
 			<input type="hidden" name="ser" id="ser">
@@ -197,7 +198,7 @@
       </div>
 	  <div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 24px; display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
 		<button type="button" class="btn btn-default" data-dismiss="modal" style="border-radius: 6px; font-weight: 600;">Cancel</button>
-		<button type="button" class="btn btn-primary" onclick="submitReplyForm(); goRefresh();" style="border-radius: 6px; font-weight: 700; padding: 8px 22px;">
+		<button type="button" class="btn btn-primary" onclick="submitReplyForm();" style="border-radius: 6px; font-weight: 700; padding: 8px 22px;">
 			<i class="fa fa-check-circle"></i> Submit Missing Credit Claim
 		</button>
 	  </div> 		
@@ -206,12 +207,22 @@
 </div>
 
 <script type='text/javascript'>
-$(document).ready(function(){
-	if ($.fn.datepicker) {
-		$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});
+function showMissAlert(msg, type) {
+	var $box = $('#missClaimAlert');
+	if ($box.length && $('#Updt_Rec').hasClass('in')) {
+		$box.removeClass('alert-success alert-danger alert-warning').addClass('alert-' + (type || 'danger')).text(msg).show();
+	} else if (typeof window.sanjogNotify === 'function') {
+		window.sanjogNotify(msg, type || 'danger');
+	}
+}
+
+window.addEventListener('DOMContentLoaded', function(){
+	if (typeof jQuery === 'undefined') return;
+	if (jQuery.fn.datepicker) {
+		jQuery('.datepicker').datepicker({dateFormat:'dd-mm-yy'});
 	}
 
-	$("#payhead").autocomplete({
+	jQuery("#payhead").autocomplete({
 		source: function( request, response ) {
 			$.ajax({
 				url: "<?=base_url()?>subs/mhList",
@@ -328,26 +339,29 @@ function submitReplyForm(){
 			if (response && response.csrf_hash) {
 				window.SANJOG_CSRF_HASH = response.csrf_hash;
 			}
-			alert((response && response.message) ? response.message : "Claim submitted successfully for missing credit adjustment.");
-			window.location.reload();
+			var okMsg = (response && response.message) ? response.message : "Claim submitted successfully for missing credit adjustment.";
+			if (typeof window.sanjogNotify === 'function') {
+				window.sanjogNotify(okMsg, 'success');
+			}
+			setTimeout(function() { window.location.reload(); }, 1000);
 		},
 		error: function(xhr){
-			$("#Updt_Rec").modal('hide');
 			var msg = "Error submitting claim. Please verify all fields and retry.";
 			try {
 				var res = JSON.parse(xhr.responseText);
 				if (res && res.message) msg = res.message;
 			} catch (e) {}
-			alert(msg);
+			showMissAlert(msg, 'danger');
 		}
 	});
 }	
 
 function get_details(id){
 	if(id == undefined){
-		alert('Invalid input!');
+		if (typeof window.sanjogNotify === 'function') window.sanjogNotify('Invalid entry selected.', 'danger');
 		return;
 	}
+	$('#missClaimAlert').hide();
 	var fields = id.split(',');
 	$("#id").val(fields[0]);
 	$("#ser").val(fields[1]);
@@ -360,7 +374,7 @@ function get_details(id){
 function CheckAmt() {
 	var amount = parseFloat(document.getElementById('samt').value);
 	if(amount < 0 || isNaN(amount)){
-		alert("Amount cannot be negative.");
+		showMissAlert("Subscription amount cannot be negative.", 'warning');
 		document.getElementById('samt').value = 0;
 	}
 }
@@ -368,7 +382,7 @@ function CheckAmt() {
 function CheckRec() {
 	var amount = parseFloat(document.getElementById('ramt').value);
 	if(amount < 0 || isNaN(amount)){
-		alert("Amount cannot be negative.");
+		showMissAlert("Recovery amount cannot be negative.", 'warning');
 		document.getElementById('ramt').value = 0;
 	}
 }

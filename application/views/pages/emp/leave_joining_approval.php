@@ -197,7 +197,7 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 									<div class="col-md-8 col-sm-8">
 										<label class="control-label">View supporting copies of medical certificates.</label>
 										<input id="attachment" type="file" name="linkmc_file" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick="browse()"> :<i class="icon-arrow-up icon-white"></i></button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank">'.$link_file.'</a>';}?></span><span id="up_file_display"><?php if($linkmc_file != ''){echo ' AND  &nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$linkmc_file.'" target="_blank">'.$linkmc_file.'</a>';}?></span>
+										<button type="button" class="" onclick="browse()"> :<i class="icon-arrow-up icon-white"></i></button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank" rel="noopener noreferrer">'.$link_file.'</a>';}?></span><span id="up_file_display"><?php if($linkmc_file != ''){echo ' AND  &nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$linkmc_file.'" target="_blank" rel="noopener noreferrer">'.$linkmc_file.'</a>';}?></span>
 									</div>
 								</div>
 							</div>

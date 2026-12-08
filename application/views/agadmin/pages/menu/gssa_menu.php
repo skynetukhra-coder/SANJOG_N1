@@ -42,13 +42,13 @@
 											<td>
 												<?php 
 													if(trim($r['url_link']) != ''){
-														echo '<a target="_blank" href="'.$r['url_link'].'">'.$r['url_link'].'</a>';
+														echo '<a target="_blank" rel="noopener noreferrer" href="'.$r['url_link'].'">'.$r['url_link'].'</a>';
 													}else if(trim(strtolower($r['type'])) == 'link'){
 														if($r['filename'] != ''){
-															echo '<a href="'.$r['filename'].'" target="_blank">'.$r['filename'].'</a>';
+															echo '<a href="'.$r['filename'].'" target="_blank" rel="noopener noreferrer">'.$r['filename'].'</a>';
 														}
 													}else{
-														echo trim($r['page_url']) != '' ? '<a target="_blank" href="'.AGGSSA_BASE_URL.'page/'.$r['page_url'].'">'.$r['page_name'].'</a>' : ''; 
+														echo trim($r['page_url']) != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.AGGSSA_BASE_URL.'page/'.$r['page_url'].'">'.$r['page_name'].'</a>' : ''; 
 													}
 												?>
 											</td>
@@ -74,13 +74,13 @@
 							<td><?php echo $row['menu_name']?></td>
 							<td><?php 
 									if(trim($row['url_link']) != ''){
-										echo '<a target="_blank" href="'.$row['url_link'].'">'.$row['url_link'].'</a>';
+										echo '<a target="_blank" rel="noopener noreferrer" href="'.$row['url_link'].'">'.$row['url_link'].'</a>';
 									}else if(trim(strtolower($row['type'])) == 'link'){
 										if($row['filename'] != ''){
-											echo '<a href="'.$row['filename'].'" target="_blank">'.$row['filename'].'</a>';
+											echo '<a href="'.$row['filename'].'" target="_blank" rel="noopener noreferrer">'.$row['filename'].'</a>';
 										}
 									}else{
-										echo trim($row['page_url']) != '' ? '<a target="_blank" href="'.AGGSSA_BASE_URL.'page/'.$row['page_url'].'">'.$row['page_name'].'</a>' : ''; 
+										echo trim($row['page_url']) != '' ? '<a target="_blank" rel="noopener noreferrer" href="'.AGGSSA_BASE_URL.'page/'.$row['page_url'].'">'.$row['page_name'].'</a>' : ''; 
 									}
 								?>
 							</td>

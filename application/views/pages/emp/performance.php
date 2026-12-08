@@ -51,7 +51,7 @@ $d = new DateTime();
 															if(trim($row['url_link']) != '')	{
 																$url_link = explode(';',$row['url_link']);
 																foreach($url_link as $link_file){
-																	echo '<a target="_blank" href="'.$link_file.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a> &nbsp;';
+																	echo '<a target="_blank" rel="noopener noreferrer" href="'.$link_file.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a> &nbsp;';
 																}
 																
 															}

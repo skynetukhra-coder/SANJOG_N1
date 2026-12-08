@@ -111,7 +111,7 @@ $mb_no = isset($profile['mb_no']) ? $profile['mb_no'] : '';
 									<div class="col-md-8 col-sm-8">
 										<label class="control-label">Upload supporting document(.pdf)<i style="color:red">[Please upload single pdf]</i></label>
 										<input id="attachment" type="file" name="dept_attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($dept_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$dept_attachment.'" target="_blank">'.$dept_attachment.'</a>';}?></span>
+										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($dept_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$dept_attachment.'" target="_blank" rel="noopener noreferrer">'.$dept_attachment.'</a>';}?></span>
 									</div>
 								</div>
 							</div>

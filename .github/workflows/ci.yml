@@ -1,0 +1,44 @@
+name: SANJOG 2.0 Enterprise CI
+
+on:
+  push:
+    branches: [ main, master, feat/* ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-test-static:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php-version: ['8.2', '8.3', '8.4', '8.5']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP ${{ matrix.php-version }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mysqli, gd, mbstring, xml, zip, curl, intl
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict || true
+
+      - name: Install dev dependencies (PHPUnit / PHPStan)
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: PHP Syntax Lint (all application PHP files)
+        run: |
+          find application tests -type f -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
+
+      - name: Run Standalone & PHPUnit Suites
+        run: |
+          php tests/run_tests.php
+          if [ -x vendor/bin/phpunit ]; then vendor/bin/phpunit --testsuite Unit; fi
+
+      - name: Run PHPStan Static Analysis
+        run: |
+          if [ -x vendor/bin/phpstan ]; then vendor/bin/phpstan analyse --no-progress --memory-limit=512M; fi

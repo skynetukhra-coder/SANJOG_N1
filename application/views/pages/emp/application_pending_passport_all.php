@@ -67,7 +67,7 @@
 													if(trim($record['attachment']) != '')	{
 														$attachments = explode(';',$record['attachment']);
 														foreach($attachments as $filename){
-															echo '<a target="_blank" href="'.base_url().'files/agae/results/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:30px;"/></a> &nbsp;';
+															echo '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/agae/results/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:30px;"/></a> &nbsp;';
 														}
 														
 													}
@@ -88,7 +88,7 @@
 													if(trim($record['draft_attachment']) != '')	{
 														$drafts = explode(';',$record['draft_attachment']);
 														foreach($drafts as $filename){
-															echo '<a target="_blank" href="'.base_url().'files/agae/results/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:30px;"/></a> &nbsp;';
+															echo '<a target="_blank" rel="noopener noreferrer" href="'.base_url().'files/agae/results/'.$filename.'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:30px;"/></a> &nbsp;';
 														}
 														
 													}
