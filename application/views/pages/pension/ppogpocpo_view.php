@@ -61,38 +61,28 @@
 				<div>&nbsp;</div>
 
 <?php
-//			if ((isset($_POST['series'])) && (isset($_POST['accno']))) {
-			if ((isset($_POST['accno']))) {
-//				$pname=strtolower('PPO_'.$_POST['series'].$_POST['accno']).'.pdf';
-				$pname=strtoupper('PPO_'.$_POST['accno']).'.pdf';
-				$ppath='pension/ppo/'.$pname;
-//				$gname=strtolower('GPO_'.$_POST['series'].$_POST['accno']).'.pdf';
-				$gname=strtoupper('GPO_'.$_POST['accno']).'.pdf';
-				$gpath='pension/ppo/'.$gname;
-//				$cname=strtolower('CPO_'.$_POST['series'].$_POST['accno']).'.pdf';
-				$cname=strtoupper('CPO_'.$_POST['accno']).'.pdf';
-				$cpath='pension/ppo/'.$cname;
-				$pgc='<div class="row row-centered"><div class="col-md-12"></div>';
-				if (file_exists($ppath)) {
-					$pgc.='<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="'.$ppath.'" id="lnk" style="width:25%;">VIEW PPO</a></div>';
-				} else {
-					$pgc.='<div class="col-md-4 col-centered">No PPO</div>';
-				}
-				if (file_exists($gpath)) {
-					$pgc.='<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="'.$gpath.'" id="lnk1" style="width:25%;">VIEW GPO</a></div>';
-				} else {
-					$pgc.='<div class="col-md-4 col-centered">No GPO</div>';
-				}
-				if (file_exists($cpath)) {
-					$pgc.='<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="'.$cpath.'" id="lnk2" style="width:25%;">VIEW CPO</a></div>';
-				} else {
-					$pgc.='<div class="col-md-4 col-centered">No CPO</div>';
-				}
-				$pgc.='</div>';
+			$safe_app = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)$application_no);
+			$pname = strtoupper('PPO_' . $safe_app) . '.pdf';
+			$gname = strtoupper('GPO_' . $safe_app) . '.pdf';
+			$cname = strtoupper('CPO_' . $safe_app) . '.pdf';
+			$ppoDir = FCPATH . 'pension/ppo/';
+			$pgc = '<div class="row row-centered"><div class="col-md-12"></div>';
+			if ($safe_app !== '' && is_file($ppoDir . $pname)) {
+				$pgc .= '<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="' . html_escape(base_url('pension/serve_order/ppo')) . '" id="lnk" style="width:25%;">VIEW PPO</a></div>';
+			} else {
+				$pgc .= '<div class="col-md-4 col-centered">No PPO</div>';
 			}
-			else {
-				$pgc='<h3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Search Result.</h3>';
+			if ($safe_app !== '' && is_file($ppoDir . $gname)) {
+				$pgc .= '<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="' . html_escape(base_url('pension/serve_order/gpo')) . '" id="lnk1" style="width:25%;">VIEW GPO</a></div>';
+			} else {
+				$pgc .= '<div class="col-md-4 col-centered">No GPO</div>';
 			}
+			if ($safe_app !== '' && is_file($ppoDir . $cname)) {
+				$pgc .= '<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="' . html_escape(base_url('pension/serve_order/cpo')) . '" id="lnk2" style="width:25%;">VIEW CPO</a></div>';
+			} else {
+				$pgc .= '<div class="col-md-4 col-centered">No CPO</div>';
+			}
+			$pgc .= '</div>';
 			echo $pgc;
 			?>
 			<div>
@@ -112,22 +102,14 @@ function show_all_return(){
 	});
  }
 </script>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
 
 <script type="text/javascript">
 	$(document).ready(function () {
-//		var b_url = "https://localhost/";
-		var b_url = "https://agwb.cag.gov.in/";
-  	$("#lnk").click(function () {
+  	$("#lnk, #lnk1, #lnk2").click(function (e) {
+		e.preventDefault();
     	var url = $(this).attr('data-link');
-		var f_url = b_url.concat(url);
-//		alert (f_url);
-      $("#ppogpocpo").attr('src', f_url);
+      $("#ppogpocpo").attr('src', url);
     });
-    $("#lnk1").click(function () {
-    	var url = $(this).attr('data-link');
-		var f_url = b_url.concat(url);
-      $("#ppogpocpo").attr('src', f_url);
     });
     $("#lnk2").click(function () {
     	var url = $(this).attr('data-link');

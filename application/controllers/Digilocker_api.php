@@ -9,8 +9,8 @@ class Digilocker_api extends CI_Controller {
 		$this->load->library('digilocker_service');
 		$this->language_id = 1;
 
-		$baseKey = getenv('DIGILOCKER_SECRET_KEY') ?: 'M2RmMjBhYjMxMjJjNzBhNWRlOWVhOTY0';
-		$this->apiKey = $baseKey . date('Y-m-d h:i');
+		$this->baseKey = (string)(getenv('DIGILOCKER_SECRET_KEY') ?: '');
+		$this->apiKey = $this->baseKey !== '' ? ($this->baseKey . date('Y-m-d H:i')) : '';
 	}
 
 	public function index() {
@@ -35,13 +35,21 @@ class Digilocker_api extends CI_Controller {
 					    ]));
 			}
 			
+			if ($this->apiKey === '') {
+				return $this->output->set_content_type('application/json')
+					    ->set_status_header(503)
+					    ->set_output(json_encode([
+					    	'status' => 503,
+					        'message' => 'DigiLocker service secret is not configured.'
+					    ]));
+			}
 			$this->load->library('m_pdf');
 			$data = $_GET;
-			$requestBody = json_encode($data, true);
-		    $hmac = base64_encode(hash_hmac('sha256', $requestBody, $this->apiKey));
-	        $headers = getallheaders();
+			$requestBody = json_encode($data);
+		    $hmac = base64_encode(hash_hmac('sha256', (string)$requestBody, $this->apiKey));
+	        $providedHmac = (string)($this->input->get_request_header('wb-dl-hmac', true) ?? '');
 
-	        if ($hmac != @$headers['wb-dl-hmac']) {
+	        if ($providedHmac === '' || !hash_equals($hmac, $providedHmac)) {
 	        	return $this->output->set_content_type('application/json')
 						->set_status_header(401)
 						->set_output(json_encode([
@@ -126,13 +134,21 @@ class Digilocker_api extends CI_Controller {
 					        'message' => 'Method not allowed.'
 					    ]));
 			}
+			if ($this->apiKey === '') {
+				return $this->output->set_content_type('application/json')
+					    ->set_status_header(503)
+					    ->set_output(json_encode([
+					    	'status' => 503,
+					        'message' => 'DigiLocker service secret is not configured.'
+					    ]));
+			}
 						
 			$data = $_GET;
-			$requestBody = json_encode($data, true);
-		    $hmac = base64_encode(hash_hmac('sha256', $requestBody, $this->apiKey));
-	        $headers = getallheaders();
+			$requestBody = json_encode($data);
+		    $hmac = base64_encode(hash_hmac('sha256', (string)$requestBody, $this->apiKey));
+	        $providedHmac = (string)($this->input->get_request_header('wb-dl-hmac', true) ?? '');
 
-	        if ($hmac != @$headers['wb-dl-hmac']) {
+	        if ($providedHmac === '' || !hash_equals($hmac, $providedHmac)) {
 	        	return $this->output->set_content_type('application/json')
 						->set_status_header(401)
 						->set_output(json_encode([
@@ -160,8 +176,9 @@ class Digilocker_api extends CI_Controller {
 						]));
 			}
 
-			$certificatePath = $doc_type. '_' . $application_no . '.pdf';
-			$data['file_path'] = 'https://agwb.cag.gov.in/pension/ppo/'. $certificatePath;
+			$safeAppNo = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)$application_no);
+			$certificatePath = $doc_type . '_' . $safeAppNo . '.pdf';
+			$data['file_path'] = base_url('pension/serve_order/' . strtolower($doc_type));
 			$data['get_certificate'] = $this->gpf_model->get_ppo_gpo_cpo_certificate($application_no);
 		
 			if (isset($data['get_certificate'])) {

@@ -111,28 +111,39 @@
 	</div>
 </div>
 
-<?php
-$_SESSION['ppopath'] = base_url() . 'pension/ppo/';
-?>
-
 <script>
 	$(document).ready(function()
 	{
+		var csrfName = <?php echo json_encode($csrf['name']); ?>;
+		var csrfHash = <?php echo json_encode($csrf['hash']); ?>;
 		var settings = {
-			url: "<?php echo base_url()?>pension/ppouploadact.php",
+			url: "<?php echo base_url(ADMIN_BASE . '/pension/ppouploadact'); ?>",
 			method: "POST",
 			allowedTypes: "pdf",
 			fileName: "myfile",
 			multiple: true,
+			sequential: true,
+			sequentialCount: 1,
+			dynamicFormData: function() {
+				var fd = {};
+				fd[csrfName] = csrfHash;
+				return fd;
+			},
 			showStatusAfterSuccess: true,
 			showProgress: true,
 			onSuccess: function(files, data, xhr)
 			{
+				try {
+					var parsed = (typeof data === 'string') ? JSON.parse(data) : data;
+					if (parsed && parsed.csrf_hash) {
+						csrfHash = parsed.csrf_hash;
+					}
+				} catch (e) {}
 				$("#status").html("<div class='alert alert-success mt-3 py-2'><i class='fa fa-check-circle mr-1'></i> <strong>Success!</strong> All selected PPO/GPO/CPO files uploaded successfully.</div>");
 			},
 			onError: function(files, status, errMsg)
 			{
-				$("#status").html("<div class='alert alert-danger mt-3 py-2'><i class='fa fa-exclamation-triangle mr-1'></i> <strong>Upload Failed:</strong> " + errMsg + ". Please verify file size and PDF format.</div>");
+				$("#status").html("<div class='alert alert-danger mt-3 py-2'><i class='fa fa-exclamation-triangle mr-1'></i> <strong>Upload Failed:</strong> Please verify file size, naming (PPO_/GPO_/CPO_*.pdf), and PDF format.</div>");
 			}
 		};
 		$("#mulitplefileuploader").uploadFile(settings);

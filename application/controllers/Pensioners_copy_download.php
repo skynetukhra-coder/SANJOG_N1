@@ -13,39 +13,23 @@ class Pensioners_copy_download extends MY_Controller {
 		}
 	}
 
-	public function index(){
-		if(!$this->session->has_userdata('pension_auth')){
+	private function _require_verified_pensioner(){
+		if (!$this->session->has_userdata('pension_auth') || $this->session->userdata('pension_otp_verified') !== TRUE) {
 			redirect('pension/auth');
 		}
+	}
+
+	public function index(){
+		$this->_require_verified_pensioner();
 		redirect('pension/pensioners_copy_download');
 	}
 	
 	public function ppo(){
-		$this->load->library('m_pdf');
-		$data = array();
-		$html = $this->load->view('pages/pensioners_copy_download/ppo',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
-		$pdfFilePath ='ppo_'.time().".pdf";
-		$pdf = $this->m_pdf->generate();
-		$pdf->SetWatermarkText('THIS IS FOR INFORMATION ONLY');
-		$pdf->watermark_font = 'DejaVuSansCondensed';
-		$pdf->showWatermarkText = true;
-		$pdf->WriteHTML($html,0);
-		//$pdf->Output($pdfFilePath, "D");
-		$pdf->Output();
-		//$this->load->view('pages/pensioners_copy_download/ppo',$data); 
+		$this->_require_verified_pensioner();
+		redirect('pension/ppo_pdf');
 	}
 	public function fppo(){
-		$this->load->library('m_pdf');
-		$data = array();
-		$html = $this->load->view('pages/pensioners_copy_download/fppo',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
-		$pdfFilePath ='ppo_'.time().".pdf";
-		$pdf = $this->m_pdf->generate();
-		$pdf->SetWatermarkText('THIS IS FOR INFORMATION ONLY');
-		$pdf->watermark_font = 'DejaVuSansCondensed';
-		$pdf->showWatermarkText = true;
-		$pdf->WriteHTML($html,0);
-		//$pdf->Output($pdfFilePath, "D");
-		$pdf->Output();
-		//$this->load->view('pages/pensioners_copy_download/ppo',$data); 
+		$this->_require_verified_pensioner();
+		redirect('pension/fppo_pdf');
 	}
 }// End of Class

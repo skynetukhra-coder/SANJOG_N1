@@ -34,7 +34,16 @@ $config['error_views_path'] = '';
 $config['cache_path'] = '';
 $config['cache_query_string'] = FALSE;
 
-$config['encryption_key'] = getenv('APP_KEY') ?: 'kF8r!c92*Wvn@xQtGp6M$EyZBua3#hLp';
+$appKey = getenv('APP_KEY') ?: getenv('ENCRYPTION_KEY');
+if (empty($appKey)) {
+	if (defined('ENVIRONMENT') && ENVIRONMENT === 'production') {
+		header('HTTP/1.1 503 Service Unavailable', TRUE, 503);
+		exit('Application encryption key is not configured.');
+	}
+	// Non-production ephemeral fallback derived only when APP_KEY is absent locally
+	$appKey = hash('sha256', __FILE__ . php_uname('n'));
+}
+$config['encryption_key'] = $appKey;
 
 // SESSION SECURITY (Hybrid Redis / Database Architecture)
 if (getenv('REDIS_ENABLED') === 'true') {
@@ -51,8 +60,9 @@ $config['sess_time_to_update'] = 300;             // ID regen every 5 min
 $config['sess_regenerate_destroy'] = TRUE;        // Destroy old session on ID change
 
 // COOKIE SECURITY
+$httpHostOnly = isset($_SERVER['HTTP_HOST']) ? strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'])) : '';
 $config['cookie_prefix']    = 'agwb_';
-$config['cookie_domain']    = (isset($_SERVER['HTTP_HOST']) && strpos($_SERVER['HTTP_HOST'], 'cag.gov.in') !== false) ? 'agwb.cag.gov.in' : '';
+$config['cookie_domain']    = ($httpHostOnly === 'agwb.cag.gov.in' || substr($httpHostOnly, -11) === '.cag.gov.in') ? 'agwb.cag.gov.in' : '';
 $config['cookie_path']      = '/';
 $config['cookie_secure']    = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on');               // Only send over HTTPS
 $config['cookie_httponly']  = TRUE;               // JS cannot access

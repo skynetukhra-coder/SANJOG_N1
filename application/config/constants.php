@@ -92,12 +92,28 @@ defined('NIC_SMTP_HOST')    	OR define('NIC_SMTP_HOST', getenv('NIC_SMTP_HOST') 
 defined('NIC_SMTP_USER')    	OR define('NIC_SMTP_USER', getenv('NIC_SMTP_USER') ?: '');
 defined('NIC_SMTP_PASS')    	OR define('NIC_SMTP_PASS', getenv('NIC_SMTP_PASS') ?: '');
 defined('NIC_SMTP_PORT')    	OR define('NIC_SMTP_PORT', getenv('NIC_SMTP_PORT') ?: 25);
-defined('NIC_SMS_GATEWAY')  	OR define('NIC_SMS_GATEWAY', getenv('NIC_SMS_GATEWAY') ?: '');
-defined('NIC_SMS_USER')     	OR define('NIC_SMS_USER', getenv('NIC_SMS_USER') ?: '');
+defined('NIC_SMS_GATEWAY')  	OR define('NIC_SMS_GATEWAY', getenv('NIC_SMS_URL') ?: (getenv('NIC_SMS_GATEWAY') ?: ''));
+defined('NIC_SMS_USER')     	OR define('NIC_SMS_USER', getenv('NIC_SMS_USERNAME') ?: (getenv('NIC_SMS_USER') ?: ''));
 defined('NIC_SMS_PIN')      	OR define('NIC_SMS_PIN', getenv('NIC_SMS_PIN') ?: '');
-defined('NIC_DLT_ENTITY_ID')	OR define('NIC_DLT_ENTITY_ID', getenv('NIC_DLT_ENTITY_ID') ?: '');
-defined('NIC_DLT_TEMPLATE_ID')	OR define('NIC_DLT_TEMPLATE_ID', getenv('NIC_DLT_TEMPLATE_ID') ?: '');
+defined('NIC_DLT_ENTITY_ID')	OR define('NIC_DLT_ENTITY_ID', getenv('NIC_SMS_DLT_ENTITY_ID') ?: (getenv('NIC_DLT_ENTITY_ID') ?: ''));
+defined('NIC_DLT_TEMPLATE_ID')	OR define('NIC_DLT_TEMPLATE_ID', getenv('NIC_SMS_TEMPLATE_GPF_OTP') ?: (getenv('NIC_DLT_TEMPLATE_ID') ?: ''));
+
+// Host header validation against allowlist (prevent Host Header Injection)
+$allowed_hosts_env = getenv('APP_ALLOWED_HOSTS') ?: '';
+$allowed_hosts = array_values(array_filter(array_map('strtolower', array_map('trim', explode(',', $allowed_hosts_env)))));
+if (empty($allowed_hosts)) {
+    $app_base_host = parse_url((string)(getenv('APP_BASE_URL') ?: ''), PHP_URL_HOST);
+    $allowed_hosts = array_values(array_unique(array_filter(['localhost', '127.0.0.1', 'agwb.cag.gov.in', $app_base_host ? strtolower($app_base_host) : ''])));
+}
 if (isset($_SERVER['HTTP_HOST'])) {
+    $raw_host = strtolower(trim((string)$_SERVER['HTTP_HOST']));
+    $host_only = preg_replace('/:\d+$/', '', $raw_host);
+    if (!in_array($host_only, $allowed_hosts, true) && !in_array($raw_host, $allowed_hosts, true)) {
+        if (!is_cli()) {
+            header('HTTP/1.1 400 Bad Request');
+            exit('Invalid Host header.');
+        }
+    }
     $dynamic_protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https://' : 'http://';
     $dynamic_base_dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
     if ($dynamic_base_dir !== '/') {
@@ -105,9 +121,9 @@ if (isset($_SERVER['HTTP_HOST'])) {
     } else {
         $dynamic_base_dir = '/';
     }
-    $dynamic_site_base = $dynamic_protocol . $_SERVER['HTTP_HOST'] . $dynamic_base_dir;
+    $dynamic_site_base = $dynamic_protocol . $raw_host . $dynamic_base_dir;
 } else {
-    $dynamic_site_base = 'http://localhost/SANJOG -2.0/';
+    $dynamic_site_base = getenv('APP_BASE_URL') ?: 'http://localhost/SANJOG2/';
 }
 defined('SITE_BASE_URL')       	OR define('SITE_BASE_URL', $dynamic_site_base);
 defined('ADMIN_BASE')      	   	OR define('ADMIN_BASE', 'admin');

@@ -36,12 +36,17 @@ class Pension extends MY_Controller {
 						$data['error'] = $reg_status['msg'];
 					}else{
 						$pension_details = $reg_status['details'];
-						$mobile = trim($pension_details['mobile_no']) != '' ? $pension_details['mobile_no'] : $pension_details['mobile_num'];
-						$email  = 'karmicksol207@gmail.com';//'berask.wbl.ae@cag.gov.in'; //'itsc-agae-wb@nic.in';
-						send_OTP($email,$mobile); // from helper
-						$this->session->set_flashdata('success',$this->lang->line('OTP_sent_to_mobile_email'));
-						$this->session->set_userdata('pension_auth',$pension_details['application_no']);
-						redirect('pension/otp');
+						$mobile = trim((string)($pension_details['mobile_no'] ?? ($pension_details['mobile_num'] ?? '')));
+						$email  = trim((string)($pension_details['email_id'] ?? ($pension_details['email'] ?? '')));
+						if ($mobile === '' && $email === '') {
+							$data['error'] = 'Registered mobile number or email is not available for this application.';
+						} else {
+							send_OTP($email, $mobile); // from helper
+							$this->session->set_flashdata('success',$this->lang->line('OTP_sent_to_mobile_email'));
+							$this->session->unset_userdata(array('pension_auth', 'pension_otp_verified'));
+							$this->session->set_userdata('pension_pending_auth', $pension_details['application_no']);
+							redirect('pension/otp');
+						}
 					}
 				}
 			}
@@ -52,7 +57,8 @@ class Pension extends MY_Controller {
 		$this->load->view('layout/footer');
 	}
 	public function otp(){
-		if(!$this->session->userdata('pension_auth') || !$this->session->has_userdata('agot')){
+		$pending_app = $this->session->userdata('pension_pending_auth');
+		if(!$pending_app || !$this->session->has_userdata('agot')){
 			redirect('pension/auth');
 		}
 		$this->load->helper('security');
@@ -69,11 +75,16 @@ class Pension extends MY_Controller {
 					$otp = $this->input->post('otp',true);
 					$is_validate = validate_OTP($otp); // from helper
 					if($is_validate){
+						$this->session->sess_regenerate(TRUE);
+						$this->session->unset_userdata(array('pension_pending_auth', 'agot', 'o_t_p_resnd'));
+						$this->session->set_userdata('pension_auth', $pending_app);
+						$this->session->set_userdata('pension_otp_verified', TRUE);
 						$this->session->set_flashdata('success','Successfully Authenticated.');
 						redirect('pension/pensioners_copy_download');
 					}else{
+						$data['error'] = 'OTP not matched.';
 						$this->session->set_flashdata('error','OTP not matched.');
-						unset($POST);
+						$_POST = array();
 					}
 			}
 		}
@@ -82,10 +93,14 @@ class Pension extends MY_Controller {
 		$this->load->view('pages/pension/otp',$data);
 		$this->load->view('layout/footer');
 	}
-	public function pensioners_copy_download(){
-		if(! $this->session->has_userdata('pension_auth')){
+	private function _require_verified_pensioner(){
+		if (!$this->session->has_userdata('pension_auth') || $this->session->userdata('pension_otp_verified') !== TRUE) {
 			redirect('pension/auth');
 		}
+		return $this->session->userdata('pension_auth');
+	}
+	public function pensioners_copy_download(){
+		$application_no = $this->_require_verified_pensioner();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -143,9 +158,7 @@ class Pension extends MY_Controller {
 		$this->load->view('layout/footer');
 	}
 	public function ppo_pdf(){
-		if(! $this->session->has_userdata('pension_auth')){
-			redirect('pension/auth');
-		}
+		$application_no = $this->_require_verified_pensioner();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -201,9 +214,7 @@ class Pension extends MY_Controller {
 	}
 	
 	public function fppo_pdf(){
-		if(! $this->session->has_userdata('pension_auth')){
-			redirect('pension/auth');
-		}
+		$application_no = $this->_require_verified_pensioner();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -260,9 +271,7 @@ class Pension extends MY_Controller {
 	}
 
 	public function ppo_download(){
-		if(! $this->session->has_userdata('pension_auth')){
-			redirect('pension/auth');
-		}
+		$application_no = $this->_require_verified_pensioner();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -317,9 +326,7 @@ class Pension extends MY_Controller {
 		}
 	}
 	public function fppo_download(){
-		if(! $this->session->has_userdata('pension_auth')){
-			redirect('pension/auth');
-		}
+		$application_no = $this->_require_verified_pensioner();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -479,43 +486,37 @@ class Pension extends MY_Controller {
 	}
 	
 	public function ppogpocpo_view(){	
-		if(! $this->session->has_userdata('pension_auth')){
-			redirect('pension/auth');
-		}
+		$data['user'] = $this->_require_verified_pensioner();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
 		);
-		$data['user'] = $this->session->userdata('pension_auth');
-//print_r($data['user']);
-/*
-$ppath = '';
-		if($this->input->post()){
-			$series = $this->input->post('series');
-			$accno = $this->input->post('accno');
-				$pname=strtolower('ppo_'.$series.$accno).'.pdf';
-				$ppath= 'pension/ppo/'.$pname;	
-				//$ppath=base_url().'pension/ppo/'.$pname;
-				$gname=strtolower('gpo_'.$series.$accno).'.pdf';
-				$gpath='ppo/'.$gname;
-				$cname=strtolower('cpo_'.$series.$accno).'.pdf';
-				
-				$cpath='ppo/'.$cname;
-				$data['ppo_lnk'] =$ppath.'@@@'.$gpath.'@@@'.$cpath;
-				
-	//		if(file_exists($ppath)){
-	// 			  echo "This File exists------------------";
-	//			  echo $ppath;
-	//		}else{
-	// 			  echo "This File does not exist";
-	//		}		
-		
-		}
-*/
-
 		$this->load->view('layout/header');
 		$this->load->view('pages/pension/ppogpocpo_view',$data);
 		$this->load->view('layout/footer');
+	}
+
+	/**
+	 * Authenticated order PDF streamer (replaces direct /pension/ppo/ webroot access).
+	 */
+	public function serve_order($type = ''){
+		$application_no = (string)$this->_require_verified_pensioner();
+		$type = strtoupper(trim((string)$type));
+		if (!in_array($type, array('PPO', 'GPO', 'CPO'), true)) {
+			show_404();
+		}
+		$safeApp = preg_replace('/[^A-Za-z0-9_\-]/', '', $application_no);
+		$baseDir = realpath(FCPATH . 'pension/ppo');
+		$target = $baseDir ? realpath($baseDir . DIRECTORY_SEPARATOR . $type . '_' . $safeApp . '.pdf') : false;
+		if (!$baseDir || !$target || strpos($target, $baseDir . DIRECTORY_SEPARATOR) !== 0 || !is_file($target)) {
+			show_404();
+		}
+		header('Content-Type: application/pdf');
+		header('X-Content-Type-Options: nosniff');
+		header('Content-Disposition: inline; filename="' . basename($target) . '"');
+		header('Content-Length: ' . filesize($target));
+		readfile($target);
+		exit;
 	}
 	
 	

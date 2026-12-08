@@ -172,11 +172,8 @@ class Ddo extends CI_Controller {
 		if($this->session->userdata('ddo_data')){
 			redirect('ddo/dashboard');
 		}
-		if(!$this->session->userdata('ddo_reg')){
-			//show_404();
-		}
-		if(!$this->session->has_userdata('agot')){
-			//show_404();
+		if(!$this->session->userdata('ddo_reg') || !$this->session->has_userdata('agot')){
+			show_404();
 		}
 		$this->load->helper('security');
 		$data['csrf'] = array(
@@ -214,13 +211,8 @@ class Ddo extends CI_Controller {
 		if($this->session->userdata('ddo_data')){
 			redirect('ddo/dashboard');
 		}
-		if(!$this->session->userdata('ddo_reg')){
-			//show_404();
-		}
-		if($this->session->userdata('nxt_pg') && $this->session->userdata('nxt_pg') == 'ddo_re_pass'){
-			
-		}else{
-			//show_404();
+		if(!$this->session->userdata('ddo_reg') || $this->session->userdata('nxt_pg') !== 'ddo_re_pass'){
+			show_404();
 		}
 		$this->load->helper('security');
 		
@@ -246,7 +238,7 @@ class Ddo extends CI_Controller {
 					$pass = $this->input->post('pass',true);
 					$this->gpf_model->ddo_reset_password($ddo_code,$pass);
 					$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
-					$this->session->unset_userdata('nxt_pg');
+					$this->session->unset_userdata(array('nxt_pg', 'ddo_reg', 'agot', 'o_t_p_resnd'));
 					redirect('ddo/login');
 			//	}
 			}

@@ -73,14 +73,28 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 $active_group = 'default';
 $query_builder = TRUE;
 
+$dbHost = getenv('DB_HOST') ?: (getenv('DB_HOSTNAME') ?: 'localhost');
+$dbUser = getenv('DB_USER') ?: (getenv('DB_USERNAME') ?: '');
+$dbPass = getenv('DB_PASS');
+if ($dbPass === false) {
+	$dbPass = getenv('DB_PASSWORD');
+}
+$dbName = getenv('DB_NAME') ?: (getenv('DB_DATABASE') ?: '');
+$dbPrefix = getenv('DB_PREFIX') !== false ? getenv('DB_PREFIX') : 'agb_';
+
+if (defined('ENVIRONMENT') && ENVIRONMENT === 'production' && ($dbUser === '' || $dbPass === false || $dbPass === '' || $dbName === '')) {
+	header('HTTP/1.1 503 Service Unavailable', TRUE, 503);
+	exit('Database environment configuration is incomplete.');
+}
+
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => getenv('DB_HOST') ?: 'localhost',
-	'username' => getenv('DB_USER') ?: 'root',
-	'password' => getenv('DB_PASS') !== false ? getenv('DB_PASS') : '1234',
-	'database' => getenv('DB_NAME') ?: 'agwb',
+	'hostname' => $dbHost,
+	'username' => $dbUser !== '' ? $dbUser : 'root',
+	'password' => $dbPass !== false ? $dbPass : '',
+	'database' => $dbName !== '' ? $dbName : 'agwb',
 	'dbdriver' => 'mysqli',
-	'dbprefix' => getenv('DB_PREFIX') ?: 'agb_',
+	'dbprefix' => $dbPrefix,
 	'pconnect' => FALSE,
 	'db_debug' => (ENVIRONMENT !== 'production'),
 	'cache_on' => FALSE,

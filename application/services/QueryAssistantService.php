@@ -115,6 +115,30 @@ class QueryAssistantService {
         }
 
         if (!empty($identifier)) {
+            $isVerifiedPensioner = ($userType === 'PENSIONER')
+                && isset($this->CI->session)
+                && $this->CI->session->userdata('pension_otp_verified') === TRUE
+                && (string)$this->CI->session->userdata('pension_auth') === (string)$identifier;
+
+            if (!$isVerifiedPensioner) {
+                return [
+                    'reply' => "<strong>Pensioner Authentication Required:</strong><br/><br/>"
+                        . "For pensioner privacy and security, individual Pension Case / PPO status details are only accessible after OTP verification on the official Pension Portal.",
+                    'type' => 'answer',
+                    'wing' => 'pension',
+                    'menu_title' => 'Pension Navigation',
+                    'menu_items' => [
+                        ['title' => 'Pension Sub-Menu', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'Explore all pension rules and FAQs'],
+                        ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Switch to GPF, Accounts, or Admin']
+                    ],
+                    'action_links' => [
+                        ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in']
+                    ],
+                    'suggestions' => ['How to download PPO copy?', '« Back to Pension Menu', '« Back to Main Categories'],
+                    'source' => 'Pension Privacy Guard'
+                ];
+            }
+
             $caseResult = $this->queryPensionStatus($identifier);
             if ($caseResult) {
                 return [
@@ -127,7 +151,7 @@ class QueryAssistantService {
                         ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Switch to GPF, Accounts, or Admin']
                     ],
                     'action_links' => [
-                        ['title' => 'Pension Portal Login', 'url' => base_url('pension/login'), 'icon' => 'fa-sign-in'],
+                        ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
                         ['title' => 'Download PPO Copy', 'url' => base_url('pensioners_copy_download'), 'icon' => 'fa-download']
                     ],
                     'suggestions' => ['Track another case', 'How to download PPO copy?', '« Back to Pension Menu', '« Back to Main Categories'],

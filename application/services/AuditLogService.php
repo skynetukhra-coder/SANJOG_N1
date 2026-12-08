@@ -78,10 +78,10 @@ class AuditLogService {
             // Direct PDO / MySQLi fallback for CLI or isolated contexts
             require_once APPPATH . 'config/env_loader.php';
             $mysqli = new mysqli(
-                $_ENV['DB_HOSTNAME'] ?? 'localhost',
-                $_ENV['DB_USERNAME'] ?? 'root',
-                $_ENV['DB_PASSWORD'] ?? '',
-                $_ENV['DB_DATABASE'] ?? 'agwb'
+                getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? ($_ENV['DB_HOSTNAME'] ?? 'localhost')),
+                getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? ($_ENV['DB_USERNAME'] ?? '')),
+                getenv('DB_PASS') !== false ? getenv('DB_PASS') : ($_ENV['DB_PASS'] ?? ($_ENV['DB_PASSWORD'] ?? '')),
+                getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? ($_ENV['DB_DATABASE'] ?? 'agwb'))
             );
             if ($mysqli->connect_errno) {
                 return false;

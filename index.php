@@ -91,7 +91,7 @@ if (function_exists('header_remove')) {
     @ini_set('expose_php', 'off');
 }
 
-$ciEnv = getenv('ENVIRONMENT') ?: ($_ENV['ENVIRONMENT'] ?? (isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'development'));
+$ciEnv = getenv('ENVIRONMENT') ?: (getenv('CI_ENVIRONMENT') ?: ($_ENV['ENVIRONMENT'] ?? ($_ENV['CI_ENVIRONMENT'] ?? (isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'production'))));
 define('ENVIRONMENT', $ciEnv);
 
 /*
@@ -256,7 +256,7 @@ switch (ENVIRONMENT)
  * -------------------------------------------------------------------
  */
  
- 	ini_set('memory_limit', '-1');
+ 	ini_set('memory_limit', '512M');
 	
 	// The name of THIS file
 	define('SELF', pathinfo(__FILE__, PATHINFO_BASENAME));

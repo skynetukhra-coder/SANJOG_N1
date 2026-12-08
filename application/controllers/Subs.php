@@ -409,38 +409,6 @@ class Subs extends CI_Controller {
 			}
 		}
     }
-	public function test() { 
-		if(!$this->session->userdata('subscribers_data')){
-			redirect('subs/login');
-		}
-		$this->load->library('m_pdf');
-		$data['subscribers_data'] = $this->session->userdata('subscribers_data');
-//		$ac_code = $data['subscribers_data']['ac_code'];
-//		$series = $data['subscribers_data']['series'];
-//		$year = date('Y-m-d',strtotime($this->input->get('fyear',true)));
-		
-		$ac_code = '4464';
-		$series = 'JAL';
-		$year = date('Y-m-d', strtotime('2013-03-31'));
-
-		$data['f_year'] = date('d/m/Y',strtotime($year));
-		$data['part_1'] = $this->gpf_model->get_subscribers_part_1($ac_code,$series,$year);
-		$data['part_2'] = $this->gpf_model->get_subscribers_part_2($ac_code,$series,$year);	
-		$data['part_3'] = $this->gpf_model->get_subscribers_part_3($ac_code,$series,$year);
-		$data['part_4'] = $this->gpf_model->get_subscribers_part_4($ac_code,$series,$year);
-		$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
-		$data['sign'] = $this->gpf_model->get_branch_officer_sign($series,$year);
-
-		$pdfFilePath ="ac_statement_".$series."_".$ac_code.'_'.str_replace('-','_',$year).'_'.time().".pdf";
-		$pdf = $this->m_pdf->generate();
-		$html = $this->load->view('pages/subs/account_statement_pdf_newQR',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
-		$pdf->SetWatermarkText('THIS IS FOR INFORMATION ONLY');
-		$pdf->watermark_font = 'DejaVuSansCondensed';
-		$pdf->showWatermarkText = true;
-		$pdf->WriteHTML($html,0);
-		$pdf->Output($pdfFilePath, "D");
-//		$pdf->Output();
-    }	
 
 /*
 	public function test() { 

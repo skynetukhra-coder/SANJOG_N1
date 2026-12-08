@@ -810,6 +810,7 @@ $route[ADMIN_BASE.'/pension/case_return_ajax_upload'] = "agadmin/pension/case_re
 
 $route[ADMIN_BASE.'/pension/ppo'] = "agadmin/pension/ppo";
 $route[ADMIN_BASE.'/pension/upppogpocpo'] = "agadmin/pension/upppogpocpo";
+$route[ADMIN_BASE.'/pension/ppouploadact'] = "agadmin/pension/ppouploadact";
 $route[ADMIN_BASE.'/pension/ppo_upload'] = "agadmin/pension/ppo_upload";
 $route[ADMIN_BASE.'/pension/ppo_ajax_upload'] = "agadmin/pension/ppo_ajax_upload";
 $route[ADMIN_BASE.'/pension/upload_ppogpocpo'] = "agadmin/pension/upload_ppogpocpo";

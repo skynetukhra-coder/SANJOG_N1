@@ -7,8 +7,9 @@
 // 1. Boot Configuration
 define('BASEPATH', true);
 defined('FCPATH') or define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR);
-define('ENVIRONMENT', 'development');
 require_once __DIR__ . '/application/config/env_loader.php';
+$ciEnv = getenv('ENVIRONMENT') ?: (getenv('CI_ENVIRONMENT') ?: 'production');
+define('ENVIRONMENT', $ciEnv);
 require_once 'application/config/constants.php';
 require_once 'application/config/config.php';
 require_once 'application/config/database.php';
@@ -26,7 +27,7 @@ function unserialize_session($session_data) {
         $name = substr($session_data, $offset, $delim_pos - $offset);
         $offset = $delim_pos + 1;
 
-        $value = @unserialize(substr($session_data, $offset));
+        $value = @unserialize(substr($session_data, $offset), ['allowed_classes' => false]);
         $data[$name] = $value;
 
         $offset += strlen(serialize($value));
@@ -42,9 +43,10 @@ if (!isset($db[$active_group])) {
 }
 $db_config = $db[$active_group];
 
-$conn = new mysqli($db_config['hostname'], $db_config['username'], $db_config['password'], $db_config['database']);
+$conn = @new mysqli($db_config['hostname'], $db_config['username'], $db_config['password'], $db_config['database']);
 if ($conn->connect_error) {
-    die("Database connection failed: " . $conn->connect_error);
+    error_log('Form-16 DB connection error: ' . $conn->connect_error);
+    die("Service temporarily unavailable. Please try again later.");
 }
 
 // 4. Retrieve & Parse Session
@@ -68,9 +70,11 @@ if ($session_id) {
     if ($db_prefix && strpos($session_table, $db_prefix) !== 0) {
         $session_table = $db_prefix . $session_table;
     }
-    $stmt = $conn->prepare("SELECT data FROM `{$session_table}` WHERE id = ?");
+    $sess_expiration = isset($config['sess_expiration']) ? (int)$config['sess_expiration'] : 1800;
+    $min_timestamp = time() - $sess_expiration;
+    $stmt = $conn->prepare("SELECT data FROM `{$session_table}` WHERE id = ? AND timestamp >= ?");
     if ($stmt) {
-        $stmt->bind_param("s", $session_id);
+        $stmt->bind_param("si", $session_id, $min_timestamp);
         $stmt->execute();
         $stmt->bind_result($session_data);
         if ($stmt->fetch()) {

@@ -215,74 +215,6 @@ if (! function_exists('write_to_file')){
 		}
     } 
 }
-/*
-if (! function_exists('send_OTP')){
-	function send_OTP($email='',$mobile='') {
-		$otp = rand(123456,987654);
-		$CI =& get_instance(); 
-		$CI->session->set_userdata('o_t_p_resnd',array('mobile'=>$mobile,'email'=>$email));
-		$CI->session->set_userdata('agot',$otp);
-		$CI->session->mark_as_temp('agot', 120); // in seconds
-		$CI->session->set_userdata('count_time',time());
-		$CI->session->mark_as_temp('count_time', 120); // in seconds
-		$msg = "$otp is your One Time Password for authentication. --O/o the Pr.AG (A&E), WB.";
-		$subject = "OTP from AG Bengal";
-		if($mobile!='')
-		{
-		$ch = curl_init();
-//		$baseURL = "https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p";
-		$baseURL = "https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p&dlt_entity_id=1101717500000028128&dlt_template_id=1107160578107992207";
-		$replyTo = "AGAEWB";
-		$recipient = $mobile;
-		$messageBody = $msg;
-		// URL encode message body
-		$messageBody = urlencode($messageBody);
-		$URI = $baseURL;
-		$URI .= "&message=" . $messageBody;		
-		$URI .= "&mnumber=" . $recipient;
-		$URI .= "&signature=" . $replyTo;
-		
-		 // Set URL to connect to
-		 curl_setopt($ch, CURLOPT_URL, $URI);
-		 curl_setopt($ch, CURLOPT_FAILONERROR, true);
-		 // Set header supression
-		 curl_setopt($ch, CURLOPT_HEADER, 0);
-		 // Disable SSL peer verification
-		 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-		 // Indicate that the message should be returned to a variable
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-		// Make request
-		 $content = curl_exec($ch);
-		curl_close($ch);
-		}
-		if($email!='')
-		{
-		send_email($subject,$msg,$email);
-		}
-    } 
-}
-*/
-/*
-
-// php mail() function to send email
----------------------------------------------------------------- by Karmick
-if (! function_exists('send_email')){
-	function send_email($subject="",$msg="",$email='') {
-		//$to = 'gautamallada@gmail.com,'.$to.',sushantak2005@gmail.com,karmicksol207@gmail.com';
-		$to = $email;
-		$headers[] = 'MIME-Version: 1.0';
-		$headers[] = 'Content-type: text/html; charset=iso-8859-1';
-		$headers[] = 'From: Supratim Mukherjee <karmicksol207@gmail.com>';//'From: noreply <noreply@gmail.com>';
-		$message = '<html><body>';
-		$message .= '<h1>Hello,</h1>';
-		$message .= '<p>'.$msg.'</p>';
-		$message .= '</body></html>';
-		$snd = mail($to, $subject, $message, implode("\r\n", $headers));
-    } 
-}
-
-below  ---------------------------------------------------------------by SUSHANTA
-*/
 if (! function_exists('validate_OTP')){
 	function validate_OTP($otp='') {
 		$CI =& get_instance(); 
@@ -336,10 +268,13 @@ if (! function_exists('get_fp_authority')){
 
 if (! function_exists('send_SMS')){
 	function send_SMS($baseURL='',$mobile='',$msg="") {
-		$subject = "SMS from AG Bengal";
 		$ch = curl_init();
 		if (empty($baseURL)) {
-			$baseURL = defined('NIC_SMS_GATEWAY') ? NIC_SMS_GATEWAY : "https://smsgw.sms.gov.in/failsafe/HttpLink?username=agwb.otp&pin=3mpxqh7p";
+			$baseURL = function_exists('get_nic_sms_base_url') ? get_nic_sms_base_url() : '';
+		}
+		if (empty($baseURL) || strpos($baseURL, 'pin=&') !== false || preg_match('/[?&]pin=$/', $baseURL)) {
+			log_message('error', 'NIC SMS gateway URL or PIN is not configured.');
+			return false;
 		}
 		$replyTo = "AGAEWB";
 		$recipient = preg_replace('/\s+/', '', $mobile);
@@ -356,13 +291,14 @@ if (! function_exists('send_SMS')){
 		 curl_setopt($ch, CURLOPT_FAILONERROR, true);
 		 // Set header supression
 		 curl_setopt($ch, CURLOPT_HEADER, 0);
-		 // Disable SSL peer verification
-		 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		 // Enforce SSL peer verification
+		 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+		 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
 		 // Indicate that the message should be returned to a variable
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 		// Make request
 		 $content = curl_exec($ch);
-		curl_close($ch);
+		return $content !== false;
     } 
 }
 
@@ -391,22 +327,24 @@ if (! function_exists('send_email')){
 			$mail->SMTPDebug = 0; // 0 = off (for production use) - 1 = client messages - 2 = client and server messages
 			$mail->SMTPOptions = array(
 				'ssl' => array(
-					'verify_peer' => false,
-					'verify_peer_name' => false,
-					'allow_self_signed' => true
+					'verify_peer' => true,
+					'verify_peer_name' => true,
+					'allow_self_signed' => false
 				)
 			);
 			
 			$mail->isSMTP();
-			$mail->Host = 'relay.nic.in'; //  smtp.mail.gov.in	//NIC smtp mail server
+			$mail->Host = defined('NIC_SMTP_HOST') && NIC_SMTP_HOST ? NIC_SMTP_HOST : 'smtp.nic.in';
 			$mail->SMTPAuth = true;
-//			$mail->SMTPSecure = 'tls'; // ssl is depracated
-			$mail->SMTPSecure = 'ssl'; // 
-//			$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-			$mail->Port = defined('NIC_SMTP_PORT') ? NIC_SMTP_PORT : 25;
+			$mail->SMTPSecure = ((int)(defined('NIC_SMTP_PORT') ? NIC_SMTP_PORT : 25) === 465) ? 'ssl' : 'tls';
+			$mail->Port = defined('NIC_SMTP_PORT') ? (int)NIC_SMTP_PORT : 25;
 			
-			$mail->Username = defined('NIC_SMTP_USER') ? NIC_SMTP_USER : 'itsc-agae-wb@nic.in';
-			$mail->Password = defined('NIC_SMTP_PASS') ? NIC_SMTP_PASS : 'Itsc#2014$';
+			$mail->Username = defined('NIC_SMTP_USER') ? NIC_SMTP_USER : '';
+			$mail->Password = defined('NIC_SMTP_PASS') ? NIC_SMTP_PASS : '';
+			if ($mail->Username === '' || $mail->Password === '') {
+				log_message('error', 'NIC SMTP credentials are not configured.');
+				return false;
+			}
 
 			// Sender and recipient settings
 			$mail->setFrom($mail->Username, 'Pr. AG(A&E), WB');
@@ -420,9 +358,10 @@ if (! function_exists('send_email')){
 			$mail->AltBody = $message;	//Plain text message body for non-HTML email client
 
 			if(!$mail->send()){
-				echo "Mailer Error: " . $mail->ErrorInfo;
+				log_message('error', 'Mailer Error: ' . $mail->ErrorInfo);
+				return false;
 			}else{
-				//echo "Email message sent!";
+				return true;
 			}
     } 
 }
@@ -442,12 +381,20 @@ if (! function_exists('send_Demail')){
 
 if (! function_exists('get_nic_sms_base_url')) {
 	function get_nic_sms_base_url($template_id = '') {
-		$smsUser = getenv('NIC_SMS_USER') ?: 'agwb.otp';
+		$gateway = getenv('NIC_SMS_URL') ?: (getenv('NIC_SMS_GATEWAY') ?: 'https://smsgw.sms.gov.in/failsafe/HttpLink');
+		$smsUser = getenv('NIC_SMS_USERNAME') ?: (getenv('NIC_SMS_USER') ?: '');
 		$smsPin = getenv('NIC_SMS_PIN') ?: '';
-		$dltEntity = getenv('NIC_DLT_ENTITY_ID') ?: '1101717500000028128';
-		$url = "https://smsgw.sms.gov.in/failsafe/HttpLink?username={$smsUser}&pin={$smsPin}&dlt_entity_id={$dltEntity}";
+		$dltEntity = getenv('NIC_SMS_DLT_ENTITY_ID') ?: (getenv('NIC_DLT_ENTITY_ID') ?: '');
+		if ($smsUser === '' || $smsPin === '') {
+			return '';
+		}
+		$sep = (strpos($gateway, '?') !== false) ? '&' : '?';
+		$url = $gateway . "{$sep}username=" . rawurlencode($smsUser) . "&pin=" . rawurlencode($smsPin);
+		if ($dltEntity !== '') {
+			$url .= "&dlt_entity_id=" . rawurlencode($dltEntity);
+		}
 		if (!empty($template_id)) {
-			$url .= "&dlt_template_id={$template_id}";
+			$url .= "&dlt_template_id=" . rawurlencode($template_id);
 		}
 		return $url;
 	}

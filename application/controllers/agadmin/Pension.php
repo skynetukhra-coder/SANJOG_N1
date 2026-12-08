@@ -2103,6 +2103,75 @@ class Pension extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 
+	/**
+	 * Authenticated & CSRF-protected PPO / GPO / CPO Batch Upload Receiver.
+	 * Replaces legacy unauthenticated pension/ppouploadact.php.
+	 */
+	public function ppouploadact(){
+		if ($this->input->method() !== 'post') {
+			return $this->output->set_status_header(405)
+				->set_content_type('application/json')
+				->set_output(json_encode(array('status' => 'error', 'message' => 'Method not allowed.')));
+		}
+
+		$output_dir = FCPATH . 'pension/ppo/';
+		$output_dir = str_replace('\\', '/', $output_dir);
+		if (!is_dir($output_dir)) {
+			mkdir($output_dir, 0755, true);
+		}
+		if (!file_exists($output_dir . 'index.html')) {
+			file_put_contents($output_dir . 'index.html', '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body>Directory access forbidden.</body></html>');
+		}
+
+		$ret = array();
+		if (isset($_FILES['myfile'])) {
+			$allowed_mimes = array('application/pdf', 'application/x-pdf');
+			$files = is_array($_FILES['myfile']['name']) ? $_FILES['myfile']['name'] : array($_FILES['myfile']['name']);
+			$tmp_names = is_array($_FILES['myfile']['tmp_name']) ? $_FILES['myfile']['tmp_name'] : array($_FILES['myfile']['tmp_name']);
+			$errors = is_array($_FILES['myfile']['error']) ? $_FILES['myfile']['error'] : array($_FILES['myfile']['error']);
+			$sizes = is_array($_FILES['myfile']['size']) ? $_FILES['myfile']['size'] : array($_FILES['myfile']['size']);
+
+			$fileCount = min(count($files), 200);
+			for ($i = 0; $i < $fileCount; $i++) {
+				if ((int)$errors[$i] !== UPLOAD_ERR_OK || !is_uploaded_file($tmp_names[$i])) {
+					continue;
+				}
+				if ((int)$sizes[$i] <= 0 || (int)$sizes[$i] > 25 * 1024 * 1024) {
+					continue;
+				}
+				$rawName = basename((string)$files[$i]);
+				if (!preg_match('/^(PPO|GPO|CPO)_[A-Za-z0-9_\-]+\.pdf$/i', $rawName)) {
+					continue;
+				}
+				$cleanName = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $rawName);
+
+				$finfo = finfo_open(FILEINFO_MIME_TYPE);
+				$mime = $finfo ? finfo_file($finfo, $tmp_names[$i]) : '';
+
+				$handle = fopen($tmp_names[$i], 'rb');
+				$headerBytes = $handle ? fread($handle, 5) : '';
+				if ($handle) {
+					fclose($handle);
+				}
+
+				if ($headerBytes === '%PDF-' && in_array($mime, $allowed_mimes, true)) {
+					$destination = $output_dir . $cleanName;
+					if (move_uploaded_file($tmp_names[$i], $destination)) {
+						@chmod($destination, 0640);
+						$ret[$cleanName] = 'saved';
+					}
+				}
+			}
+		}
+
+		return $this->output->set_content_type('application/json; charset=utf-8')
+			->set_output(json_encode(array(
+				'files' => $ret,
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash()
+			)));
+	}
+
 	public function upload_ppogpocpo(){
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
