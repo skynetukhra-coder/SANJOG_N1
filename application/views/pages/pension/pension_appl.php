@@ -50,7 +50,7 @@
 						<div class="center-div"  >
 							<div>
 								<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-							</div>
+				</div>
 							<div class="col-sm-12">
 								<div class="form-group row">
 									<div class="col-md-5 col-sm-6 name-mrgbtm">

@@ -145,7 +145,7 @@ function goEdit(id, type) {
 }
 function goClose(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/feedback_close/' + id;
+        window.sanjogPostAction('<?php echo SITE_BASE_URL ?>emp/feedback_close/' + encodeURIComponent(id));
     }
 }
 </script>

@@ -271,7 +271,7 @@
 								</div>
 							</div>							
 							<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-							<div class="col-sm-12">
+				<div class="col-sm-12">
 								<input id="i_agree" type="checkbox" name="agree" onclick="show_hide_submit()" required/><span style="color:red">&nbsp;&nbsp;I agree that grade of my choice against the each facculty has been checked properly.</span><br/><br />
 							</div>
 							<div class="col-sm-12">

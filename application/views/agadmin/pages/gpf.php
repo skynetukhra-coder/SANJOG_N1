@@ -25,13 +25,13 @@
 						foreach($results as $row){?>
 						 <tr>
 							<td><?php echo $sl++?></td>
-							<td><?php echo $row['page_name']?></td>
-							<td><?php echo !empty($row['page_url']) ? '<a href="'.AGAE_BASE_URL.'page/'.$row['page_url'].'" target="_blank">'.AGAE_BASE_URL.'page/'.$row['page_url'].'</a>' : '' ?></td>
-							<td><?php echo $row['type']?></td>
-							<td><?php echo $row['status']?></td>
+							<td><?php echo html_escape($row['page_name'])?></td>
+							<td><?php echo !empty($row['page_url']) ? '<a href="'.AGAE_BASE_URL.'page/'.rawurlencode((string)$row['page_url']).'" target="_blank">'.html_escape(AGAE_BASE_URL.'page/'.$row['page_url']).'</a>' : '' ?></td>
+							<td><?php echo html_escape($row['type'])?></td>
+							<td><?php echo html_escape($row['status'])?></td>
 							<td>
-								<button class="btn btn-primary" onclick="goEdit('<?php echo $row['page_id'] ?>','<?php echo $row['type']?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-								<button class="btn btn-danger" onclick="goDelete('<?php echo $row['page_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-primary" onclick="goEdit('<?php echo intval($row['page_id']) ?>','<?php echo html_escape($row['type'])?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+								<button class="btn btn-danger" onclick="goDelete('<?php echo intval($row['page_id']) ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 				<?php
@@ -63,7 +63,7 @@ function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete?');
 		if(conf){
-			window.location.href = '<?php echo ADMIN_BASE_URL ?>pages/delete/'+id;
+			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>pages/delete/' + encodeURIComponent(id));
 		}
 		
 	}

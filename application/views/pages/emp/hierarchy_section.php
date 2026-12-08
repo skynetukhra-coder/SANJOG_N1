@@ -80,7 +80,7 @@ width: 50%";
 					<div>&nbsp;</div>
 					<div>
 						<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-					</div>
+				</div>
 			  </div>
 			</div>
 		</div>

@@ -14,7 +14,7 @@
     <h2>Do you want to delete your account?</h2>
 	<div>
 		<button class="btn btn-primary" type="button" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>dashboard'">No, Goto Dashboard</button>
-		<button class="btn btn-danger" type="button" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>members/delete/<?php echo $this->uri->segment(4)?>?q=delete'">Yes, Delete my account</button>
+		<button class="btn btn-danger" type="button" onclick="window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>members/delete/<?php echo intval($this->uri->segment(4)); ?>')">Yes, Delete my account</button>
 	</div>
   </div>
 </div>
@@ -28,7 +28,7 @@ function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete?');
 		if(conf){
-			window.location.href = '<?php echo ADMIN_BASE_URL ?>pages/delete/'+id;
+			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>pages/delete/' + encodeURIComponent(id));
 		}
 		
 	}

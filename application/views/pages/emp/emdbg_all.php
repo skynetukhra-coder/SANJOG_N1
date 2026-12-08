@@ -43,11 +43,11 @@
 									<div class="form-group row">
 											<div class="col-sm-3">
 												 <label class="name-label"><?php echo $this->lang->line('from_date'); ?> :</label>
-												<input type="text" id="date_from" name="date_from" value="<?php echo $this->input->get('date_from',true)?>" class="form-control" placeholder = "dd-mm-yyyy"/>
+												<input type="text" id="date_from" name="date_from" value="<?php echo html_escape((string)$this->input->get('date_from',true))?>" class="form-control" placeholder = "dd-mm-yyyy"/>
 											</div>
 											<div class="col-sm-3">
 												 <label class="name-label"><?php echo $this->lang->line('to_date'); ?> :</label>
-												<input type="text" id="date_to" name="date_to" value="<?php echo $this->input->get('date_to',true)?>" class="form-control" placeholder = "dd-mm-yyyy"/>
+												<input type="text" id="date_to" name="date_to" value="<?php echo html_escape((string)$this->input->get('date_to',true))?>" class="form-control" placeholder = "dd-mm-yyyy"/>
 											</div>
 											<div class="col-sm-4">
 											 <label class="name-label">Type :</label>
@@ -61,7 +61,7 @@
 											</div>
 											<div class="col-sm-2">
 											 <label class="name-label">Reg SL No :</label>
-											  <input type="text" id="sl_no" name="sl_no" value="<?php echo $this->input->get('sl_no',true)?>" class="form-control" Placeholder ="Reg SL No" />
+											  <input type="text" id="sl_no" name="sl_no" value="<?php echo html_escape((string)$this->input->get('sl_no',true))?>" class="form-control" Placeholder ="Reg SL No" />
 											</div>
 											<div class="col-sm-3">
 											 <label class="name-label">vendor :</label>
@@ -78,7 +78,7 @@
 											</div>
 											<div class="col-sm-3">
 											 <label class="name-label">Search :</label>
-											  <input type="text" id="search" name="search" value="<?php echo $this->input->get('search',true)?>" class="form-control" Placeholder ="Bank Name / DD No ..." />
+											  <input type="text" id="search" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" class="form-control" Placeholder ="Bank Name / DD No ..." />
 											</div>
 											<div class="col-sm-3"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>
 											<div class="col-sm-3"><input type="button" class="submit-btn btn-success" onclick = "PrintGo('<?php $this->input->get('vendor_nm', true) ?>')"  value="Print" style = "padding-left: 0px"/></div>

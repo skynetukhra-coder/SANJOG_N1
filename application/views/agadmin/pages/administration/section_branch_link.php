@@ -80,7 +80,7 @@ $officer_nm = isset($row['officer_nm']) ? $row['officer_nm'] : '';
           </div>
 		    <div>
         <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-          </div>
+				</div>
           <div class="form-actions">
             <button type="submit" class="btn btn-success"><?php echo $this->uri->segment(4) > 0 ? 'Update' : 'Submit' ?></button>
             <button type="button" class="btn" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/section_br'">Cancel</button>

@@ -7,7 +7,7 @@
                     <div class="control-form">
                         <label class="control-label">Search</label>
                         <div class="controls">
-                            <input type="text" name="search" value="<?php echo $this->input->get('search',true)?>"
+                            <input type="text" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>"
                                 placeholder="Search by Mobile No......." />
                         </div>
                     </div>
@@ -17,8 +17,7 @@
                             <input type="submit" value="Filter" />
                         </div>
                     </div>
-                    <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-                    <div class="clearfix"></div>
+<div class="clearfix"></div>
                 </form>
             </div>
         </div>
@@ -61,7 +60,7 @@
                         </div>
                     </div>
                     <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-                    <div class="clearfix"></div>
+				<div class="clearfix"></div>
                 </form>
             </div>
         </div>
@@ -148,7 +147,7 @@ function goEdit(id, type) {
 }
 function goClose(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo ADMIN_BASE_URL ?>grievance/admin_feedback_close/' + id;
+        window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>grievance/admin_feedback_close/' + encodeURIComponent(id));
     }
 }
 function goDelete(id){

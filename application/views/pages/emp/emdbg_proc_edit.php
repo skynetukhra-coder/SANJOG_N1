@@ -311,7 +311,7 @@ $remk = isset($records['remk']) ? $records['remk'] : '';
 							</div>
 						</div>
 							<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-						</div>	
+				</div>	
 					</form>	
 				</div>
 			</div>

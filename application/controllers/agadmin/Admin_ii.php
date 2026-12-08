@@ -119,6 +119,7 @@ class Admin_ii extends MY_Controller {
 	}
 
 	public function document_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -301,6 +302,7 @@ class Admin_ii extends MY_Controller {
 	}
 	
 	public function office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -409,6 +411,7 @@ class Admin_ii extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function form_sixteen_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -612,7 +615,7 @@ public function bills(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='application_'.time().'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type
@@ -671,7 +674,7 @@ public function bills(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='application_'.time().'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type
@@ -1021,7 +1024,7 @@ public function bills(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='application_'.time().'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type

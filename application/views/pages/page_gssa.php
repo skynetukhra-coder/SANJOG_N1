@@ -7,14 +7,14 @@
 				<?php
 				if(!empty($breadcrumb)){
 					foreach($breadcrumb as $bread){
-						echo $bread.' &raquo; ';
+						echo html_escape($bread).' &raquo; ';
 					}
 				}
 				?>
-				<?php echo $row['page_title']?></div>
+				<?php echo html_escape($row['page_title'])?></div>
 			<div>
-				<h1 class="title"><?php echo $row['page_title']?></h1>
-				<div class="page-details"><?php echo $row['page_desc']?></div>
+				<h1 class="title"><?php echo html_escape($row['page_title'])?></h1>
+				<div class="page-details"><?php echo sanitize_cms_html($row['page_desc'])?></div>
 			</div>
 		</div>
 	</div>

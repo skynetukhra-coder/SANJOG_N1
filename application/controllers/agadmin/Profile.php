@@ -39,6 +39,7 @@ class Profile extends MY_Controller {
 								'name'	=> $this->input->post('name',true),
 								'admin_type_id'		=> $data['row']['admin_type_id'],
 								'admin_type_name'	=> $data['row']['admin_type_name'],
+								'login_token'		=> $admin_details['login_token'] ?? ($data['row']['login_token'] ?? null),
 					);
 					$this->session->set_userdata('admin_details',$admin_data);
 					$this->session->set_flashdata('success','Successfully updated.');
@@ -63,17 +64,28 @@ class Profile extends MY_Controller {
 		$id = $admin_details['id'];
 		$data['row'] = $this->user_model->getAdminById($id);
 		if($this->input->post()){
-			$this->form_validation->set_rules('password', 'Password', 'trim|required|xss_clean|min_length[5]|max_length[30]',array('required' => 'You must provide a %s.'));
-			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'matches[password]');
+			$this->form_validation->set_rules('password', 'Password', 'required|min_length[8]|max_length[30]',array('required' => 'You must provide a %s.'));
+			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 			if ($this->form_validation->run() == FALSE){
 				$this->session->set_flashdata('error',validation_errors());
 			}else{
-				if($this->input->post('password')){
-					$password = $this->user_model->generatePasswordHash($this->input->post('password',true));
+				$rawPass = (string)$this->input->post('password', FALSE);
+				$passErr = validate_PASS($rawPass);
+				if ($passErr !== '') {
+					$this->session->set_flashdata('error', $passErr);
+				} else if (!empty($id)) {
+					if ($this->input->post('old_password', FALSE) !== null && $this->input->post('old_password', FALSE) !== '') {
+						$oldPass = (string)$this->input->post('old_password', FALSE);
+						if (!$this->user_model->checkPasswordHashMatched($oldPass, (string)($data['row']['admin_password'] ?? ''), $id)) {
+							$this->session->set_flashdata('error', 'Current password is incorrect.');
+							redirect(ADMIN_BASE_URL . 'profile/change_password');
+							return;
+						}
+					}
+					$password = $this->user_model->generatePasswordHash($rawPass);
 					$update['admin_password'] = $password;
-				}
-				if(!empty($id)){
-					$result = $this->user_model->updateAdmin($id,$update);
+					$this->user_model->updateAdmin($id,$update);
+					$this->audit_model->log('PASSWORD_CHANGE', 'admin', $admin_details['name'] ?? $id, 'admin', $id, 'SUCCESS');
 					$this->session->set_flashdata('success','Successfully updated.');
 				}
 			}

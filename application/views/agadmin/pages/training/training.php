@@ -531,10 +531,10 @@ class Training extends CI_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Training of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Trainings'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -569,10 +569,10 @@ class Training extends CI_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Training of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Faculties'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -608,10 +608,10 @@ class Training extends CI_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Training Feedback of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Trg_Feedback'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					

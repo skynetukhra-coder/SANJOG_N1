@@ -34,11 +34,11 @@
 									<div class="form-group row">
 										<div class="col-sm-4">
 											 <label class="name-label"><?php echo $this->lang->line('from_date'); ?> :</label>
-											<input type="text" id="date_from" name="date_from" value="<?php echo $this->input->get('date_from',true)?>" class="form-control"/>
+											<input type="text" id="date_from" name="date_from" value="<?php echo html_escape((string)$this->input->get('date_from',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-4">
 											 <label class="name-label"><?php echo $this->lang->line('to_date'); ?> :</label>
-											<input type="text" id="date_to" name="date_to" value="<?php echo $this->input->get('date_to',true)?>" class="form-control"/>
+											<input type="text" id="date_to" name="date_to" value="<?php echo html_escape((string)$this->input->get('date_to',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-4">
 										 <label class="name-label"><?php echo $this->lang->line('all_wing'); ?> :</label>
@@ -55,7 +55,7 @@
 										</div>
 										<div class="col-sm-8">
 										 <label class="name-label"><?php echo $this->lang->line('title'); ?> :</label>
-										  <input type="text" id="" name="details" value="<?php echo $this->input->get('details',true)?>" class="form-control"/>
+										  <input type="text" id="" name="details" value="<?php echo html_escape((string)$this->input->get('details',true))?>" class="form-control"/>
 										</div>
 										
 										<div class="col-sm-4"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>

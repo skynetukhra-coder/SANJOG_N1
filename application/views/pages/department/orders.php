@@ -19,11 +19,11 @@
 									<div class="form-group row">
 										<div class="col-sm-4">
 											 <label class="name-label"><?php echo $this->lang->line('from_date'); ?> :</label>
-											<input type="text" id="date_from" name="date_from" value="<?php echo $this->input->get('date_from',true)?>" class="form-control"/>
+											<input type="text" id="date_from" name="date_from" value="<?php echo html_escape((string)$this->input->get('date_from',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-4">
 											 <label class="name-label"><?php echo $this->lang->line('to_date'); ?> :</label>
-											<input type="text" id="date_to" name="date_to" value="<?php echo $this->input->get('date_to',true)?>" class="form-control"/>
+											<input type="text" id="date_to" name="date_to" value="<?php echo html_escape((string)$this->input->get('date_to',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-4">
 										 <label class="name-label"><?php echo $this->lang->line('year'); ?> :</label>
@@ -37,7 +37,7 @@
 										</div>
 										<div class="col-sm-8">
 										 <label class="name-label"><?php echo $this->lang->line('description'); ?> :</label>
-										  <input type="text" id="details" name="details" value="<?php echo $this->input->get('details',true)?>" class="form-control"/>
+										  <input type="text" id="details" name="details" value="<?php echo html_escape((string)$this->input->get('details',true))?>" class="form-control"/>
 										</div>
 										
 										<div class="col-sm-4"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>
@@ -64,15 +64,16 @@
 												<tr>
 													<td><?php echo $sl++ ?></td>
 													<td><?php echo date(DATE_FORMAT,strtotime($row['order_date']))?></td>
-													<td><?php echo $row['title'] ?></td>
-													<td><?php echo $row['details'] ?></td>
+													<td><?php echo html_escape($row['title']) ?></td>
+													<td><?php echo html_escape($row['details']) ?></td>
 													<td class="text-center">
 														<?php
-													if(trim($row['url_link']) != ''){
-														echo '<a target="_blank" href="'.$row['url_link'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
+													$u = trim((string)$row['url_link']);
+													if($u != '' && preg_match('#^(https?://|/)#i', $u)){
+														echo '<a target="_blank" rel="noopener noreferrer" href="'.html_escape($u).'"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a><br/>';
 													}
-													else if(trim($row['attachment']) != ''){
-														echo '<a href="'.base_url().'files/agae/department/'.$row['attachment'].'" target="_blank"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+													else if(trim((string)$row['attachment']) != ''){
+														echo '<a href="'.base_url().'files/agae/department/'.rawurlencode((string)$row['attachment']).'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 													}
 													?>
 													</td>

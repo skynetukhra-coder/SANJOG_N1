@@ -61,27 +61,27 @@ window.setTimeout(function () {
 													if(trim($row['receiver_id']) !== trim($profile['empid'])){ 
 													?>
 													<td class="chat-box-container darker">
-														<span class="time-right"><img width="40" height="40"  style = "border-radius:50%;" src="<?php echo base_url()?>/files/agae/picture/<?php echo $row['picture']?>" /></span>
-														<span class="time-right" style = "color: grey; font-size: 12px; padding-right: 5px;" >Sender : <?php echo $row['empname'] ?></span>
+														<span class="time-right"><img width="40" height="40"  style = "border-radius:50%;" src="<?php echo base_url()?>/files/agae/picture/<?php echo rawurlencode((string)$row['picture'])?>" /></span>
+														<span class="time-right" style = "color: grey; font-size: 12px; padding-right: 5px;" >Sender : <?php echo html_escape($row['empname']) ?></span>
 														<span style = "color: grey; font-size: 12px">
 															<?php  if($row['read_unread'] =='Read'){?>
 															<img width="20px" height="20px" src="<?php echo base_url()?>assets/images/read.png" alt=""  />
 															<?php }else{} ?>
 														</span>
-														<span style = "text-align: right;"><br><p style = "padding-right: 90px; font-family: arial;"> <?php echo $row['message'] ?></p></br> </span>
-														<p class="time-left">To :<?php echo $row['received_by'] ?> [<?php echo $row['createdAt'] ?>]</p>
+														<span style = "text-align: right;"><br><p style = "padding-right: 90px; font-family: arial;"> <?php echo nl2br(html_escape($row['message'])) ?></p></br> </span>
+														<p class="time-left">To :<?php echo html_escape($row['received_by']) ?> [<?php echo html_escape($row['createdAt']) ?>]</p>
 													</td>																							
 													<?php }else{ ?>
 													<td class="chat-box-container">
-														<span class="left"><img width="40" height="40"  style = "border-radius:50%;" src="<?php echo base_url()?>/files/agae/picture/<?php echo $row['picture']?>" /></span>
-														<span style = "color: grey; font-size: 12px">From : <?php echo $row['sent_by'] ?></span>
+														<span class="left"><img width="40" height="40"  style = "border-radius:50%;" src="<?php echo base_url()?>/files/agae/picture/<?php echo rawurlencode((string)$row['picture'])?>" /></span>
+														<span style = "color: grey; font-size: 12px">From : <?php echo html_escape($row['sent_by']) ?></span>
 														<span class="time-right" style = "color: grey; font-size: 12px">
 															<?php  if($row['read_unread'] =='Read'){?>
 															<img width="20px" height="20px" src="<?php echo base_url()?>assets/images/read.png" alt=""  />
 															<?php }else{} ?>
 														</span>
-														<span><p style = "font-family: arial;" ><?php echo $row['message'] ?></p></span>
-														<p class="time-right">[<?php echo $row['createdAt'] ?>]</p>
+														<span><p style = "font-family: arial;" ><?php echo nl2br(html_escape($row['message'])) ?></p></span>
+														<p class="time-right">[<?php echo html_escape($row['createdAt']) ?>]</p>
 													</td>
 													<?php } ?>
 													
@@ -89,9 +89,9 @@ window.setTimeout(function () {
 														<?php 
 														if(trim($row['sender_id']) !== trim($profile['empid'])){ 
 														?>
-														<img onclick="goRead('<?php echo $row['msg_id'] ?>')" width="40px" height="40px"  title="Mark Read" src="<?php echo base_url()?>assets/images/read1_icon.png" alt=""  />
+														<img onclick="goRead('<?php echo intval($row['msg_id']) ?>')" width="40px" height="40px"  title="Mark Read" src="<?php echo base_url()?>assets/images/read1_icon.png" alt=""  />
 														<?php } ?>
-														<img onclick="goDelete('<?php echo $row['msg_id'] ?>')" width="40px" height="40px"  title="Delete Message" src="<?php echo base_url()?>assets/images/del3_icon.jpg" alt=""  />
+														<img onclick="goDelete('<?php echo intval($row['msg_id']) ?>')" width="40px" height="40px"  title="Delete Message" src="<?php echo base_url()?>assets/images/del3_icon.jpg" alt=""  />
 													</td>
 												</tr>
 												<tr style = "height: 4px;">
@@ -154,7 +154,7 @@ window.setTimeout(function () {
 					  </form>
 					</div>
 						<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-					</div>
+				</div>
 				</form>
 
 				</div>
@@ -201,7 +201,16 @@ function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete?');
 		if(conf){
-			window.location.href = '<?php echo SITE_BASE_URL ?>emp/message_delete/'+id;
+			var form = document.createElement('form');
+			form.method = 'POST';
+			form.action = '<?php echo SITE_BASE_URL ?>emp/message_delete/' + encodeURIComponent(id);
+			var csrf = document.createElement('input');
+			csrf.type = 'hidden';
+			csrf.name = '<?php echo html_escape($csrf['name']); ?>';
+			csrf.value = '<?php echo html_escape($csrf['hash']); ?>';
+			form.appendChild(csrf);
+			document.body.appendChild(form);
+			form.submit();
 		}
 		
 	}

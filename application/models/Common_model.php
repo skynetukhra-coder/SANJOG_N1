@@ -19,572 +19,148 @@ class Common_model extends CI_Model {
 	}
 
 	private function _normalize_allowed_types($type = '*') {
-		$safe_types = 'gif|jpg|jpeg|png|pdf|doc|docx|xls|xlsx|csv|txt';
+		$default_safe = 'pdf|jpg|jpeg|png|gif|csv|xlsx';
+		$strict_allowlist = array('pdf', 'jpg', 'jpeg', 'png', 'gif', 'csv', 'xlsx', 'xls', 'doc', 'docx', 'txt', 'mp4');
 		if (empty($type) || trim($type) === '*' || trim($type) === '*.*') {
-			return $safe_types;
+			return $default_safe;
 		}
-		$disallowed = array('php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'php8', 'phps', 'phar', 'inc', 'exe', 'bat', 'cmd', 'sh', 'pl', 'cgi');
 		$parts = explode('|', $type);
 		$filtered = array();
 		foreach ($parts as $ext) {
 			$ext = strtolower(trim($ext));
-			if (!empty($ext) && !in_array($ext, $disallowed, true)) {
+			if (!empty($ext) && in_array($ext, $strict_allowlist, true) && !in_array($ext, $filtered, true)) {
 				$filtered[] = $ext;
 			}
 		}
-		return !empty($filtered) ? implode('|', $filtered) : $safe_types;
+		return !empty($filtered) ? implode('|', $filtered) : $default_safe;
+	}
+
+	private function _do_single_upload($input_name, $type, $path, $default_path) {
+		$allowed = $this->_normalize_allowed_types($type);
+		$config = array(
+			'upload_path'   => $path != '' ? $path : $default_path,
+			'allowed_types' => $allowed,
+			'max_size'      => (strpos($allowed, 'mp4') !== false) ? 51200 : 10240,
+			'remove_spaces' => TRUE,
+		);
+		$this->load->library('upload');
+		$this->upload->initialize($config, true);
+		if (!$this->upload->do_upload($input_name)) {
+			return array(
+				'is_success' => false,
+				'message'    => $this->upload->display_errors(),
+			);
+		}
+		$data = $this->upload->data();
+		return array(
+			'is_success' => true,
+			'message'    => 'Successfully uploaded',
+			'filename'   => $data['file_name'],
+		);
+	}
+
+	private function _do_multi_upload($input_name, $type, $path, $default_path) {
+		$allowed = $this->_normalize_allowed_types($type);
+		$config = array(
+			'upload_path'   => $path != '' ? $path : $default_path,
+			'allowed_types' => $allowed,
+			'max_size'      => 10240,
+			'remove_spaces' => TRUE,
+		);
+		$this->load->library('upload');
+		$return_arr = array();
+		$fileArray = array();
+		if (!empty($_FILES[$input_name]['name']) && is_array($_FILES[$input_name]['name'])) {
+			$file = $_FILES;
+			$count = count($file[$input_name]['name']);
+			for ($i = 0; $i < $count; $i++) {
+				if (empty($file[$input_name]['name'][$i])) {
+					continue;
+				}
+				$_FILES[$input_name]['name']     = $file[$input_name]['name'][$i];
+				$_FILES[$input_name]['type']     = $file[$input_name]['type'][$i];
+				$_FILES[$input_name]['tmp_name'] = $file[$input_name]['tmp_name'][$i];
+				$_FILES[$input_name]['error']    = $file[$input_name]['error'][$i];
+				$_FILES[$input_name]['size']     = $file[$input_name]['size'][$i];
+				$this->upload->initialize($config, true);
+				if ($this->upload->do_upload($input_name)) {
+					$data = $this->upload->data();
+					$fileArray[] = $data['file_name'];
+				} else {
+					$return_arr = array(
+						'is_success' => false,
+						'message'    => $this->upload->display_errors(),
+					);
+				}
+			}
+			$_FILES = $file;
+		}
+		if (empty($return_arr)) {
+			$return_arr = array(
+				'is_success' => true,
+				'message'    => 'Successfully uploaded',
+			);
+		}
+		$return_arr['filenames'] = $fileArray;
+		return $return_arr;
 	}
 
 	public function upload_file($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_FOLDER);
 	}
 	public function upload_gssa_file($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_GSSA_FOLDER;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_GSSA_FOLDER);
 	}
-	
 	public function upload_ersa_file($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_ERSA_FOLDER;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_ERSA_FOLDER);
 	}
-	
 	public function upload_tender_notice($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER_TENDER;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_FOLDER_TENDER);
 	}
 	public function upload_documents($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER_DOCUMENT;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_FOLDER_DOCUMENT);
 	}
 	public function upload_leave_documents($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER_LEAVE;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_FOLDER_LEAVE);
 	}
 	public function upload_pen_payment_doc($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_PENSION_PAYT;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_PENSION_PAYT);
 	}
 	public function upload_circular_order($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_CIRCULAR_ORDER;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_CIRCULAR_ORDER);
 	}
 	public function upload_exam_results($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_RESULT;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_RESULT);
 	}
-	
 	public function upload_department_files($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER_DEPT;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_FOLDER_DEPT);
 	}
-	
 	public function upload_department_files_admin($input_name='up_file',$type="*",$path = ''){
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER_DEPT;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if(!empty($_FILES)){
-			$file = $_FILES;
-			$fileArray = array();
-			$this->upload->initialize($config);
-			for ($i = 0; $i < count($file[$input_name]['name']); $i++) {
-				$_FILES[$input_name]['name'] 	= $file[$input_name]['name'][$i];
-				$_FILES[$input_name]['type'] 	= $file[$input_name]['type'][$i];
-				$_FILES[$input_name]['tmp_name'] = $file[$input_name]['tmp_name'][$i];
-				$_FILES[$input_name]['error'] 	= $file[$input_name]['error'][$i];
-				$_FILES[$input_name]['size'] 	= $file[$input_name]['size'][$i];
-				if($this->upload->do_upload($input_name,true)){
-					$fileArray[] = $this->upload->file_name;
-				}else{
-					$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-				}
-			}
-		}
-		if(isset($return_arr) && !empty($return_arr)){
-		
-		}else{
-			$return_arr = array(
-					'is_success'=> true,
-					'message'	=> 'Successfully uploaded',
-				);
-		}
-		$return_arr['filenames'] = $fileArray;
-		return $return_arr;
+		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_FOLDER_DEPT);
 	}
-	
 	public function upload_multiple_file($input_name='up_file',$type="*",$path = ''){
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if(!empty($_FILES)){
-			$file = $_FILES;
-			$fileArray = array();
-			$this->upload->initialize($config);
-			for ($i = 0; $i < count($file[$input_name]['name']); $i++) {
-				$_FILES[$input_name]['name'] 	= $file[$input_name]['name'][$i];
-				$_FILES[$input_name]['type'] 	= $file[$input_name]['type'][$i];
-				$_FILES[$input_name]['tmp_name'] = $file[$input_name]['tmp_name'][$i];
-				$_FILES[$input_name]['error'] 	= $file[$input_name]['error'][$i];
-				$_FILES[$input_name]['size'] 	= $file[$input_name]['size'][$i];
-				if($this->upload->do_upload($input_name,true)){
-					$fileArray[] = $this->upload->file_name;
-				}else{
-					$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-				}
-			}
-		}
-		if(isset($return_arr) && !empty($return_arr)){
-		
-		}else{
-			$return_arr = array(
-					'is_success'=> true,
-					'message'	=> 'Successfully uploaded',
-				);
-		}
-		$return_arr['filenames'] = $fileArray;
-		return $return_arr;
+		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_FOLDER);
 	}
 	public function upload_multiple_order_cicular($input_name='up_file',$type="*",$path = ''){
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_CIRCULAR_ORDER;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if(!empty($_FILES)){
-			$file = $_FILES;
-			$fileArray = array();
-			$this->upload->initialize($config);
-			for ($i = 0; $i < count($file[$input_name]['name']); $i++) {
-				$_FILES[$input_name]['name'] 	= $file[$input_name]['name'][$i];
-				$_FILES[$input_name]['type'] 	= $file[$input_name]['type'][$i];
-				$_FILES[$input_name]['tmp_name'] = $file[$input_name]['tmp_name'][$i];
-				$_FILES[$input_name]['error'] 	= $file[$input_name]['error'][$i];
-				$_FILES[$input_name]['size'] 	= $file[$input_name]['size'][$i];
-				if($this->upload->do_upload($input_name,true)){
-					$fileArray[] = $this->upload->file_name;
-				}else{
-					$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-				}
-			}
-		}
-		if(isset($return_arr) && !empty($return_arr)){
-		
-		}else{
-			$return_arr = array(
-					'is_success'=> true,
-					'message'	=> 'Successfully uploaded',
-				);
-		}
-		$return_arr['filenames'] = $fileArray;
-		return $return_arr;
+		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_CIRCULAR_ORDER);
 	}
-	
 	public function upload_multiple_form_sixteen($input_name='up_file',$type="*",$path = ''){
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FORM_SIXTEEN;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if(!empty($_FILES)){
-			$file = $_FILES;
-			$fileArray = array();
-			$this->upload->initialize($config);
-			for ($i = 0; $i < count($file[$input_name]['name']); $i++) {
-				$_FILES[$input_name]['name'] 	= $file[$input_name]['name'][$i];
-				$_FILES[$input_name]['type'] 	= $file[$input_name]['type'][$i];
-				$_FILES[$input_name]['tmp_name'] = $file[$input_name]['tmp_name'][$i];
-				$_FILES[$input_name]['error'] 	= $file[$input_name]['error'][$i];
-				$_FILES[$input_name]['size'] 	= $file[$input_name]['size'][$i];
-				if($this->upload->do_upload($input_name,true)){
-					$fileArray[] = $this->upload->file_name;
-				}else{
-					$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-				}
-			}
-		}
-		if(isset($return_arr) && !empty($return_arr)){
-		
-		}else{
-			$return_arr = array(
-					'is_success'=> true,
-					'message'	=> 'Successfully uploaded',
-				);
-		}
-		$return_arr['filenames'] = $fileArray;
-		return $return_arr;
+		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_FORM_SIXTEEN);
 	}
 	public function upload_employee_image($input_name='up_file',$type="*",$path = ''){
-		//$path = './files/';
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_PICTURE;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if ( ! $this->upload->do_upload($input_name)){
-			$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-		}else{
-			$data = $this->upload->data();
-			$return_arr = array(
-							'is_success'=> true,
-							'message'	=> 'Successfully uploaded',
-							'filename'	=> $data['file_name']
-						);
-		}
-		return $return_arr;
+		return $this->_do_single_upload($input_name, $type, $path, UPLOAD_PICTURE);
 	}
 	public function upload_service_book($input_name='up_file',$type="*",$path = ''){
-		
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER_SERVICEBOOK;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if(!empty($_FILES)){
-			$file = $_FILES;
-			$fileArray = array();
-			$this->upload->initialize($config);
-			for ($i = 0; $i < count($file[$input_name]['name']); $i++) {
-				$_FILES[$input_name]['name'] 	= $file[$input_name]['name'][$i];
-				$_FILES[$input_name]['type'] 	= $file[$input_name]['type'][$i];
-				$_FILES[$input_name]['tmp_name'] = $file[$input_name]['tmp_name'][$i];
-				$_FILES[$input_name]['error'] 	= $file[$input_name]['error'][$i];
-				$_FILES[$input_name]['size'] 	= $file[$input_name]['size'][$i];
-				if($this->upload->do_upload($input_name,true)){
-					$fileArray[] = $this->upload->file_name;
-				}else{
-					$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-				}
-			}
-		}
-		if(isset($return_arr) && !empty($return_arr)){
-		
-		}else{
-			$return_arr = array(
-					'is_success'=> true,
-					'message'	=> 'Successfully uploaded',
-				);
-		}
-		$return_arr['filenames'] = $fileArray;
-		return $return_arr;
+		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_FOLDER_SERVICEBOOK);
 	}
-	
 	public function upload_apar_booklet($input_name='up_file',$type="*",$path = ''){
-		
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER_APAR;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if(!empty($_FILES)){
-			$file = $_FILES;
-			$fileArray = array();
-			$this->upload->initialize($config);
-			for ($i = 0; $i < count($file[$input_name]['name']); $i++) {
-				$_FILES[$input_name]['name'] 	= $file[$input_name]['name'][$i];
-				$_FILES[$input_name]['type'] 	= $file[$input_name]['type'][$i];
-				$_FILES[$input_name]['tmp_name'] = $file[$input_name]['tmp_name'][$i];
-				$_FILES[$input_name]['error'] 	= $file[$input_name]['error'][$i];
-				$_FILES[$input_name]['size'] 	= $file[$input_name]['size'][$i];
-				if($this->upload->do_upload($input_name,true)){
-					$fileArray[] = $this->upload->file_name;
-				}else{
-					$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-				}
-			}
-		}
-		if(isset($return_arr) && !empty($return_arr)){
-		
-		}else{
-			$return_arr = array(
-					'is_success'=> true,
-					'message'	=> 'Successfully uploaded',
-				);
-		}
-		$return_arr['filenames'] = $fileArray;
-		return $return_arr;
+		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_FOLDER_APAR);
 	}
-	
 	public function upload_gpf_statement($input_name='up_file',$type="*",$path = ''){
-		
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_FOLDER_GPF;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if(!empty($_FILES)){
-			$file = $_FILES;
-			$fileArray = array();
-			$this->upload->initialize($config);
-			for ($i = 0; $i < count($file[$input_name]['name']); $i++) {
-				$_FILES[$input_name]['name'] 	= $file[$input_name]['name'][$i];
-				$_FILES[$input_name]['type'] 	= $file[$input_name]['type'][$i];
-				$_FILES[$input_name]['tmp_name'] = $file[$input_name]['tmp_name'][$i];
-				$_FILES[$input_name]['error'] 	= $file[$input_name]['error'][$i];
-				$_FILES[$input_name]['size'] 	= $file[$input_name]['size'][$i];
-				if($this->upload->do_upload($input_name,true)){
-					$fileArray[] = $this->upload->file_name;
-				}else{
-					$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-				}
-			}
-		}
-		if(isset($return_arr) && !empty($return_arr)){
-		
-		}else{
-			$return_arr = array(
-					'is_success'=> true,
-					'message'	=> 'Successfully uploaded',
-				);
-		}
-		$return_arr['filenames'] = $fileArray;
-		return $return_arr;
+		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_FOLDER_GPF);
 	}
-
 	public function upload_signature($input_name='up_file',$type="*",$path = ''){
-		
-		$config['upload_path']          = $path != '' ? $path : UPLOAD_SIGNATURE;
-		$config['allowed_types']        = $this->_normalize_allowed_types($type);
-		//$config['max_size']             = 4096; // In Kilo bites
-		$this->load->library('upload', $config);
-		$return_arr = array();
-		if(!empty($_FILES)){
-			$file = $_FILES;
-			$fileArray = array();
-			$this->upload->initialize($config);
-			for ($i = 0; $i < count($file[$input_name]['name']); $i++) {
-				$_FILES[$input_name]['name'] 	= $file[$input_name]['name'][$i];
-				$_FILES[$input_name]['type'] 	= $file[$input_name]['type'][$i];
-				$_FILES[$input_name]['tmp_name'] = $file[$input_name]['tmp_name'][$i];
-				$_FILES[$input_name]['error'] 	= $file[$input_name]['error'][$i];
-				$_FILES[$input_name]['size'] 	= $file[$input_name]['size'][$i];
-				if($this->upload->do_upload($input_name,true)){
-					$fileArray[] = $this->upload->file_name;
-				}else{
-					$return_arr = array(
-							'is_success'=> false,
-							'message'	=> $this->upload->display_errors()
-						);
-				}
-			}
-		}
-		if(isset($return_arr) && !empty($return_arr)){
-		
-		}else{
-			$return_arr = array(
-					'is_success'=> true,
-					'message'	=> 'Successfully uploaded',
-				);
-		}
-		$return_arr['filenames'] = $fileArray;
-		return $return_arr;
+		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_SIGNATURE);
 	}
 	
 
@@ -1077,8 +653,10 @@ class Common_model extends CI_Model {
 		$this->db->select('*')
 				 ->from('feedback')
 				 ->where('g_flag','G') 
+				 ->group_start()
 				 ->where('status','Active')
 				 ->or_where('status','Process')
+				 ->group_end()
 				 ->order_by('feed_id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();

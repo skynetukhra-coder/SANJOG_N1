@@ -141,8 +141,11 @@ class Accounts_model extends CI_Model {
 	}
 	public function department_registration(){
 		$post =  $this->input->post(array('users','mobile'), TRUE);
-		$users = $post['users'];
-		$mobile = $post['mobile'];
+		$users = trim((string)$post['users']);
+		$mobile = normalize_mobile_10((string)$post['mobile']);
+		if ($users === '' || $mobile === '') {
+			return array('success'=>false,'msg'=>'Wrong Credentials!');
+		}
 		$res = $this->db->select('*')
 						->from('department_master')
 						->where('users',$users)
@@ -151,20 +154,27 @@ class Accounts_model extends CI_Model {
 		if(empty($res)){
 			return array('success'=>false,'msg'=>'Wrong Credentials!');
 		}
-		if(isset($res['password']) && !empty($res['password'])){
+		if(!empty($res['password'])){
 			$msg = "You have already registered.";
 			return array('success'=>false,'msg'=>$msg);
-		}	
-		if(isset($res['mb_no']) && empty($res['mb_no'])){
+		}
+		$storedMobile = normalize_mobile_10((string)($res['mb_no'] ?? ''));
+		if($storedMobile === ''){
 			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpacc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
+		}
+		if(!hash_equals($storedMobile, $mobile)){
+			return array('success'=>false,'msg'=>'Mobile number does not match our records.');
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
 	public function department_forgot_password(){
 		$post =  $this->input->post(array('users','mobile'), TRUE);
-		$users = $post['users'];
-		$mobile = $post['mobile'];
+		$users = trim((string)$post['users']);
+		$mobile = normalize_mobile_10((string)$post['mobile']);
+		if ($users === '' || $mobile === '') {
+			return array('success'=>false,'msg'=>'Sorry! No records found.');
+		}
 		$res = $this->db->select('*')
 						->from('department_master')
 						->where('users',$users)
@@ -173,13 +183,17 @@ class Accounts_model extends CI_Model {
 		if(empty($res)){
 			return array('success'=>false,'msg'=>'Sorry! No records found.');
 		}
-		if(isset($res['password']) && empty($res['password'])){
+		if(empty($res['password'])){
 			$msg = "Your account is not registered.";
 			return array('success'=>false,'msg'=>$msg);
-		}	
-		if(isset($res['mb_no']) && empty($res['mb_no'])){
+		}
+		$storedMobile = normalize_mobile_10((string)($res['mb_no'] ?? ''));
+		if($storedMobile === ''){
 			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpacc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
+		}
+		if(!hash_equals($storedMobile, $mobile)){
+			return array('success'=>false,'msg'=>'Mobile number does not match our records.');
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
@@ -188,8 +202,11 @@ class Accounts_model extends CI_Model {
 	}
 	public function treasury_registration(){
 		$post =  $this->input->post(array('users','mobile'), TRUE);
-		$users = $post['users'];
-		$mobile = $post['mobile'];
+		$users = trim((string)$post['users']);
+		$mobile = normalize_mobile_10((string)$post['mobile']);
+		if ($users === '' || $mobile === '') {
+			return array('success'=>false,'msg'=>'Wrong Credentials!');
+		}
 		$res = $this->db->select('*')
 						->from('treasury_master')
 						->where('users',$users)
@@ -198,20 +215,27 @@ class Accounts_model extends CI_Model {
 		if(empty($res)){
 			return array('success'=>false,'msg'=>'Wrong Credentials!');
 		}
-		if(isset($res['password']) && !empty($res['password'])){
+		if(!empty($res['password'])){
 			$msg = "You have already registered.";
 			return array('success'=>false,'msg'=>$msg);
-		}	
-		if(isset($res['mb_no']) && empty($res['mb_no'])){
+		}
+		$storedMobile = normalize_mobile_10((string)($res['mb_no'] ?? ''));
+		if($storedMobile === ''){
 			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpacc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
+		}
+		if(!hash_equals($storedMobile, $mobile)){
+			return array('success'=>false,'msg'=>'Mobile number does not match our records.');
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
 	public function treasury_forgot_password(){
 		$post =  $this->input->post(array('users','mobile'), TRUE);
-		$users = $post['users'];
-		$mobile = $post['mobile'];
+		$users = trim((string)$post['users']);
+		$mobile = normalize_mobile_10((string)$post['mobile']);
+		if ($users === '' || $mobile === '') {
+			return array('success'=>false,'msg'=>'Sorry! No records found.');
+		}
 		$res = $this->db->select('*')
 						->from('treasury_master')
 						->where('users',$users)
@@ -220,13 +244,17 @@ class Accounts_model extends CI_Model {
 		if(empty($res)){
 			return array('success'=>false,'msg'=>'Sorry! No records found.');
 		}
-		if(isset($res['password']) && empty($res['password'])){
+		if(empty($res['password'])){
 			$msg = "Your account is not registered.";
 			return array('success'=>false,'msg'=>$msg);
-		}	
-		if(isset($res['mb_no']) && empty($res['mb_no'])){
+		}
+		$storedMobile = normalize_mobile_10((string)($res['mb_no'] ?? ''));
+		if($storedMobile === ''){
 			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpacc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
+		}
+		if(!hash_equals($storedMobile, $mobile)){
+			return array('success'=>false,'msg'=>'Mobile number does not match our records.');
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
@@ -390,66 +418,63 @@ class Accounts_model extends CI_Model {
 							->result_array();
 		return array('total'=>$total_records,'results'=>$results);
 	}	
-	public function fetch_dept_records_by_id($id = ''){
-		$res = $this->db->select('df.*')
-						->from('department_files df')
-						->where('df.file_id',$id)
-						->get()
-						->row_array();
-		return $res;
+	public function fetch_dept_records_by_id($id = '', $dusers = ''){
+		$this->db->select('df.*')->from('department_files df');
+		if ($dusers !== '') {
+			$this->db->join('department_files_to_dept u', 'u.dfiles_id = df.file_id')
+					 ->where('u.dusers', $dusers);
+		}
+		return $this->db->where('df.file_id', $id)->get()->row_array();
 	}
-	public function fetch_dept_investment_by_id($id = ''){
-		$res = $this->db->select('df.*')
-						->from('department_investment df')
-						->where('df.recd_id',$id)
-						->get()
-						->row_array();
-		return $res;
+	public function fetch_dept_investment_by_id($id = '', $grnt_cd = ''){
+		$this->db->select('df.*')->from('department_investment df')->where('df.recd_id', $id);
+		if ($grnt_cd !== '') {
+			$this->db->where('df.grnt_cd', $grnt_cd);
+		}
+		return $this->db->get()->row_array();
 	}
-	public function fetch_dept_gia_by_id($id = ''){
-		$res = $this->db->select('df.*')
-						->from('department_gia df')
-						->where('df.recd_id',$id)
-						->get()
-						->row_array();
-		return $res;
+	public function fetch_dept_gia_by_id($id = '', $grnt_cd = ''){
+		$this->db->select('df.*')->from('department_gia df')->where('df.recd_id', $id);
+		if ($grnt_cd !== '') {
+			$this->db->where('df.grnt_cd', $grnt_cd);
+		}
+		return $this->db->get()->row_array();
 	}
-	public function fetch_dept_loan_advance_by_id($id = ''){
-		$res = $this->db->select('df.*')
-						->from('department_loan_advance df')
-						->where('df.la_recd_id',$id)
-						->get()
-						->row_array();
-		return $res;
+	public function fetch_dept_loan_advance_by_id($id = '', $grnt_cd = ''){
+		$this->db->select('df.*')->from('department_loan_advance df')->where('df.la_recd_id', $id);
+		if ($grnt_cd !== '') {
+			$this->db->where('df.grnt_cd', $grnt_cd);
+		}
+		return $this->db->get()->row_array();
 	}
 	
-	public function fetch_try_obsuspense_records_by_id($id = ''){
-		$res = $this->db->select('obs.*')
-						->from('treasury_obsuspense obs')
-						->where('obs.ob_recd_id',$id)
-						->get()
-						->row_array();
-		return $res;
+	public function fetch_try_obsuspense_records_by_id($id = '', $tr_cd = ''){
+		$this->db->select('obs.*')->from('treasury_obsuspense obs')->where('obs.ob_recd_id', $id);
+		if ($tr_cd !== '') {
+			$this->db->where('obs.treasury_code', $tr_cd);
+		}
+		return $this->db->get()->row_array();
 	}
 		
-	public function fetch_try_correction_slip_records_by_id($id = ''){
-		$res = $this->db->select('tcs.*')
-						->from('treasury_correction_slips tcs')
-						->where('tcs.cs_record_id',$id)
-						->get()
-						->row_array();
-		return $res;
+	public function fetch_try_correction_slip_records_by_id($id = '', $tr_cd = ''){
+		$this->db->select('tcs.*')->from('treasury_correction_slips tcs')->where('tcs.cs_record_id', $id);
+		if ($tr_cd !== '') {
+			$this->db->where('tcs.tr_cd', $tr_cd);
+		}
+		return $this->db->get()->row_array();
 	}
-	public function fetch_try_misclassification_records_by_id($id = ''){
-		$res = $this->db->select('tm.*')
-						->from('treasury_misclassification tm')
-						->where('tm.mc_rec_id',$id)
-						->get()
-						->row_array();
-		return $res;
+	public function fetch_try_misclassification_records_by_id($id = '', $tr_cd = ''){
+		$this->db->select('tm.*')->from('treasury_misclassification tm')->where('tm.mc_rec_id', $id);
+		if ($tr_cd !== '') {
+			$this->db->where('tm.tr_cd', $tr_cd);
+		}
+		return $this->db->get()->row_array();
 	}
 	
 	public function update_dept_reconciliation_records($id = 0, $users = '', $grnt_cd = ''){
+		if ($users !== '' && empty($this->fetch_dept_records_by_id($id, $users))) {
+			return false;
+		}
 		$post = $this->input->post(array('dept_remark','dept_attachment','action_status','dept_user','dept_code','dept_official_name','dept_official_desig','dept_official_contact','dept_date'), TRUE);
 		$update = array();
 /*		
@@ -590,7 +615,7 @@ class Accounts_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	
-	public function update_dept_investment_records($id = 0, $users = ''){
+	public function update_dept_investment_records($id = 0, $users = '', $grnt_cd = ''){
 		$post = $this->input->post(array('invst_category','share_no','share_face_val','govt_percentagee','dividend_recpt','interest_recpt','dept_remark','dept_user','dept_official_name','dept_official_desig','dept_official_contact','dept_date'), TRUE);
 		$update = array();
 		$update['invst_category'] = $post['invst_category'];
@@ -607,7 +632,11 @@ class Accounts_model extends CI_Model {
 		$update['dept_date'] = !empty($post['dept_date']) ? date('Y-m-d',strtotime($post['dept_date'])) : '';
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		if(!empty($update) && $id != ''){
-			$this->db->where('recd_id',$id)->update('department_investment',$update);	
+			$this->db->where('recd_id',$id);
+			if ($grnt_cd !== '') {
+				$this->db->where('grnt_cd', $grnt_cd);
+			}
+			$this->db->update('department_investment',$update);	
 		}
 		
 		return 0;
@@ -639,7 +668,7 @@ class Accounts_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	
-	public function update_dept_gia_records($id = 0, $users = ''){
+	public function update_dept_gia_records($id = 0, $users = '', $grnt_cd = ''){
 		$post = $this->input->post(array('credit_to_bank','uc_ref_no','uc_ref_date','utilised_amt','dept_remark','dept_user','dept_official_name','dept_official_desig','dept_official_contact','dept_date'), TRUE);
 		$update = array();
 		$update['credit_to_bank'] = !empty($post['credit_to_bank']) ? $post['credit_to_bank']: '';
@@ -654,7 +683,11 @@ class Accounts_model extends CI_Model {
 		$update['dept_date'] = !empty($post['dept_date']) ? date('Y-m-d',strtotime($post['dept_date'])) : '';
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('recd_id',$id)->update('department_gia',$update);	
+			$this->db->where('recd_id',$id);
+			if ($grnt_cd !== '') {
+				$this->db->where('grnt_cd', $grnt_cd);
+			}
+			$this->db->update('department_gia',$update);	
 		}
 		
 		return 0;
@@ -687,7 +720,7 @@ class Accounts_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	
-	public function update_dept_loan_adv_records($id = 0, $users = ''){
+	public function update_dept_loan_adv_records($id = 0, $users = '', $grnt_cd = ''){
 		$records = $this->input->post(array('dept_remark','dept_attachment','dept_user','dept_official_name','dept_official_desig','dept_official_contact','dept_date'), TRUE);
 		
 		$update = array();
@@ -701,7 +734,11 @@ class Accounts_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('la_recd_id',$id)->update('department_loan_advance',$update);	
+			$this->db->where('la_recd_id',$id);
+			if ($grnt_cd !== '') {
+				$this->db->where('grnt_cd', $grnt_cd);
+			}
+			$this->db->update('department_loan_advance',$update);	
 		}
 		
 		return 0;

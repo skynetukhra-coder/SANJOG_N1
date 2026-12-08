@@ -34,7 +34,7 @@
 						<div class="form-group row">
 							<label class="col-sm-5 control-label"><?php echo $this->lang->line('enter_application_no'); ?>: <span class="required_star">*</span></label>
 							<div class="col-sm-7">
-								<input id="gpf_ac_no" type="text" name="application_no" class="form-control" value="<?php echo $this->input->post('application_no',true)?>" placeholder="10-digit Application No" autocomplete="off" required>
+								<input id="gpf_ac_no" type="text" name="application_no" class="form-control" value="<?php echo html_escape((string)$this->input->post('application_no',true))?>" placeholder="10-digit Application No" autocomplete="off" required>
 							</div>
 						</div>
 						<div class="form-group row">
@@ -53,7 +53,7 @@
 						</div>
 						<div>
 							<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-						</div>
+				</div>
 						<div class="form-group row">
 							<div class="col-sm-7 col-sm-offset-5">
 								<button type="submit" class="btn btn-primary btn-block btn-login-submit">

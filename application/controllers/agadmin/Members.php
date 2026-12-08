@@ -41,11 +41,11 @@ class Members extends MY_Controller {
 			$this->form_validation->set_rules('username', 'Username', 'trim|xss_clean|required|alpha_numeric|max_length[50]|callback_member_check',array('required' => 'You must provide a %s.'));
 			if(!empty($id)){
 				if($this->input->post('password')){
-					$this->form_validation->set_rules('password', 'Password', 'trim|xss_clean|required|min_length[5]|max_length[30]');
-					$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'matches[password]');
+					$this->form_validation->set_rules('password', 'Password', 'required|min_length[8]|max_length[30]');
+					$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 				}
 			}else{
-				$this->form_validation->set_rules('password', 'Password', 'trim|xss_clean|required|min_length[5]|max_length[30]',array('required' => 'You must provide a %s.'));
+				$this->form_validation->set_rules('password', 'Password', 'required|min_length[8]|max_length[30]',array('required' => 'You must provide a %s.'));
 				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 			}
 			$this->form_validation->set_rules('wing', 'Wing', 'trim|xss_clean|required');
@@ -126,14 +126,15 @@ class Members extends MY_Controller {
 		
 	}
 	public function delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
-			if($id == $this->admin['id'] && !$this->input->get('q')){
+			if($id == $this->admin['id'] && strtoupper((string) $this->input->server('REQUEST_METHOD')) !== 'POST'){
 				$this->load->view('agadmin/layout/header');
 				$this->load->view('agadmin/pages/members_delete_account');
 				$this->load->view('agadmin/layout/footer');
 			}else{
-			
+				$this->_require_post_method();
 				$data['row'] = $this->user_model->getAdminById($id);
 				$is_base_super_admin = $this->user_model->is_base_super_admin($id);
 				if(empty($data['row'])){

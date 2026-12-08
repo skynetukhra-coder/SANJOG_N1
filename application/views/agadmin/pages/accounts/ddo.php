@@ -6,7 +6,7 @@
 			  <div class="control-form">
 				<label class="control-label">Search</label>
 				<div class="controls">
-				 <input type="text" name="search" value="<?php echo $this->input->get('search',true)?>" placeholder="Search ......."/>
+				 <input type="text" name="search" value="<?php echo html_escape($this->input->get('search',true))?>" placeholder="Search ......."/>
 				</div>
 			  </div>
 			  <div class="control-form">
@@ -15,8 +15,7 @@
 					<input type="submit" value="Filter" />
 				</div>
 			  </div>
-			  <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-			  <div class="clearfix"></div>
+<div class="clearfix"></div>
 			 </form>
 		</div>
 	</div>
@@ -48,13 +47,13 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['ddo_cd'] ?></td>
-							<td><?php echo $row['ddo_desc'] ?></td>
-							<td><?php echo $row['tr_cd'] ?></td>
-							<td><?php echo $row['emailid'] ?></td>
-							<td><?php echo $row['mb_no'] ?></td>
-							<td><?php echo get_datepicker_date($row['last_login']) ?></td>
-							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['ddo_cd'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
+							<td><?php echo html_escape($row['ddo_cd']) ?></td>
+							<td><?php echo html_escape($row['ddo_desc']) ?></td>
+							<td><?php echo html_escape($row['tr_cd']) ?></td>
+							<td><?php echo html_escape($row['emailid']) ?></td>
+							<td><?php echo html_escape($row['mb_no']) ?></td>
+							<td><?php echo html_escape(get_datepicker_date($row['last_login'])) ?></td>
+							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape($row['ddo_cd']) ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
 						</tr>
 				<?php
 						}

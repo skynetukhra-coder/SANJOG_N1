@@ -57,7 +57,7 @@
 						</div>
 						<div>
 							<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-						</div>
+				</div>
 						<div class="form-group row" style="margin-top:20px;">
 							<div class="col-sm-8 col-sm-offset-4">
 								<button type="submit" class="btn btn-primary btn-block btn-login-submit">

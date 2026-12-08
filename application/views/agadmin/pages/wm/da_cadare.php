@@ -9,7 +9,7 @@
 			  <div class="control-form">
 				<label class="control-label">Search</label>
 				<div class="controls">
-				 <input type="text" name="search" value="<?php echo $this->input->get('search',true)?>" placeholder="Search ......."/>
+				 <input type="text" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" placeholder="Search ......."/>
 				</div>
 			  </div>
 			  <div class="control-form">
@@ -18,8 +18,7 @@
 					<input type="submit" value="Filter" />
 				</div>
 			  </div>
-			  <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-			  <div class="clearfix"></div>
+<div class="clearfix"></div>
 			 </form>
 		</div>
 	</div>
@@ -53,7 +52,7 @@
                         </div>
                     </div>
                     <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-                    <div class="clearfix"></div>
+				<div class="clearfix"></div>
                </form>
 		</div>
 	</div>

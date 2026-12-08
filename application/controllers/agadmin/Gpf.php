@@ -46,6 +46,7 @@ class Gpf extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function subscriber_active(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		
 		if(!empty($id)){
@@ -59,6 +60,7 @@ class Gpf extends MY_Controller {
 		redirect(ADMIN_BASE_URL.'gpf/subscriber');	
 	}
 	public function subscriber_deactive(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$this->gpf_model->update_subscriber_deactive($id);
@@ -232,10 +234,10 @@ class Gpf extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='subs_profile_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -887,6 +889,7 @@ class Gpf extends MY_Controller {
 		exit();
 	}
 	public function part_2_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->gpf_model->getPart2TranByID($id);
@@ -1005,6 +1008,7 @@ class Gpf extends MY_Controller {
 	}
 
 	public function part_2_temp_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->gpf_model->getPart2TranByID($id);
@@ -2446,6 +2450,7 @@ class Gpf extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function circular_office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getCircularOfficeOrderByID($id);
@@ -2740,6 +2745,7 @@ class Gpf extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -2862,6 +2868,7 @@ class Gpf extends MY_Controller {
 	}
 
 	public function document_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -2955,10 +2962,10 @@ class Gpf extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Feedbacks_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -3090,6 +3097,7 @@ class Gpf extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function ddo_document_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$this->db->where('ddo_rec_id',$id)->delete('ddo_files');
@@ -3711,72 +3719,61 @@ class Gpf extends MY_Controller {
 		if(isset($_FILES)){
 			$path = 'excel';
 			$file_name = '';
-			$res = $this->common_model->upload_file('file',"*",$path);
+			$res = $this->common_model->upload_file('file', 'csv', $path);
 			
 			if($res['is_success']){
 				$file_name = $path.'/'.$res['filename'];
 			}else{
-				@unlink($file_name);
-				$error_msg = $res['message'];
 				echo json_encode($res);
 				exit();
 			}
-			$ins="truncate table agb_missingcr_tmp";
- 			$query = $this->db->query($ins);
-			$total_row = count(file($file_name));
- 			$file_location = str_replace("\\", "/", $file_name);
- 			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_missingcr_tmp 
- 			FIELDS TERMINATED BY "," 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\r\n" 
- 			IGNORE 1 LINES ';
-			$query = $this->db->query($csvimp);
- 			$ins="insert ignore into agb_missingcr (series,accno,misscrdr,misscdmnth,crdr_flag) select series,accno,misscrdr,misscdmnth,crdr_flag from agb_missingcr_tmp";
- 			$query = $this->db->query($ins);
-			$query = $this->db->query($ins);
-			$total_row = count(file($file_name));
- 			$file_location = str_replace("\\", "/", $file_name);
- 			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_missingcr_tmp 
- 			FIELDS TERMINATED BY "," 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\n" 
- 			IGNORE 1 LINES ';
-			$query = $this->db->query($csvimp);
- 			
-			$this->db->select('crdr_flag');
-			//$this->db->distinct();
-			//$this->db->group_by('fyear,series,ac_code,month'); 
-			$query = $this->db->get('agb_missingcr_tmp');
-			
-			foreach ($query->result() as $row) {
-				$crdr_flag=$row->crdr_flag;
-			}	
-			
-			if ($crdr_flag=='N') {
-				$ins="insert ignore into agb_missingcr (series,accno,misscrdr,misscdmnth,crdr_flag) select series,accno,misscrdr,misscdmnth,crdr_flag from agb_missingcr_tmp";
-				$query = $this->db->query($ins);	
-			} else {
-			
-				$this->db->select('series,accno,misscdmnth,crdr_flag');
-				//$this->db->distinct();
-				//$this->db->group_by('fyear,series,ac_code,month'); 
-				$this->db->where('crdr_flag','Y');
-				$querY = $this->db->get('agb_missingcr_tmp');
-				
-				foreach ($querY->result() as $row) {
-					$series=$row->series;
-					$accno=$row->accno;
-					$month=$row->misscdmnth;
-					$upd = "update agb_missingcr set crdr_flag='Y' where series='$series' and accno='$accno' and misscdmnth='$month'";		
-					$uquery = $this->db->query($upd);
-				}	
+			$this->db->truncate('missingcr_tmp');
+			$rows_inserted = 0;
+			$crdr_flag = '';
+			if (($handle = fopen($file_name, 'r')) !== false) {
+				$header = fgetcsv($handle); // skip header line
+				$batch = array();
+				while (($csv_row = fgetcsv($handle)) !== false) {
+					if (count($csv_row) < 5) {
+						continue;
+					}
+					$crdr_flag = trim((string) $csv_row[4]);
+					$batch[] = array(
+						'series'     => trim((string) $csv_row[0]),
+						'accno'      => trim((string) $csv_row[1]),
+						'misscrdr'   => trim((string) $csv_row[2]),
+						'misscdmnth' => trim((string) $csv_row[3]),
+						'crdr_flag'  => $crdr_flag,
+					);
+					$rows_inserted++;
+					if (count($batch) >= 500) {
+						$this->db->insert_batch('missingcr_tmp', $batch);
+						$batch = array();
+					}
+				}
+				if (!empty($batch)) {
+					$this->db->insert_batch('missingcr_tmp', $batch);
+				}
+				fclose($handle);
 			}
- 			//$output = array('success' => 'Total <b>'.($total_row-1).'</b> Data imported');
-			$message = 'Successfully Inserted <b>'.($total_row-1).'</b> records...';
+			$this->db->trans_start();
+			if ($crdr_flag === 'N') {
+				$tmp_table = $this->db->dbprefix('missingcr_tmp');
+				$main_table = $this->db->dbprefix('missingcr');
+				$this->db->query("INSERT IGNORE INTO `{$main_table}` (series, accno, misscrdr, misscdmnth, crdr_flag) SELECT series, accno, misscrdr, misscdmnth, crdr_flag FROM `{$tmp_table}`");
+			} else {
+				$querY = $this->db->select('series, accno, misscdmnth, crdr_flag')
+								  ->where('crdr_flag', 'Y')
+								  ->get('missingcr_tmp');
+				foreach ($querY->result() as $row) {
+					$this->db->where('series', $row->series)
+							 ->where('accno', $row->accno)
+							 ->where('misscdmnth', $row->misscdmnth)
+							 ->update('missingcr', array('crdr_flag' => 'Y'));
+				}
+			}
+			$this->db->trans_complete();
+			$message = 'Successfully Inserted <b>'.$rows_inserted.'</b> records...';
 			$is_success = true;
 			@unlink($file_name);
 		}else{
@@ -3793,6 +3790,7 @@ class Gpf extends MY_Controller {
 
 	//Hirani
 	public function missingcr_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->gpf_model->getMissingCrDrByID($id);
@@ -3929,10 +3927,10 @@ class Gpf extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Missing Credit Action Report');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='missing_credit_action_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					

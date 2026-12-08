@@ -1,34 +1,110 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Emp extends CI_Controller {
+class Emp extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('emp_model');
 		$this->load->model('page_model');
-		
-//		$data['details'] = $this->page_model->getPageByURL($this->language_id,$page_url);
 		if($this->session->userdata('language_id')){
 			$this->language_id = $this->session->userdata('language_id');
 		}else{
 			$this->language_id = 1;
+		}
+		$method = strtolower((string) $this->router->fetch_method());
+		if (strpos($method, 'emdbg_') === 0) {
+			$emp_data = $this->session->userdata('emp_data');
+			if (empty($emp_data)) {
+				redirect('emp/login');
+			}
+			$this->_require_emdbg_access($emp_data);
+		} elseif (in_array($method, array('feedback_filt', 'feedback_filter', 'feedback_filt_close'), true)) {
+			$emp_data = $this->session->userdata('emp_data');
+			if (empty($emp_data)) {
+				redirect('emp/login');
+			}
+			$this->_require_feedback_filter_access($emp_data);
+		} elseif (in_array($method, array('feedback_all', 'grievance_all', 'feedback_update', 'feedback_close', 'grievance_close'), true)) {
+			$emp_data = $this->session->userdata('emp_data');
+			if (empty($emp_data)) {
+				redirect('emp/login');
+			}
+			$this->_require_grievance_monitor_access($emp_data);
+		}
+	}
+	private function _require_post_method() {
+		if (strtoupper((string) $this->input->server('REQUEST_METHOD')) !== 'POST') {
+			show_error('Method Not Allowed.', 405);
+		}
+	}
+	private function _is_approver_officer($emp_data) {
+		$empid = isset($emp_data['empid']) ? $emp_data['empid'] : '';
+		$desig = isset($emp_data['desig']) ? $emp_data['desig'] : '';
+		$level_pay = isset($emp_data['level_pay']) ? (int) $emp_data['level_pay'] : 0;
+		$allowed_desig = array(
+			'PR. ACCOUNTANT GENERAL',
+			'DY. ACCOUNTANT GENERAL',
+			'SR.DY. ACCOUNTANT GENERAL',
+			'SR. ACCOUNTS OFFICER',
+			'SR. ACCOUNTS OFFICER (Adhoc)',
+			'ASSTT. ACCOUNTS OFFICER',
+			'SUPERVISOR',
+			'HINDI OFFICER'
+		);
+		$special_ids = array('ACIPN6392E', 'BVOPB8179D', 'AUMPB6168Q', 'ABMPN8092N', 'AEJPM4439C', 'ABVPC6794M', 'AFGPP1627K');
+		return $level_pay >= 8 || in_array($desig, $allowed_desig, true) || in_array($empid, $special_ids, true);
+	}
+	private function _can_access_record($row, $emp_data, $owner_keys = array('empid', 'emp_id', 'recom_autho_pan', 'sanction_autho_pan', 'currently_with', 'current_loc')) {
+		if (empty($row) || empty($emp_data['empid'])) {
+			return false;
+		}
+		$empid = trim((string) $emp_data['empid']);
+		foreach ($owner_keys as $k) {
+			if (!empty($row[$k]) && trim((string) $row[$k]) === $empid) {
+				return true;
+			}
+		}
+		return false;
+	}
+	private function _require_emdbg_access($emp_data) {
+		$section = isset($emp_data['section']) ? $emp_data['section'] : '';
+		$rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st'] : 'N';
+		if ($section !== 'IT SUPPORT CELL' || $rol_st !== 'Y') {
+			show_error('Unauthorized access to IT Support Cell module.', 403);
+		}
+	}
+	private function _require_feedback_filter_access($emp_data) {
+		$desig = isset($emp_data['desig']) ? $emp_data['desig'] : '';
+		$section = isset($emp_data['section']) ? $emp_data['section'] : '';
+		$allowed_sections = array('ADMINISTRATION-I', 'ACCOUNTS MISCELLANEOUS', 'FUND MISCELLANEOUS', 'PENSION COORDINATION', 'IT SUPPORT CELL');
+		if (!($desig === 'ASSTT. ACCOUNTS OFFICER' && in_array($section, $allowed_sections, true))) {
+			show_error('Unauthorized access to Feedback/Grievance filter.', 403);
+		}
+	}
+	private function _require_grievance_monitor_access($emp_data) {
+		$empid = isset($emp_data['empid']) ? $emp_data['empid'] : '';
+		$desig = isset($emp_data['desig']) ? $emp_data['desig'] : '';
+		$allowed = in_array($desig, array('DY. ACCOUNTANT GENERAL', 'SR.DY. ACCOUNTANT GENERAL'), true)
+			|| in_array($empid, array('ABMPN8092N', 'AEJPM4439C', 'ABVPC6794M', 'AFGPP1627K', 'AUMPB6168Q'), true)
+			|| !empty($this->session->userdata('is_grievance_admin'));
+		if (!$allowed) {
+			show_error('Unauthorized access to Grievance/Feedback monitoring.', 403);
 		}
 	}
 	public function index(){
 		redirect('emp/login');
 	}
 	public function login_page(){
-		if($this->session->userdata('subscribers_data')){
-			//redirect('emp/dashboard');
+		if($this->session->userdata('emp_data')){
+			redirect('emp/information');
 		}
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp/login_page');
 		$this->load->view('layout/footer');
 	}
 	public function login_down(){
-		if($this->session->userdata('subscribers_data')){
-			//redirect('emp/dashboard');
+		if($this->session->userdata('emp_data')){
+			redirect('emp/information');
 		}
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp/login_down');
@@ -47,17 +123,16 @@ class Emp extends CI_Controller {
 		$data['error'] = '';
 		if($this->input->post()){
 			$this->form_validation->set_rules('emp_id', 'Employee Id', 'required|xss_clean');
-			$this->form_validation->set_rules('password', 'Password', 'required|xss_clean');
+			$this->form_validation->set_rules('password', 'Password', 'required');
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$emp_id = $this->input->post('emp_id',true);
-					$pass = $this->input->post('password',true);
+					$pass = (string)$this->input->post('password', FALSE);
 					$rateKey = $this->rate_limiter->key('login_emp', $emp_id);
 					if (!$this->rate_limiter->is_allowed($rateKey)) {
 						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
@@ -72,6 +147,7 @@ class Emp extends CI_Controller {
 							$data['error'] = $this->lang->line('wrong_credentials');
 						}else{
 							$this->rate_limiter->reset($rateKey);
+							$this->session->sess_regenerate(TRUE);
 							$this->audit_model->log('LOGIN_SUCCESS', 'emp', $emp_id, 'employee', null, 'SUCCESS');
 							$this->session->set_userdata('emp_data',$login_details);
 							$is_uopdate = $this->emp_model->update_employee_last_login($emp_id);
@@ -80,8 +156,6 @@ class Emp extends CI_Controller {
 						$hour = date('H');
 						if((empty($check_sms)) && $hour>=10){
 							redirect('emp/BirthDaySMS');
-							$this->session->set_flashdata('success','Successfully logged in.  **Please update your information in "My Information."');
-							redirect('emp/notice_board');
 						}else{
 							$this->session->set_flashdata('success','Successfully logged in.  **Please update your information in "My Information."');
 							redirect('emp/notice_board');
@@ -117,8 +191,7 @@ class Emp extends CI_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->emp_model->employee_registration();
@@ -127,6 +200,7 @@ class Emp extends CI_Controller {
 					}else{
 						$emp_details = $reg_status['details'];
 						$this->session->set_userdata('emp_reg',$emp_details['empid']);
+						$this->session->set_userdata('emp_reg_office', 'AGAE');
 						$email = '';
 						$mobile = '';
 						if(!empty($emp_details['nicmail'])){
@@ -169,8 +243,7 @@ class Emp extends CI_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->emp_model->employee_forgot_password();
@@ -179,6 +252,7 @@ class Emp extends CI_Controller {
 					}else{
 						$emp_details = $reg_status['details'];
 						$this->session->set_userdata('emp_reg',$emp_details['empid']);
+						$this->session->set_userdata('emp_reg_office', 'AGAE');
 						$email = '';
 						$mobile = '';
 						if(!empty($emp_details['nicmail'])){
@@ -233,6 +307,8 @@ class Emp extends CI_Controller {
 						$this->session->set_userdata('nxt_pg','emp_re_pass');
 						$this->session->set_flashdata('success',$this->lang->line('OTP_matched_reset_pass'));
 						redirect('emp/reset_password');
+					} else {
+						$data['error'] = 'Invalid or expired OTP.';
 					}
 				//}
 			}
@@ -263,29 +339,23 @@ class Emp extends CI_Controller {
 		$data['error'] = '';
 		$errors = '';
 		if($this->input->post()){
-			$this->form_validation->set_rules('pass', 'Password', 'required|xss_clean');
-			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]|xss_clean');
-			//$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
+			$this->form_validation->set_rules('pass', 'Password', 'required');
+			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]');
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
 					$emp_id = $this->session->userdata('emp_reg');
-					$pass = $this->input->post('pass',true);
-					$this->emp_model->reset_password($emp_id,$pass);
-					$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
-					$this->session->unset_userdata('nxt_pg');
-					redirect('emp/login');
-/*					
-					$errors = validate_PASS($pass); // from helper
+					$pass = (string)$this->input->post('pass', FALSE);
+					$errors = validate_PASS($pass);
 					if(empty($errors)){
-						$this->emp_model->reset_password($emp_id,$pass);
+						$this->emp_model->reset_password($emp_id, $pass, 'AGAE');
+						$this->session->unset_userdata(array('nxt_pg', 'emp_reg', 'emp_reg_office', 'agot', 'o_t_p_resnd'));
 						$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
-						$this->session->unset_userdata('nxt_pg');
 						redirect('emp/login');
 					}else{
+						$data['error'] = $errors;
 						$this->session->set_flashdata('error',$errors);
 					}
-*/					
 			}
 		}
 //		$data['cap'] = get_captcha();
@@ -364,8 +434,8 @@ class Emp extends CI_Controller {
 			//$this->form_validation->set_rules('email', 'Email Id', 'required|valid_email|xss_clean');
 			//$this->form_validation->set_rules('phone', 'Phone', 'required|xss_clean');
 			if($this->input->post('password') != '' || $this->input->post('confirm_password') != ''){
-				$this->form_validation->set_rules('password', 'Password', 'xss_clean');
-				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'xss_clean|matches[password]');
+				$this->form_validation->set_rules('password', 'Password', 'required');
+				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 			}
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
@@ -717,6 +787,9 @@ class Emp extends CI_Controller {
 			$data['records'] = $this->emp_model->get_employee_application_recomn($id);
 			if(empty($data['records'])){
 				show_404('admin');
+			}
+			if(!$this->_can_access_record($data['records'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access to this application.', 403);
 			}
 		}
 		else{
@@ -1079,12 +1152,18 @@ class Emp extends CI_Controller {
 				'hash' => $this->security->get_csrf_hash()
 		);
 		$id = $this->uri->segment(3);
+		$data['emp_data'] = $this->session->userdata('emp_data');
 		$data['row'] = array();
 		if(!empty($id)){
 			$data['row'] = $this->emp_model->leave_debits($id);
 			if(empty($data['row'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['row'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access to this leave record.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		$this->load->view('pages/emp/leave_application_clrh_print',$data);
 	}	
@@ -1425,6 +1504,7 @@ class Emp extends CI_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$this->_require_post_method();
 		$this->load->model('emp_model');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -1462,13 +1542,21 @@ class Emp extends CI_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$this->_require_post_method();
+		$data['emp_data'] = $this->session->userdata('emp_data');
+		$data['header']['name'] = $data['emp_data']['empname'];
 		$id = $this->uri->segment(3);
 		if(!empty($id)){
-			$this->emp_model->leave_convertByID($id);
+			$row = $this->emp_model->leave_debits($id);
+			if(empty($row)){
+				show_404('admin');
+			}
+			if(!$this->_can_access_record($row, $data['emp_data'], array('empid')) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized leave conversion.', 403);
+			}
+			$this->emp_model->leave_convertByID($id, $row['empid']);
 			$this->session->set_flashdata('success','Leave converted successfully.');
 		}
-		$data['emp_data'] = $this->session->userdata('emp_data');
-		$data['header']['name'] = $data['emp_data']['empname'];		
 		redirect(SITE_BASE_URL.'emp/leave_application_clrh');	
 	}	
 	public function leave_improper(){
@@ -1669,6 +1757,7 @@ class Emp extends CI_Controller {
 		);
 			
 		$id = $this->uri->segment(3);
+		$data['emp_data'] = $this->session->userdata('emp_data');
 		
 		$data['row'] = array();
 		if(!empty($id)){
@@ -1676,6 +1765,11 @@ class Emp extends CI_Controller {
 			if(empty($data['row'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['row'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access to this leave record.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		$this->load->view('pages/emp/leave_application_print',$data);
 	}
@@ -2304,10 +2398,10 @@ class Emp extends CI_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$emp_data = $this->session->userdata('emp_data');
 		$id = $this->uri->segment(3);
-		echo $id;
 		if(!empty($id)){
-			$this->emp_model->readMessageByID($id);
+			$this->emp_model->readMessageByID($id, $emp_data['empid']);
 			$this->session->set_flashdata('success','Marked as read.');
 		}
 		redirect(SITE_BASE_URL.'emp/message_box');
@@ -2317,9 +2411,11 @@ class Emp extends CI_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$this->_require_post_method();
+		$emp_data = $this->session->userdata('emp_data');
 		$id = $this->uri->segment(3);
 		if(!empty($id)){
-			$this->emp_model->deleteMessageByID($id);
+			$this->emp_model->deleteMessageByID($id, $emp_data['empid']);
 			$this->session->set_flashdata('success','Successfully deleted.');
 		}
 		redirect(SITE_BASE_URL.'emp/message_box');
@@ -3612,6 +3708,7 @@ class Emp extends CI_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$this->_require_post_method();
 		$id = $this->uri->segment(3);
 		if(!empty($id)){
 			$this->emp_model->FeedbackFilterByID($id);
@@ -3725,6 +3822,7 @@ class Emp extends CI_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$this->_require_post_method();
 		$id = $this->uri->segment(3);
 		if(!empty($id)){
 			$this->emp_model->FeedbackClosedByID($id);
@@ -3738,6 +3836,7 @@ class Emp extends CI_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$this->_require_post_method();
 		$id = $this->uri->segment(3);
 		if(!empty($id)){
 			$this->emp_model->FeedbackClosedByID($id);
@@ -3751,6 +3850,7 @@ class Emp extends CI_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$this->_require_post_method();
 		$id = $this->uri->segment(3);
 		if(!empty($id)){
 			$this->emp_model->FeedbackClosedByID($id);
@@ -3903,6 +4003,11 @@ class Emp extends CI_Controller {
 			if(empty($data['row'])){
 				show_404('admin');
 			}
+			if(trim((string) $data['row']['empid']) !== trim((string) $empid)){
+				show_error('Unauthorized access to asset declaration.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		
 		$pst_year= $data['row']['pst_year'];
@@ -4707,6 +4812,11 @@ class Emp extends CI_Controller {
 			if(empty($data['records'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['records'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		if($this->input->post()){	
 			$this->emp_model->update_exam_application_other($id);
@@ -4755,6 +4865,11 @@ class Emp extends CI_Controller {
 			if(empty($data['records'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['records'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		if($this->input->post()){	
 			$this->emp_model->update_exam_application_other($id);
@@ -4862,6 +4977,11 @@ class Emp extends CI_Controller {
 			if(empty($data['records'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['records'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access to bill record.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		
 		if($this->input->post()){	
@@ -4914,6 +5034,11 @@ class Emp extends CI_Controller {
 			if(empty($data['records'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['records'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access to bill record.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		
 		if($this->input->post()){	
@@ -5356,6 +5481,11 @@ class Emp extends CI_Controller {
 			if(empty($data['records'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['records'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access to passport application.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		if($this->input->post()){	
 			$this->emp_model->update_employee_pp_record($id);
@@ -5409,6 +5539,11 @@ class Emp extends CI_Controller {
 			if(empty($data['records'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['records'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access to passport NOC.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		if($this->input->post()){	
 //print_r($this->input->post('appl_flag'));
@@ -5482,6 +5617,11 @@ class Emp extends CI_Controller {
 			if(empty($data['record'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['record'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access to passport application PDF.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 		$empid = $data['record']['empid'];	
 		$data['wives_husb'] = $this->emp_model->family_wives_details($empid);

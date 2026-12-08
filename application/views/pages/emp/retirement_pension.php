@@ -166,7 +166,7 @@ width: 50%";
 					<div>&nbsp;</div>
 					<div>
 						<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-					</div>
+				</div>
 					<div align = "center" >
 						<button type="button" class="btn-lg btn-success" onclick="Retn()"> CLOSE </button>
 						<button type="button" class="btn-lg btn-primary" onclick="submit1()" style = "padding-left: 3px; padding-right: 3px;">CALCULATE</button>

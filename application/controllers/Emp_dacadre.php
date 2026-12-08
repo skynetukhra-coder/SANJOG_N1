@@ -1,10 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Emp_dacadre extends CI_Controller {
+class Emp_dacadre extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('emp_model');
 		if($this->session->userdata('language_id')){
 			$this->language_id = $this->session->userdata('language_id');
@@ -28,17 +27,16 @@ class Emp_dacadre extends CI_Controller {
 		$data['error'] = '';
 		if($this->input->post()){
 			$this->form_validation->set_rules('emp_id', 'Employee Id', 'required|xss_clean');
-			$this->form_validation->set_rules('password', 'Password', 'required|xss_clean');
+			$this->form_validation->set_rules('password', 'Password', 'required');
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$emp_id = $this->input->post('emp_id',true);
-					$pass = $this->input->post('password',true);
+					$pass = (string)$this->input->post('password', FALSE);
 					$rateKey = $this->rate_limiter->key('login_dacadre', $emp_id);
 					if (!$this->rate_limiter->is_allowed($rateKey)) {
 						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
@@ -54,6 +52,7 @@ class Emp_dacadre extends CI_Controller {
 							$data['error'] = $this->lang->line('wrong_credentials');
 						}else{
 							$this->rate_limiter->reset($rateKey);
+							$this->session->sess_regenerate(TRUE);
 							$this->audit_model->log('LOGIN_SUCCESS', 'emp_dacadre', $emp_id, 'dacadre', null, 'SUCCESS');
 							$this->session->set_userdata('emp_dacadre_data',$login_details);
 							$is_uopdate = $this->emp_model->update_employee_last_login($emp_id);
@@ -90,8 +89,7 @@ class Emp_dacadre extends CI_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->emp_model->employee_registration('AGAE');
@@ -99,7 +97,7 @@ class Emp_dacadre extends CI_Controller {
 						$data['error'] = $reg_status['msg'];
 					}else{
 						$emp_details = $reg_status['details'];
-						$this->session->set_userdata('emp_reg',$emp_details['empid']);
+						$this->session->set_userdata('emp_dacadre_reg',$emp_details['empid']);
 						$email = '';
 						$mobile = '';
 						if(!empty($emp_details['nicmail'])){
@@ -142,8 +140,7 @@ class Emp_dacadre extends CI_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->emp_model->employee_forgot_password('AGAE');
@@ -151,7 +148,7 @@ class Emp_dacadre extends CI_Controller {
 						$data['error'] = $reg_status['msg'];
 					}else{
 						$emp_details = $reg_status['details'];
-						$this->session->set_userdata('emp_reg',$emp_details['empid']);
+						$this->session->set_userdata('emp_dacadre_reg',$emp_details['empid']);
 						$email = '';
 						$mobile = '';
 						if(!empty($emp_details['nicmail'])){
@@ -178,7 +175,7 @@ class Emp_dacadre extends CI_Controller {
 		if($this->session->has_userdata('emp_dacadre_data')){
 			redirect('emp_dacadre/information');
 		}
-		if(!$this->session->userdata('emp_reg')){
+		if(!$this->session->userdata('emp_dacadre_reg')){
 			show_404();
 		}
 		if(!$this->session->has_userdata('agot')){
@@ -192,22 +189,18 @@ class Emp_dacadre extends CI_Controller {
 		$data['error'] = '';
 		if($this->input->post()){
 			$this->form_validation->set_rules('otp', 'OTP', 'required|xss_clean');
-			//$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				//$cap_code = $this->session->userdata('cap_data');
-				//if($cap_code != $this->input->post('c_image')){
-				//	$data['error'] = $this->lang->line('image_code_not_matched');
-				//}else{
 					$otp = $this->input->post('otp',true);
 					$is_validate = validate_OTP($otp); // from helper
 					if($is_validate){
-						$this->session->set_userdata('nxt_pg','emp_re_pass');
+						$this->session->set_userdata('nxt_pg','emp_dacadre_re_pass');
 						$this->session->set_flashdata('success',$this->lang->line('OTP_matched_reset_pass'));
 						redirect('emp_dacadre/reset_password');
+					} else {
+						$data['error'] = 'Invalid or expired OTP.';
 					}
-				//}
 			}
 		}
 		$data['cap'] = get_captcha();
@@ -220,10 +213,10 @@ class Emp_dacadre extends CI_Controller {
 		if($this->session->has_userdata('emp_dacadre_data')){
 			redirect('emp_dacadre/information');
 		}
-		if(!$this->session->userdata('emp_reg')){
+		if(!$this->session->userdata('emp_dacadre_reg')){
 			show_404();
 		}
-		if($this->session->userdata('nxt_pg') && $this->session->userdata('nxt_pg') == 'emp_re_pass'){
+		if($this->session->userdata('nxt_pg') && $this->session->userdata('nxt_pg') == 'emp_dacadre_re_pass'){
 			
 		}else{
 			show_404();
@@ -236,25 +229,22 @@ class Emp_dacadre extends CI_Controller {
 		);
 		$data['error'] = '';
 		if($this->input->post()){
-			$this->form_validation->set_rules('pass', 'Password', 'required|xss_clean');
-			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]|xss_clean');
-			//$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
+			$this->form_validation->set_rules('pass', 'Password', 'required');
+			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]');
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				//$cap_code = $this->session->userdata('cap_data');
-				//if($cap_code != $this->input->post('c_image')){
-				//	$data['error'] = $this->lang->line('image_code_not_matched');
-				//}else if( ! $this->session->userdata('emp_reg')){
-				//	$data['error'] = 'Opps! Try again.';
-			//	}else{
-					$emp_id = $this->session->userdata('emp_reg');
-					$pass = $this->input->post('pass',true);
-					$this->emp_model->reset_password($emp_id,$pass);
-					$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
-					$this->session->unset_userdata('nxt_pg');
-					redirect('emp_dacadre/login');
-			//	}
+					$emp_id = $this->session->userdata('emp_dacadre_reg');
+					$pass = (string)$this->input->post('pass', FALSE);
+					$passErr = validate_PASS($pass);
+					if ($passErr !== '') {
+						$data['error'] = $passErr;
+					} else {
+						$this->emp_model->reset_password($emp_id, $pass, 'AGAE');
+						$this->session->unset_userdata(array('nxt_pg', 'emp_dacadre_reg', 'agot', 'o_t_p_resnd'));
+						$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
+						redirect('emp_dacadre/login');
+					}
 			}
 		}
 		//$data['cap'] = get_captcha();
@@ -305,8 +295,8 @@ class Emp_dacadre extends CI_Controller {
 			//$this->form_validation->set_rules('email', 'Email Id', 'required|valid_email|xss_clean');
 			$this->form_validation->set_rules('phone', 'Phone', 'required|xss_clean');
 			if($this->input->post('password') != '' || $this->input->post('confirm_password') != ''){
-				$this->form_validation->set_rules('password', 'Password', 'xss_clean');
-				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'xss_clean|matches[password]');
+				$this->form_validation->set_rules('password', 'Password', 'required');
+				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 			}
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
@@ -531,6 +521,7 @@ class Emp_dacadre extends CI_Controller {
 				'hash' => $this->security->get_csrf_hash()
 		);
 			
+		$data['emp_dacadre_data'] = $this->session->userdata('emp_dacadre_data');
 		$id = $this->uri->segment(3);
 	
 		$data['row'] = array();
@@ -539,8 +530,23 @@ class Emp_dacadre extends CI_Controller {
 			if(empty($data['row'])){
 				show_404('admin');
 			}
+		} else {
+			show_404('admin');
 		}
 		$data['candidates'] = $this->emp_model->get_trainees_list($id);
+		$empid = isset($data['emp_dacadre_data']['empid']) ? $data['emp_dacadre_data']['empid'] : '';
+		$is_authorized = (!empty($data['emp_dacadre_data']['rol_st']) && $data['emp_dacadre_data']['rol_st'] === 'Y');
+		if (!$is_authorized && !empty($data['candidates'])) {
+			foreach ($data['candidates'] as $cand) {
+				if (isset($cand['empid']) && $cand['empid'] === $empid) {
+					$is_authorized = true;
+					break;
+				}
+			}
+		}
+		if (!$is_authorized) {
+			show_error('Unauthorized access to this training order.', 403);
+		}
 		
 		$html = $this->load->view('pages/emp_dacadre/training_order_download',$data,true);//load the pdf_output.php by passing our data and get all data in $html varriable.
 		
@@ -570,6 +576,7 @@ class Emp_dacadre extends CI_Controller {
 				'hash' => $this->security->get_csrf_hash()
 		);
 			
+		$data['emp_dacadre_data'] = $this->session->userdata('emp_dacadre_data');
 		$id = $this->uri->segment(3);
 		$data['row'] = array();
 		
@@ -578,9 +585,24 @@ class Emp_dacadre extends CI_Controller {
 			if(empty($data['row'])){
 				show_404('admin');
 			}
+		} else {
+			show_404('admin');
 		}
 
 		$data['candidates'] = $this->emp_model->get_faculties_list($id);
+		$empid = isset($data['emp_dacadre_data']['empid']) ? $data['emp_dacadre_data']['empid'] : '';
+		$is_authorized = (!empty($data['emp_dacadre_data']['rol_st']) && $data['emp_dacadre_data']['rol_st'] === 'Y');
+		if (!$is_authorized && !empty($data['candidates'])) {
+			foreach ($data['candidates'] as $cand) {
+				if (isset($cand['empid']) && $cand['empid'] === $empid) {
+					$is_authorized = true;
+					break;
+				}
+			}
+		}
+		if (!$is_authorized) {
+			show_error('Unauthorized access to this faculty order.', 403);
+		}
 		$html = $this->load->view('pages/emp_dacadre/faculty_order_download',$data,true);//load the pdf_output.php by passing our data and get all data in $html varriable.
 		
 		$img=FCPATH . "assets/images/top-head.png";

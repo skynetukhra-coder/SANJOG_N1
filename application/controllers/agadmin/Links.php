@@ -14,14 +14,26 @@ class Links extends MY_Controller {
 		}else{
 			redirect('admin');
 		}
+		$this->admin_type = strtolower((string) $this->admin['admin_type_name']);
+		$allowed = array('superadmin', 'administration', 'accounts', 'fund', 'pension', 'g&ssa', 'e&rsa');
+		if (!in_array($this->admin_type, $allowed, true)) {
+			show_error('Unauthorized access to Links management.', 403);
+		}
+	}
+	private function _require_wing_access($allowed_wings) {
+		if (!in_array($this->admin_type, $allowed_wings, true)) {
+			show_error('Unauthorized access for this admin wing.', 403);
+		}
 	}
 	public function index(){
+		$this->_require_wing_access(array('superadmin'));
 		$data['results'] = $this->page_model->getAdminAllPageList();
 		$this->load->view('agadmin/layout/header');
 		$this->load->view('agadmin/pages/pages_list',$data);
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function add_agae(){
+		$this->_require_wing_access(array('superadmin', 'administration', 'accounts', 'fund', 'pension'));
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -31,12 +43,15 @@ class Links extends MY_Controller {
 		$data['row'] = array();
 		if(!empty($id)){
 			$data['row'] = $this->page_model->getPageById($id);
+			if(empty($data['row'])){
+				show_404('admin');
+			}
+			if ($this->admin_type !== 'superadmin' && strtolower((string) $data['row']['wing']) !== $this->admin_type) {
+				show_error('Unauthorized access to another wing link.', 403);
+			}
 			$page_details = $this->page_model->getPageDetailsById($id);
 			foreach($page_details as $page){
 				$data['page_details'][$page['language_id']] = $page;
-			}
-			if(empty($data['row'])){
-				show_404('admin');
 			}
 		}
 		if($this->input->post()){
@@ -85,6 +100,7 @@ class Links extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function add_aggssa(){
+		$this->_require_wing_access(array('superadmin', 'g&ssa'));
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -147,6 +163,7 @@ class Links extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function add_agersa(){
+		$this->_require_wing_access(array('superadmin', 'e&rsa'));
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -230,13 +247,17 @@ class Links extends MY_Controller {
 		
 	}
 	public function delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->page_model->getPageById($id);
 			if(empty($data['row'])){
 				show_404('admin');
 			}else{
-				$this->user_model->deletePage($id);
+				if ($this->admin_type !== 'superadmin' && strtolower((string) $data['row']['wing']) !== $this->admin_type) {
+					show_error('Unauthorized deletion of another wing link.', 403);
+				}
+				$this->page_model->deletePage($id);
 			}
 			$this->session->set_flashdata('success','Successfully deleted.');
 		}

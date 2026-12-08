@@ -134,7 +134,7 @@
 								</div>
 								<div>
 									<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-								</div>
+				</div>
 								<div class="form-group row">
 									<div class="col-sm-4"></div>
 									<div class="col-sm-4">

@@ -52,7 +52,7 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 									<div class="form-group row">
 											<div class="col-sm-6">
 											 <label class="name-label">Search :</label>
-											  <input type="text" id="search" name="search" value="<?php echo $this->input->get('search',true)?>" class="form-control" Placeholder ="" />
+											  <input type="text" id="search" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" class="form-control" Placeholder ="" />
 											</div>
 											<div class="col-sm-2"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>
 									</div>

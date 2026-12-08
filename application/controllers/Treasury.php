@@ -1,10 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Treasury extends CI_Controller {
+class Treasury extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('accounts_model');
 		$this->load->model('wing_model');
 		$this->load->model('common_model');
@@ -31,17 +30,16 @@ class Treasury extends CI_Controller {
 		$data['error'] = '';
 		if($this->input->post()){
 			$this->form_validation->set_rules('users', 'Treasury User Id', 'required|xss_clean');
-			$this->form_validation->set_rules('password', 'Password', 'required|xss_clean');
+			$this->form_validation->set_rules('password', 'Password', 'required');
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$code = $this->input->post('users',true);
-					$pass = $this->input->post('password',true);
+					$pass = (string)$this->input->post('password', FALSE);
 					$rateKey = $this->rate_limiter->key('login_treasury', $code);
 					if (!$this->rate_limiter->is_allowed($rateKey)) {
 						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
@@ -56,6 +54,7 @@ class Treasury extends CI_Controller {
 							$data['error'] = $this->lang->line('wrong_credentials');
 						}else{
 							$this->rate_limiter->reset($rateKey);
+							$this->session->sess_regenerate(TRUE);
 							$this->audit_model->log('LOGIN_SUCCESS', 'treasury', $code, 'treasury', null, 'SUCCESS');
 							$this->session->set_userdata('treasury_data',$login_details);
 							$is_uopdate = $this->accounts_model->update_treasury_last_login($code);
@@ -201,6 +200,8 @@ class Treasury extends CI_Controller {
 						$this->session->set_userdata('nxt_pg','trs_re_pass');
 						$this->session->set_flashdata('success',$this->lang->line('OTP_matched_reset_pass'));
 						redirect('treasury/reset_password');
+					} else {
+						$data['error'] = 'Invalid or expired OTP.';
 					}
 				//}
 			}
@@ -231,25 +232,22 @@ class Treasury extends CI_Controller {
 		);
 		$data['error'] = '';
 		if($this->input->post()){
-			$this->form_validation->set_rules('pass', 'Password', 'required|xss_clean');
-			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]|xss_clean');
-			//$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
+			$this->form_validation->set_rules('pass', 'Password', 'required');
+			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]');
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				//$cap_code = $this->session->userdata('cap_data');
-				//if($cap_code != $this->input->post('c_image')){
-				//	$data['error'] = $this->lang->line('image_code_not_matched');
-				//}else if( ! $this->session->userdata('emp_reg')){
-				//	$data['error'] = 'Opps! Try again.';
-			//	}else{
 					$users = $this->session->userdata('trs_reg');
-					$pass = $this->input->post('pass',true);
-					$this->accounts_model->treasury_reset_password($users,$pass);
-					$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
-					$this->session->unset_userdata('nxt_pg');
-					redirect('treasury/login');
-			//	}
+					$pass = (string)$this->input->post('pass', FALSE);
+					$passErr = validate_PASS($pass);
+					if ($passErr !== '') {
+						$data['error'] = $passErr;
+					} else {
+						$this->accounts_model->treasury_reset_password($users,$pass);
+						$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
+						$this->session->unset_userdata(array('nxt_pg', 'trs_reg', 'agot', 'o_t_p_resnd'));
+						redirect('treasury/login');
+					}
 			}
 		}
 		//$data['cap'] = get_captcha();
@@ -365,8 +363,8 @@ class Treasury extends CI_Controller {
 			$this->form_validation->set_rules('email', 'Email Id', 'required|valid_email|xss_clean');
 			$this->form_validation->set_rules('phone', 'Phone', 'required|xss_clean');
 			if($this->input->post('password') != '' || $this->input->post('confirm_password') != ''){
-				$this->form_validation->set_rules('password', 'Password', 'xss_clean');
-				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'xss_clean|matches[password]');
+				$this->form_validation->set_rules('password', 'Password', 'required');
+				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 			}
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
@@ -601,7 +599,7 @@ class Treasury extends CI_Controller {
 		$data['row'] = array();
 		$data['records']=array();		
 		if(!empty($id)){		
-			$data['records'] = $this->accounts_model->fetch_try_obsuspense_records_by_id($id);		
+			$data['records'] = $this->accounts_model->fetch_try_obsuspense_records_by_id($id, $users);		
 			if(empty($data['records'])){
 				show_404('admin');
 			}
@@ -611,22 +609,21 @@ class Treasury extends CI_Controller {
 		}
 
 		if($this->input->post()){
-//------------------- upload file				
-						if(isset($_FILES['try_attachment']) && $_FILES['try_attachment']['size'] > 0){
-						//upload file
-						$upload_details = $this->common_model->upload_department_files('try_attachment'); //SINGLE FILE UPLOAD
-						//print_r ($upload_details);										
-						if(!$upload_details['is_success']){
-							$this->session->set_flashdata('error',$upload_details['message']);
-							$error = $upload_details['message'];
-						}else{
-//							$this->input->post('try_attachment',$upload_details['filename']);
-							$_POST['try_attachment'] = $upload_details['filename'];
-						}
-						}					
-			$this->accounts_model->update_try_obsuspense_records($id,$users );
-			$this->session->set_flashdata('success','Successfully submitted.');
-			redirect(SITE_BASE_URL.'treasury/ob_suspense');
+			$uploadError = '';
+			if(isset($_FILES['try_attachment']) && $_FILES['try_attachment']['size'] > 0){
+				$upload_details = $this->common_model->upload_department_files('try_attachment'); //SINGLE FILE UPLOAD
+				if(!$upload_details['is_success']){
+					$this->session->set_flashdata('error',$upload_details['message']);
+					$uploadError = $upload_details['message'];
+				}else{
+					$_POST['try_attachment'] = $upload_details['filename'];
+				}
+			}
+			if ($uploadError === '') {
+				$this->accounts_model->update_try_obsuspense_records($id,$users );
+				$this->session->set_flashdata('success','Successfully submitted.');
+				redirect(SITE_BASE_URL.'treasury/ob_suspense');
+			}
 		}
 		
 		$data['cap'] = get_captcha();
@@ -658,7 +655,7 @@ class Treasury extends CI_Controller {
 		$data['asign_try'] = array();
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getTreasuryReportByID($id);
-			if(empty($data['row'])){
+			if(empty($data['row']) || (string)($data['row']['tr_cd'] ?? '') !== (string)$users){
 				show_404('admin');
 			}
 		}
@@ -841,7 +838,7 @@ class Treasury extends CI_Controller {
 		$data['records']=array();
 
 		if(!empty($id)){		
-			$data['records'] = $this->accounts_model->fetch_try_correction_slip_records_by_id($id);		
+			$data['records'] = $this->accounts_model->fetch_try_correction_slip_records_by_id($id, $users);		
 			if(empty($data['records'])){
 				show_404('admin');
 			}
@@ -851,9 +848,7 @@ class Treasury extends CI_Controller {
 		}
 
 		if($this->input->post()){			
-			$this->accounts_model->update_try_obsuspense_records($id,$users );
-			$this->session->set_flashdata('success','Successfully submitted.');
-			redirect(SITE_BASE_URL.'treasury/dashboard');
+			redirect(SITE_BASE_URL.'treasury/all_correction_slips');
 		}
 		$data['cap'] = get_captcha();
 		$this->load->view('layout/header');
@@ -882,7 +877,7 @@ class Treasury extends CI_Controller {
 		$data['records']=array();
 		
 		if(!empty($id)){		
-			$data['records'] = $this->accounts_model->fetch_try_misclassification_records_by_id($id);		
+			$data['records'] = $this->accounts_model->fetch_try_misclassification_records_by_id($id, $users);		
 			if(empty($data['records'])){
 				show_404('admin');
 			}
@@ -925,7 +920,7 @@ class Treasury extends CI_Controller {
 		$data['records']=array();
 		
 		if(!empty($id)){		
-			$data['records'] = $this->accounts_model->fetch_try_misclassification_records_by_id($id);		
+			$data['records'] = $this->accounts_model->fetch_try_misclassification_records_by_id($id, $users);		
 			if(empty($data['records'])){
 				show_404('admin');
 			}
@@ -935,8 +930,6 @@ class Treasury extends CI_Controller {
 		}
 
 		if($this->input->post()){					
-			$this->accounts_model->update_try_obsuspense_records($id,$users );
-			$this->session->set_flashdata('success','Successfully submitted.');
 			redirect(SITE_BASE_URL.'treasury/misclassification');
 		}
 		

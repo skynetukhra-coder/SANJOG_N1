@@ -118,11 +118,23 @@
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});
 });
+function submitEmpPostAction(url) {
+	var form = document.createElement('form');
+	form.method = 'POST';
+	form.action = url;
+	var csrf = document.createElement('input');
+	csrf.type = 'hidden';
+	csrf.name = '<?php echo html_escape($csrf['name']); ?>';
+	csrf.value = '<?php echo html_escape($csrf['hash']); ?>';
+	form.appendChild(csrf);
+	document.body.appendChild(form);
+	form.submit();
+}
 function goHold(id, type) {
     if (id != undefined) {
 		var conf = confirm('Do you want to hold this leave from the Authority for submission later?');
 		if(conf){
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/leave_application_hold_clrh/' + id;
+        submitEmpPostAction('<?php echo SITE_BASE_URL ?>emp/leave_application_hold_clrh/' + encodeURIComponent(id));
 		}
     }
 }
@@ -140,7 +152,7 @@ function goConvert(id, type) {
     if (id != undefined) {
 		var conf = confirm('Do you want to convert Casual Leave to Restricted Holiday or vice versa?');
        if(conf){
-			window.location.href = '<?php echo SITE_BASE_URL ?>emp/leave_convert/' + id;
+			submitEmpPostAction('<?php echo SITE_BASE_URL ?>emp/leave_convert/' + encodeURIComponent(id));
 	   }
     }
 }

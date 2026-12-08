@@ -113,12 +113,12 @@ $(document).ready(function(){
 });
 function goEdit(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/feedback_filter/' + id;
+        window.sanjogPostAction('<?php echo SITE_BASE_URL ?>emp/feedback_filter/' + encodeURIComponent(id));
     }
 }
 function goClose(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/feedback_filt_close/' + id;
+        window.sanjogPostAction('<?php echo SITE_BASE_URL ?>emp/feedback_filt_close/' + encodeURIComponent(id));
     }
 }
 </script>

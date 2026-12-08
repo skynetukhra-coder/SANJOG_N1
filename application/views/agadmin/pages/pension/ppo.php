@@ -7,13 +7,13 @@
 			  <div class="control-form">
 				<label class="control-label">APA APPLN PK</label>
 				<div class="controls">
-				 <input type="text" name="apa_appln_pk" value="<?php echo $this->input->get('apa_appln_pk',true)?>" placeholder="Search ......."/>
+				 <input type="text" name="apa_appln_pk" value="<?php echo html_escape((string)$this->input->get('apa_appln_pk',true))?>" placeholder="Search ......."/>
 				</div>
 			  </div>
 			  <div class="control-form">
 				<label class="control-label">PPO NO</label>
 				<div class="controls">
-				 <input type="text" name="ppo_no" value="<?php echo $this->input->get('ppo_no',true)?>" placeholder="Search ......."/>
+				 <input type="text" name="ppo_no" value="<?php echo html_escape((string)$this->input->get('ppo_no',true))?>" placeholder="Search ......."/>
 				</div>
 			  </div>
 			  <div class="control-form">
@@ -22,8 +22,7 @@
 					<input type="submit" value="Filter" />
 				</div>
 			  </div>
-			  <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-			  <div class="clearfix"></div>
+<div class="clearfix"></div>
 			 </form>
 		</div>
 	</div>
@@ -84,7 +83,7 @@ function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete this PPO record?');
 		if(conf){
-			window.location.href = '<?php echo ADMIN_BASE_URL ?>pension/ppo_delete/'+id;
+			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>pension/ppo_delete/' + encodeURIComponent(id));
 		}
 		
 	}

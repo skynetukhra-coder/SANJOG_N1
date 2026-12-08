@@ -44,11 +44,11 @@
 									<div class="form-group row">
 										<div class="col-sm-4">
 											 <label class="name-label">Purchase From :</label>
-											<input type="text" id="date_from" name="date_from" value="<?php echo $this->input->get('date_from',true)?>" class="form-control" placeholder = "dd-mm-yyyy"/>
+											<input type="text" id="date_from" name="date_from" value="<?php echo html_escape((string)$this->input->get('date_from',true))?>" class="form-control" placeholder = "dd-mm-yyyy"/>
 										</div>
 										<div class="col-sm-4">
 											 <label class="name-label">Purchase To :</label>
-											<input type="text" id="date_to" name="date_to" value="<?php echo $this->input->get('date_to',true)?>" class="form-control" placeholder = "dd-mm-yyyy"/>
+											<input type="text" id="date_to" name="date_to" value="<?php echo html_escape((string)$this->input->get('date_to',true))?>" class="form-control" placeholder = "dd-mm-yyyy"/>
 										</div>
 										<div class="col-sm-4">
 										 <label class="name-label">Type :</label>
@@ -66,7 +66,7 @@
 										</div>
 										<div class="col-sm-4">
 										 <label class="name-label">Search :</label>
-										  <input type="text" id="search" name="search" value="<?php echo $this->input->get('search',true)?>" class="form-control" Placeholder ="Machine No ..." />
+										  <input type="text" id="search" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" class="form-control" Placeholder ="Machine No ..." />
 										</div>
 										<div class="col-sm-4">
 										 <label class="name-label">Section :</label>

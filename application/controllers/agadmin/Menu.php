@@ -14,6 +14,9 @@ class Menu extends MY_Controller {
 		}else{
 			redirect('admin');
 		}
+		if (empty($this->admin['admin_type_name']) || strtolower($this->admin['admin_type_name']) !== 'superadmin') {
+			show_error('Unauthorized access to Menu management.', 403);
+		}
 	}
 	public function index(){
 		$data = arary();
@@ -138,6 +141,7 @@ class Menu extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function ag_ae_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->menu_model->getOfficeMenuById('AGAE',$id);
@@ -254,6 +258,7 @@ class Menu extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function ag_gssa_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->menu_model->getOfficeMenuById('AGGSSA',$id);
@@ -370,6 +375,7 @@ class Menu extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function ag_ersa_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->menu_model->getOfficeMenuById('AGERSA',$id);
@@ -484,6 +490,7 @@ class Menu extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function tender_notice_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->menu_model->getMenuById('tender_notice',$id);
@@ -598,6 +605,7 @@ class Menu extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function contact_us_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->menu_model->getMenuById('contact_us',$id);

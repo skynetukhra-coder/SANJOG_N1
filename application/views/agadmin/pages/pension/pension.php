@@ -6,7 +6,7 @@
 			  <div class="control-form">
 				<label class="control-label">Search</label>
 				<div class="controls">
-				 <input type="text" name="search" value="<?php echo $this->input->get('search',true)?>" placeholder="Search ......."/>
+				 <input type="text" name="search" value="<?php echo html_escape($this->input->get('search',true))?>" placeholder="Search ......."/>
 				</div>
 			  </div>
 			  <div class="control-form">
@@ -15,8 +15,7 @@
 					<input type="submit" value="Filter" />
 				</div>
 			  </div>
-			  <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-			  <div class="clearfix"></div>
+<div class="clearfix"></div>
 			 </form>
 		</div>
 	</div>
@@ -45,10 +44,10 @@
 						foreach($results as $row){?>
 						 <tr>
 							<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['apa_appln_pk'] ?></td>
-							<td><?php echo $row['pension_date'] ?></td>
-							<td><?php echo $row['efp_date'] ?></td>
-							<td><?php echo $row['fp_date'] ?></td>
+							<td><?php echo html_escape($row['apa_appln_pk']) ?></td>
+							<td><?php echo html_escape($row['pension_date']) ?></td>
+							<td><?php echo html_escape($row['efp_date']) ?></td>
+							<td><?php echo html_escape($row['fp_date']) ?></td>
 						</tr>
 				<?php
 						}

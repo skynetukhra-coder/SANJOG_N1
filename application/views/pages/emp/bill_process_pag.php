@@ -510,7 +510,7 @@ $pag_dt = isset($records['pag_dt']) ? $records['pag_dt'] : '';
 								</div>
 							</div>
 								<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-							<div class="col-sm-12">
+				<div class="col-sm-12">
 								<div class="btn-wrap">
 									<div class="row">
 										<div class="col-sm-6 col-xs-6">

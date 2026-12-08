@@ -10,14 +10,14 @@
                     <div class="control-form">
                         <label class="control-label">Search</label>
                         <div class="controls">
-                            <input type="text" name="search" value="<?php echo $this->input->get('search',true)?>"
+                            <input type="text" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>"
                                 placeholder="Search ......." />
                         </div>
                     </div>
 					<div class="control-form" style="padding-right:40px;">
 						<label class="control-label">Statement Year</label>
 						<div class="controls">
-							<select name="st_year" value="<?php echo $this->input->get('search',true)?>" style="height:34px;">
+							<select name="st_year" value="<?php echo html_escape((string)$this->input->get('search',true))?>" style="height:34px;">
 								<option value=""> -- Select --</option>
 										<?php
 										for($i = date('Y')+1; $i >= 2019; $i--){
@@ -32,8 +32,7 @@
                             <input type="submit" value="Filter" />
                         </div>
                     </div>
-                    <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-                    <div class="clearfix"></div>
+<div class="clearfix"></div>
                 </form>
             </div>
         </div>
@@ -64,7 +63,7 @@
                         </div>
                     </div>
                     <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-                    <div class="clearfix"></div>
+				<div class="clearfix"></div>
                 </form>
             </div>
         </div>

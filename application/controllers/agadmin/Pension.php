@@ -820,6 +820,7 @@ class Pension extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function ppo_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->pension_model->getPPO_ByID($id);
@@ -977,10 +978,10 @@ class Pension extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('PPP LIST');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Duplicate_PPOs_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: PPO/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -1070,6 +1071,7 @@ class Pension extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function circular_office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getCircularOfficeOrderByID($id);
@@ -1365,6 +1367,7 @@ class Pension extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -1487,6 +1490,7 @@ class Pension extends MY_Controller {
 	}
 
 	public function document_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -1580,10 +1584,10 @@ class Pension extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Feedbacks_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -2077,10 +2081,10 @@ class Pension extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Applications');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Payment_appl_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					

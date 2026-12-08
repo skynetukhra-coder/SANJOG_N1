@@ -6,7 +6,7 @@
                     <div class="control-form">
                         <label class="control-label">Search</label>
                         <div class="controls">
-                            <input type="text" name="search" value="<?php echo $this->input->get('search',true)?>"
+                            <input type="text" name="search" value="<?php echo html_escape($this->input->get('search',true))?>"
                                 placeholder="Search ......." />
                         </div>
                     </div>
@@ -16,8 +16,7 @@
                             <input type="submit" value="Filter" />
                         </div>
                     </div>
-                    <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-                    <div class="clearfix"></div>
+<div class="clearfix"></div>
                 </form>
                 <form method="post" action="<?php echo ADMIN_BASE_URL ?>feedback/all_feedback_status">
                     <div class="control-form">
@@ -50,7 +49,7 @@
                         </div>
                     </div>
                     <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-                    <div class="clearfix"></div>
+				<div class="clearfix"></div>
                 </form>
             </div>
         </div>
@@ -86,15 +85,15 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo '<b>Name:</b> '.$row['name'].'<br/><b>Email:</b> '.$row['email'].'<br/><b>Mobile:</b> '.$row['mobile'] ?></td>
+							<td><?php echo '<b>Name:</b> '.html_escape($row['name']).'<br/><b>Email:</b> '.html_escape($row['email']).'<br/><b>Mobile:</b> '.html_escape($row['mobile']) ?></td>
 							<td>
-								<?php echo '<b>Visit For:</b> <span id="visit_for_'.$row['feed_id'].'">'.trim($row['visit_for']).'</span>';
-									echo $row['ppo_no_file_id_application_no'] !='' ? '<br><b>PPO No./File Id/Application No.:</b> '.$row['ppo_no_file_id_application_no'] : '';
-									echo $row['gpf_no'] !='' ? '<br><b>GPF A/C No.:</b> '.$row['gpf_no'] : '';
-									echo $row['office'] !='' ? '<br><b>Office:</b> '.$row['office'] : '';
+								<?php echo '<b>Visit For:</b> <span id="visit_for_'.intval($row['feed_id']).'">'.html_escape(trim((string)$row['visit_for'])).'</span>';
+									echo $row['ppo_no_file_id_application_no'] !='' ? '<br><b>PPO No./File Id/Application No.:</b> '.html_escape($row['ppo_no_file_id_application_no']) : '';
+									echo $row['gpf_no'] !='' ? '<br><b>GPF A/C No.:</b> '.html_escape($row['gpf_no']) : '';
+									echo $row['office'] !='' ? '<br><b>Office:</b> '.html_escape($row['office']) : '';
 							   ?>
 							 </td>
-							<td><?php echo $row['details'] ?></td>
+							<td><?php echo html_escape($row['details']) ?></td>
 							<td>
 								<?php 
 									if(strtolower($row['interected_to_office']) == 'yes'){
@@ -108,13 +107,13 @@
 							</td>
 							<td>
 								<?php 
-									echo '<b>Receive SMS/Email: </b><em>'.$row['receive_sms_email'].'</em>';
+									echo '<b>Receive SMS/Email: </b><em>'.html_escape($row['receive_sms_email']).'</em>';
 									echo '<br><b>Service Rating: </b><img src="'.base_url().'assets/images/'.intval($row['service_rating']).'.png"/>';
 									echo '<br><b>Overall Rating: </b><img src="'.base_url().'assets/images/'.intval($row['overall_service_rating']).'.png"/>';
 								?>
 							</td>
 							<td><?php echo date('d-m-Y',strtotime($row['feed_date']))?></td>
-							<td><?php echo $row['status'] ?></td>
+							<td><?php echo html_escape($row['status']) ?></td>
 							<td style = "width: 7%; text-align: right">
 								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['feed_id'] ?>')"><i class="icon-pencil icon-white"></i>&nbsp;&nbsp;Edit&nbsp;&nbsp;</button><br>
 								<button class="btn btn-mini btn-warning" onclick="goClose('<?php echo $row['feed_id'] ?>')"><i class="icon-pencil icon-white"></i>Close&nbsp;</button></br>
@@ -142,14 +141,14 @@ $(document).ready(function(){
 });
 function goClose(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo ADMIN_BASE_URL ?>feedback/admin_feedback_close/' + id;
+        window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>feedback/admin_feedback_close/' + encodeURIComponent(id));
     }
 }
 function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete?');
 		if(conf){
-			window.location.href = '<?php echo ADMIN_BASE_URL ?>feedback/delete/'+id;
+			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>feedback/delete/' + encodeURIComponent(id));
 		}
 		
 	}

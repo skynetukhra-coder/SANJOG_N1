@@ -32,7 +32,7 @@
           </div>
 		      <div>
               <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-          </div>
+				</div>
           <button type="submit" class="btn btn-block btn-success">Submit</button>
 		  <a class="small-anchor" href="<?php echo ADMIN_BASE_URL ?>">Back to Login</a>
           </fieldset>

@@ -30,7 +30,7 @@
 					<div class="form-group row" style="margin-bottom: 14px;">
 						<label class="col-sm-5 control-label"><?php echo $this->lang->line('enter_application_no') ?: 'Application Number'; ?>:</label>
 						<div class="col-sm-7">
-							<input type="number" name="application_no" class="form-control" value="<?php echo $this->input->post('application_no', true); ?>" placeholder="Enter 10-digit Application No" maxlength="10" autocomplete="off">
+							<input type="number" name="application_no" class="form-control" value="<?php echo html_escape((string)$this->input->post('application_no', true)); ?>" placeholder="Enter 10-digit Application No" maxlength="10" autocomplete="off">
 						</div>
 					</div>
 
@@ -45,7 +45,7 @@
 					<div class="form-group row" style="margin-top: 16px; margin-bottom: 14px;">
 						<label class="col-sm-5 control-label"><?php echo $this->lang->line('enter_mobile_no') ?: 'Registered Mobile Number'; ?>:</label>
 						<div class="col-sm-7">
-							<input type="number" name="mobile" class="form-control" value="<?php echo $this->input->post('mobile', true); ?>" placeholder="Enter 10-digit Mobile No" autocomplete="off" maxlength="10">
+							<input type="number" name="mobile" class="form-control" value="<?php echo html_escape((string)$this->input->post('mobile', true)); ?>" placeholder="Enter 10-digit Mobile No" autocomplete="off" maxlength="10">
 						</div>
 					</div>
 
@@ -64,7 +64,7 @@
 								<small style="color: #64748b; font-weight: 400; display: block;"><?php echo $this->lang->line('first_name_eg') ?: '(e.g. Ramesh)'; ?></small>
 							</label>
 							<div class="col-sm-7">
-								<input id="inp_name" type="text" name="fname" class="form-control" value="<?php echo $this->input->post('fname', true); ?>" onkeypress="allowAlpha(this)" autocomplete="off" placeholder="Pensioner First Name">
+								<input id="inp_name" type="text" name="fname" class="form-control" value="<?php echo html_escape((string)$this->input->post('fname', true)); ?>" onkeypress="allowAlpha(this)" autocomplete="off" placeholder="Pensioner First Name">
 							</div>
 						</div>
 						<div class="form-group row" style="margin-bottom: 12px;">
@@ -73,7 +73,7 @@
 								<small style="color: #64748b; font-weight: 400; display: block;">Format: dd-mm-yyyy</small>
 							</label>
 							<div class="col-sm-7">
-								<input type="text" name="doa" class="datepicker_slash form-control" value="<?php echo $this->input->post('doa', true); ?>" placeholder="dd-mm-yyyy" autocomplete="off">
+								<input type="text" name="doa" class="datepicker_slash form-control" value="<?php echo html_escape((string)$this->input->post('doa', true)); ?>" placeholder="dd-mm-yyyy" autocomplete="off">
 							</div>
 						</div>
 						<div class="form-group row" style="margin-bottom: 12px;">
@@ -82,14 +82,13 @@
 								<small style="color: #64748b; font-weight: 400; display: block;">Format: dd-mm-yyyy</small>
 							</label>
 							<div class="col-sm-7">
-								<input type="text" name="dob" class="datepicker_slash form-control" value="<?php echo $this->input->post('dob', true); ?>" placeholder="dd-mm-yyyy" autocomplete="off">
+								<input type="text" name="dob" class="datepicker_slash form-control" value="<?php echo html_escape((string)$this->input->post('dob', true)); ?>" placeholder="dd-mm-yyyy" autocomplete="off">
 							</div>
 						</div>
 					</div>
 
 					<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-
-					<!-- Captcha -->
+				<!-- Captcha -->
 					<div class="form-group row" style="margin-top: 18px;">
 						<label class="col-sm-5 control-label"><?php echo $this->lang->line('write_image_code') ?: 'Security Code'; ?>: <span class="required_star">*</span></label>
 						<div class="col-sm-7">

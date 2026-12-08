@@ -54,32 +54,37 @@ class Meripehchan_sso {
         }
 
         $state = bin2hex(random_bytes(16)) . ':' . $portal;
+        $nonce = bin2hex(random_bytes(16));
         $this->CI->session->set_userdata('meripehchan_oauth_state', $state);
+        $this->CI->session->set_userdata('meripehchan_oauth_nonce', $nonce);
 
         $params = [
             'response_type' => 'code',
             'client_id'     => $this->clientId,
             'redirect_uri'  => $this->redirectUri,
             'scope'         => $this->scopes,
-            'state'         => $state
+            'state'         => $state,
+            'nonce'         => $nonce
         ];
 
         return $this->authUrl . '?' . http_build_query($params);
     }
 
     /**
-     * Validate OAuth state on callback
+     * Validate and consume single-use OAuth state on callback
      *
      * @param string $state
      * @return string|false Portal target on success, false on CSRF mismatch
      */
     public function validate_state($state) {
-        $saved = $this->CI->session->userdata('meripehchan_oauth_state');
-        if (empty($saved) || !hash_equals($saved, $state)) {
+        $saved = (string)$this->CI->session->userdata('meripehchan_oauth_state');
+        $this->CI->session->unset_userdata('meripehchan_oauth_state');
+        if ($saved === '' || !hash_equals($saved, (string)$state)) {
             return false;
         }
-        $parts = explode(':', $state);
-        return $parts[1] ?? 'emp';
+        $parts = explode(':', (string)$state);
+        $portal = $parts[1] ?? 'emp';
+        return in_array($portal, ['emp', 'subs', 'ddo'], true) ? $portal : 'emp';
     }
 
     /**
@@ -110,7 +115,6 @@ class Meripehchan_sso {
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
 
         if ($httpCode === 200 && !empty($response)) {
             return json_decode($response, true) ?: false;
@@ -138,7 +142,6 @@ class Meripehchan_sso {
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
 
         if ($httpCode === 200 && !empty($response)) {
             return json_decode($response, true) ?: false;
@@ -155,24 +158,38 @@ class Meripehchan_sso {
      * @return array|false
      */
     public function map_user($claims, $portal = 'emp') {
-        $subId = $claims['sub'] ?? '';
-        $email = $claims['email'] ?? '';
-        $mobile = $claims['mobile'] ?? '';
+        $subId = trim((string)($claims['sub'] ?? ''));
+        $email = (!empty($claims['email_verified']) && !empty($claims['email'])) ? trim((string)$claims['email']) : '';
+        $mobileRaw = (!empty($claims['phone_number_verified']) && !empty($claims['phone_number']))
+            ? (string)$claims['phone_number']
+            : ((!empty($claims['mobile_verified']) && !empty($claims['mobile'])) ? (string)$claims['mobile'] : '');
+        $mobile = preg_replace('/\D+/', '', $mobileRaw);
+        if (strlen($mobile) > 10) {
+            $mobile = substr($mobile, -10);
+        }
 
-        if (empty($subId)) return false;
+        if ($subId === '') return false;
 
         $this->CI->load->database();
 
         if ($portal === 'emp') {
-            // Check by sub ID first
-            $emp = $this->CI->db->where('meripehchan_sub_id', $subId)->get('employee_master')->row_array();
+            $emp = $this->CI->db->where('meripehchan_sub_id', $subId)->where('status', 'Active')->get('employee_master')->row_array();
             if ($emp) return $emp;
 
-            // Link by email or mobile
-            if (!empty($email) || !empty($mobile)) {
-                $this->CI->db->group_start();
-                if (!empty($email)) $this->CI->db->where('email', $email)->or_where('nicmail', $email);
-                if (!empty($mobile)) $this->CI->db->or_where('mbno', $mobile);
+            if ($email !== '' || $mobile !== '') {
+                $this->CI->db->where('status', 'Active')->group_start();
+                $first = true;
+                if ($email !== '') {
+                    $this->CI->db->where('email', $email)->or_where('nicmail', $email);
+                    $first = false;
+                }
+                if ($mobile !== '') {
+                    if ($first) {
+                        $this->CI->db->where('mbno', $mobile);
+                    } else {
+                        $this->CI->db->or_where('mbno', $mobile);
+                    }
+                }
                 $this->CI->db->group_end();
                 $emp = $this->CI->db->get('employee_master')->row_array();
                 if ($emp) {
@@ -184,11 +201,36 @@ class Meripehchan_sso {
             $sub = $this->CI->db->where('meripehchan_sub_id', $subId)->get('subscriber_master')->row_array();
             if ($sub) return $sub;
 
-            if (!empty($mobile)) {
-                $sub = $this->CI->db->where('mobile', $mobile)->get('subscriber_master')->row_array();
+            if ($mobile !== '') {
+                $sub = $this->CI->db->where('mobile_no', $mobile)->get('subscriber_master')->row_array();
                 if ($sub) {
-                    $this->CI->db->where('id', $sub['id'])->update('subscriber_master', ['meripehchan_sub_id' => $subId]);
+                    $this->CI->db->where('subs_id', $sub['subs_id'])->update('subscriber_master', ['meripehchan_sub_id' => $subId]);
                     return $sub;
+                }
+            }
+        } elseif ($portal === 'ddo') {
+            $ddo = $this->CI->db->where('meripehchan_sub_id', $subId)->get('ddo_master')->row_array();
+            if ($ddo) return $ddo;
+
+            if ($email !== '' || $mobile !== '') {
+                $this->CI->db->group_start();
+                $first = true;
+                if ($email !== '') {
+                    $this->CI->db->where('emailid', $email);
+                    $first = false;
+                }
+                if ($mobile !== '') {
+                    if ($first) {
+                        $this->CI->db->where('mb_no', $mobile);
+                    } else {
+                        $this->CI->db->or_where('mb_no', $mobile);
+                    }
+                }
+                $this->CI->db->group_end();
+                $ddo = $this->CI->db->get('ddo_master')->row_array();
+                if ($ddo) {
+                    $this->CI->db->where('ddo_cd', $ddo['ddo_cd'])->update('ddo_master', ['meripehchan_sub_id' => $subId]);
+                    return $ddo;
                 }
             }
         }

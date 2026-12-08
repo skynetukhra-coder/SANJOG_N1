@@ -81,7 +81,7 @@ $config['backends'][] = array(
     'adapter'      => 'local',
     'baseUrl'      => '/'.basename(dirname(dirname(dirname(__FILE__)))).'/userfiles/',
 //  'root'         => '', // Can be used to explicitly set the CKFinder user files directory.
-    'chmodFiles'   => 0777,
+    'chmodFiles'   => 0644,
     'chmodFolders' => 0755,
     'filesystemEncoding' => 'UTF-8',
 );
@@ -94,18 +94,18 @@ $config['defaultResourceTypes'] = '';
 $config['resourceTypes'][] = array(
     'name'              => 'Files', // Single quotes not allowed.
     'directory'         => 'files',
-    'maxSize'           => 0,
-    'allowedExtensions' => '7z,aiff,asf,avi,bmp,csv,doc,docx,fla,flv,gif,gz,gzip,jpeg,jpg,mid,mov,mp3,mp4,mpc,mpeg,mpg,ods,odt,pdf,png,ppt,pptx,pxd,qt,ram,rar,rm,rmi,rmvb,rtf,sdc,sitd,swf,sxc,sxw,tar,tgz,tif,tiff,txt,vsd,wav,wma,wmv,xls,xlsx,zip',
-    'deniedExtensions'  => '',
+    'maxSize'           => 10485760,
+    'allowedExtensions' => 'csv,doc,docx,gif,jpeg,jpg,ods,odt,pdf,png,ppt,pptx,rtf,txt,xls,xlsx,zip',
+    'deniedExtensions'  => 'php,phtml,php3,php4,php5,php7,php8,phps,phar,inc,pl,py,cgi,sh,bat,cmd,exe,dll,jsp,asp,aspx,swf,fla,html,htm,svg,js',
     'backend'           => 'default'
 );
 
 $config['resourceTypes'][] = array(
     'name'              => 'Images',
     'directory'         => 'images',
-    'maxSize'           => 0,
+    'maxSize'           => 5242880,
     'allowedExtensions' => 'bmp,gif,jpeg,jpg,png',
-    'deniedExtensions'  => '',
+    'deniedExtensions'  => 'php,phtml,php3,php4,php5,php7,php8,phps,phar,svg,swf,fla,html,htm,js',
     'backend'           => 'default'
 );
 
@@ -140,7 +140,7 @@ $config['accessControl'][] = array(
 
 $config['overwriteOnUpload'] = false;
 $config['checkDoubleExtension'] = true;
-$config['disallowUnsafeCharacters'] = false;
+$config['disallowUnsafeCharacters'] = true;
 $config['secureImageUploads'] = true;
 $config['checkSizeAfterScaling'] = true;
 $config['htmlExtensions'] = array('html', 'htm', 'xml', 'js');

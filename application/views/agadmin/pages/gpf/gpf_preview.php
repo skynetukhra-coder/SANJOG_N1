@@ -46,7 +46,7 @@
                  </div>
               </div>
 			  <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-			  <div class="clearfix"></div>
+				<div class="clearfix"></div>
 			 </form>
 		</div>
 	</div>
@@ -74,7 +74,7 @@
 			  <div class="control-form" style ="padding-left: 20px" >
 				<label class="control-label">AC Code</label>
 				<div class="controls">
-				 <input type="text" name="ac_code" value="<?php echo $this->input->get('ac_code',true)?>" placeholder="Ac code"/>
+				 <input type="text" name="ac_code" value="<?php echo html_escape((string)$this->input->get('ac_code',true))?>" placeholder="Ac code"/>
 				</div>
 			  </div>
 			  <div class="control-form">
@@ -90,7 +90,7 @@
                  </div>
               </div>
 			  <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-			  <div class="clearfix"></div>
+				<div class="clearfix"></div>
 			 </form>
 		</div>
 	</div>

@@ -5,7 +5,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * SANJOG 2.0 - Federated National Authentication Controller
  * Handles MeriPehchan / e-Pramaan Single Sign-On workflows
  */
-class Auth extends CI_Controller {
+class Auth extends MY_Controller {
 
     public function __construct() {
         parent::__construct();
@@ -78,24 +78,28 @@ class Auth extends CI_Controller {
 
         $user = $this->meripehchan_sso->map_user($profile, $portal);
         if (!$user) {
-            $this->audit_model->log('SSO_UNMAPPED', $portal, $profile['sub'] ?? 'unknown', null, null, 'WARNING', $profile);
+            $this->audit_model->log('SSO_UNMAPPED', $portal, $profile['sub'] ?? 'unknown', null, null, 'WARNING', ['sub' => $profile['sub'] ?? 'unknown']);
             $this->session->set_flashdata('error_msg', 'Your MeriPehchan account is verified, but not yet linked to an AG West Bengal personnel record.');
             redirect('emp/login_page');
             return;
         }
 
-        // Establish session based on portal
+        // Regenerate session ID to prevent session fixation
+        $this->session->sess_regenerate(TRUE);
+
+        // Establish portal-expected session structures
         if ($portal === 'emp') {
-            $this->session->set_userdata('emp_id', $user['empid']);
-            $this->session->set_userdata('emp_name', $user['empname']);
-            $this->session->set_userdata('office_id', $user['office_id'] ?? 'AGAE');
-            $this->audit_model->log('LOGIN_SUCCESS', 'emp', $user['empid'], 'employee', null, 'SUCCESS', ['via' => 'meripehchan']);
-            redirect('emp/dashboard');
+            $this->session->set_userdata('emp_data', $user);
+            $this->audit_model->log('LOGIN_SUCCESS', 'emp', $user['empid'] ?? '', 'employee', null, 'SUCCESS', ['via' => 'meripehchan']);
+            redirect('emp/information');
         } elseif ($portal === 'subs') {
-            $this->session->set_userdata('subscriber_id', $user['id']);
-            $this->session->set_userdata('gpf_ac_no', $user['gpf_ac_no'] ?? '');
-            $this->audit_model->log('LOGIN_SUCCESS', 'subs', $user['id'], 'subscriber', null, 'SUCCESS', ['via' => 'meripehchan']);
+            $this->session->set_userdata('subscribers_data', $user);
+            $this->audit_model->log('LOGIN_SUCCESS', 'subs', ($user['series'] ?? '') . '/' . ($user['ac_code'] ?? ''), 'subscriber', null, 'SUCCESS', ['via' => 'meripehchan']);
             redirect('subs/dashboard');
+        } elseif ($portal === 'ddo') {
+            $this->session->set_userdata('ddo_data', $user);
+            $this->audit_model->log('LOGIN_SUCCESS', 'ddo', $user['ddo_cd'] ?? '', 'ddo', null, 'SUCCESS', ['via' => 'meripehchan']);
+            redirect('ddo/dashboard');
         } else {
             redirect('home');
         }

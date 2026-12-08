@@ -7,7 +7,7 @@
                     <div class="control-form">
                         <label class="control-label">Search</label>
                         <div class="controls">
-                            <input type="text" name="search" value="<?php echo $this->input->get('search',true)?>"
+                            <input type="text" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>"
                                 placeholder="Search ......." />
                         </div>
                     </div>
@@ -17,8 +17,7 @@
                             <input type="submit" value="Filter" />
                         </div>
                     </div>
-                    <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-                    <div class="clearfix"></div>
+<div class="clearfix"></div>
                 </form>
                 <form method="post" action="<?php echo ADMIN_BASE_URL ?>administration/all_passport_applications">
                     <div class="control-form">
@@ -52,7 +51,7 @@
                         </div>
                     </div>
                     <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-                    <div class="clearfix"></div>
+				<div class="clearfix"></div>
                 </form>
             </div>
         </div>
@@ -139,7 +138,7 @@ function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete?');
 		if(conf){
-			window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/application_passport_delete/'+id;
+			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>administration/application_passport_delete/' + encodeURIComponent(id));
 		}
 		
 	}

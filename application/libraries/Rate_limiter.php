@@ -32,8 +32,13 @@ class Rate_limiter {
     public function key($action, $identifier = null) {
         $ip = $this->CI->input->ip_address();
         if (empty($ip) || $ip === '::1') $ip = '127.0.0.1';
-        $cleanIdent = $identifier ? preg_replace('/[^a-zA-Z0-9_\-\.@]/', '', $identifier) : $ip;
-        return $action . ':' . $cleanIdent;
+        $cleanAction = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$action);
+        $cleanIp = preg_replace('/[^a-zA-Z0-9\.\:]/', '', (string)$ip);
+        if ($identifier !== null && $identifier !== '') {
+            $cleanIdent = preg_replace('/[^a-zA-Z0-9_\-\.@]/', '', (string)$identifier);
+            return $cleanAction . ':' . $cleanIp . ':' . $cleanIdent;
+        }
+        return $cleanAction . ':' . $cleanIp;
     }
 
     /**
@@ -49,11 +54,12 @@ class Rate_limiter {
         $max = $maxAttempts ?: $this->defaultMaxAttempts;
         $now = time();
 
-        // Delete expired entries
-        $this->CI->db->where('reset_at <', $now)->delete($this->table);
-
         $row = $this->CI->db->where('rate_key', $key)->get($this->table)->row_array();
         if (!$row) {
+            return true;
+        }
+        if ((int)$row['reset_at'] < $now) {
+            $this->CI->db->where('rate_key', $key)->where('reset_at <', $now)->delete($this->table);
             return true;
         }
 
@@ -61,7 +67,7 @@ class Rate_limiter {
     }
 
     /**
-     * Record an attempt hit
+     * Record an attempt hit atomically
      *
      * @param string $key
      * @param int|null $decayMinutes
@@ -74,23 +80,30 @@ class Rate_limiter {
         $now = time();
         $resetAt = $now + $decay;
 
+        $this->CI->db->trans_start();
         $row = $this->CI->db->where('rate_key', $key)->get($this->table)->row_array();
         if ($row) {
-            $newHits = (int)$row['hits'] + 1;
-            $this->CI->db->where('rate_key', $key)->update($this->table, [
-                'hits' => $newHits,
-                'reset_at' => ($row['reset_at'] > $now) ? $row['reset_at'] : $resetAt
-            ]);
-            return $newHits;
+            if ((int)$row['reset_at'] <= $now) {
+                $newHits = 1;
+                $this->CI->db->where('rate_key', $key)->update($this->table, [
+                    'hits' => 1,
+                    'reset_at' => $resetAt
+                ]);
+            } else {
+                $newHits = (int)$row['hits'] + 1;
+                $this->CI->db->set('hits', 'hits + 1', FALSE)->where('rate_key', $key)->update($this->table);
+            }
         } else {
+            $newHits = 1;
             $this->CI->db->insert($this->table, [
                 'rate_key' => $key,
                 'hits' => 1,
                 'reset_at' => $resetAt,
                 'created_at' => date('Y-m-d H:i:s')
             ]);
-            return 1;
         }
+        $this->CI->db->trans_complete();
+        return $newHits;
     }
 
     /**

@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Digilocker_api extends CI_Controller {
+class Digilocker_api extends MY_Controller {
 	function __construct(){
 		parent::__construct();
 		$this->load->model('gpf_model');
@@ -50,6 +50,7 @@ class Digilocker_api extends CI_Controller {
 	        $providedHmac = (string)($this->input->get_request_header('wb-dl-hmac', true) ?? '');
 
 	        if ($providedHmac === '' || !hash_equals($hmac, $providedHmac)) {
+	        	$this->audit_model->log('DIGILOCKER_AUTH_FAILED', 'digilocker', 'gpf_details', 'api', null, 'BLOCKED');
 	        	return $this->output->set_content_type('application/json')
 						->set_status_header(401)
 						->set_output(json_encode([
@@ -58,11 +59,18 @@ class Digilocker_api extends CI_Controller {
 						]));
 	        }
 
-			$ac_code = isset($data['ac_code']) ? $data['ac_code'] : "";
-			$series = isset($data['series']) ? $data['series'] : "";
+			$ac_code = preg_replace('/[^0-9]/', '', (string)($data['ac_code'] ?? ''));
+			$series = preg_replace('/[^A-Za-z0-9]/', '', (string)($data['series'] ?? ''));
 			$data['subscribers_data']['ac_code'] = $ac_code;
 			$data['subscribers_data']['series'] = $series;
-			$year = isset($data['year']) ? date('Y-m-d',strtotime($data['year'])) : "";
+			$yearTs = isset($data['year']) ? strtotime((string)$data['year']) : false;
+			$year = $yearTs ? date('Y-m-d', $yearTs) : "";
+
+			if ($ac_code === '' || $series === '' || $year === '') {
+				return $this->output->set_content_type('application/json')
+						->set_status_header(400)
+						->set_output(json_encode(['status' => 400, 'message' => 'Invalid GPF request parameters.']));
+			}
 
 			$data['subscribers_data']['ac_code'] = $ac_code;
 			$data['subscribers_data']['series'] = $series;
@@ -80,28 +88,23 @@ class Digilocker_api extends CI_Controller {
 			$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
 			$data['sign'] = $this->gpf_model->get_branch_officer_sign($series,$year);
 			
-			if (!isset($data['part_1']) && count($data['part_2']) == 0 && !isset($data['part_3']) && !isset($data['part_4']) ) {
+			if (empty($data['part_1']) && empty($data['part_2']) && empty($data['part_3']) && empty($data['part_4'])) {
 				return $this->output->set_content_type('application/json')
 						->set_status_header(404)
 						->set_output(json_encode([
 							'status' => 404,
 						    'message' => 'Document not found.',
-						    'data' => [
-					        	'docContent' => "",
-					        	'dataContent' => $data
-						    ] 
+						    'data' => ['docContent' => '']
 						]));
 			}
 
 			$pdfFilePath ="ac_statement_".$series."_".$ac_code.'_'.str_replace('-','_',$year).'_'.time().".pdf";
 			$pdf = $this->m_pdf->generate();
-			$html = $this->load->view('pages/subs/account_statement_pdf_newQR',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
+			$html = $this->load->view('pages/subs/account_statement_pdf_newQR',$data, true);
 			$pdf->SetWatermarkText('THIS IS FOR INFORMATION ONLY');
 			$pdf->watermark_font = 'DejaVuSansCondensed';
-			//$pdf->showWatermarkText = true;
 			$pdf->WriteHTML($html,0);
-			//$pdf->Output($pdfFilePath, "D");
-			//$pdf->Output();
+			$this->audit_model->log('DIGILOCKER_GPF_PULL', 'digilocker', $series . '/' . $ac_code, 'api', null, 'SUCCESS');
 		
 			return $this->output->set_content_type('application/json')
 					->set_status_header(200)
@@ -110,7 +113,7 @@ class Digilocker_api extends CI_Controller {
 				        'message' => 'Successfully.',
 				        'data' => [
 				        	'docContent' => base64_encode($pdf->Output($pdfFilePath, 'S')),
-				        	'dataContent' => $data
+				        	'metadata' => ['series' => $series, 'ac_code' => $ac_code, 'f_year' => $data['f_year']]
 				        ] 
 				    ]));
 
@@ -149,6 +152,7 @@ class Digilocker_api extends CI_Controller {
 	        $providedHmac = (string)($this->input->get_request_header('wb-dl-hmac', true) ?? '');
 
 	        if ($providedHmac === '' || !hash_equals($hmac, $providedHmac)) {
+	        	$this->audit_model->log('DIGILOCKER_AUTH_FAILED', 'digilocker', 'ppo_gpo_cpo', 'api', null, 'BLOCKED');
 	        	return $this->output->set_content_type('application/json')
 						->set_status_header(401)
 						->set_output(json_encode([
@@ -157,7 +161,7 @@ class Digilocker_api extends CI_Controller {
 						]));
 	        }
 
-			$application_no = isset($data['application_no']) ? $data['application_no'] : "";
+			$safeAppNo = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)($data['application_no'] ?? ''));
 			$document_type = isset($data['document_type']) ? $data['document_type'] : "";
 			
 			$doc_type = '';
@@ -176,32 +180,36 @@ class Digilocker_api extends CI_Controller {
 						]));
 			}
 
-			$safeAppNo = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)$application_no);
-			$certificatePath = $doc_type . '_' . $safeAppNo . '.pdf';
-			$data['file_path'] = base_url('pension/serve_order/' . strtolower($doc_type));
-			$data['get_certificate'] = $this->gpf_model->get_ppo_gpo_cpo_certificate($application_no);
-		
-			if (isset($data['get_certificate'])) {
+			if ($safeAppNo === '') {
+				return $this->output->set_content_type('application/json')
+						->set_status_header(400)
+						->set_output(json_encode(['status' => 400, 'message' => 'Invalid application number.']));
+			}
+
+			$certificateFile = $doc_type . '_' . $safeAppNo . '.pdf';
+			$baseDir = realpath(FCPATH . 'pension/ppo');
+			$resolvedFile = $baseDir ? realpath($baseDir . DIRECTORY_SEPARATOR . $certificateFile) : false;
+			$certRecord = $this->gpf_model->get_ppo_gpo_cpo_certificate($safeAppNo);
+
+			if (!empty($certRecord) && $baseDir && $resolvedFile && strpos($resolvedFile, $baseDir . DIRECTORY_SEPARATOR) === 0 && is_file($resolvedFile)) {
+				$this->audit_model->log('DIGILOCKER_PPO_PULL', 'digilocker', $safeAppNo, 'api', null, 'SUCCESS');
 				return $this->output->set_content_type('application/json')
 						->set_status_header(200)
 					    ->set_output(json_encode([
 					        'status' => 200,
 					        'message' => 'Successfully.',
 					        'data' => [
-					        	'docContent' => "",
-					        	'dataContent' => $data
+					        	'docContent' => base64_encode((string)file_get_contents($resolvedFile)),
+					        	'metadata' => ['application_no' => $safeAppNo, 'doc_type' => $doc_type]
 					        ] 
-					    ]));	    
+					    ]));
 			} else {
 				return $this->output->set_content_type('application/json')
 						->set_status_header(404)
 						->set_output(json_encode([
 							'status' => 404,
 						    'message' => 'Document not found.',
-						    'data' => [
-					        	'docContent' => "",
-					        	'dataContent' => $data
-						    ] 
+						    'data' => ['docContent' => '']
 						]));
 			}
 		} catch (Exception $e) {

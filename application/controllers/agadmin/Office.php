@@ -13,6 +13,10 @@ class Office extends MY_Controller {
 		}else{
 			show_404();
 		}
+		$this->admin_type = strtolower((string) $this->admin['admin_type_name']);
+		if (!in_array($this->admin_type, array('superadmin', 'administration'), true)) {
+			show_error('Unauthorized access to Office menu management.', 403);
+		}
 	}
 	public function index(){
 		$data['results'] = $this->page_model->getAllPages();
@@ -155,6 +159,7 @@ class Office extends MY_Controller {
 		
 	}
 	public function ag_ae_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->common_model->getOfficeMenuById('AGAE',$id);

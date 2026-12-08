@@ -15,6 +15,11 @@ class Pages extends MY_Controller {
 		}else{
 			redirect('admin');
 		}
+		$this->admin_type = strtolower((string) $this->admin['admin_type_name']);
+		$allowed = array('superadmin', 'administration', 'accounts', 'fund', 'pension', 'g&ssa', 'e&rsa');
+		if (!in_array($this->admin_type, $allowed, true)) {
+			show_error('Unauthorized access to Pages management.', 403);
+		}
 	}
 	public function index(){
 		$this->load->library('pagination');
@@ -54,6 +59,9 @@ class Pages extends MY_Controller {
 			}
 			if(empty($data['row'])){
 				show_404('admin');
+			}
+			if ($this->admin_type !== 'superadmin' && strtolower((string) $data['row']['wing']) !== $this->admin_type) {
+				show_error('Unauthorized access to another wing page.', 403);
 			}
 		}
 		$data['lang'] = $this->common_model->getAllLang();
@@ -150,6 +158,9 @@ class Pages extends MY_Controller {
 			if(empty($data['row'])){
 				show_404('admin');
 			}
+			if ($this->admin_type !== 'superadmin' && strtolower((string) $data['row']['wing']) !== $this->admin_type) {
+				show_error('Unauthorized access to another wing page.', 403);
+			}
 		}
 		$data['lang'] = $this->common_model->getAllLang();
 		if($this->input->post()){
@@ -237,6 +248,9 @@ class Pages extends MY_Controller {
 			}
 			if(empty($data['row'])){
 				show_404('admin');
+			}
+			if ($this->admin_type !== 'superadmin' && strtolower((string) $data['row']['wing']) !== $this->admin_type) {
+				show_error('Unauthorized access to another wing page.', 403);
 			}
 		}
 		$data['lang'] = $this->common_model->getAllLang();
@@ -357,12 +371,16 @@ class Pages extends MY_Controller {
 		
 	}
 	public function delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->page_model->getPageById($id);
 			if(empty($data['row'])){
 				show_404('admin');
 			}else{
+				if ($this->admin_type !== 'superadmin' && strtolower((string) $data['row']['wing']) !== $this->admin_type) {
+					show_error('Unauthorized deletion of another wing page.', 403);
+				}
 				$this->page_model->deletePage($id);
 			}
 			$this->session->set_flashdata('success','Successfully deleted.');
@@ -370,6 +388,10 @@ class Pages extends MY_Controller {
 		redirect(ADMIN_BASE_URL.'contents');
 	}
 	public function delete_aggssa(){
+		$this->_require_post_method();
+		if ($this->admin_type !== 'superadmin' && $this->admin_type !== 'g&ssa') {
+			show_error('Unauthorized.', 403);
+		}
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->page_model->getPageById($id);
@@ -385,6 +407,10 @@ class Pages extends MY_Controller {
 		redirect(ADMIN_BASE_URL.'contents/aggssa');
 	}
 	public function delete_agersa(){
+		$this->_require_post_method();
+		if ($this->admin_type !== 'superadmin' && $this->admin_type !== 'e&rsa') {
+			show_error('Unauthorized.', 403);
+		}
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->page_model->getPageById($id);

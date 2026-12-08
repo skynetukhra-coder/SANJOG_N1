@@ -1264,8 +1264,10 @@ public function get_all_treasury_users_list($users = 0){
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('*')
 				 ->from('treasury_orders')
+				 ->group_start()
 				 ->where('order_type','All Circular')
 				 ->or_where('order_type','Treasury Review Report')
+				 ->group_end()
 				 ->order_by('file_id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -1284,8 +1286,10 @@ public function get_all_treasury_users_list($users = 0){
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('*')
 				 ->from('treasury_orders')
+				 ->group_start()
 				 ->where('order_type','Document')
 				 ->or_where('order_type','Inspection Report')
+				 ->group_end()
 				 ->order_by('file_id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();

@@ -858,8 +858,11 @@ class Gpf_model extends CI_Model {
 	}
 	public function ddo_registration(){
 		$post =  $this->input->post(array('ddo_code','mobile'), TRUE);
-		$ddo_code = $post['ddo_code'];
-		$mobile = $post['mobile'];
+		$ddo_code = trim((string)$post['ddo_code']);
+		$mobile = normalize_mobile_10((string)$post['mobile']);
+		if ($ddo_code === '' || $mobile === '') {
+			return array('success'=>false,'msg'=>'Wrong Credentials!');
+		}
 		$res = $this->db->select('*')
 						->from('ddo_master')
 						->where('ddo_cd',$ddo_code)
@@ -868,20 +871,27 @@ class Gpf_model extends CI_Model {
 		if(empty($res)){
 			return array('success'=>false,'msg'=>'Wrong Credentials!');
 		}
-		if(isset($res['password']) && !empty($res['password'])){
+		if(!empty($res['password'])){
 			$msg = "You have already registered.";
 			return array('success'=>false,'msg'=>$msg);
-		}	
-		if(isset($res['mb_no']) && empty($res['mb_no'])){
+		}
+		$storedMobile = normalize_mobile_10((string)($res['mb_no'] ?? ''));
+		if($storedMobile === ''){
 			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpfnd-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
+		}
+		if(!hash_equals($storedMobile, $mobile)){
+			return array('success'=>false,'msg'=>'Mobile number does not match our records.');
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
 	public function ddo_forgot_password(){
 		$post =  $this->input->post(array('ddo_code','mobile'), TRUE);
-		$ddo_code = $post['ddo_code'];
-		$mobile = $post['mobile'];
+		$ddo_code = trim((string)$post['ddo_code']);
+		$mobile = normalize_mobile_10((string)$post['mobile']);
+		if ($ddo_code === '' || $mobile === '') {
+			return array('success'=>false,'msg'=>'Sorry! No records found.');
+		}
 		$res = $this->db->select('*')
 						->from('ddo_master')
 						->where('ddo_cd',$ddo_code)
@@ -890,13 +900,17 @@ class Gpf_model extends CI_Model {
 		if(empty($res)){
 			return array('success'=>false,'msg'=>'Sorry! No records found.');
 		}
-		if(isset($res['password']) && empty($res['password'])){
+		if(empty($res['password'])){
 			$msg = "Your account is not registered.";
 			return array('success'=>false,'msg'=>$msg);
-		}	
-		if(isset($res['mb_no']) && empty($res['mb_no'])){
+		}
+		$storedMobile = normalize_mobile_10((string)($res['mb_no'] ?? ''));
+		if($storedMobile === ''){
 			$msg = "You have not submitted your mobile number. Please submit your mobile number to edpfnd-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
+		}
+		if(!hash_equals($storedMobile, $mobile)){
+			return array('success'=>false,'msg'=>'Mobile number does not match our records.');
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
@@ -988,8 +1002,10 @@ class Gpf_model extends CI_Model {
 		$this->db->select('*')
 						->from('ddo_files')
 						->where('ddo_cd',$users)
-						->where('drec_type','Missing Credit')
-						->or_where('drec_type','Missing Debit');
+						->group_start()
+							->where('drec_type','Missing Credit')
+							->or_where('drec_type','Missing Debit')
+						->group_end();
 						
 		if($get['sub_ac_code'] != ''){
 			$this->db->where('sub_ac_code',$get['sub_ac_code']);
@@ -1042,7 +1058,11 @@ class Gpf_model extends CI_Model {
 		$update['ddo_date'] = !empty($post['dept_date']) ? date('Y-m-d',strtotime($post['dept_date'])) : '';
 */		
 		if(!empty($update) && $id != ''){
-			$this->db->where('subs_id',$id)->update('subscriber_master',$update);	
+			$this->db->where('subs_id', $id);
+			if ($users !== '') {
+				$this->db->group_start()->where('cur_ddo', $users)->or_where('cur_ddo', '')->or_where('cur_ddo IS NULL', null, false)->group_end();
+			}
+			$this->db->update('subscriber_master',$update);	
 		}
 		
 		return 0;
@@ -1239,10 +1259,11 @@ class Gpf_model extends CI_Model {
 	
 	public function getmh($postData){
 		$response = array();
-		if(isset($postData['mh']) ){
-			$this->db->select('*');
-			$wherecond = "((mjrhddesc like '%" . $postData['mh'] . "%') OR (mjrhd like '%" . $postData['mh'] . "%'))";
-			$this->db->where($wherecond);
+		if(isset($postData['mh']) && trim((string)$postData['mh']) !== ''){
+			$term = trim((string)$postData['mh']);
+			$this->db->select('mjrhd, mjrhddesc');
+			$this->db->group_start()->like('mjrhddesc', $term)->or_like('mjrhd', $term)->group_end();
+			$this->db->limit(50);
 			$records = $this->db->get('mjrhead')->result();
 			foreach($records as $row ){
 				$response[] = array("value"=>$row->mjrhd,"label"=>$row->mjrhddesc);
@@ -1253,10 +1274,11 @@ class Gpf_model extends CI_Model {
 	
 	public function gettry($postData){
 		$response = array();
-		if(isset($postData['tryt']) ){
-			$this->db->select('*');
-			$wherecond = "((tr_cd like '%" . $postData['tryt'] . "%') OR (tr_nm like '%" . $postData['tryt'] . "%'))";
-			$this->db->where($wherecond);
+		if(isset($postData['tryt']) && trim((string)$postData['tryt']) !== ''){
+			$term = trim((string)$postData['tryt']);
+			$this->db->select('tr_cd, tr_nm');
+			$this->db->group_start()->like('tr_cd', $term)->or_like('tr_nm', $term)->group_end();
+			$this->db->limit(50);
 			$records = $this->db->get('treasury_master')->result();
 			foreach($records as $row ){
 				$response[] = array("value"=>$row->tr_cd,"label"=>$row->tr_nm);
@@ -1267,10 +1289,11 @@ class Gpf_model extends CI_Model {
 	
 	public function getddo($postData){
 		$response = array();
-		if(isset($postData['ddo']) ){
-			$this->db->select('*');
-			$wherecond = "((ddo_cd like '%" . $postData['ddo'] . "%') OR (ddo_desc like '%" . $postData['ddo'] . "%'))";
-			$this->db->where($wherecond);
+		if(isset($postData['ddo']) && trim((string)$postData['ddo']) !== ''){
+			$term = trim((string)$postData['ddo']);
+			$this->db->select('ddo_cd, ddo_desc');
+			$this->db->group_start()->like('ddo_cd', $term)->or_like('ddo_desc', $term)->group_end();
+			$this->db->limit(50);
 			$records = $this->db->get('ddo_master')->result();
 			foreach($records as $row ){
 				$response[] = array("value"=>$row->ddo_cd,"label"=>$row->ddo_desc);

@@ -131,7 +131,10 @@ public function getOfficeMenu($office_code='AGAE',$wing=''){
 					->where('m.status','Active')
 					->where('d.language_id',$this->language_id);
 	if($wing != ''){
-		$res = $this->db->where("(m.wing = '$wing' OR m.wing = 'all wing')");
+		$res = $this->db->group_start()
+						->where('m.wing', $wing)
+						->or_where('m.wing', 'all wing')
+						->group_end();
 	}
 	$res = $this->db->where('m.office_code',$office_code)
 					->order_by('m.sort')
@@ -147,7 +150,10 @@ public function getOfficeMenu_admin($office_code='AGAE',$wing=''){
 //					->where('m.status','Active')
 					->where('d.language_id',$this->language_id);
 	if($wing != ''){
-		$res = $this->db->where("(m.wing = '$wing' OR m.wing = 'all wing')");
+		$res = $this->db->group_start()
+						->where('m.wing', $wing)
+						->or_where('m.wing', 'all wing')
+						->group_end();
 	}
 	$res = $this->db->where('m.office_code',$office_code)
 					->order_by('m.sort')

@@ -38,7 +38,7 @@ $section = isset($emp_data['section']) ? $emp_data['section']: '1';
 									<div class="form-group row">
 										<div class="col-sm-8">
 										 <label class="name-label"><?php echo $this->lang->line('search'); ?> :</label>
-										  <input type="text" id="" name="search" value="<?php echo $this->input->get('search',true)?>" class="form-control" placeholder="Name / Designation / Resgistered Mobile No / NIC email ID / Section">
+										  <input type="text" id="" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" class="form-control" placeholder="Name / Designation / Resgistered Mobile No / NIC email ID / Section">
 										</div>
 										
 										<div class="col-sm-4"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>

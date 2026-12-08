@@ -4,7 +4,6 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Department extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('accounts_model');
 		$this->load->model('page_model');
 		if($this->session->userdata('language_id')){
@@ -13,6 +12,9 @@ class Department extends MY_Controller {
 			$this->language_id = 1;
 		}
 		
+	}
+	public function index(){
+		redirect('department/login');
 	}
 	public function login(){
 		if($this->session->userdata('department_data')){
@@ -27,25 +29,37 @@ class Department extends MY_Controller {
 		$data['error'] = '';
 		if($this->input->post()){
 			$this->form_validation->set_rules('users', 'Department User Id', 'required|xss_clean');
-			$this->form_validation->set_rules('password', 'Password', 'required|xss_clean');
+			$this->form_validation->set_rules('password', 'Password', 'required');
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$code = $this->input->post('users',true);
-					$pass = $this->input->post('password',true);
-					$login_details = $this->accounts_model->department_login($code,$pass);
-					if(empty($login_details)){
-						$data['error'] = $this->lang->line('wrong_credentials');
-					}else{
-						$this->session->set_userdata('department_data',$login_details);
-						$is_uopdate = $this->accounts_model->update_department_last_login($code);
-						$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
-						redirect('department/dashboard');
+					$pass = (string)$this->input->post('password', FALSE);
+					$rateKey = $this->rate_limiter->key('login_department', $code);
+					if (!$this->rate_limiter->is_allowed($rateKey)) {
+						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
+						$lockoutMin = max(1, ceil($lockoutSec / 60));
+						$this->audit_model->log('LOGIN_BLOCKED', 'department', $code, 'department', null, 'BLOCKED', array('reason' => 'Rate limit exceeded', 'lockout_seconds' => $lockoutSec));
+						$data['error'] = "Too many failed login attempts. Please wait {$lockoutMin} minute(s) before trying again.";
+					} else {
+						$login_details = $this->accounts_model->department_login($code,$pass);
+						if(empty($login_details)){
+							$this->rate_limiter->hit($rateKey);
+							$this->audit_model->log('LOGIN_FAILED', 'department', $code, 'department', null, 'FAILURE', array('reason' => 'Wrong credentials'));
+							$data['error'] = $this->lang->line('wrong_credentials');
+						}else{
+							$this->rate_limiter->reset($rateKey);
+							$this->session->sess_regenerate(TRUE);
+							$this->audit_model->log('LOGIN_SUCCESS', 'department', $code, 'department', null, 'SUCCESS');
+							$this->session->set_userdata('department_data',$login_details);
+							$is_uopdate = $this->accounts_model->update_department_last_login($code);
+							$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
+							redirect('department/dashboard');
+						}
 					}
 				}
 			}
@@ -186,6 +200,8 @@ class Department extends MY_Controller {
 						$this->session->set_userdata('nxt_pg','dept_re_pass');
 						$this->session->set_flashdata('success',$this->lang->line('OTP_matched_reset_pass'));
 						redirect('department/reset_password');
+					} else {
+						$data['error'] = 'Invalid or expired OTP.';
 					}
 				//}
 			}
@@ -215,25 +231,22 @@ class Department extends MY_Controller {
 		);
 		$data['error'] = '';
 		if($this->input->post()){
-			$this->form_validation->set_rules('pass', 'Password', 'required|xss_clean');
-			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]|xss_clean');
-			//$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
+			$this->form_validation->set_rules('pass', 'Password', 'required');
+			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]');
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				//$cap_code = $this->session->userdata('cap_data');
-				//if($cap_code != $this->input->post('c_image')){
-				//	$data['error'] = $this->lang->line('image_code_not_matched');
-				//}else if( ! $this->session->userdata('emp_reg')){
-				//	$data['error'] = 'Opps! Try again.';
-			//	}else{
 					$users = $this->session->userdata('dept_reg');
-					$pass = $this->input->post('pass',true);
-					$this->accounts_model->department_reset_password($users,$pass);
-					$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
-					$this->session->unset_userdata('nxt_pg');
-					redirect('department/login');
-			//	}
+					$pass = (string)$this->input->post('pass', FALSE);
+					$passErr = validate_PASS($pass);
+					if ($passErr !== '') {
+						$data['error'] = $passErr;
+					} else {
+						$this->accounts_model->department_reset_password($users,$pass);
+						$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
+						$this->session->unset_userdata(array('nxt_pg', 'dept_reg', 'agot', 'o_t_p_resnd'));
+						redirect('department/login');
+					}
 			}
 		}
 		//$data['cap'] = get_captcha();
@@ -291,8 +304,8 @@ class Department extends MY_Controller {
 			$this->form_validation->set_rules('email', 'Email Id', 'required|valid_email|xss_clean');
 			$this->form_validation->set_rules('phone', 'Phone', 'required|xss_clean');
 			if($this->input->post('password') != '' || $this->input->post('confirm_password') != ''){
-				$this->form_validation->set_rules('password', 'Password', 'xss_clean');
-				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'xss_clean|matches[password]');
+				$this->form_validation->set_rules('password', 'Password', 'required');
+				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 			}
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
@@ -533,7 +546,7 @@ class Department extends MY_Controller {
 		$data['row'] = array();
 		$data['records']=array();		
 		if(!empty($id)){		
-			$data['records'] = $this->accounts_model->fetch_dept_records_by_id($id);		
+			$data['records'] = $this->accounts_model->fetch_dept_records_by_id($id, $users);		
 			if(empty($data['records'])){
 				show_404('admin');
 			}
@@ -545,22 +558,21 @@ class Department extends MY_Controller {
 //echo $this->db->last_query();
 
 		if($this->input->post()){
-//------------------- upload file				
-						if(isset($_FILES['dept_attachment']) && $_FILES['dept_attachment']['size'] > 0){
-						//upload file
-						$upload_details = $this->common_model->upload_department_files('dept_attachment'); //SINGLE FILE UPLOAD
-						//print_r ($upload_details);										
-						if(!$upload_details['is_success']){
-							$this->session->set_flashdata('error',$upload_details['message']);
-							$error = $upload_details['message'];
-						}else{
-//							$this->input->post('dept_attachment',$upload_details['filename']);
-							$_POST['dept_attachment'] = $upload_details['filename'];
-						}
-						}					
-			$this->accounts_model->update_dept_reconciliation_records($id,$users,$grnt_cd );
-			$this->session->set_flashdata('success','Successfully submitted.');
-			redirect(SITE_BASE_URL.'department/reconciliation');
+			$uploadError = '';
+			if(isset($_FILES['dept_attachment']) && $_FILES['dept_attachment']['size'] > 0){
+				$upload_details = $this->common_model->upload_department_files('dept_attachment'); //SINGLE FILE UPLOAD
+				if(!$upload_details['is_success']){
+					$this->session->set_flashdata('error',$upload_details['message']);
+					$uploadError = $upload_details['message'];
+				}else{
+					$_POST['dept_attachment'] = $upload_details['filename'];
+				}
+			}
+			if ($uploadError === '') {
+				$this->accounts_model->update_dept_reconciliation_records($id,$users,$grnt_cd );
+				$this->session->set_flashdata('success','Successfully submitted.');
+				redirect(SITE_BASE_URL.'department/reconciliation');
+			}
 		}
 		
 		$data['cap'] = get_captcha();
@@ -618,7 +630,7 @@ class Department extends MY_Controller {
 		$data['row'] = array();
 		$data['records']=array();		
 		if(!empty($id)){		
-			$data['records'] = $this->accounts_model->fetch_dept_records_by_id($id);		
+			$data['records'] = $this->accounts_model->fetch_dept_records_by_id($id, $users);		
 			if(empty($data['records'])){
 				show_404('admin');
 			}
@@ -630,22 +642,21 @@ class Department extends MY_Controller {
 //echo $this->db->last_query();
 
 		if($this->input->post()){
-//------------------- upload file				
-						if(isset($_FILES['dept_attachment']) && $_FILES['dept_attachment']['size'] > 0){
-						//upload file
-						$upload_details = $this->common_model->upload_department_files('dept_attachment'); //SINGLE FILE UPLOAD
-						//print_r ($upload_details);										
-						if(!$upload_details['is_success']){
-							$this->session->set_flashdata('error',$upload_details['message']);
-							$error = $upload_details['message'];
-						}else{
-//							$this->input->post('dept_attachment',$upload_details['filename']);
-							$_POST['dept_attachment'] = $upload_details['filename'];
-						}
-						}					
-			$this->accounts_model->update_dept_reconciliation_records($id,$users,$grnt_cd );
-			$this->session->set_flashdata('success','Successfully submitted.');
-			redirect(SITE_BASE_URL.'department/warning_slip');
+			$uploadError = '';
+			if(isset($_FILES['dept_attachment']) && $_FILES['dept_attachment']['size'] > 0){
+				$upload_details = $this->common_model->upload_department_files('dept_attachment'); //SINGLE FILE UPLOAD
+				if(!$upload_details['is_success']){
+					$this->session->set_flashdata('error',$upload_details['message']);
+					$uploadError = $upload_details['message'];
+				}else{
+					$_POST['dept_attachment'] = $upload_details['filename'];
+				}
+			}
+			if ($uploadError === '') {
+				$this->accounts_model->update_dept_reconciliation_records($id,$users,$grnt_cd );
+				$this->session->set_flashdata('success','Successfully submitted.');
+				redirect(SITE_BASE_URL.'department/warning_slip');
+			}
 		}
 		
 		$data['cap'] = get_captcha();
@@ -731,8 +742,9 @@ class Department extends MY_Controller {
 		$action_status=$this->input->post('action_status');
 		$data['row'] = array();
 		$data['records']=array();		
+		$grnt_cd = $data['department_data']['grnt_cd'];
 		if(!empty($id)){		
-			$data['records'] = $this->accounts_model->fetch_dept_investment_by_id($id);		
+			$data['records'] = $this->accounts_model->fetch_dept_investment_by_id($id, $grnt_cd);		
 			if(empty($data['records'])){
 				show_404('admin');
 			}
@@ -741,10 +753,8 @@ class Department extends MY_Controller {
 			show_404('admin');
 		}
 
-//echo $this->db->last_query();
-
 		if($this->input->post()){		
-			$this->accounts_model->update_dept_investment_records($id,$users);
+			$this->accounts_model->update_dept_investment_records($id,$users,$grnt_cd);
 			$this->session->set_flashdata('success','Successfully submitted.');
 			redirect(SITE_BASE_URL.'department/investment');
 		}
@@ -805,8 +815,9 @@ class Department extends MY_Controller {
 		$action_status=$this->input->post('action_status');
 		$data['row'] = array();
 		$data['records']=array();		
+		$grnt_cd = $data['department_data']['grnt_cd'];
 		if(!empty($id)){		
-			$data['records'] = $this->accounts_model->fetch_dept_gia_by_id($id);		
+			$data['records'] = $this->accounts_model->fetch_dept_gia_by_id($id, $grnt_cd);		
 			if(empty($data['records'])){
 				show_404('admin');
 			}
@@ -815,10 +826,8 @@ class Department extends MY_Controller {
 			show_404('admin');
 		}
 
-//echo $this->db->last_query();
-
 		if($this->input->post()){				
-			$this->accounts_model->update_dept_gia_records($id,$users);
+			$this->accounts_model->update_dept_gia_records($id,$users,$grnt_cd);
 			$this->session->set_flashdata('success','Successfully submitted.');
 			redirect(SITE_BASE_URL.'department/gia_uc');
 		}
@@ -881,8 +890,9 @@ class Department extends MY_Controller {
 		$data['row'] = array();
 		$data['records']=array();		
 
+		$grnt_cd = $data['department_data']['grnt_cd'];
 		if(!empty($id)){		
-			$data['records'] = $this->accounts_model->fetch_dept_loan_advance_by_id($id);		
+			$data['records'] = $this->accounts_model->fetch_dept_loan_advance_by_id($id, $grnt_cd);		
 			if(empty($data['records'])){
 				show_404('admin');
 			}
@@ -892,22 +902,21 @@ class Department extends MY_Controller {
 		}
 
 		if($this->input->post()){
-//------------------- upload file				
-						if(isset($_FILES['dept_attachment']) && $_FILES['dept_attachment']['size'] > 0){
-						//upload file
-						$upload_details = $this->common_model->upload_department_files('dept_attachment'); //SINGLE FILE UPLOAD
-						//print_r ($upload_details);										
-						if(!$upload_details['is_success']){
-							$this->session->set_flashdata('error',$upload_details['message']);
-							$error = $upload_details['message'];
-						}else{
-//							$this->input->post('dept_attachment',$upload_details['filename']);
-							$_POST['dept_attachment'] = $upload_details['filename'];
-						}
-						}					
-			$this->accounts_model->update_dept_loan_adv_records($id,$users );
-			$this->session->set_flashdata('success','Successfully submitted.');
-			redirect(SITE_BASE_URL.'department/loan_advance');
+			$uploadError = '';
+			if(isset($_FILES['dept_attachment']) && $_FILES['dept_attachment']['size'] > 0){
+				$upload_details = $this->common_model->upload_department_files('dept_attachment'); //SINGLE FILE UPLOAD
+				if(!$upload_details['is_success']){
+					$this->session->set_flashdata('error',$upload_details['message']);
+					$uploadError = $upload_details['message'];
+				}else{
+					$_POST['dept_attachment'] = $upload_details['filename'];
+				}
+			}
+			if ($uploadError === '') {
+				$this->accounts_model->update_dept_loan_adv_records($id,$users,$grnt_cd);
+				$this->session->set_flashdata('success','Successfully submitted.');
+				redirect(SITE_BASE_URL.'department/loan_advance');
+			}
 		}
 		
 		$data['cap'] = get_captcha();

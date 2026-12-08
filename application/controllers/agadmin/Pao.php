@@ -125,6 +125,7 @@ class Pao extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function gpf_statement_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);

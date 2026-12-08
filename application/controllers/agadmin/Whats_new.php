@@ -90,6 +90,7 @@ class Whats_new extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function delete(){
+		$this->_require_post_method();
 		if($this->admin_type == "g&ssa" || $this->admin_type == "e&rsa"){
 			show_404();
 		}
@@ -177,6 +178,7 @@ class Whats_new extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function aggssa_delete(){
+		$this->_require_post_method();
 		if($this->admin_type != "g&ssa" && $this->admin_type != "superadmin"){
 			show_404();
 		}
@@ -265,6 +267,7 @@ class Whats_new extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function agersa_delete(){
+		$this->_require_post_method();
 		if($this->admin_type != "e&rsa" && $this->admin_type != "superadmin"){
 			show_404();
 		}

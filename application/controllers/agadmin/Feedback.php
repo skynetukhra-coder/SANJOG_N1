@@ -15,15 +15,18 @@ class Feedback extends MY_Controller {
 		}
 		$this->admin_type = strtolower($this->admin['admin_type_name']);
 	}
+	private function _require_agae_access() {
+		if (!in_array($this->admin_type, array('superadmin', 'administration', 'accounts', 'fund', 'pension'), true)) {
+			show_error('Unauthorized access to Feedback module.', 403);
+		}
+	}
 	
 	public function index(){
+		$this->_require_agae_access();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
 		);
-		if($this->admin_type == "g&ssa" || $this->admin_type == "e&rsa"){
-			show_404();
-		}
 		$this->load->library('pagination');
 		$limit_to = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->common_model->get_all_feeedback($limit_to);
@@ -42,18 +45,16 @@ class Feedback extends MY_Controller {
 	}
 
 	public function update($id=''){
-		if($this->admin_type == "g&ssa" || $this->admin_type == "e&rsa"){
-			show_404();
-		}
+		$this->_require_agae_access();
+		$this->_require_post_method();
 		$visit_for = $this->input->post('visit_for',true);
 		$this->db->where('feed_id',$id)->update('feedback',array('visit_for'=>$visit_for));
 		$res = array('msg'=>'Successfully updated');
 		echo json_encode($res);
 	}
 	public function delete(){
-		if($this->admin_type == "g&ssa" || $this->admin_type == "e&rsa"){
-			show_404();
-		}
+		$this->_require_agae_access();
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->common_model->get_feedback_by_id($id);
@@ -96,6 +97,10 @@ class Feedback extends MY_Controller {
 		echo json_encode($res);
 	}
 	public function aggssa_delete(){
+		if($this->admin_type != "g&ssa" && $this->admin_type != "superadmin"){
+			show_404();
+		}
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->common_model->get_feedback_by_id($id,'AGGSSA');
@@ -138,6 +143,10 @@ class Feedback extends MY_Controller {
 		echo json_encode($res);
 	}
 	public function agersa_delete(){
+		if($this->admin_type != "e&rsa" && $this->admin_type != "superadmin"){
+			show_404();
+		}
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->common_model->get_feedback_by_id($id,'AGERSA');
@@ -152,6 +161,7 @@ class Feedback extends MY_Controller {
 	}
 	
 	public function all_feedback_status(){
+		$this->_require_agae_access();
 		$this->load->model('common_model');
 		$headings = array();
 		$firstrow = array();
@@ -175,7 +185,7 @@ class Feedback extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Feedback_status'.time().'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type
@@ -189,9 +199,10 @@ class Feedback extends MY_Controller {
 		$objWriter->save('php://output');
 	}
 	public function admin_feedback_close(){
+		$this->_require_agae_access();
+		$this->_require_post_method();
 		$this->load->model('emp_model');
 		$id = $this->uri->segment(4);
-		echo $id;
 		if(!empty($id)){
 			$this->emp_model->FeedbackClosedByID($id);
 			$this->session->set_flashdata('success','The Grievance / feedback is closed successfully.');
@@ -200,13 +211,11 @@ class Feedback extends MY_Controller {
 	}
 	
 	public function feedback_active(){
+		$this->_require_agae_access();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
 		);
-		if($this->admin_type == "g&ssa" || $this->admin_type == "e&rsa"){
-			show_404();
-		}
 		$this->load->library('pagination');
 		$limit_to = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->common_model->get_all_active_feeedback($limit_to);

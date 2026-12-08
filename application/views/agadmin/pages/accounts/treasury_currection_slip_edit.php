@@ -126,7 +126,7 @@ $action_status = isset($row['action_status']) ? $row['action_status'] : '';
           </div>
 		  <div>
               <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-          </div>
+				</div>
           <div class="form-actions">
             <button type="submit" class="btn btn-success"><?php echo $this->uri->segment(4) > 0 ? 'Update' : 'Submit' ?></button>
             <button type="button" class="btn" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>accounts/treasury_currection_slip'">Cancel</button>

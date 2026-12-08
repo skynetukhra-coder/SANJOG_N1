@@ -105,6 +105,7 @@ class Record extends MY_Controller {
 	}
 
 	public function circular_office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getCircularOfficeOrderByID($id);
@@ -196,6 +197,7 @@ class Record extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function tender_notice_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getTenderNoticeByID($id);
@@ -301,6 +303,7 @@ class Record extends MY_Controller {
 	}
 
 	public function document_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -493,6 +496,7 @@ class Record extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);

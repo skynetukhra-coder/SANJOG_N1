@@ -1712,6 +1712,7 @@ public function circular_office_order(){
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function circular_office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getCircularOfficeOrderByID($id);
@@ -2018,6 +2019,7 @@ public function circular_office_order(){
 	}
 	
 	public function office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -2248,6 +2250,7 @@ public function circular_office_order(){
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function department_files_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getDepartmentFilesByID($id);
@@ -2369,6 +2372,7 @@ public function circular_office_order(){
 	}
 	
 	public function department_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getDepartmentFilesByID($id);
@@ -2433,6 +2437,7 @@ public function circular_office_order(){
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function department_investment_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getDepartmentInvstByID($id);
@@ -2599,10 +2604,10 @@ public function circular_office_order(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='investment_list_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -2635,6 +2640,7 @@ public function circular_office_order(){
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function department_gia_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getDepartmentGiaByID($id);
@@ -2816,10 +2822,10 @@ public function circular_office_order(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='GIA_list_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -2856,6 +2862,7 @@ public function circular_office_order(){
 		echo json_encode($res);
 	}
 	public function department_acdc_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getDepartmentAcdcByID($id); //getDepartmentFilesByID
@@ -3041,6 +3048,7 @@ public function circular_office_order(){
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function department_loan_advance_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getDepartmentLoanAdvByID($id); //getDepartmentFilesByID
@@ -3275,6 +3283,7 @@ public function circular_office_order(){
 	}
 
 	public function document_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -3486,6 +3495,7 @@ public function circular_office_order(){
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function treasury_document_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getTreasuryOrdersByID($id);
@@ -3571,6 +3581,7 @@ public function circular_office_order(){
 	
 	
 	public function treasury_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getTreasuryOrdersByID($id);
@@ -3823,10 +3834,10 @@ public function circular_office_order(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Reports');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Reports_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -3861,10 +3872,10 @@ public function circular_office_order(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Misclassifications');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Misclassifications_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -3899,10 +3910,10 @@ public function circular_office_order(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('CorrectionSlip');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='CorrectionSlip_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -3939,10 +3950,10 @@ public function circular_office_order(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('OutstandingPara');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='OutstandingPara_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -4040,6 +4051,7 @@ public function exam_result(){
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function exam_result_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getExamResultsByID($id);
@@ -4231,10 +4243,10 @@ public function exam_result(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Feedbacks_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -4697,6 +4709,7 @@ public function exam_result(){
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function treasury_inspection_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$this->db->where('try_insp_id',$id)->delete('treasury_inspection_master');
@@ -4727,10 +4740,10 @@ public function exam_result(){
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('TI Inspections');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='TI_Inspection'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					

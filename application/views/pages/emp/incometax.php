@@ -180,7 +180,7 @@ $upload_dt = isset($taxamounts['upload_dt']) ? $taxamounts['upload_dt'] : '';
 								<div class="form-group row">
 									<div class="col-md-4 col-sm-12">
 										<label class="name">Leave applied for</label>
-										<input id="leave_type" name="leave_type" type="text" value= "<?php echo $this->input->get('leave_type'); ?>" class="form-control" readonly>
+										<input id="leave_type" name="leave_type" type="text" value= "<?php echo html_escape((string)$this->input->get('leave_type')); ?>" class="form-control" readonly>
 									</div>
 									<div class="col-md-8 col-sm-12 apl-mrgbtm">
 										<label class="name">.</label>
@@ -334,7 +334,7 @@ $upload_dt = isset($taxamounts['upload_dt']) ? $taxamounts['upload_dt'] : '';
 							</div>
 							
 							<div class="top-box">
-							<label class="name" > <font color="#C70039"> I certified that the particular furnished above are correct.The Income Tax due on my salary income for the financial year <?php echo $this->input->get('assessment_yr'); ?> may be calculated on the basis of the above particulars and recovered from my salary. </font></span></label>
+							<label class="name" > <font color="#C70039"> I certified that the particular furnished above are correct.The Income Tax due on my salary income for the financial year <?php echo html_escape((string)$this->input->get('assessment_yr')); ?> may be calculated on the basis of the above particulars and recovered from my salary. </font></span></label>
 								<div class="row">
 									<label class="name" align="center" > <font color="#3F33FF"> Note: Xorox copies of the receipts and other requisite documents must be submitted as and when asked for. </font></span></label>
 									<div id="other_exam_name" class="row" style="display:none;">
@@ -364,7 +364,7 @@ $upload_dt = isset($taxamounts['upload_dt']) ? $taxamounts['upload_dt'] : '';
 								</div>
 							</div>
 								<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-							<div class="col-sm-12">
+				<div class="col-sm-12">
 								<div class="btn-wrap">
 									<div class="row">
 										<div class="col-sm-6 col-xs-6">

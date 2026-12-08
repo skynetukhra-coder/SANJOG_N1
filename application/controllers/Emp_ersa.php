@@ -4,13 +4,15 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Emp_ersa extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('emp_model');
 		if($this->session->userdata('language_id')){
 			$this->language_id = $this->session->userdata('language_id');
 		}else{
 			$this->language_id = 1;
 		}
+	}
+	public function index(){
+		redirect('emp_ersa/login');
 	}
 	public function login(){
 		if($this->session->has_userdata('emp_ersa_data')){
@@ -25,25 +27,38 @@ class Emp_ersa extends MY_Controller {
 		$data['error'] = '';
 		if($this->input->post()){
 			$this->form_validation->set_rules('emp_id', 'Employee Id', 'required|xss_clean');
-			$this->form_validation->set_rules('password', 'Password', 'required|xss_clean');
+			$this->form_validation->set_rules('password', 'Password', 'required');
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$emp_id = $this->input->post('emp_id',true);
-					$pass = $this->input->post('password',true);
-					$login_details = $this->emp_model->employee_ersa_login($emp_id,$pass);
-					
-					if(empty($login_details)){
-						$data['error'] = $this->lang->line('wrong_credentials');
-					}else{
-						$this->session->set_userdata('emp_ersa_data',$login_details);
-						$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
-						redirect('emp_ersa/information');
+					$pass = (string)$this->input->post('password', FALSE);
+					$rateKey = $this->rate_limiter->key('login_emp_ersa', $emp_id);
+					if (!$this->rate_limiter->is_allowed($rateKey)) {
+						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
+						$lockoutMin = max(1, ceil($lockoutSec / 60));
+						$this->audit_model->log('LOGIN_BLOCKED', 'emp_ersa', $emp_id, 'employee', null, 'BLOCKED', array('reason' => 'Rate limit exceeded', 'lockout_seconds' => $lockoutSec));
+						$data['error'] = "Too many failed login attempts. Please wait {$lockoutMin} minute(s) before trying again.";
+					} else {
+						$login_details = $this->emp_model->employee_ersa_login($emp_id,$pass);
+						
+						if(empty($login_details)){
+							$this->rate_limiter->hit($rateKey);
+							$this->audit_model->log('LOGIN_FAILED', 'emp_ersa', $emp_id, 'employee', null, 'FAILURE', array('reason' => 'Wrong credentials'));
+							$data['error'] = $this->lang->line('wrong_credentials');
+						}else{
+							$this->rate_limiter->reset($rateKey);
+							$this->session->sess_regenerate(TRUE);
+							$this->audit_model->log('LOGIN_SUCCESS', 'emp_ersa', $emp_id, 'employee', null, 'SUCCESS');
+							$this->session->set_userdata('emp_ersa_data',$login_details);
+							$this->emp_model->update_employee_last_login($emp_id);
+							$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
+							redirect('emp_ersa/information');
+						}
 					}
 				}
 			}
@@ -75,8 +90,7 @@ class Emp_ersa extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->emp_model->employee_registration('AGERSA');
@@ -84,7 +98,7 @@ class Emp_ersa extends MY_Controller {
 						$data['error'] = $reg_status['msg'];
 					}else{
 						$emp_details = $reg_status['details'];
-						$this->session->set_userdata('emp_reg',$emp_details['empid']);
+						$this->session->set_userdata('emp_ersa_reg',$emp_details['empid']);
 						$email = '';
 						$mobile = '';
 						if(!empty($emp_details['nicmail'])){
@@ -127,8 +141,7 @@ class Emp_ersa extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->emp_model->employee_forgot_password('AGERSA');
@@ -136,7 +149,7 @@ class Emp_ersa extends MY_Controller {
 						$data['error'] = $reg_status['msg'];
 					}else{
 						$emp_details = $reg_status['details'];
-						$this->session->set_userdata('emp_reg',$emp_details['empid']);
+						$this->session->set_userdata('emp_ersa_reg',$emp_details['empid']);
 						$email = '';
 						$mobile = '';
 						if(!empty($emp_details['nicmail'])){
@@ -163,7 +176,7 @@ class Emp_ersa extends MY_Controller {
 		if($this->session->has_userdata('emp_ersa_data')){
 			redirect('emp_ersa/information');
 		}
-		if(!$this->session->userdata('emp_reg')){
+		if(!$this->session->userdata('emp_ersa_reg')){
 			show_404();
 		}
 		if(!$this->session->has_userdata('agot')){
@@ -177,22 +190,18 @@ class Emp_ersa extends MY_Controller {
 		$data['error'] = '';
 		if($this->input->post()){
 			$this->form_validation->set_rules('otp', 'OTP', 'required|xss_clean');
-			//$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				//$cap_code = $this->session->userdata('cap_data');
-				//if($cap_code != $this->input->post('c_image')){
-				//	$data['error'] = $this->lang->line('image_code_not_matched');
-				//}else{
 					$otp = $this->input->post('otp',true);
 					$is_validate = validate_OTP($otp); // from helper
 					if($is_validate){
-						$this->session->set_userdata('nxt_pg','emp_re_pass');
+						$this->session->set_userdata('nxt_pg','emp_ersa_re_pass');
 						$this->session->set_flashdata('success',$this->lang->line('OTP_matched_reset_pass'));
 						redirect('emp_ersa/reset_password');
+					} else {
+						$data['error'] = 'Invalid or expired OTP.';
 					}
-				//}
 			}
 		}
 		$data['cap'] = get_captcha();
@@ -206,10 +215,10 @@ class Emp_ersa extends MY_Controller {
 		if($this->session->has_userdata('emp_ersa_data')){
 			redirect('emp_ersa/information');
 		}
-		if(!$this->session->userdata('emp_reg')){
+		if(!$this->session->userdata('emp_ersa_reg')){
 			show_404();
 		}
-		if($this->session->userdata('nxt_pg') && $this->session->userdata('nxt_pg') == 'emp_re_pass'){
+		if($this->session->userdata('nxt_pg') && $this->session->userdata('nxt_pg') == 'emp_ersa_re_pass'){
 			
 		}else{
 			show_404();
@@ -222,25 +231,22 @@ class Emp_ersa extends MY_Controller {
 		);
 		$data['error'] = '';
 		if($this->input->post()){
-			$this->form_validation->set_rules('pass', 'Password', 'required|xss_clean');
-			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]|xss_clean');
-			//$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
+			$this->form_validation->set_rules('pass', 'Password', 'required');
+			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]');
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				//$cap_code = $this->session->userdata('cap_data');
-				//if($cap_code != $this->input->post('c_image')){
-				//	$data['error'] = $this->lang->line('image_code_not_matched');
-				//}else if( ! $this->session->userdata('emp_reg')){
-				//	$data['error'] = 'Opps! Try again.';
-			//	}else{
-					$emp_id = $this->session->userdata('emp_reg');
-					$pass = $this->input->post('pass',true);
-					$this->emp_model->reset_password($emp_id,$pass);
-					$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
-					$this->session->unset_userdata('nxt_pg');
-					redirect('emp_ersa/login');
-			//	}
+					$emp_id = $this->session->userdata('emp_ersa_reg');
+					$pass = (string)$this->input->post('pass', FALSE);
+					$passErr = validate_PASS($pass);
+					if ($passErr !== '') {
+						$data['error'] = $passErr;
+					} else {
+						$this->emp_model->reset_password($emp_id, $pass, 'AGERSA');
+						$this->session->unset_userdata(array('nxt_pg', 'emp_ersa_reg', 'agot', 'o_t_p_resnd'));
+						$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
+						redirect('emp_ersa/login');
+					}
 			}
 		}
 		//$data['cap'] = get_captcha();
@@ -284,24 +290,30 @@ class Emp_ersa extends MY_Controller {
 		$data['header']['name'] = $data['emp_data']['empname'];
 		$data['profile'] = $this->emp_model->employee_details($data['emp_data']['empid'],'AGERSA');
 		if($this->input->post()){
-			//$this->form_validation->set_rules('email', 'Email Id', 'required|valid_email|xss_clean');
 			$this->form_validation->set_rules('phone', 'Phone', 'required|xss_clean');
 			if($this->input->post('password') != '' || $this->input->post('confirm_password') != ''){
-				$this->form_validation->set_rules('password', 'Password', 'xss_clean');
-				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'xss_clean|matches[password]');
+				$this->form_validation->set_rules('password', 'Password', 'required');
+				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 			}
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
-					$is_uopdate = $this->emp_model->update_employee($data['emp_data']['empid']);
-					if($is_uopdate){
-						$this->session->set_flashdata('success',$this->lang->line('successfully_updated'));
-						redirect('emp_ersa/information');
+					$passErr = '';
+					if ((string)$this->input->post('password', FALSE) !== '') {
+						$passErr = validate_PASS((string)$this->input->post('password', FALSE));
+					}
+					if ($passErr !== '') {
+						$data['error'] = $passErr;
+					} else {
+						$is_uopdate = $this->emp_model->update_employee($data['emp_data']['empid'], 'AGERSA');
+						if($is_uopdate){
+							$this->session->set_flashdata('success',$this->lang->line('successfully_updated'));
+							redirect('emp_ersa/information');
+						}
 					}
 				}
 			}

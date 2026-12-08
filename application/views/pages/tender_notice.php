@@ -13,11 +13,11 @@
 									<div class="form-group row">
 										<div class="col-sm-4">
 											 <label class="name-label">From Date :</label>
-											<input type="text" id="date_from" name="date_from" value="<?php echo $this->input->get('date_from',true)?>" class="form-control"/>
+											<input type="text" id="date_from" name="date_from" value="<?php echo html_escape((string)$this->input->get('date_from',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-4">
 											 <label class="name-label">To Date :</label>
-											<input type="text" id="date_to" name="date_to" value="<?php echo $this->input->get('date_to',true)?>" class="form-control"/>
+											<input type="text" id="date_to" name="date_to" value="<?php echo html_escape((string)$this->input->get('date_to',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-4">
 										 <label class="name-label">Wing :</label>
@@ -31,7 +31,7 @@
 										</div>
 										<div class="col-sm-8">
 										 <label class="name-label">Title :</label>
-										  <input type="text" id="" name="title" value="<?php echo $this->input->get('title',true)?>" class="form-control"/>
+										  <input type="text" id="" name="title" value="<?php echo html_escape((string)$this->input->get('title',true))?>" class="form-control"/>
 										</div>
 										
 										<div class="col-sm-4"><input type="submit" class="submit-btn" value="Search" /></div>

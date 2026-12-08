@@ -45,11 +45,11 @@
 									<div class="form-group row">
 											<div class="col-sm-4">
 												 <label class="name-label"><?php echo $this->lang->line('from_date'); ?> :</label>
-												<input type="text" id="date_from" name="date_from" value="<?php echo $this->input->get('date_from',true)?>" class="form-control" placeholder = "dd-mm-yyyy"/>
+												<input type="text" id="date_from" name="date_from" value="<?php echo html_escape((string)$this->input->get('date_from',true))?>" class="form-control" placeholder = "dd-mm-yyyy"/>
 											</div>
 											<div class="col-sm-4">
 												 <label class="name-label"><?php echo $this->lang->line('to_date'); ?> :</label>
-												<input type="text" id="date_to" name="date_to" value="<?php echo $this->input->get('date_to',true)?>" class="form-control" placeholder = "dd-mm-yyyy"/>
+												<input type="text" id="date_to" name="date_to" value="<?php echo html_escape((string)$this->input->get('date_to',true))?>" class="form-control" placeholder = "dd-mm-yyyy"/>
 											</div>
 											<div class="col-sm-4">
 											 <label class="name-label">Year :</label>
@@ -81,11 +81,11 @@
 											</div>
 											<div class="col-sm-4">
 											 <label class="name-label">Search :</label>
-											  <input type="text" id="search" name="search" value="<?php echo $this->input->get('search',true)?>" class="form-control" Placeholder ="Invoice No / Amount ..." />
+											  <input type="text" id="search" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" class="form-control" Placeholder ="Invoice No / Amount ..." />
 											</div>
 											<div class="col-sm-2">
 											 <label class="name-label">Reg SL No :</label>
-											  <input type="text" id="invsl_no" name="invsl_no" value="<?php echo $this->input->get('invsl_no',true)?>" class="form-control" Placeholder ="Inv SL No" />
+											  <input type="text" id="invsl_no" name="invsl_no" value="<?php echo html_escape((string)$this->input->get('invsl_no',true))?>" class="form-control" Placeholder ="Inv SL No" />
 											</div>
 											<div class="col-sm-2"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>
 									</div>

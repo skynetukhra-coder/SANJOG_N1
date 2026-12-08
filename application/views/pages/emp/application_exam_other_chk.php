@@ -524,7 +524,7 @@ $currently_with = isset($records['currently_with']) ? $records['currently_with']
 								</div>
 							</div>
 								<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-							<div class="col-sm-12">
+				<div class="col-sm-12">
 								<div class="btn-wrap">
 									<div class="row">
 										<div class="col-sm-4 col-xs-6">
@@ -704,7 +704,7 @@ function MyAlert(){
 
 function goSave(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/feedback_filt_close/' + id;
+        window.sanjogPostAction('<?php echo SITE_BASE_URL ?>emp/feedback_filt_close/' + encodeURIComponent(id));
     }
 }
 

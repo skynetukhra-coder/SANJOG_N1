@@ -14,11 +14,11 @@
 									<div class="form-group row">
 										<div class="col-sm-4">
 											 <label class="name-label"><?php echo $this->lang->line('from_date'); ?> :</label>
-											<input type="text" id="date_from" name="date_from" value="<?php echo $this->input->get('date_from',true)?>" class="form-control"/>
+											<input type="text" id="date_from" name="date_from" value="<?php echo html_escape($this->input->get('date_from',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-4">
 											 <label class="name-label"><?php echo $this->lang->line('to_date'); ?> :</label>
-											<input type="text" id="date_to" name="date_to" value="<?php echo $this->input->get('date_to',true)?>" class="form-control"/>
+											<input type="text" id="date_to" name="date_to" value="<?php echo html_escape($this->input->get('date_to',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-4">
 										 <label class="name-label"><?php echo $this->lang->line('all_wing'); ?> :</label>
@@ -31,7 +31,7 @@
 										</div>
 										<div class="col-sm-8">
 										 <label class="name-label"><?php echo $this->lang->line('title'); ?> :</label>
-										  <input type="text" id="" name="title" value="<?php echo $this->input->get('title',true)?>" class="form-control"/>
+										  <input type="text" id="" name="title" value="<?php echo html_escape($this->input->get('title',true))?>" class="form-control"/>
 										</div>
 										
 										<div class="col-sm-4"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>
@@ -58,27 +58,28 @@
 													<td><?php echo $sl++ ?></td>
 													<td><?php 
 														if($language_id == 1){
-															echo  $row['description'];
+															echo html_escape($row['description']);
 														} 
 														elseif($language_id == 2){
-															echo  $row['description_hindi'];
+															echo html_escape($row['description_hindi']);
 														}
 														else{
-															echo  $row['description_bengali'];
+															echo html_escape($row['description_bengali']);
 														}
 													?></td>
-													<td><?php echo strtoupper($row['wing']) ?></td>
-													<td><?php echo date(DATE_FORMAT,strtotime($row['date'])) ?></td>
+													<td><?php echo html_escape(strtoupper((string)$row['wing'])) ?></td>
+													<td><?php echo !empty($row['date']) ? html_escape(date(DATE_FORMAT,strtotime($row['date']))) : '' ?></td>
 													<td class="text-center">
 														<?php
 														$filename_or_url = '';
-														if(trim($row['pdf_name']) != ''){
-															$filename_or_url = base_url().'files/agae/results/'.$row['pdf_name'];
-														}else if(trim($row['url_link']) != ''){
-															$filename_or_url = trim($row['url_link']);
+														if(trim((string)$row['pdf_name']) != ''){
+															$filename_or_url = base_url().'files/agae/results/'.rawurlencode((string)$row['pdf_name']);
+														}else if(trim((string)$row['url_link']) != ''){
+															$u = trim((string)$row['url_link']);
+															if (preg_match('#^(https?://|/)#i', $u)) { $filename_or_url = $u; }
 														}
 														?>
-														<a href="<?php echo $filename_or_url ?>" target="_blank">															
+														<a href="<?php echo html_escape($filename_or_url) ?>" target="_blank" rel="noopener noreferrer">															
 															<img src="<?php echo SITE_BASE_URL?>assets/images/PDF.png" style="max-height:50px;"/>
 														</a>
 													</td>

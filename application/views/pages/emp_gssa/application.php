@@ -452,7 +452,7 @@
 							</div>
 							
 							<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-							<div class="col-sm-12">
+				<div class="col-sm-12">
 								<input id="i_agree" type="checkbox" name="agree" onclick="show_hide_submit()" required/>&nbsp;&nbsp;I agree that acceptance of the application by the authority is subject to the receipt of recommendation from the Branch Officer concerned.<br /><br />
 							</div>
 							<div class="col-sm-12">

@@ -108,7 +108,7 @@ $title_circular = isset($row['title_circular']) ? $row['title_circular'] : '';
           </div>
 		    <div>
         <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-          </div>
+				</div>
           <div class="form-actions">
             <button type="submit" class="btn btn-success"><?php echo $this->uri->segment(4) > 0 ? 'Update' : 'Submit' ?></button>
             <button type="button" class="btn" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/office_order'">Cancel</button>

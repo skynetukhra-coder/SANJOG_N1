@@ -1,10 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Ddo extends CI_Controller {
+class Ddo extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('gpf_model');
 		if($this->session->userdata('language_id')){
 			$this->language_id = $this->session->userdata('language_id');
@@ -30,17 +29,16 @@ class Ddo extends CI_Controller {
 		$data['series_codes'] = $this->gpf_model->get_all_series_code();
 		if($this->input->post()){
 			$this->form_validation->set_rules('ddo_code', 'DDO User Id', 'required|xss_clean');
-			$this->form_validation->set_rules('password', 'Password', 'required|xss_clean');
+			$this->form_validation->set_rules('password', 'Password', 'required');
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$code = $this->input->post('ddo_code',true);
-					$pass = $this->input->post('password',true);
+					$pass = (string)$this->input->post('password', FALSE);
 					$rateKey = $this->rate_limiter->key('login_ddo', $code);
 					if (!$this->rate_limiter->is_allowed($rateKey)) {
 						$lockoutSec = $this->rate_limiter->get_lockout_seconds($rateKey);
@@ -55,6 +53,7 @@ class Ddo extends CI_Controller {
 							$data['error'] = $this->lang->line('wrong_credentials');
 						}else{
 							$this->rate_limiter->reset($rateKey);
+							$this->session->sess_regenerate(TRUE);
 							$this->audit_model->log('LOGIN_SUCCESS', 'ddo', $code, 'ddo', null, 'SUCCESS');
 							$this->session->set_userdata('ddo_data',$login_details);
 							$is_uopdate = $this->gpf_model->update_ddo_last_login($code);
@@ -197,6 +196,8 @@ class Ddo extends CI_Controller {
 						$this->session->set_userdata('nxt_pg','ddo_re_pass');
 						$this->session->set_flashdata('success',$this->lang->line('OTP_matched_reset_pass'));
 						redirect('ddo/reset_password');
+					} else {
+						$data['error'] = 'Invalid or expired OTP.';
 					}
 				//}
 			}
@@ -222,25 +223,22 @@ class Ddo extends CI_Controller {
 		);
 		$data['error'] = '';
 		if($this->input->post()){
-			$this->form_validation->set_rules('pass', 'Password', 'required|xss_clean');
-			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]|xss_clean');
-			//$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
+			$this->form_validation->set_rules('pass', 'Password', 'required');
+			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[pass]');
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				//$cap_code = $this->session->userdata('cap_data');
-				//if($cap_code != $this->input->post('c_image')){
-				//	$data['error'] = $this->lang->line('image_code_not_matched');
-				//}else if( ! $this->session->userdata('emp_reg')){
-				//	$data['error'] = 'Opps! Try again.';
-			//	}else{
 					$ddo_code = $this->session->userdata('ddo_reg');
-					$pass = $this->input->post('pass',true);
-					$this->gpf_model->ddo_reset_password($ddo_code,$pass);
-					$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
-					$this->session->unset_userdata(array('nxt_pg', 'ddo_reg', 'agot', 'o_t_p_resnd'));
-					redirect('ddo/login');
-			//	}
+					$pass = (string)$this->input->post('pass', FALSE);
+					$passErr = validate_PASS($pass);
+					if ($passErr !== '') {
+						$data['error'] = $passErr;
+					} else {
+						$this->gpf_model->ddo_reset_password($ddo_code,$pass);
+						$this->session->set_flashdata('success',$this->lang->line('password_updated_login_now'));
+						$this->session->unset_userdata(array('nxt_pg', 'ddo_reg', 'agot', 'o_t_p_resnd'));
+						redirect('ddo/login');
+					}
 			}
 		}
 		//$data['cap'] = get_captcha();
@@ -266,11 +264,15 @@ class Ddo extends CI_Controller {
 			redirect('ddo/login');
 		}
 		$this->load->library('m_pdf');
+		$ddo_cd = (string)($this->session->userdata('ddo_data')['ddo_cd'] ?? '');
 		$ac_code = $this->input->get('ac_code',true);
 		$series = $this->input->get('series',true);
-		$year = date('Y-m-d',strtotime($this->input->get('fyear',true)));
+		$year = date('Y-m-d',strtotime((string)$this->input->get('fyear',true)));
 		$data['f_year'] = date('d/m/Y',strtotime($year));
 		$data['subscribers_data'] = $this->gpf_model->get_subscriber_data($ac_code,$series);
+		if (empty($data['subscribers_data']) || (string)($data['subscribers_data']['cur_ddo'] ?? '') !== $ddo_cd) {
+			show_404();
+		}
 		$data['part_1'] = $this->gpf_model->get_subscribers_part_1($ac_code,$series,$year);
 		$data['part_2'] = $this->gpf_model->get_subscribers_part_2($ac_code,$series,$year);
 		$data['part_3'] = $this->gpf_model->get_subscribers_part_3($ac_code,$series,$year);
@@ -304,21 +306,28 @@ class Ddo extends CI_Controller {
 			$this->form_validation->set_rules('email', 'Email Id', 'required|valid_email|xss_clean');
 			$this->form_validation->set_rules('phone', 'Phone', 'required|xss_clean');
 			if($this->input->post('password') != '' || $this->input->post('confirm_password') != ''){
-				$this->form_validation->set_rules('password', 'Password', 'xss_clean');
-				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'xss_clean|matches[password]');
+				$this->form_validation->set_rules('password', 'Password', 'required');
+				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 			}
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
-					$is_uopdate = $this->gpf_model->update_ddo_profile($data['ddo_data']['ddo_cd']);
-					if($is_uopdate){
-						$this->session->set_flashdata('success',$this->lang->line('successfully_updated'));
-						redirect('ddo/profile');
+					$passErr = '';
+					if ((string)$this->input->post('password', FALSE) !== '') {
+						$passErr = validate_PASS((string)$this->input->post('password', FALSE));
+					}
+					if ($passErr !== '') {
+						$data['error'] = $passErr;
+					} else {
+						$is_uopdate = $this->gpf_model->update_ddo_profile($data['ddo_data']['ddo_cd']);
+						if($is_uopdate){
+							$this->session->set_flashdata('success',$this->lang->line('successfully_updated'));
+							redirect('ddo/profile');
+						}
 					}
 				}
 			}
@@ -536,10 +545,15 @@ class Ddo extends CI_Controller {
 		$response = '';
 		$data['series_codes'] = $this->gpf_model->get_all_series_code();
 		
+		$ddo_cd = (string)($data['ddo_data']['ddo_cd'] ?? '');
 		if($this->input->get('series')){		
 			$series = $this->input->get('series',true);	
 			$ac_code = $this->input->get('ac_code',true);	
-			$data['subs_details'] = $this->gpf_model->get_subscriber_cur_ddo($series,$ac_code);
+			$subs_rows = $this->gpf_model->get_subscriber_cur_ddo($series,$ac_code);
+			$data['subs_details'] = array_values(array_filter((array)$subs_rows, function($r) use ($ddo_cd) {
+				$cur = (string)($r['cur_ddo'] ?? '');
+				return $cur === '' || $cur === $ddo_cd;
+			}));
 		}
 
 		$this->load->view('layout/header');
@@ -564,9 +578,14 @@ class Ddo extends CI_Controller {
 		$id = $this->uri->segment(3);
 		$data['row'] = array();
 		$data['records']=array();		
+		$users = (string)($data['ddo_data']['ddo_cd'] ?? '');
 		if(!empty($id)){		
 			$data['records'] = $this->gpf_model->get_subscriber_by_id($id);		
 			if(empty($data['records'])){
+				show_404('admin');
+			}
+			$curDdo = (string)($data['records']['cur_ddo'] ?? '');
+			if ($curDdo !== '' && $curDdo !== $users) {
 				show_404('admin');
 			}
 		}

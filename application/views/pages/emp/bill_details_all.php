@@ -22,11 +22,11 @@
 									<div class="form-group row">
 										<div class="col-sm-4">
 											 <label class="name"><?php echo $this->lang->line('from_date'); ?> :</label>
-											<input type="text" id="date_from" name="date_from" value="<?php echo $this->input->get('date_from',true)?>" class="form-control"/>
+											<input type="text" id="date_from" name="date_from" value="<?php echo html_escape((string)$this->input->get('date_from',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-4">
 											 <label class="name"><?php echo $this->lang->line('to_date'); ?> :</label>
-											<input type="text" id="date_to" name="date_to" value="<?php echo $this->input->get('date_to',true)?>" class="form-control"/>
+											<input type="text" id="date_to" name="date_to" value="<?php echo html_escape((string)$this->input->get('date_to',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-2 col-xs-3" style="text-align:center">
 											<label class="name1"></label>
@@ -36,7 +36,7 @@
 										</div>
 									</div>
 									<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-								</div>
+				</div>
 						</form>
 				
 				<div class="msg_cont">

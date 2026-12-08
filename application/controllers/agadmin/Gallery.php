@@ -16,9 +16,19 @@ class Gallery extends MY_Controller {
 			redirect('admin');
 		}
 		$this->admin_type = strtolower($this->admin['admin_type_name']);
+		$allowed = array('superadmin', 'administration', 'accounts', 'fund', 'pension', 'g&ssa', 'e&rsa');
+		if (!in_array($this->admin_type, $allowed, true)) {
+			show_error('Unauthorized access to Gallery management.', 403);
+		}
+	}
+	private function _require_agae_access() {
+		if (!in_array($this->admin_type, array('superadmin', 'administration', 'accounts', 'fund', 'pension'), true)) {
+			show_error('Unauthorized access to AGAE Gallery.', 403);
+		}
 	}
 	
 	public function index(){
+		$this->_require_agae_access();
 		$this->load->library('pagination');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -37,6 +47,7 @@ class Gallery extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function add(){
+		$this->_require_agae_access();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -90,6 +101,8 @@ class Gallery extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function delete(){
+		$this->_require_agae_access();
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->gallery_model->get_office_gallery_by_id($id,'AGAE');
@@ -109,6 +122,7 @@ class Gallery extends MY_Controller {
 	}
 	
 	public function aggssa(){
+		if (!in_array($this->admin_type, array('superadmin', 'g&ssa'), true)) { show_error('Unauthorized.', 403); }
 		$this->load->library('pagination');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -127,6 +141,7 @@ class Gallery extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function aggssa_add(){
+		if (!in_array($this->admin_type, array('superadmin', 'g&ssa'), true)) { show_error('Unauthorized.', 403); }
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -179,6 +194,8 @@ class Gallery extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function aggssa_delete(){
+		if (!in_array($this->admin_type, array('superadmin', 'g&ssa'), true)) { show_error('Unauthorized.', 403); }
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->gallery_model->get_office_gallery_by_id($id,'AGGSSA');
@@ -194,9 +211,10 @@ class Gallery extends MY_Controller {
 			}
 			$this->session->set_flashdata('success','Successfully deleted.');
 		}
-		redirect(ADMIN_BASE_URL.'gallery/aggssa');
+		redirect(ADMIN_BASE_URL.'gallery/agersa');
 	}
 	public function agersa(){
+		if (!in_array($this->admin_type, array('superadmin', 'e&rsa'), true)) { show_error('Unauthorized.', 403); }
 		$this->load->library('pagination');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -215,6 +233,7 @@ class Gallery extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function agersa_add(){
+		if (!in_array($this->admin_type, array('superadmin', 'e&rsa'), true)) { show_error('Unauthorized.', 403); }
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -267,6 +286,8 @@ class Gallery extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function agersa_delete(){
+		if (!in_array($this->admin_type, array('superadmin', 'e&rsa'), true)) { show_error('Unauthorized.', 403); }
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->gallery_model->get_office_gallery_by_id($id,'AGERSA');
@@ -282,7 +303,7 @@ class Gallery extends MY_Controller {
 			}
 			$this->session->set_flashdata('success','Successfully deleted.');
 		}
-		redirect(ADMIN_BASE_URL.'gallery/aggssa');
+		redirect(ADMIN_BASE_URL.'gallery/agersa');
 	}
 	
 } // End of Class

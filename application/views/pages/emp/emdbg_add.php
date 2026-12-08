@@ -273,7 +273,7 @@ $attachment = isset($records['attachment']) ? $records['attachment'] : '';
 							</div>
 						</div>
 							<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-						</div>	
+				</div>	
 					</form>	
 				</div>
 			</div>

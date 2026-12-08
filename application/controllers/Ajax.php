@@ -30,29 +30,56 @@ class Ajax extends MY_Controller {
 		echo json_encode($res);
 	}
 	public function resend_otp(){
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
+		$this->output->set_content_type('application/json');
+		if ($this->input->method() !== 'post') {
+			return $this->output->set_status_header(405)
+				->set_output(json_encode(array('success' => false, 'msg' => 'Method not allowed')));
+		}
+		if (!$this->session->has_userdata('o_t_p_resnd')) {
+			return $this->output->set_output(json_encode(array(
+				'success' => false,
+				'msg' => 'No active OTP session',
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash()
+			)));
+		}
+
+		$rateKey = $this->rate_limiter->key('resend_otp');
+		if (!$this->rate_limiter->is_allowed($rateKey, 3)) {
+			return $this->output->set_status_header(429)->set_output(json_encode(array(
+				'success' => false,
+				'msg' => 'Too many OTP resend attempts. Please wait before trying again.',
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash()
+			)));
+		}
+
+		$lastSent = (int)$this->session->userdata('count_time');
+		if ($lastSent > 0 && (time() - $lastSent) < 60) {
+			$wait = 60 - (time() - $lastSent);
+			return $this->output->set_output(json_encode(array(
+				'success' => false,
+				'msg' => "Please wait {$wait} seconds before requesting a new OTP.",
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash()
+			)));
+		}
+
+		$this->rate_limiter->hit($rateKey, 10);
+		$o_t_p_resnd = $this->session->userdata('o_t_p_resnd');
+		$mobile = $o_t_p_resnd['mobile'] ?? '';
+		$email  = $o_t_p_resnd['email'] ?? '';
+		send_OTP($email, $mobile);
+		$arr = array(
+			'success' => true,
+			'msg' => 'OTP successfully sent',
+			'mint' => 2,
+			'sec' => 0,
+			'csrf_name' => $this->security->get_csrf_token_name(),
+			'csrf_hash' => $this->security->get_csrf_hash()
 		);
-		if($this->session->has_userdata('o_t_p_resnd')){
-			$o_t_p_resnd = $this->session->userdata('o_t_p_resnd');
-			$mobile = $o_t_p_resnd['mobile'];
-			$email  = $o_t_p_resnd['email'];
-			send_OTP($email,$mobile);
-			$otp_time =  $this->session->userdata('count_time');
-			$now = time();
-			$seconds = $now - $otp_time;
-			$min = intval($seconds / 60);
-			$sec = ($seconds - (($min) * 60));
-			$remaining_min = (2 - $min) >= 0 ? (2 - $min): 0;
-			$remaining_sec = (60 - $sec) >= 0 ? (60 - $sec): 0;
-			
-			$arr = array('success'=>true,'msg'=>'OTP successfully send','mint'=>$remaining_min,'sec'=>$remaining_sec);
-			echo json_encode($arr);
-			exit;
-		}	
-		$arr = array('success'=>false,'msg'=>'OTP not send');
-		echo json_encode($arr);	
+		echo json_encode($arr);
+		exit;
 	}
 
 	/**
@@ -86,14 +113,22 @@ class Ajax extends MY_Controller {
 	 */
 	public function mark_notification_read() {
 		$this->output->set_content_type('application/json');
-		$msgId = (int)($this->input->post('msg_id') ?: $this->input->get('msg_id'));
+		if ($this->input->method() !== 'post') {
+			return $this->output->set_status_header(405)
+				->set_output(json_encode(['success' => false, 'message' => 'Method not allowed']));
+		}
+		$msgId = (int)$this->input->post('msg_id');
 
 		if ($this->session->userdata('emp_data') && $msgId > 0) {
 			$empData = $this->session->userdata('emp_data');
 			$userId = isset($empData['empid']) ? $empData['empid'] : '';
 			$notificationService = new NotificationService();
 			$notificationService->markMessageAsRead($msgId, $userId);
-			echo json_encode(['success' => true]);
+			echo json_encode([
+				'success' => true,
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash()
+			]);
 			return;
 		}
 		echo json_encode(['success' => false, 'message' => 'Unauthorized or invalid message ID']);

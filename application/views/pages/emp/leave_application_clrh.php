@@ -259,7 +259,7 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 								<div class="form-group row">
 									<div class="col-md-4 col-sm-12">
 										<label class="name">Leave applied for</label>
-										<input id="leave_type_id" name="leave_type" type="text" value= "<?php echo $this->input->get('leave_type'); ?>"  class="form-control" readonly>
+										<input id="leave_type_id" name="leave_type" type="text" value= "<?php echo html_escape((string)$this->input->get('leave_type')); ?>"  class="form-control" readonly>
 									</div>
 									<div class="col-md-8 col-sm-12 apl-mrgbtm">
 										<label class="name">.</label>
@@ -485,7 +485,7 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 								</div>
 							</div>
 								<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-							<div class="col-sm-12">
+				<div class="col-sm-12">
 								<div class="btn-wrap">
 									<div class="row">
 										<div class="col-sm-6 col-xs-6">

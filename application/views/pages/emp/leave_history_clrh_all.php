@@ -15,7 +15,7 @@
 									<div class="form-group row">
 										<div class="col-sm-4">
 										 <label class="name-label"><?php echo $this->lang->line('empid'); ?> Employee PAN :</label>
-										  <input type="text" id="" name="empid" value="<?php echo $this->input->get('empid',true)?>" class="form-control"/>
+										  <input type="text" id="" name="empid" value="<?php echo html_escape((string)$this->input->get('empid',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-3">
 									<label class="name-label">Select Leave :</label>

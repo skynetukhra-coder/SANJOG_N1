@@ -41,7 +41,7 @@ $status = isset($row['admin_status']) ? $row['admin_status'] : '';
 					</div>
 					<div>
 						<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-					</div>
+				</div>
 					<div class="form-actions">
 						<button type="submit" class="btn btn-success"><?php echo $this->uri->segment(4) > 0 ? 'Update' : 'Submit' ?></button>
 					</div>

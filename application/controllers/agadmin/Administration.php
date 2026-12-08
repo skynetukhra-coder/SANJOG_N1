@@ -182,6 +182,7 @@ class Administration extends MY_Controller {
 	}
 
 	public function document_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -384,6 +385,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}	
 	public function office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -398,6 +400,7 @@ class Administration extends MY_Controller {
 	}
 
 	public function order_employee_delete(){
+		$this->_require_post_method();
 		$this->load->model('wing_model');
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
@@ -508,6 +511,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function apar_booklet_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -875,7 +879,7 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='application_'.time().'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type
@@ -912,7 +916,7 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application for Non-dept Exam');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='application_other_'.time().'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type
@@ -940,7 +944,7 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application of '.$emp_id);
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='application_'.$emp_id.'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type
@@ -1148,6 +1152,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function circular_office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getCircularOfficeOrderByID($id);
@@ -1345,6 +1350,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function tender_notice_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getTenderNoticeByID($id);
@@ -1436,6 +1442,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function exam_result_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getExamResultsByID($id);
@@ -2081,6 +2088,7 @@ class Administration extends MY_Controller {
 	}
 	
 	public function training_delete(){
+		$this->_require_post_method();
 		$this->load->model('emp_model');
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
@@ -2119,10 +2127,10 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Training of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Trainings'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -2154,6 +2162,7 @@ class Administration extends MY_Controller {
 	}
 	
 	public function training_employee_delete(){
+		$this->_require_post_method();
 		$this->load->model('emp_model');
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
@@ -2410,10 +2419,10 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Admin_Feedbacks_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -2476,10 +2485,10 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Training Feedback of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Trg_Feedback'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -2515,10 +2524,10 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='employee_list_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -2638,10 +2647,10 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Asset_Declarations_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -2739,6 +2748,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function application_exam_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getApplicationExamByID($id);
@@ -2797,6 +2807,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function application_exam_other_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getApplicationExamByID($id);
@@ -3038,10 +3049,10 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Training of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Faculties'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -3279,6 +3290,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function charge_master_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$this->load->model('emp_model');
@@ -3442,6 +3454,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function signature_master_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$this->load->model('emp_model');
@@ -3525,6 +3538,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function notice_delete(){
+		$this->_require_post_method();
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
@@ -3592,6 +3606,7 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function section_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$this->db->where('sect_idx',$id)->delete('section_master');
@@ -4125,9 +4140,9 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Transfer of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		$filename='Transfer'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 		//save it to Excel5 format (excel 2003 .XLS file), change this to 'Excel2007' (and adjust the filename extension, also the header mime type)
@@ -4357,6 +4372,7 @@ class Administration extends MY_Controller {
 	}
 	public function application_passport_delete(){
 		
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);		
 		if(!empty($id)){
 			$data['row'] = $this->emp_model->getApplicationPassportByID($id);
@@ -4393,7 +4409,7 @@ class Administration extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application for Non-dept Exam');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Passport_applications_'.time().'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type
@@ -4483,6 +4499,7 @@ class Administration extends MY_Controller {
 	}
 	
 	public function multi_upload_delete(){
+		$this->_require_post_method();
 		$this->load->model('common_model');
 		$id = $this->uri->segment(4);
 		if(!empty($id)){

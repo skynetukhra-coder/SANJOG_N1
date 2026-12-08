@@ -15,7 +15,7 @@
 									<div class="form-group row">
 										<div class="col-sm-4">
 											<label class="name-label"><?php echo $this->lang->line('search'); ?> :</label>
-											<input type="text" id="" name="search" value="<?php echo $this->input->get('search',true)?>" class="form-control"/  placeholder="Search by Name or PAN">
+											<input type="text" id="" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" class="form-control"/  placeholder="Search by Name or PAN">
 										</div>
 										<div class="col-sm-4">
 											<label class="name-label">Select Leave :</label>

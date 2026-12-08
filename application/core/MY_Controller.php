@@ -29,6 +29,7 @@ class MY_Controller extends CI_Controller {
             $this->output->set_header('X-Content-Type-Options: nosniff');
             $this->output->set_header('X-XSS-Protection: 1; mode=block');
             $this->output->set_header('Referrer-Policy: strict-origin-when-cross-origin');
+            $this->output->set_header("Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'");
             if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') {
                 $this->output->set_header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
             }
@@ -43,12 +44,24 @@ class MY_Controller extends CI_Controller {
                 }
                 if (isset($this->user_model) && method_exists($this->user_model, 'getLoginToken')) {
                     $stored_token = $this->user_model->getLoginToken($admin['id']);
-                    if ($stored_token && $stored_token !== $admin['login_token']) {
+                    if ($stored_token && !hash_equals((string)$stored_token, (string)$admin['login_token'])) {
+                        if (session_status() === PHP_SESSION_ACTIVE) {
+                            unset($_SESSION['admin_logged_in'], $_SESSION['admin_details'], $_SESSION['admin_type']);
+                        }
                         $this->session->sess_destroy();
                         redirect(ADMIN_BASE_URL);
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Enforces HTTP POST for state-changing actions so GET links cannot trigger CSRF/navigation mutations.
+     */
+    protected function _require_post_method() {
+        if (strtoupper((string) $this->input->server('REQUEST_METHOD')) !== 'POST') {
+            show_error('Method Not Allowed.', 405);
         }
     }
 }

@@ -450,123 +450,53 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function update_employee($id=0,$office = 'AGAE'){
-		$employee = $this->input->post(array('empid','office_id','da_cadare','empname','group_name','section','desig','father_name','mother_name','gender','mbno','category','stream','dob','dor','nicmail','nicmail_proposed','email','doapp','doj_off','promotion_dt','promo_from','trans_from','trans_order_dt','level_pay','basic_pay','service_bk_no','gpf_ac_no','deputation_status','office','dept_appt','joning_type','blodd_grp','password','emp_status','status','remark','picture'), TRUE);
-		$details  = $this->input->post(array('empid','offic_id','qualifi','address1','state','district','postoffice','pin','section','grd_slno','grd_pageno','id_cardno','aadhaar_cardno','voter_cardno','passport_no','service_type','nomination','family_memb','do_exp'), TRUE);
+		// Strict self-service allowlist: block mass assignment of empid, desig, level_pay, basic_pay, section, group_name, status, office_code, da_cadare
+		$employee = $this->input->post(array('empname','father_name','mother_name','gender','mbno','phone','category','stream','nicmail_proposed','email','blodd_grp','remark','picture'), TRUE);
+		$details  = $this->input->post(array('qualifi','address1','state','district','postoffice','pin','id_cardno','aadhaar_cardno','voter_cardno','passport_no','nomination','family_memb','do_exp'), TRUE);
+		$rawPassword = (string)$this->input->post('password', FALSE);
 		
 		$update = array();
-		
-		if($employee['empid'] != ''){$update['empid'] = $employee['empid'];}
-		if($employee['office_id'] != ''){$update['office_id'] = $employee['office_id'];}
-		if($employee['da_cadare'] != ''){$update['da_cadare'] = $employee['da_cadare'];}
-		if($employee['empname'] != ''){$update['empname'] = $employee['empname'];}
-		if($employee['father_name'] != ''){$update['father_name'] = $employee['father_name'];}
-		if($employee['mother_name'] != ''){$update['mother_name'] = $employee['mother_name'];}
-		if($employee['group_name'] != ''){$update['group_name'] = $employee['group_name'];}
-		if($employee['section'] != ''){$update['section'] = $employee['section'];}
-		if($employee['desig'] != ''){$update['desig'] = $employee['desig'];}
-		if($employee['gender'] != ''){$update['gender'] = $employee['gender'];}
-		if($employee['mbno'] != ''){$update['mbno'] = $employee['mbno'];}
-		if($employee['category'] != ''){$update['category'] = $employee['category'];}
-		if($employee['stream'] != ''){$update['stream'] = $employee['stream'];}
-		if($employee['dob'] != ''){$update['dob'] = date('Y-m-d',strtotime($employee['dob']));}
-		if($employee['dor'] != ''){$update['dor'] = date('Y-m-d',strtotime($employee['dor']));}
-		if($employee['nicmail'] != ''){$update['nicmail'] = $employee['nicmail'];}
-		if($employee['nicmail_proposed'] != ''){$update['nicmail_proposed'] = $employee['nicmail_proposed'];}
-		if($employee['email'] != ''){$update['email'] = $employee['email'];}
-		if($employee['doapp'] != ''){$update['doapp'] = date('Y-m-d',strtotime($employee['doapp']));}
-		if($employee['doj_off'] != ''){$update['doj_off'] = date('Y-m-d',strtotime($employee['doj_off']));}
-		if($employee['promotion_dt'] != ''){$update['promotion_dt'] = date('Y-m-d H:i:s',strtotime($employee['promotion_dt']));}
-		if($employee['promo_from'] != ''){$update['promo_from'] = $employee['promo_from'];}
-		if($employee['trans_from'] != ''){$update['trans_from'] = $employee['trans_from'];}
-		if($employee['trans_order_dt'] != ''){$update['trans_order_dt'] = date('Y-m-d H:i:s',strtotime($employee['trans_order_dt']));}
-		if($employee['level_pay'] != ''){$update['level_pay'] = $employee['level_pay'];}
-		if($employee['basic_pay'] != ''){$update['basic_pay'] = $employee['basic_pay'];}
-		if($employee['service_bk_no'] != ''){$update['service_bk_no'] = $employee['service_bk_no'];}
-		if($employee['gpf_ac_no'] != ''){$update['gpf_ac_no'] = $employee['gpf_ac_no'];}
-		if($employee['deputation_status'] != ''){$update['deputation_status'] = $employee['deputation_status'];}
-		if($employee['office'] != ''){$update['office'] = $employee['office'];}
-		if($employee['dept_appt'] != ''){$update['dept_appt'] = $employee['dept_appt'];}
-		if($employee['joning_type'] != ''){$update['joning_type'] = $employee['joning_type'];}
-		if($employee['blodd_grp'] != ''){$update['blodd_grp'] = $employee['blodd_grp'];}
-		if($employee['password'] != ''){$update['password'] = password_hash($employee['password'], PASSWORD_DEFAULT);}
-		if($employee['emp_status'] != ''){$update['emp_status'] = $employee['emp_status'];}
-		if($employee['status'] != ''){$update['status'] = $employee['status'];}
-		if($employee['picture'] != ''){$update['picture'] = $employee['picture'];}
+		if(($employee['empname'] ?? '') !== ''){$update['empname'] = $employee['empname'];}
+		if(($employee['father_name'] ?? '') !== ''){$update['father_name'] = $employee['father_name'];}
+		if(($employee['mother_name'] ?? '') !== ''){$update['mother_name'] = $employee['mother_name'];}
+		if(($employee['gender'] ?? '') !== ''){$update['gender'] = $employee['gender'];}
+		$phoneVal = ($employee['mbno'] ?? '') !== '' ? $employee['mbno'] : ($employee['phone'] ?? '');
+		if($phoneVal !== ''){$update['mbno'] = $phoneVal;}
+		if(($employee['category'] ?? '') !== ''){$update['category'] = $employee['category'];}
+		if(($employee['stream'] ?? '') !== ''){$update['stream'] = $employee['stream'];}
+		if(($employee['nicmail_proposed'] ?? '') !== ''){$update['nicmail_proposed'] = $employee['nicmail_proposed'];}
+		if(($employee['email'] ?? '') !== ''){$update['email'] = $employee['email'];}
+		if(($employee['blodd_grp'] ?? '') !== ''){$update['blodd_grp'] = $employee['blodd_grp'];}
+		if($rawPassword !== ''){$update['password'] = password_hash($rawPassword, PASSWORD_DEFAULT);}
+		if(($employee['picture'] ?? '') !== ''){$update['picture'] = $employee['picture'];}
 		$update['profile_updated'] = date('Y-m-d H:i:s');
-/*		if($post['picture'] !== ''){
-			$update['picture'] = $post['picture'];
-		}
-*/
-		if($employee['remark'] != ''){
-			$update['remark'] = $employee['remark'];
-		}else{
-			$update['remark'] = 'I Agree';	
-		}
+		$update['remark'] = (($employee['remark'] ?? '') !== '') ? $employee['remark'] : 'I Agree';
+
 		if(!empty($update) && $id != ''){
 			$this->db->where('office_code',$office)->where('empid',$id)->update('employee_master',$update);
 		}
 	
-		// details
-
-		$update = array();
-		
-		if($employee['empid'] != ''){$update['empid'] = $employee['empid'];}
-		if($details['offic_id'] != ''){$update['offic_id'] = $details['offic_id'];}
-		if($details['qualifi'] != ''){$update['qualifi'] = $details['qualifi'];}
-		if($details['address1'] != ''){$update['address1'] = $details['address1'];}
-		if($details['state'] != ''){$update['state'] = $details['state'];}
-		if($details['district'] != ''){$update['district'] = $details['district'];}
-		if($details['postoffice'] != ''){$update['postoffice'] = $details['postoffice'];}
-		if($details['pin'] != ''){$update['pin'] = $details['pin'];}
-		if($details['section'] != ''){$update['section'] = $details['section'];}
-		if($details['grd_slno'] != ''){$update['grd_slno'] = $details['grd_slno'];}
-		if($details['grd_pageno'] != ''){$update['grd_pageno'] = $details['grd_pageno'];}
-		if($details['id_cardno'] != ''){$update['id_cardno'] = $details['id_cardno'];}
-		if($details['aadhaar_cardno'] != ''){$update['aadhaar_cardno'] = $details['aadhaar_cardno'];}
-		if($details['voter_cardno'] != ''){$update['voter_cardno'] = $details['voter_cardno'];}
-		if($details['passport_no'] != ''){$update['passport_no'] = $details['passport_no'];}
-		if($details['service_type'] != ''){$update['service_type'] = $details['service_type'];}
-		if($details['nomination'] != ''){$update['nomination'] = $details['nomination'];}
-		if($details['family_memb'] != ''){$update['family_memb'] = $details['family_memb'];}
-		if($details['do_exp'] != ''){$update['do_exp'] = date('Y-m-d',strtotime($details['do_exp']));}
-
-		if(!empty($update) && $id != ''){
-			$this->db->where('empid',$id)->update('employee_details',$update);
-		}				
-
-		$res1 = $this->db->select('sec_index,bo_index')
-						 ->from('section_master')
-						 ->where('section',$this->input->post('section'))
-						 ->get()
-						 ->row_array();
-		if(empty($res1)){
-			return array($res1);
-		}
-	
-		$update1 = array();
-		
-		if($res1['sec_index'] != ''){$update1['sect_idx'] = $res1['sec_index'];}
-		if($res1['bo_index'] != ''){$update1['branch_indx'] = $res1['bo_index'];}
-		if(!empty($update1) && $id != ''){
-			$this->db->where('empid',$id)->where('office_code',$office)->update('employee_master',$update1);
-		}
-		
-		$res2 = $this->db->select('section')
-						 ->from('section_master')
-						 ->where('sec_index',$res1['bo_index'])
-						 ->get()
-						 ->row_array();
-		if(empty($res2)){
-			return array($res2);
+		$updateDetails = array();
+		if(($details['qualifi'] ?? '') !== ''){$updateDetails['qualifi'] = $details['qualifi'];}
+		if(($details['address1'] ?? '') !== ''){$updateDetails['address1'] = $details['address1'];}
+		if(($details['state'] ?? '') !== ''){$updateDetails['state'] = $details['state'];}
+		if(($details['district'] ?? '') !== ''){$updateDetails['district'] = $details['district'];}
+		if(($details['postoffice'] ?? '') !== ''){$updateDetails['postoffice'] = $details['postoffice'];}
+		if(($details['pin'] ?? '') !== ''){$updateDetails['pin'] = $details['pin'];}
+		if(($details['id_cardno'] ?? '') !== ''){$updateDetails['id_cardno'] = $details['id_cardno'];}
+		if(($details['aadhaar_cardno'] ?? '') !== ''){$updateDetails['aadhaar_cardno'] = $details['aadhaar_cardno'];}
+		if(($details['voter_cardno'] ?? '') !== ''){$updateDetails['voter_cardno'] = $details['voter_cardno'];}
+		if(($details['passport_no'] ?? '') !== ''){$updateDetails['passport_no'] = $details['passport_no'];}
+		if(($details['nomination'] ?? '') !== ''){$updateDetails['nomination'] = $details['nomination'];}
+		if(($details['family_memb'] ?? '') !== ''){$updateDetails['family_memb'] = $details['family_memb'];}
+		if(($details['do_exp'] ?? '') !== '' && strtotime($details['do_exp'])){
+			$updateDetails['do_exp'] = date('Y-m-d', strtotime($details['do_exp']));
 		}
 
-		$update2 = array();
-		
-		if($res2['section'] != ''){$update2['branch_desc'] = $res2['section'];}
-
-		if(!empty($update2) && $id != ''){
-			$this->db->where('empid',$id)->where('office_code',$office)->update('employee_master',$update2);
+		if(!empty($updateDetails) && $id != ''){
+			$this->db->where('empid',$id)->update('employee_details',$updateDetails);
 		}
+		return true;
 	}
 
 	public function update_employee_peninfo($id=0,$office = 'AGAE'){
@@ -708,9 +638,13 @@ class Emp_model extends CI_Model {
 	
 	public function employee_registration($office = 'AGAE'){
 		$post =  $this->input->post(array('emp_id','dob','mobile'), TRUE);
-		$emp_id = $post['emp_id'];
-		$dob  = date('Y-m-d',strtotime($post['dob']));
-		$mobile = $post['mobile'];
+		$emp_id = trim((string)$post['emp_id']);
+		$dobTs = strtotime((string)$post['dob']);
+		$dob  = $dobTs ? date('Y-m-d', $dobTs) : '';
+		$mobile = normalize_mobile_10((string)$post['mobile']);
+		if ($emp_id === '' || $dob === '' || $mobile === '') {
+			return array('success'=>false,'msg'=>'Wrong Credentials!');
+		}
 		$res = $this->db->select('*')
 						->from('employee_master')
 						->where('empid',$emp_id)
@@ -721,22 +655,30 @@ class Emp_model extends CI_Model {
 		if(empty($res)){
 			return array('success'=>false,'msg'=>'Wrong Credentials!');
 		}
-		if(isset($res['password']) && !empty($res['password'])){
+		if(!empty($res['password'])){
 			$msg = "You have already registered.";
 			return array('success'=>false,'msg'=>$msg);
-		}	
-		if(isset($res['mobile']) && empty($res['mobile'])){
+		}
+		$storedMobile = normalize_mobile_10((string)($res['mbno'] ?? ''));
+		if($storedMobile === ''){
 			$msg = "You have not submitted your mobile number. Please submit your mobile number to itsc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
+		}
+		if(!hash_equals($storedMobile, $mobile)){
+			return array('success'=>false,'msg'=>'Mobile number does not match our records.');
 		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
 	
 	public function employee_forgot_password($office = 'AGAE'){
 		$post =  $this->input->post(array('emp_id','dob','mobile'), TRUE);
-		$emp_id = $post['emp_id'];
-		$dob  = date('Y-m-d',strtotime($post['dob']));
-		$mobile = $post['mobile'];
+		$emp_id = trim((string)$post['emp_id']);
+		$dobTs = strtotime((string)$post['dob']);
+		$dob  = $dobTs ? date('Y-m-d', $dobTs) : '';
+		$mobile = normalize_mobile_10((string)$post['mobile']);
+		if ($emp_id === '' || $dob === '' || $mobile === '') {
+			return array('success'=>false,'msg'=>'Sorry! No records found.');
+		}
 		$res = $this->db->select('*')
 						->from('employee_master')
 						->where('empid',$emp_id)
@@ -747,18 +689,26 @@ class Emp_model extends CI_Model {
 		if(empty($res)){
 			return array('success'=>false,'msg'=>'Sorry! No records found.');
 		}
-		if(isset($res['password']) && empty($res['password'])){
+		if(empty($res['password'])){
 			$msg = "Your account is not registered.";
 			return array('success'=>false,'msg'=>$msg);
-		}	
-		if(isset($res['mobile']) && empty($res['mobile'])){
+		}
+		$storedMobile = normalize_mobile_10((string)($res['mbno'] ?? ''));
+		if($storedMobile === ''){
 			$msg = "You have not submitted your mobile number. Please submit your mobile number to itsc-agae-wb@nic.in.";
 			return array('success'=>false,'msg'=>$msg);
 		}
+		if(!hash_equals($storedMobile, $mobile)){
+			return array('success'=>false,'msg'=>'Mobile number does not match our records.');
+		}
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
-	public function reset_password($empid='',$pass=''){
-		$this->db->where('empid',$empid)->update('employee_master',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
+	public function reset_password($empid='',$pass='',$office=''){
+		$this->db->where('empid',$empid);
+		if ($office !== '') {
+			$this->db->where('office_code', $office);
+		}
+		$this->db->update('employee_master',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
 	}
 
 	public function employee_agae_login($emp_id = '',$pass='',$office='AGAE',$da_cadare='0',$status='Active'){
@@ -3513,12 +3463,23 @@ class Emp_model extends CI_Model {
 		}
 	}
 */
-	public function readMessageByID($id){
+	public function readMessageByID($id, $empid = ''){
 		$update['read_unread'] = 'Read';
-		$this->db->where('msg_id',$id)->update('employee_messages',$update);
+		$this->db->where('msg_id', $id);
+		if($empid !== ''){
+			$this->db->where('receiver_id', $empid);
+		}
+		$this->db->update('employee_messages', $update);
 	}
-	public function deleteMessageByID($id){
-		$this->db->where('msg_id',$id)->delete('employee_messages');
+	public function deleteMessageByID($id, $empid = ''){
+		$this->db->where('msg_id', $id);
+		if($empid !== ''){
+			$this->db->group_start()
+					 ->where('receiver_id', $empid)
+					 ->or_where('sender_id', $empid)
+					 ->group_end();
+		}
+		$this->db->delete('employee_messages');
 	}
 	
 //----test application
@@ -3920,8 +3881,15 @@ class Emp_model extends CI_Model {
 		}			
 	return true;
 	}
-	public function leave_convertByID($id){
-		$res = $this->db->select('leave_type')->from('employee_leave_debit')->where('leav_id',$id)->get()->row_array();
+	public function leave_convertByID($id, $empid = ''){
+		$this->db->select('leave_type, empid')->from('employee_leave_debit')->where('leav_id', $id);
+		if($empid !== ''){
+			$this->db->where('empid', $empid);
+		}
+		$res = $this->db->get()->row_array();
+		if(empty($res) || empty($res['leave_type'])){
+			return false;
+		}
 		$leave_type = $res['leave_type'];
 
 		$update = array();
@@ -3930,13 +3898,12 @@ class Emp_model extends CI_Model {
 		}else{
 			$update['leave_type'] = 'Casual Leave';
 		}
-//		$update['ground'] = '';
-//		$update['leave_from'] =  '';
-//		$update['leave_to'] =  '';
-		$update['leave_day_no'] =0;
-		if(!empty($id && $leave_type != '')){
-			$this->db->where('leav_id',$id)->update('employee_leave_debit',$update);	
+		$update['leave_day_no'] = 0;
+		$this->db->where('leav_id', $id);
+		if($empid !== ''){
+			$this->db->where('empid', $empid);
 		}
+		return $this->db->update('employee_leave_debit', $update);
 	}
 	public function update_leave_application_recommendation($id=0,$empid = 0){
 		$post = $this->input->post(array('recommendation','recom_date','sect_check_name','sect_check_desig','sect_check_pan','leave_status'), TRUE);
@@ -7068,15 +7035,21 @@ class Emp_model extends CI_Model {
 	public function getMessageBoxEmp($postData = ''){
 		$response = array();
 		if(isset($postData['elist']) ){
-			$this->db->select('*');
-				$wherecond = "((empid like '%" . $postData['elist'] . "%') OR (empname like '%" . $postData['elist'] . "%'))";
-				$this->db->where($wherecond);
+			$term = trim((string) $postData['elist']);
+			if ($term !== '') {
+				$this->db->select('empid, empname');
+				$this->db->group_start()
+						 ->like('empid', $term)
+						 ->or_like('empname', $term)
+						 ->group_end();
 				$this->db->where('da_cadare','0');
 				$this->db->where('status','Active');
+				$this->db->limit(50);
 				$records = $this->db->get('employee_master')->result();
 				foreach($records as $row ){
 					$response[] = array("value"=>$row->empid,"label"=>$row->empname);
 				}
+			}
 		}
 		return $response;
 	}

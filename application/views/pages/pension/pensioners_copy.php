@@ -64,7 +64,8 @@
 					
 				</tbody>
 			</table>
-			<div><input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" /></div>
+			<div><input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
+				</div>
 			</form>
 			</div>
 		</div>

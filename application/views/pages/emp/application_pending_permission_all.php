@@ -53,7 +53,7 @@
 										</div>
 										<div class="col-sm-4">
 										 <label class="name-label">Search :</label>
-										  <input type="text" id="search" name="search" value="<?php echo $this->input->get('search',true)?>" class="form-control" placeholder = "Name"/>
+										  <input type="text" id="search" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" class="form-control" placeholder = "Name"/>
 										</div>
 										<div class="col-sm-4"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>
 									</div>

@@ -1,10 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Subs extends CI_Controller {
+class Subs extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('gpf_model');
 		if($this->session->userdata('language_id')){
 			$this->language_id = $this->session->userdata('language_id');
@@ -156,11 +155,15 @@ class Subs extends CI_Controller {
 					$otp = $this->input->post('otp',true);
 					$is_validate = validate_OTP($otp); // from helper
 					if($is_validate){
+						$this->session->sess_regenerate(TRUE);
 						$subs_id = $this->session->userdata('subs_login');
 						$login_details = $this->gpf_model->get_subscriber_details($subs_id);
+						$this->session->unset_userdata('subs_login');
 						$this->session->set_userdata('subscribers_data',$login_details);
 						$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
 						redirect('subs/profile');
+					} else {
+						$data['error'] = 'Invalid or expired OTP.';
 					}
 				//}
 			}
@@ -191,19 +194,18 @@ class Subs extends CI_Controller {
 			$this->form_validation->set_rules('series', 'Series Code', 'required|xss_clean');
 			$this->form_validation->set_rules('gpf_account', 'GPF No', 'required|integer|xss_clean');
 			$this->form_validation->set_rules('dob', 'Date of Birth', 'required|regex_match[/^[0-9]{2}-[0-9]{2}-[0-9]{4}$/]|xss_clean');
-			$this->form_validation->set_rules('password', 'Password', 'required|xss_clean');
+			$this->form_validation->set_rules('password', 'Password', 'required');
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$series = $this->input->post('series',true);
 					$gpf_account = $this->input->post('gpf_account',true);
 					$dob = $this->input->post('dob',true);
-					$pass = $this->input->post('password',true);
+					$pass = (string)$this->input->post('password', FALSE);
 					$gpf_key_ident = $series . '/' . $gpf_account;
 					$rateKey = $this->rate_limiter->key('login_subs', $gpf_key_ident);
 					if (!$this->rate_limiter->is_allowed($rateKey)) {
@@ -213,9 +215,11 @@ class Subs extends CI_Controller {
 						$data['error'] = "Too many failed login attempts. Please wait {$lockoutMin} minute(s) before trying again.";
 					} else {
 						$login_allowed = $this->gpf_model->subscriber_login_allowed($gpf_account,$series,$dob);
-						if($login_allowed['account_active'] == 'No'){
-							$this->audit_model->log('LOGIN_BLOCKED', 'subs', $gpf_key_ident, 'subscriber', null, 'BLOCKED', array('reason' => 'Account inactive'));
+						if(empty($login_allowed) || ($login_allowed['account_active'] ?? '') == 'No'){
+							$this->rate_limiter->hit($rateKey);
+							$this->audit_model->log('LOGIN_BLOCKED', 'subs', $gpf_key_ident, 'subscriber', null, 'BLOCKED', array('reason' => 'Account inactive or not found'));
 							$this->session->set_flashdata('error','You are not allowed to login');
+							$data['error'] = 'You are not allowed to login';
 						}else{
 							$login_details = $this->gpf_model->subscriber_password_login($gpf_account,$series,$dob,$pass);
 							if(empty($login_details )){
@@ -224,6 +228,7 @@ class Subs extends CI_Controller {
 								$data['error'] = $this->lang->line('wrong_credentials');
 							}else{
 								$this->rate_limiter->reset($rateKey);
+								$this->session->sess_regenerate(TRUE);
 								$this->audit_model->log('LOGIN_SUCCESS', 'subs', $gpf_key_ident, 'subscriber', null, 'SUCCESS');
 								$this->session->set_userdata('subscribers_data',$login_details);
 								$is_uopdate = $this->gpf_model->update_subscriber_last_login($gpf_account,$series,$dob);
@@ -270,21 +275,28 @@ class Subs extends CI_Controller {
 			$this->form_validation->set_rules('mobile_no', 'Mobile No', 'required|xss_clean');
 //			$this->form_validation->set_rules('email_id', 'Email Id', 'required|valid_email|xss_clean');
 			if($this->input->post('password') != '' || $this->input->post('confirm_password') != ''){
-				$this->form_validation->set_rules('password', 'Password', 'xss_clean');
-				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'xss_clean|matches[password]');
+				$this->form_validation->set_rules('password', 'Password', 'required');
+				$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
 			}
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
-					$is_uopdate = $this->gpf_model->update_subscriber_profile($series,$ac_code,$dob);
-					if($is_uopdate){
-						$this->session->set_flashdata('success',$this->lang->line('successfully_updated'));
-						redirect('subs/dashboard');
+					$passErr = '';
+					if ((string)$this->input->post('password', FALSE) !== '') {
+						$passErr = validate_PASS((string)$this->input->post('password', FALSE));
+					}
+					if ($passErr !== '') {
+						$data['error'] = $passErr;
+					} else {
+						$is_uopdate = $this->gpf_model->update_subscriber_profile($series,$ac_code,$dob);
+						if($is_uopdate){
+							$this->session->set_flashdata('success',$this->lang->line('successfully_updated'));
+							redirect('subs/dashboard');
+						}
 					}
 				}
 			}

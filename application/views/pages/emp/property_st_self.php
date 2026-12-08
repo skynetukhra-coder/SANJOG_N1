@@ -162,7 +162,7 @@
 								</div>
 							</div>							
 							<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-							<div class="col-sm-12">
+				<div class="col-sm-12">
 								<input id="i_agree" type="checkbox" name="agree" onclick="warningApp();show_hide_submit()" required/>&nbsp;&nbsp;I declare that the statement submitted is true to my knowledge.<br /><br />
 							</div>
 							<div class="col-sm-12">

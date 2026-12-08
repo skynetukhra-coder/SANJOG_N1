@@ -92,7 +92,7 @@
 										<label class="input-label"><?php echo $this->lang->line('ppo_no'); ?>/<?php echo $this->lang->line('file_id'); ?>/<?php echo $this->lang->line('application_no'); ?><span class="required_star">*</span></label>
 									</div>
 									<div class="col-sm-8">
-                                        <input  id="ppo_no" type="text" name="ppo_no" value="<?php echo $this->input->post('ppo_no',true)?>" class="form-control">
+                                        <input  id="ppo_no" type="text" name="ppo_no" value="<?php echo html_escape((string)$this->input->post('ppo_no',true))?>" class="form-control">
 										<span id="ppo_no_err" class="error"></span>
 									</div>
 								</div>
@@ -102,7 +102,7 @@
 										<label class="input-label"><?php echo $this->lang->line('gpf_ac_no'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
-<!--                                    <input  id="gpf_no" type="text" name="gpf_no" class="form-control" value="<?php echo $this->input->post('gpf_no',true)?>">		-->
+<!--                                    <input  id="gpf_no" type="text" name="gpf_no" class="form-control" value="<?php echo html_escape((string)$this->input->post('gpf_no',true))?>">		-->
 										<input id="gpf_no" type="text" name="gpf_no" class="form-control" value="<?php echo set_value('id',$id)?>" readonly >
 										<span id="gpf_no_err" class="error"></span>
 									</div>
@@ -302,7 +302,7 @@
 								</div>
 								<div>
 									<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-								</div>
+				</div>
 								<div class="form-group row">
 									<div class="col-sm-4"></div>
 									<div class="col-sm-4">

@@ -77,6 +77,7 @@ class Grievance extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function admin_feedback_close(){
+		$this->_require_post_method();
 		$this->load->model('emp_model');
 		$id = $this->uri->segment(4);
 		echo $id;
@@ -243,10 +244,10 @@ class Grievance extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Feedback');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Feedbacks_'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Feednacl/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					

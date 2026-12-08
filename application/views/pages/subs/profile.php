@@ -108,7 +108,7 @@
 							</div>
 						</div>
 						<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-						<div class="form-group row" style="margin-top: 18px;">
+				<div class="form-group row" style="margin-top: 18px;">
 							<div class="col-sm-8 col-sm-offset-4">
 								<button type="submit" class="btn btn-primary" style="padding: 9px 24px; border-radius: 6px; font-weight: 700;">
 									<i class="fa fa-check-circle"></i> Update Password

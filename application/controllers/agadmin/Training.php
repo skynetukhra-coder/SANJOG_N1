@@ -492,6 +492,7 @@ class Training extends MY_Controller {
 	}
 	
 	public function training_delete(){
+		$this->_require_post_method();
 		$this->load->model('emp_model');
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
@@ -531,10 +532,10 @@ class Training extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Training of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Trainings'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -569,10 +570,10 @@ class Training extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Training of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Faculties'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -608,10 +609,10 @@ class Training extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Training Feedback of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='Trg_Feedback'.time().'.xls'; //save our workbook as this file name
-		header('Content-Type: Training/vnd.ms-excel'); //mime type
+		header('Content-Type: application/vnd.ms-excel'); //mime type
 		header('Content-Disposition: attachment;filename="'.$filename.'"'); //tell browser what's the file name
 		header('Cache-Control: max-age=0'); //no cache
 					
@@ -642,6 +643,7 @@ class Training extends MY_Controller {
 	}
 	
 	public function training_employee_delete(){
+		$this->_require_post_method();
 		$this->load->model('emp_model');
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
@@ -945,6 +947,7 @@ class Training extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function application_exam_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getApplicationExamByID($id);
@@ -1003,6 +1006,7 @@ class Training extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function application_exam_other_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getApplicationExamByID($id);
@@ -1174,7 +1178,7 @@ class Training extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application of employees');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='application_'.time().'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type
@@ -1211,7 +1215,7 @@ class Training extends MY_Controller {
 		$this->excel->setActiveSheetIndex(0);
 		//name the worksheet
 		$this->excel->getActiveSheet()->setTitle('Application for Non-dept Exam');
-		$this->excel->getActiveSheet()->fromArray($excel_data);
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
 		 
 		$filename='application_other_'.time().'.xls'; //save our workbook as this file name
 		header('Content-Type: application/vnd.ms-excel'); //mime type
@@ -1373,6 +1377,7 @@ class Training extends MY_Controller {
 	}
 
 	public function document_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);
@@ -1567,6 +1572,7 @@ class Training extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function office_order_delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->wing_model->getOfficeOrderByID($id);

@@ -53,8 +53,8 @@
                                 </div>
                             </div>
                             <div class="form-actions">
-                                <input type="hidden" name="<?php echo $csrf['name']; ?>" value="<?php echo $csrf['hash']; ?>" />
-                                <button type="submit" class="btn btn-primary"><i class="icon-upload icon-white"></i> Submit</button>
+                                <input type="hidden" name="<?php echo $csrf['name'];?>" value="<?=$csrf['hash'];?>" />
+				<button type="submit" class="btn btn-primary"><i class="icon-upload icon-white"></i> Submit</button>
                                 <a href="<?php echo ADMIN_BASE_URL; ?>administration/multi_upload" class="btn">Cancel</a>
                             </div>
                         </fieldset>
@@ -88,7 +88,7 @@
                                                 <?php } else { echo '-'; } ?>
                                             </td>
                                             <td>
-                                                <a href="<?php echo ADMIN_BASE_URL.'administration/multi_upload_delete/'.$item['id']; ?>" class="btn btn-mini btn-danger" onclick="return confirm('Are you sure you want to delete this file?');"><i class="icon-trash icon-white"></i> Delete</a>
+                                                <a href="javascript:void(0)" class="btn btn-mini btn-danger" onclick="if(confirm('Are you sure you want to delete this file?')) window.sanjogPostAction('<?php echo ADMIN_BASE_URL.'administration/multi_upload_delete/'.rawurlencode((string)$item['id']); ?>'); return false;"><i class="icon-trash icon-white"></i> Delete</a>
                                             </td>
                                         </tr>
                                 <?php } } else { ?>

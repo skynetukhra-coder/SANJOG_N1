@@ -120,7 +120,7 @@ function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete?');
 		if(conf){
-			window.location.href = '<?php echo ADMIN_BASE_URL ?>menu/tender-notice-delete/'+id;
+			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>menu/tender-notice-delete/' + encodeURIComponent(id));
 		}
 		
 	}

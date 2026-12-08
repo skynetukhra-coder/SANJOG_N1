@@ -121,10 +121,10 @@
 							echo '
 								<tr>
 									<td>'.$sl++.'</td>
-									<td>'.$row['name'].'</td>
-									<td>'.ucfirst($row['wing']).'</td>
-									<td>'.($row['login_time'] != '0000-00-00 00:00:00' ? $row['login_time'] : '') .'</td>
-									<td>'.$row['login_ip'].'</td>
+									<td>'.html_escape($row['name']).'</td>
+									<td>'.html_escape(ucfirst((string)$row['wing'])).'</td>
+									<td>'.($row['login_time'] != '0000-00-00 00:00:00' ? html_escape($row['login_time']) : '') .'</td>
+									<td>'.html_escape($row['login_ip']).'</td>
 								</tr>
 							';
 						}
@@ -160,9 +160,9 @@
 							echo '
 								<tr>
 									<td>'.$sl++.'</td>
-									<td>'.$row['name'].'</td>
-									<td>'.$row['details'].'</td>
-									<td>'.get_date($row['feed_date']).'</td>
+									<td>'.html_escape($row['name']).'</td>
+									<td>'.html_escape($row['details']).'</td>
+									<td>'.html_escape(get_date($row['feed_date'])).'</td>
 								</tr>
 							';
 						}
@@ -182,8 +182,8 @@
 					<div class="muted pull-left">My Activity</div>
 				</div>
 				<div style="padding:10px;">
-					<strong>Last Login : <?php echo $my_activity['login_time'] ?></strong><br />
-					<strong>Login IP : <?php echo $my_activity['login_ip'] ?></strong>
+					<strong>Last Login : <?php echo html_escape($my_activity['login_time']) ?></strong><br />
+					<strong>Login IP : <?php echo html_escape($my_activity['login_ip']) ?></strong>
 				</div>
 			</div>
 		</div>	

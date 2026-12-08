@@ -6,19 +6,19 @@
 			  <div class="control-form">
 				<label class="control-label">Search</label>
 				<div class="controls">
-				 <input type="text" name="search" value="<?php echo $this->input->get('search',true)?>" placeholder="GPF A/C no,Month,Remarks"/>
+				 <input type="text" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" placeholder="GPF A/C no,Month,Remarks"/>
 				</div>
 			  </div>
 			  <div class="control-form">
 				<label class="control-label">Series</label>
 				<div class="controls">
-				 <input type="text" name="series" id="series" value="<?php echo $this->input->get('series',true)?>" placeholder="Series"/>
+				 <input type="text" name="series" id="series" value="<?php echo html_escape((string)$this->input->get('series',true))?>" placeholder="Series"/>
 				</div>
 			  </div>
 			  <div class="control-form">
 				<label class="control-label">AC Code</label>
 				<div class="controls">
-				 <input type="text" name="accno" id="accno" value="<?php echo $this->input->get('accno',true)?>" placeholder="Ac code"/>
+				 <input type="text" name="accno" id="accno" value="<?php echo html_escape((string)$this->input->get('accno',true))?>" placeholder="Ac code"/>
 				</div>
 			  </div>
 			  <div class="control-form">
@@ -27,8 +27,7 @@
 					<input type="submit" value="Filter" />
 				</div>
 			  </div>
-			  <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-			  <div class="clearfix"></div>
+<div class="clearfix"></div>
 			 </form>
 		</div>
 	</div>

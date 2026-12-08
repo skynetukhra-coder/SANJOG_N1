@@ -39,18 +39,20 @@ if (! function_exists('getAge')){
 }
 if (! function_exists('getAgeFull')){
 	function getAgeFull($dob){ 
-	date_default_timezone_set("Asia/Jakarta"); /* can change with others time zone */
-	/* $y = year, $m = month, $d = day */
-	$y = date('Y',  strtotime($dob));
-	$m = date('m',  strtotime($dob));
-	$d = date('d',  strtotime($dob));
+	$tz = new DateTimeZone('Asia/Kolkata');
+	$ts = strtotime((string)$dob);
+	if ($ts === false) { return '0 Years 0 Months 0 Days'; }
+	$y = date('Y', $ts);
+	$m = date('m', $ts);
+	$d = date('d', $ts);
+	$now = new DateTimeImmutable('now', $tz);
 	
-	$ageY = date("Y")-intval($y);
-	$ageM = date("n")-intval($m);
-	$ageD = date("j")-intval($d);
+	$ageY = (int)$now->format('Y') - intval($y);
+	$ageM = (int)$now->format('n') - intval($m);
+	$ageD = (int)$now->format('j') - intval($d);
 
 	if ($ageD < 0){
-		$ageD = $ageD += date("t");
+		$ageD += (int)$now->format('t');
 		$ageM--;
 		}
 	if ($ageM < 0){
@@ -58,28 +60,28 @@ if (! function_exists('getAgeFull')){
 		$ageY--;
 		}
 	if ($ageY < 0){ $ageD = $ageM = $ageY = -1; }
-//	return array( 'y'=>$ageY, 'm'=>$ageM, 'd'=>$ageD );	
 	return ( $ageY.' Years '.$ageM.' Months '.$ageD.' Days');
 	}
 }
 if (! function_exists('getAgeOn')){
 	function getAgeOn($dob,$as_on){ 
-	date_default_timezone_set("Asia/Jakarta"); /* can change with others time zone */
-	/* $y = year, $m = month, $d = day */
-	$y = date('Y',  strtotime($dob));
-	$m = date('m',  strtotime($dob));
-	$d = date('d',  strtotime($dob));
+	$tsDob = strtotime((string)$dob);
+	$tsAsOn = strtotime((string)$as_on);
+	if ($tsDob === false || $tsAsOn === false) { return '0 Years 0 Months 0 Days'; }
+	$y = date('Y', $tsDob);
+	$m = date('m', $tsDob);
+	$d = date('d', $tsDob);
 	
-	$Yr = date('Y',  strtotime($as_on));
-	$Mth = date('m',  strtotime($as_on));
-	$dy = date('d',  strtotime($as_on));
+	$Yr = date('Y', $tsAsOn);
+	$Mth = date('m', $tsAsOn);
+	$dy = date('d', $tsAsOn);
 	
 	$ageY = $Yr-intval($y);
 	$ageM = $Mth-intval($m);
 	$ageD = $dy-intval($d);
 
 	if ($ageD < 0){
-		$ageD = $ageD += date("t");
+		$ageD += (int)date('t', $tsAsOn);
 		$ageM--;
 		}
 	if ($ageM < 0){
@@ -87,28 +89,28 @@ if (! function_exists('getAgeOn')){
 		$ageY--;
 		}
 	if ($ageY < 0){ $ageD = $ageM = $ageY = -1; }
-//	return array( 'y'=>$ageY, 'm'=>$ageM, 'd'=>$ageD );	
 	return ( $ageY.' Years '.$ageM.' Months '.$ageD.' Days');
 	}
 }
 if (! function_exists('getTotalService')){
 	function getTotalService($dor, $doapp){ 
-	date_default_timezone_set("Asia/Jakarta"); /* can change with others time zone */
-	/* $y = year, $m = month, $d = day */
-	$y = date('Y',  strtotime($dor));
-	$m = date('m',  strtotime($dor));
-	$d = date('d',  strtotime($dor));
+	$tsDor = strtotime((string)$dor);
+	$tsDoapp = strtotime((string)$doapp);
+	if ($tsDor === false || $tsDoapp === false) { return '0 Years 0 Months 0 Days'; }
+	$y = date('Y', $tsDor);
+	$m = date('m', $tsDor);
+	$d = date('d', $tsDor);
 	
-	$Yr = date('Y',  strtotime($doapp));
-	$Mth = date('m',  strtotime($doapp));
-	$Dy = date('d',  strtotime($doapp));
+	$Yr = date('Y', $tsDoapp);
+	$Mth = date('m', $tsDoapp);
+	$Dy = date('d', $tsDoapp);
 	
 	$ageY = $y-intval($Yr);
 	$ageM = $m-intval($Mth);
 	$ageD = $d-intval($Dy);
 
 	if ($ageD < 0){
-		$ageD = $ageD += date("t");
+		$ageD += (int)date('t', $tsDor);
 		$ageM--;
 		}
 	if ($ageM < 0){
@@ -116,28 +118,29 @@ if (! function_exists('getTotalService')){
 		$ageY--;
 		}
 	if ($ageY < 0){ $ageD = $ageM = $ageY = -1; }
-//	return array( 'y'=>$ageY, 'm'=>$ageM, 'd'=>$ageD );	
 	return ( $ageY.' Years '.$ageM.' Months '.$ageD.' Days');
 	}
 }
 if (! function_exists('getServiceLeft')){
 	function getServiceLeft($dor){ 
-	date_default_timezone_set("Asia/Jakarta"); /* can change with others time zone */
-	/* $y = year, $m = month, $d = day */
-	$y = date('Y',  strtotime($dor));
-	$m = date('m',  strtotime($dor));
-	$d = date('d',  strtotime($dor));
+	$tz = new DateTimeZone('Asia/Kolkata');
+	$tsDor = strtotime((string)$dor);
+	if ($tsDor === false) { return '0 Years 0 Months 0 Days'; }
+	$y = date('Y', $tsDor);
+	$m = date('m', $tsDor);
+	$d = date('d', $tsDor);
+	$now = new DateTimeImmutable('now', $tz);
 	
-	$Yr = date('Y');
-	$Mth = date('m');
-	$Dy = date('j');
+	$Yr = $now->format('Y');
+	$Mth = $now->format('m');
+	$Dy = $now->format('j');
 	
 	$ageY = $y-intval($Yr);
 	$ageM = $m-intval($Mth);
 	$ageD = $d-intval($Dy);
 
 	if ($ageD < 0){
-		$ageD = $ageD += date("t");
+		$ageD += (int)$now->format('t');
 		$ageM--;
 		}
 	if ($ageM < 0){
@@ -145,7 +148,6 @@ if (! function_exists('getServiceLeft')){
 		$ageY--;
 		}
 	if ($ageY < 0){ $ageD = $ageM = $ageY = -1; }
-//	return array( 'y'=>$ageY, 'm'=>$ageM, 'd'=>$ageD );	
 	return ( $ageY.' Years '.$ageM.' Months '.$ageD.' Days');
 	}
 }
@@ -215,41 +217,63 @@ if (! function_exists('write_to_file')){
 		}
     } 
 }
+if (! function_exists('verify_captcha')){
+	function verify_captcha($input = '') {
+		$CI =& get_instance();
+		$stored = (string)$CI->session->userdata('cap_data');
+		$CI->session->unset_userdata('cap_data');
+		$given = trim((string)$input);
+		if ($stored === '' || $given === '') {
+			return false;
+		}
+		return hash_equals(strtoupper($stored), strtoupper($given));
+	}
+}
 if (! function_exists('validate_OTP')){
 	function validate_OTP($otp='') {
 		$CI =& get_instance(); 
-		if($CI->session->userdata('agot')){
-			if($CI->session->userdata('agot') == $otp){
+		$stored = (string)$CI->session->userdata('agot');
+		$given = trim((string)$otp);
+		if ($stored !== '' && $given !== '') {
+			if (hash_equals($stored, $given)) {
+				$CI->session->unset_userdata(array('agot', 'agot_attempts', 'o_t_p_resnd'));
 				return true;
-			}else{
-				return false;  //"true" here will allow to access without validation of OTP
 			}
+			$attempts = (int)$CI->session->userdata('agot_attempts') + 1;
+			if ($attempts >= 5) {
+				$CI->session->unset_userdata(array('agot', 'agot_attempts', 'o_t_p_resnd'));
+			} else {
+				$CI->session->set_userdata('agot_attempts', $attempts);
+			}
+			return false;
 		}
 		return false;
     } 
 }
 if (! function_exists('validate_PASS')){
 	function validate_PASS($pass='') {
-		if(!empty($pass)){
-			$errors = '';
-			if (strlen($pass) < 8 || strlen($pass) > 16) {
-				$errors = "Password should be min 8 characters and max 16 characters";
-			}
-			if (!preg_match("/\d/", $pass)) {
-				$errors = "Password should contain at least one digit";
-			}
-			if (!preg_match("/[A-Z]/", $pass)) {
-				$errors = "Password should contain at least one Capital Letter";
-			}
-			if (!preg_match("/[a-z]/", $pass)) {
-				$errors = "Password should contain at least one small Letter";
-			}
-			if (!preg_match("/\W/", $pass)) {
-				$errors = "Password should contain at least one special character";
-			}
-			if (preg_match("/\s/", $pass)) {
-				$errors = "Password should not contain any white space";
-			}
+		$errors = '';
+		$passStr = (string)$pass;
+		if ($passStr === '') {
+			return "Password is required";
+		}
+		if (strlen($passStr) < 8 || strlen($passStr) > 16) {
+			return "Password should be min 8 characters and max 16 characters";
+		}
+		if (!preg_match("/\d/", $passStr)) {
+			return "Password should contain at least one digit";
+		}
+		if (!preg_match("/[A-Z]/", $passStr)) {
+			return "Password should contain at least one Capital Letter";
+		}
+		if (!preg_match("/[a-z]/", $passStr)) {
+			return "Password should contain at least one small Letter";
+		}
+		if (!preg_match("/\W/", $passStr)) {
+			return "Password should contain at least one special character";
+		}
+		if (preg_match("/\s/", $passStr)) {
+			return "Password should not contain any white space";
 		}
 		return $errors;
     } 
@@ -400,6 +424,18 @@ if (! function_exists('get_nic_sms_base_url')) {
 	}
 }
 
+if (! function_exists('normalize_mobile_10')){
+	function normalize_mobile_10($mobile = '') {
+		$digits = preg_replace('/\D+/', '', (string)$mobile);
+		if (strlen($digits) > 10 && substr($digits, 0, 2) === '91') {
+			$digits = substr($digits, -10);
+		} elseif (strlen($digits) === 11 && substr($digits, 0, 1) === '0') {
+			$digits = substr($digits, 1);
+		}
+		return $digits;
+	}
+}
+
 if (! function_exists('send_OTP')){
 	function send_OTP($email='',$mobile='') {
 		$otp = random_int(100000, 999999);
@@ -407,6 +443,8 @@ if (! function_exists('send_OTP')){
 		$CI->session->set_userdata('o_t_p_resnd',array('mobile'=>$mobile,'email'=>$email));
 		$CI->session->set_userdata('agot',$otp);
 		$CI->session->mark_as_temp('agot', 120); // in seconds
+		$CI->session->set_userdata('agot_attempts', 0);
+		$CI->session->mark_as_temp('agot_attempts', 120);
 		$CI->session->set_userdata('count_time',time());
 		$CI->session->mark_as_temp('count_time', 120); // in seconds
 		$template_id = getenv('NIC_DLT_TEMPLATE_ID') ?: '1107160578107992207';
@@ -475,5 +513,53 @@ if (! function_exists('send_DSMS')){
 		send_SMS($baseURL,$mobile,$msg);
 		}
     } 
+}
+
+if (! function_exists('sanitize_excel_cell')) {
+	function sanitize_excel_cell($value) {
+		if (!is_string($value)) {
+			return $value;
+		}
+		$trimmed = ltrim($value, " \t\r\n");
+		if ($trimmed !== '' && in_array($trimmed[0], array('=', '+', '-', '@'), true)) {
+			return "'" . $value;
+		}
+		if ($value !== '' && in_array($value[0], array("\t", "\r"), true)) {
+			return "'" . $value;
+		}
+		return $value;
+	}
+}
+
+if (! function_exists('sanitize_excel_rows')) {
+	function sanitize_excel_rows($rows) {
+		if (!is_array($rows)) {
+			return $rows;
+		}
+		foreach ($rows as $rk => $row) {
+			if (is_array($row)) {
+				foreach ($row as $ck => $cell) {
+					$rows[$rk][$ck] = sanitize_excel_cell($cell);
+				}
+			} else {
+				$rows[$rk] = sanitize_excel_cell($row);
+			}
+		}
+		return $rows;
+	}
+}
+
+if (! function_exists('sanitize_cms_html')) {
+	function sanitize_cms_html($html) {
+		$html = (string) $html;
+		if ($html === '') {
+			return '';
+		}
+		$html = preg_replace('#<(script|iframe|object|embed|form)\b[^>]*>.*?</\1>#is', '', $html);
+		$html = preg_replace('#<(script|iframe|object|embed|meta|base)\b[^>]*/?>#is', '', $html);
+		$html = preg_replace('/\bon[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
+		$html = preg_replace('/(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2/i', '$1=$2#$2', $html);
+		return $html;
+	}
 }
 

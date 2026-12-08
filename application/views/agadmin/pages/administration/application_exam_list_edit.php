@@ -82,7 +82,7 @@ $result_order_dt = isset($row['result_order_dt']) ? $row['result_order_dt'] : ''
           </div>
 		  <div>
               <input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
-          </div>
+				</div>
           <div class="form-actions">
             <button type="submit" class="btn btn-success"><?php echo $this->uri->segment(4) > 0 ? 'Update' : 'Submit' ?></button>
             <button type="button" class="btn" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/application_exam_list'">Cancel</button>

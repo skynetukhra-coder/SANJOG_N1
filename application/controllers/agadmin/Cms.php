@@ -14,6 +14,9 @@ class Cms extends MY_Controller {
 		}else{
 			redirect('admin');
 		}
+		if (empty($this->admin['admin_type_name']) || strtolower($this->admin['admin_type_name']) !== 'superadmin') {
+			show_error('Unauthorized access.', 403);
+		}
 	}
 	public function index(){
 		$this->load->library('pagination');
@@ -123,6 +126,7 @@ class Cms extends MY_Controller {
 		
 	}
 	public function delete(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$data['row'] = $this->page_model->getFooterPageById($id);
