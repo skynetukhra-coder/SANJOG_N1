@@ -236,6 +236,24 @@ public function getPageByURL($language_id = 1,$page_url = '',$office='AGAE'){
 	$page_cache[$cache_key] = $res;
 	return $res;
 }
+public function getPageByURLAnyOffice($language_id = 1,$page_url = ''){
+	static $any_cache = [];
+	$cache_key = "{$language_id}_{$page_url}";
+	if (isset($any_cache[$cache_key])) {
+		return $any_cache[$cache_key];
+	}
+	$res = $this->db->select('*')
+					->from('page p')
+					->join('page_details pd','p.page_id = pd.page_id')
+					->where('page_url',$page_url)
+					->where('language_id',$language_id)
+					->order_by("FIELD(page_office_code, 'AGAE', 'AGGSSA', 'AGERSA')", '', FALSE)
+					->limit(1)
+					->get()
+					->row_array();
+	$any_cache[$cache_key] = $res;
+	return $res;
+}
 public function getFooterPageByURL($language_id = 1,$page_url = ''){
 	static $footer_cache = [];
 	$cache_key = "{$language_id}_{$page_url}";

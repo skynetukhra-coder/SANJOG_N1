@@ -329,7 +329,8 @@ class Emp_gssa extends MY_Controller {
 		}
 		$data['emp_data'] = $this->session->userdata('emp_gssa_data');
 		$data['header']['name'] = $data['emp_data']['empname'];
-		$data['office_orders'] = $this->emp_model->get_employee_office_orders($data['emp_data']['empid']);
+		$response = $this->emp_model->get_employee_office_orders(0, $data['emp_data']['empid']);
+		$data['office_orders'] = isset($response['results']) ? $response['results'] : array();
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp_gssa/documents',$data);
 		$this->load->view('layout/footer');
@@ -341,6 +342,7 @@ class Emp_gssa extends MY_Controller {
 		}
 		$data['emp_data'] = $this->session->userdata('emp_gssa_data');
 		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['ehrms_archive_notice'] = ehrms_archive_banner('Service Book');
 		$data['office_orders'] = $this->emp_model->get_employee_service_book($data['emp_data']['empid']);
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp_gssa/service_book',$data);
@@ -409,6 +411,7 @@ class Emp_gssa extends MY_Controller {
 		}
 		$data['emp_data'] = $this->session->userdata('emp_gssa_data');
 		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['ehrms_archive_notice'] = ehrms_archive_banner('Leave Management');
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp_gssa/leave',$data);
 		$this->load->view('layout/footer');
@@ -419,6 +422,7 @@ class Emp_gssa extends MY_Controller {
 		}
 		$data['emp_data'] = $this->session->userdata('emp_gssa_data');
 		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['ehrms_archive_notice'] = ehrms_archive_banner('Tour & Travel Claims');
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp_gssa/tour',$data);
 		$this->load->view('layout/footer');
@@ -429,6 +433,7 @@ class Emp_gssa extends MY_Controller {
 		}
 		$data['emp_data'] = $this->session->userdata('emp_gssa_data');
 		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['ehrms_archive_notice'] = ehrms_archive_banner('Loans & Advances');
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp_gssa/loan',$data);
 		$this->load->view('layout/footer');

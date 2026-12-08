@@ -99,6 +99,19 @@ if (!class_exists('QRcode', false)) { $CI =& get_instance(); $CI->load->library(
 				$trans_table_break = true;
 				$summary_table_break = true;
 				$table_bottom_border = true;
+			}else{
+				$page_records[0] = 45;
+				$offset = 45;
+				$pg_idx = 1;
+				while ($offset < $total_records) {
+					$next_limit = min($offset + 50, $total_records);
+					$page_records[$pg_idx++] = $next_limit;
+					$offset = $next_limit;
+				}
+				$tot_page = count($page_records);
+				$trans_table_break = true;
+				$summary_table_break = true;
+				$table_bottom_border = true;
 			}
 //			echo '$tot_page '.$tot_page;
 //			echo '<br>';

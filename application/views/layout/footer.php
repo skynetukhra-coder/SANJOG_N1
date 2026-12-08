@@ -210,6 +210,9 @@ if($this->session->userdata('set_font')){
 <div id="myBtn" class="scroll-top-btn" onclick="topFunction()"><i class="fa fa-angle-up" style="font-size:35px;"></i></div>
 <script>
 window.SANJOG_BASE_URL = "<?php echo base_url(); ?>";
+window.SANJOG_CSRF_NAME = "<?php echo $this->security->get_csrf_token_name(); ?>";
+window.SANJOG_CSRF_COOKIE = "<?php echo $this->config->item('cookie_prefix') . $this->config->item('csrf_cookie_name'); ?>";
+window.SANJOG_CSRF_HASH = "<?php echo $this->security->get_csrf_hash(); ?>";
 window.sanjogGetCookie = function(name) {
 	var parts = ('; ' + document.cookie).split('; ' + name + '=');
 	if (parts.length === 2) {
@@ -222,7 +225,7 @@ window.sanjogPostAction = function(url) {
 	form.method = 'POST';
 	form.action = url;
 	var csrfName = '<?php echo $this->security->get_csrf_token_name(); ?>';
-	var csrfVal = window.sanjogGetCookie('<?php echo $this->config->item('csrf_cookie_name'); ?>') || '<?php echo $this->security->get_csrf_hash(); ?>';
+	var csrfVal = window.sanjogGetCookie('<?php echo $this->config->item('cookie_prefix') . $this->config->item('csrf_cookie_name'); ?>') || '<?php echo $this->security->get_csrf_hash(); ?>';
 	var input = document.createElement('input');
 	input.type = 'hidden';
 	input.name = csrfName;
@@ -234,7 +237,7 @@ window.sanjogPostAction = function(url) {
 if (typeof jQuery !== 'undefined') {
 	jQuery(function($) {
 		var csrfName = '<?php echo $this->security->get_csrf_token_name(); ?>';
-		var csrfCookie = '<?php echo $this->config->item('csrf_cookie_name'); ?>';
+		var csrfCookie = '<?php echo $this->config->item('cookie_prefix') . $this->config->item('csrf_cookie_name'); ?>';
 		$.ajaxPrefilter(function(options) {
 			if ((options.type || 'GET').toUpperCase() === 'POST') {
 				var latest = window.sanjogGetCookie(csrfCookie);

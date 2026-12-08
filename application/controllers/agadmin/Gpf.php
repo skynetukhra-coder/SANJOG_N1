@@ -677,80 +677,78 @@ class Gpf extends MY_Controller {
 		$this->load->view('agadmin/pages/gpf/part_1_upload_temp',$data);
 		$this->load->view('agadmin/layout/footer');
 	}
+	private function _parse_dmy_date($val) {
+		$val = trim((string) $val);
+		if ($val === '') {
+			return null;
+		}
+		$dt = DateTime::createFromFormat('d-m-Y', $val) ?: DateTime::createFromFormat('d/m/Y', $val);
+		return $dt ? $dt->format('Y-m-d') : null;
+	}
+
+	private function _stage_csv_to_temp($file_name, $temp_table, array $columns, array $date_cols = array(), $delimiter = ',') {
+		$this->db->truncate($temp_table);
+		$inserted = 0;
+		if (($handle = fopen($file_name, 'r')) !== false) {
+			fgetcsv($handle, 0, $delimiter);
+			$batch = array();
+			$colCount = count($columns);
+			while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
+				if (count($row) < $colCount) {
+					continue;
+				}
+				$rec = array();
+				for ($i = 0; $i < $colCount; $i++) {
+					$col = $columns[$i];
+					$val = trim((string) $row[$i]);
+					$rec[$col] = in_array($col, $date_cols, true) ? $this->_parse_dmy_date($val) : $val;
+				}
+				$batch[] = $rec;
+				$inserted++;
+				if (count($batch) >= 500) {
+					$this->db->insert_batch($temp_table, $batch);
+					$batch = array();
+				}
+			}
+			if (!empty($batch)) {
+				$this->db->insert_batch($temp_table, $batch);
+			}
+			fclose($handle);
+		}
+		return $inserted;
+	}
+
 	public function part_1_ajax_upload_temp(){
 		$data['results'] = array();
-		if(isset($_FILES)){
+		if(isset($_FILES['file'])){
 			$start = microtime(true);
 			$path = 'excel';
-			$file_name = '';
-			$res = $this->common_model->upload_file('file',"*",$path);
-			if($res['is_success']){
-				$file_name = $path.'/'.$res['filename'];
-			}else{
-				@unlink($file_name);
-				$error_msg = $res['message'];
+			$res = $this->common_model->upload_file('file', 'csv', $path);
+			if(!$res['is_success']){
 				echo json_encode($res);
 				exit();
 			}
-			$ins="truncate table agb_gpf_tmp";
- 			$query = $this->db->query($ins);
-			$total_row = count(file($file_name));
- 			$file_location = str_replace("\\", "/", $file_name);
- 			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_gpf_tmp 
- 			FIELDS TERMINATED BY "," 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\r\n" 
- 			IGNORE 1 LINES 
-			(@fyear,series,ac_code,try,sub_name,int_rate,basic_pay,nomination,ddo_name,@dob)
-			set fyear = STR_TO_DATE(@fyear,"%d-%m-%Y"),
-			dob = STR_TO_DATE(@dob,"%d-%m-%Y")';
-			$query = $this->db->query($csvimp);
-			$numrecs = $this->db->count_all("agb_gpf_tmp");
-			if ($numrecs==0) {
-				$csvimp = '
-				LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
-				INTO TABLE agb_gpf_tmp
-				FIELDS TERMINATED BY "," 
-				ENCLOSED BY '.chr(39).chr(34).chr(39).'
-				LINES TERMINATED BY "\n" 
-				IGNORE 1 LINES 			
-				(@fyear,series,ac_code,try,sub_name,int_rate,basic_pay,nomination,ddo_name,@dob)
-				set fyear = STR_TO_DATE(@fyear,"%d-%m-%Y"),
-				dob = STR_TO_DATE(@dob,"%d-%m-%Y")';
-				$query = $this->db->query($csvimp);
+			$file_name = $path.'/'.$res['filename'];
+			$cols = array('fyear','series','ac_code','try','sub_name','int_rate','basic_pay','nomination','ddo_name','dob');
+			$total_inserted = $this->_stage_csv_to_temp($file_name, 'gpf_tmp', $cols, array('fyear','dob'));
+			$this->db->trans_start();
+			$rows = $this->db->select('fyear,series,ac_code')->distinct()->get('gpf_tmp')->result();
+			foreach ($rows as $row) {
+				$this->db->delete('gpf', array('series'=>$row->series,'ac_code'=>$row->ac_code,'fyear'=>$row->fyear));
 			}
-		$this->db->select('fyear,series,ac_code');
-			$this->db->distinct();
-			$this->db->group_by('fyear,series,ac_code'); 
-			$query = $this->db->get('gpf_tmp');
-			foreach ($query->result() as $row) {
-				$fyear=$row->fyear;
-				$series=$row->series;
-				$ac_code=$row->ac_code;
- 			$res = $this->db->delete('agb_gpf',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
-			}
-			$ins="replace into agb_gpf (fyear,series,ac_code,try,sub_name,int_rate,basic_pay,nomination,ddo_name,dob) select fyear,series,ac_code,try,sub_name,int_rate,basic_pay,nomination,ddo_name,dob from agb_gpf_tmp";
-			$query = $this->db->query($ins);
-			$minutes = 0;
-			$seconds = 0;
-			$end = microtime(true);
-			$diff = round($end - $start);
-			$minutes = floor($diff / 60);
-			$seconds = $diff % 60;
-			$message = 'Successfully Inserted <b>'.($total_row-1).'</b> records in '.$minutes.' mintues and '.$seconds.' seconds';
+			$tmpTbl = $this->db->dbprefix('gpf_tmp');
+			$mainTbl = $this->db->dbprefix('gpf');
+			$this->db->query("INSERT INTO `{$mainTbl}` (fyear,series,ac_code,try,sub_name,int_rate,basic_pay,nomination,ddo_name,dob) SELECT fyear,series,ac_code,try,sub_name,int_rate,basic_pay,nomination,ddo_name,dob FROM `{$tmpTbl}`");
+			$this->db->trans_complete();
+			$diff = round(microtime(true) - $start);
+			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records in '.floor($diff / 60).' mintues and '.($diff % 60).' seconds';
 			$is_success = true;
 			@unlink($file_name);
 		}else{
 			$message = 'No file selected.';
 			$is_success = false;
 		}
-		$response = array(
-						'is_success'	=> $is_success,
-						'message'		=> $message
-					);
-		echo json_encode($response);
+		echo json_encode(array('is_success' => $is_success, 'message' => $message));
 		exit();
 	}
 	
@@ -932,78 +930,35 @@ class Gpf extends MY_Controller {
 	}
 	public function part_2_ajax_upload_temp(){
 		$data['results'] = array();
-		if(isset($_FILES)){
+		if(isset($_FILES['file'])){
 			$start = microtime(true);
 			$path = 'excel';
-			$file_name = '';
-			$res = $this->common_model->upload_file('file',"*",$path);
-			if($res['is_success']){
-				$file_name = $path.'/'.$res['filename'];
-			}else{
-				@unlink($file_name);
-				$error_msg = $res['message'];
+			$res = $this->common_model->upload_file('file', 'csv', $path);
+			if(!$res['is_success']){
 				echo json_encode($res);
 				exit();
 			}
-			$ins="truncate table agb_gpf_transaction_tmp";
- 			$query = $this->db->query($ins);
-			$total_row = count(file($file_name));
- 			$file_location = str_replace("\\", "/", $file_name);
- 			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_gpf_transaction_tmp
- 			FIELDS TERMINATED BY "," 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\r\n" 
- 			IGNORE 1 LINES 			
-			(@fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat)
-			set fyear = STR_TO_DATE(@fyear,"%d-%m-%Y")';
-			$query = $this->db->query($csvimp);
-			$numrecs = $this->db->count_all("agb_gpf_transaction_tmp");
-			if ($numrecs==0) {
-				$csvimp = '
-				LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
-				INTO TABLE agb_gpf_transaction_tmp
-				FIELDS TERMINATED BY "," 
-				ENCLOSED BY '.chr(39).chr(34).chr(39).'
-				LINES TERMINATED BY "\n" 
-				IGNORE 1 LINES 			
-				(@fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat)
-				set fyear = STR_TO_DATE(@fyear,"%d-%m-%Y")';
-				$query = $this->db->query($csvimp);
+			$file_name = $path.'/'.$res['filename'];
+			$cols = array('fyear','series','ac_code','month','sub_year','sub','usub','ref','oth','oth_cat','dr','dr_cat');
+			$total_inserted = $this->_stage_csv_to_temp($file_name, 'gpf_transaction_tmp', $cols, array('fyear'));
+			$this->db->trans_start();
+			$rows = $this->db->select('fyear,series,ac_code,month')->distinct()->get('gpf_transaction_tmp')->result();
+			foreach ($rows as $row) {
+				$this->db->delete('gpf_transaction', array('series'=>$row->series,'ac_code'=>$row->ac_code,'fyear'=>$row->fyear,'month'=>$row->month));
 			}
-
-			$this->db->select('fyear,series,ac_code,month');
-			$this->db->distinct();
-			$this->db->group_by('fyear,series,ac_code,month'); 
-			$query = $this->db->get('gpf_transaction_tmp');
-			foreach ($query->result() as $row) {
-				$fyear=$row->fyear;
-				$series=$row->series;
-				$ac_code=$row->ac_code;
-				$month=$row->month;
-				$res = $this->db->delete('agb_gpf_transaction',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear,'month'=>$month));
-			}	
-			$ins="replace into agb_gpf_transaction (fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat) select fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat from agb_gpf_transaction_tmp";
-			$query = $this->db->query($ins);
-			$minutes = 0;
-			$seconds = 0;
-			$end = microtime(true);
-			$diff = round($end - $start);
-			$minutes = floor($diff / 60);
-			$seconds = $diff % 60;
-			$message = 'Successfully Inserted <b>'.($total_row-1).'</b> records in '.$minutes.' mintues and '.$seconds.' seconds';
+			$tmpTbl = $this->db->dbprefix('gpf_transaction_tmp');
+			$mainTbl = $this->db->dbprefix('gpf_transaction');
+			$this->db->query("INSERT INTO `{$mainTbl}` (fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat) SELECT fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat FROM `{$tmpTbl}`");
+			$this->db->trans_complete();
+			$diff = round(microtime(true) - $start);
+			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records in '.floor($diff / 60).' mintues and '.($diff % 60).' seconds';
 			$is_success = true;
 			@unlink($file_name);
 		}else{
 			$message = 'No file selected.';
 			$is_success = false;
 		}
-		$response = array(
-						'is_success'	=> $is_success,
-						'message'		=> $message
-					);
-		echo json_encode($response);
+		echo json_encode(array('is_success' => $is_success, 'message' => $message));
 		exit();
 	}
 
@@ -1186,76 +1141,35 @@ class Gpf extends MY_Controller {
 	}
 	public function part_3_ajax_upload_temp(){
 		$data['results'] = array();
-		if(isset($_FILES)){
+		if(isset($_FILES['file'])){
 			$start = microtime(true);
 			$path = 'excel';
-			$file_name = '';
-			$res = $this->common_model->upload_file('file',"*",$path);
-			if($res['is_success']){
-				$file_name = $path.'/'.$res['filename'];
-			}else{
-				@unlink($file_name);
-				$error_msg = $res['message'];
+			$res = $this->common_model->upload_file('file', 'csv', $path);
+			if(!$res['is_success']){
 				echo json_encode($res);
 				exit();
 			}
-			$ins="truncate table agb_gpf_summary_tmp";
- 			$query = $this->db->query($ins);
-			$total_row = count(file($file_name));
- 			$file_location = str_replace("\\", "/", $file_name);
- 			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_gpf_summary_tmp 
- 			FIELDS TERMINATED BY "," 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\r\n" 
- 			IGNORE 1 LINES 
-			(@fyear,series,ac_code,ob,obua,deposits,uadeposit,debit,interest,cb,cbua,cb_in_word,obua_in_word)
-			set fyear = STR_TO_DATE(@fyear,"%d-%m-%Y")';
-			$query = $this->db->query($csvimp);
-			$numrecs = $this->db->count_all("agb_gpf_summary_tmp");
-			if ($numrecs==0) {
-				$csvimp = '
-				LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
-				INTO TABLE agb_gpf_summary_tmp
-				FIELDS TERMINATED BY "," 
-				ENCLOSED BY '.chr(39).chr(34).chr(39).'
-				LINES TERMINATED BY "\n" 
-				IGNORE 1 LINES 			
-				(@fyear,series,ac_code,ob,obua,deposits,uadeposit,debit,interest,cb,cbua,cb_in_word,obua_in_word)
-				set fyear = STR_TO_DATE(@fyear,"%d-%m-%Y")';
-				$query = $this->db->query($csvimp);
+			$file_name = $path.'/'.$res['filename'];
+			$cols = array('fyear','series','ac_code','ob','obua','deposits','uadeposit','debit','interest','cb','cbua','cb_in_word','obua_in_word');
+			$total_inserted = $this->_stage_csv_to_temp($file_name, 'gpf_summary_tmp', $cols, array('fyear'));
+			$this->db->trans_start();
+			$rows = $this->db->select('fyear,series,ac_code')->distinct()->get('gpf_summary_tmp')->result();
+			foreach ($rows as $row) {
+				$this->db->delete('gpf_summary', array('series'=>$row->series,'ac_code'=>$row->ac_code,'fyear'=>$row->fyear));
 			}
-			$this->db->select('fyear,series,ac_code');
-			$this->db->distinct();
-			$this->db->group_by('fyear,series,ac_code'); 
-			$query = $this->db->get('gpf_summary_tmp');
-			foreach ($query->result() as $row) {
-				$fyear=$row->fyear;
-				$series=$row->series;
-				$ac_code=$row->ac_code;
- 			$res = $this->db->delete('agb_gpf_summary',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
-			}
-			$ins="replace into agb_gpf_summary (fyear,series,ac_code,ob,obua,deposits,uadeposit,debit,interest,cb,cbua,cb_in_word,obua_in_word) select fyear,series,ac_code,ob,obua,deposits,uadeposit,debit,interest,cb,cbua,cb_in_word,obua_in_word from agb_gpf_summary_tmp";
-			$query = $this->db->query($ins);
-			$minutes = 0;
-			$seconds = 0;
-			$end = microtime(true);
-			$diff = round($end - $start);
-			$minutes = floor($diff / 60);
-			$seconds = $diff % 60;
-			$message = 'Successfully Inserted <b>'.($total_row-1).'</b> records in '.$minutes.' mintues and '.$seconds.' seconds';
+			$tmpTbl = $this->db->dbprefix('gpf_summary_tmp');
+			$mainTbl = $this->db->dbprefix('gpf_summary');
+			$this->db->query("INSERT INTO `{$mainTbl}` (fyear,series,ac_code,ob,obua,deposits,uadeposit,debit,interest,cb,cbua,cb_in_word,obua_in_word) SELECT fyear,series,ac_code,ob,obua,deposits,uadeposit,debit,interest,cb,cbua,cb_in_word,obua_in_word FROM `{$tmpTbl}`");
+			$this->db->trans_complete();
+			$diff = round(microtime(true) - $start);
+			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records in '.floor($diff / 60).' mintues and '.($diff % 60).' seconds';
 			$is_success = true;
 			@unlink($file_name);
 		}else{
 			$message = 'No file selected.';
 			$is_success = false;
 		}
-		$response = array(
-						'is_success'	=> $is_success,
-						'message'		=> $message
-					);
-		echo json_encode($response);
+		echo json_encode(array('is_success' => $is_success, 'message' => $message));
 		exit();
 	}
 	
@@ -1422,76 +1336,35 @@ class Gpf extends MY_Controller {
 	}
 	public function part_4_ajax_upload_temp(){
 		$data['results'] = array();
-		if(isset($_FILES)){
+		if(isset($_FILES['file'])){
 			$start = microtime(true);
 			$path = 'excel';
-			$file_name = '';
-			$res = $this->common_model->upload_file('file',"*",$path);
-			if($res['is_success']){
-				$file_name = $path.'/'.$res['filename'];
-			}else{
-				@unlink($file_name);
-				$error_msg = $res['message'];
+			$res = $this->common_model->upload_file('file', 'csv', $path);
+			if(!$res['is_success']){
 				echo json_encode($res);
 				exit();
 			}
-			$ins="truncate table agb_gpf_missing_credits_tmp";
- 			$query = $this->db->query($ins);
-			$total_row = count(file($file_name));
- 			$file_location = str_replace("\\", "/", $file_name);
- 			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_gpf_missing_credits_tmp 
- 			FIELDS TERMINATED BY "," 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\r\n" 
- 			IGNORE 1 LINES 
-			(@fyear,series,ac_code,month)
-			set fyear = STR_TO_DATE(@fyear,"%d-%m-%Y")';
-			$query = $this->db->query($csvimp);
-			$numrecs = $this->db->count_all("agb_gpf_missing_credits_tmp");
-			if ($numrecs==0) {
-				$csvimp = '
-				LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
-				INTO TABLE agb_gpf_missing_credits_tmp
-				FIELDS TERMINATED BY "," 
-				ENCLOSED BY '.chr(39).chr(34).chr(39).'
-				LINES TERMINATED BY "\n" 
-				IGNORE 1 LINES 			
-				(@fyear,series,ac_code,month)
-				set fyear = STR_TO_DATE(@fyear,"%d-%m-%Y")';
-				$query = $this->db->query($csvimp);
+			$file_name = $path.'/'.$res['filename'];
+			$cols = array('fyear','series','ac_code','month');
+			$total_inserted = $this->_stage_csv_to_temp($file_name, 'gpf_missing_credits_tmp', $cols, array('fyear'));
+			$this->db->trans_start();
+			$rows = $this->db->select('fyear,series,ac_code')->distinct()->get('gpf_missing_credits_tmp')->result();
+			foreach ($rows as $row) {
+				$this->db->delete('gpf_missing_credits', array('series'=>$row->series,'ac_code'=>$row->ac_code,'fyear'=>$row->fyear));
 			}
-			$this->db->select('fyear,series,ac_code');
-			$this->db->distinct();
-			$this->db->group_by('fyear,series,ac_code'); 
-			$query = $this->db->get('gpf_missing_credits_tmp');
-			foreach ($query->result() as $row) {
-				$fyear=$row->fyear;
-				$series=$row->series;
-				$ac_code=$row->ac_code;
- 			$res = $this->db->delete('agb_gpf_missing_credits',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
-			}
-			$ins="replace into agb_gpf_missing_credits (fyear,series,ac_code,month) select fyear,series,ac_code,month from agb_gpf_missing_credits_tmp";
-			$query = $this->db->query($ins);
-			$minutes = 0;
-			$seconds = 0;
-			$end = microtime(true);
-			$diff = round($end - $start);
-			$minutes = floor($diff / 60);
-			$seconds = $diff % 60;
-			$message = 'Successfully Inserted <b>'.($total_row-1).'</b> records in '.$minutes.' mintues and '.$seconds.' seconds';
+			$tmpTbl = $this->db->dbprefix('gpf_missing_credits_tmp');
+			$mainTbl = $this->db->dbprefix('gpf_missing_credits');
+			$this->db->query("INSERT INTO `{$mainTbl}` (fyear,series,ac_code,month) SELECT fyear,series,ac_code,month FROM `{$tmpTbl}`");
+			$this->db->trans_complete();
+			$diff = round(microtime(true) - $start);
+			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records in '.floor($diff / 60).' mintues and '.($diff % 60).' seconds';
 			$is_success = true;
 			@unlink($file_name);
 		}else{
 			$message = 'No file selected.';
 			$is_success = false;
 		}
-		$response = array(
-						'is_success'	=> $is_success,
-						'message'		=> $message
-					);
-		echo json_encode($response);
+		echo json_encode(array('is_success' => $is_success, 'message' => $message));
 		exit();
 	}
 	public function part_5(){
@@ -1654,64 +1527,7 @@ class Gpf extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function part_5_ajax_upload_temp(){
-		$data['results'] = array();
-		if(isset($_FILES)){
-			$start = microtime(true);
-			$path = 'excel';
-			$file_name = '';
-			$res = $this->common_model->upload_file('file',"*",$path);
-			if($res['is_success']){
-				$file_name = $path.'/'.$res['filename'];
-			}else{
-				@unlink($file_name);
-				$error_msg = $res['message'];
-				echo json_encode($res);
-				exit();
-			}
-			$ins="truncate table agb_gpf_section_tmp";
- 			$query = $this->db->query($ins);
-			$total_row = count(file($file_name));
- 			$file_location = str_replace("\\", "/", $file_name);
- 			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_gpf_section_tmp 
- 			FIELDS TERMINATED BY "$" 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\r\n" 
- 			IGNORE 1 LINES 
-			(@fyear,series,ac_code,month)
-			set fyear = STR_TO_DATE(@fyear,"%d-%m-%Y")';
-			$query = $this->db->query($csvimp);
-			$this->db->select('fyear,series,ac_code');
-			$this->db->distinct();
-			$this->db->group_by('fyear,series,ac_code'); 
-			$query = $this->db->get('gpf_missing_credits_tmp');
-			foreach ($query->result() as $row) {
-				$fyear=$row->fyear;
-				$series=$row->series;
-				$ac_code=$row->ac_code;
- 			//$res = $this->db->delete('agb_gpf_section',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
-			}
-			//$ins="replace into agb_gpf_section (fyear,series,ac_code,month) select fyear,series,ac_code,month from agb_gpf_missing_credits_tmp";
-			$query = $this->db->query($ins);
-			$minutes = 0;
-			$seconds = 0;
-			$end = microtime(true);
-			$diff = round($end - $start);
-			$minutes = floor($diff / 60);
-			$seconds = $diff % 60;
-			$message = 'Successfully Inserted <b>'.($total_row-1).'</b> records in '.$minutes.' mintues and '.$seconds.' seconds';
-			$is_success = true;
-			@unlink($file_name);
-		}else{
-			$message = 'No file selected.';
-			$is_success = false;
-		}
-		$response = array(
-						'is_success'	=> $is_success,
-						'message'		=> $message
-					);
-		echo json_encode($response);
+		echo json_encode(array('is_success' => false, 'message' => 'Section bulk upload requires using the Part 5 spreadsheet uploader.'));
 		exit();
 	}
 	public function tax_nontax(){
@@ -2305,71 +2121,55 @@ class Gpf extends MY_Controller {
 	//Hirani
 	public function fp_authority_ajax_upload(){
 		$data['results'] = array();
-		if(isset($_FILES)){
+		if(isset($_FILES['file'])){
 			$start = microtime(true);
 			$path = 'excel';
-			$file_name = '';
-			$res = $this->common_model->upload_file('file',"*",$path);
-			
-			if($res['is_success']){
-				$file_name = $path.'/'.$res['filename'];
-			}else{
-				@unlink($file_name);
-				$error_msg = $res['message'];
+			$res = $this->common_model->upload_file('file', 'csv', $path);
+			if(!$res['is_success']){
 				echo json_encode($res);
 				exit();
 			}
-			//$res = $this->spreadsheet->read_file($file_name);
-			$total_row = count(file($file_name));
- 			$file_location = str_replace("\\", "/", $file_name);
-			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_gpf_fp_authority
- 			FIELDS TERMINATED BY "," 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\r\n" 
- 			IGNORE 1 LINES 
-			(request_no,@request_date,authority_no,@authority_gen_date,series,ac_code,subscriber_name,alias_name,subscriber_claimant_address,aloc_sec,ddo_code,ddo_name,ddo_address,try_code,try_name,try_address,amt_topay,fp_amt_words,drcr_head,@not_payablebefore_date,letter_no,@letter_date,retirement_type,rule_no,nominee_name,nom_sh_details,nom_type,nominee_guardian_name,authorised_by_dtl,@authorised_date_dtl,authorised_by,@authorised_date,final_amt)
-			set request_date = STR_TO_DATE(@request_date,"%d-%m-%Y"),
-			authority_gen_date = STR_TO_DATE(@authority_gen_date,"%d-%m-%Y"),
-			not_payablebefore_date = STR_TO_DATE(@not_payablebefore_date,"%d-%m-%Y"),
-			letter_date = STR_TO_DATE(@letter_date,"%d-%m-%Y"),
-			authorised_by_dtl = STR_TO_DATE(@authorised_by_dtl,"%d-%m-%Y"),
-			authorised_date = STR_TO_DATE(@authorised_date,"%d-%m-%Y")';
-			$query = $this->db->query($csvimp);
-			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_gpf_fp_authority
- 			FIELDS TERMINATED BY "," 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\n" 
- 			IGNORE 1 LINES 
-			(request_no,@request_date,authority_no,@authority_gen_date,series,ac_code,subscriber_name,alias_name,subscriber_claimant_address,aloc_sec,ddo_code,ddo_name,ddo_address,try_code,try_name,try_address,amt_topay,fp_amt_words,drcr_head,@not_payablebefore_date,letter_no,@letter_date,retirement_type,rule_no,nominee_name,nom_sh_details,nom_type,nominee_guardian_name,authorised_by_dtl,@authorised_date_dtl,authorised_by,@authorised_date,final_amt)
-			set request_date = STR_TO_DATE(@request_date,"%d-%m-%Y"),
-			authority_gen_date = STR_TO_DATE(@authority_gen_date,"%d-%m-%Y"),
-			not_payablebefore_date = STR_TO_DATE(@not_payablebefore_date,"%d-%m-%Y"),
-			letter_date = STR_TO_DATE(@letter_date,"%d-%m-%Y"),
-			authorised_by_dtl = STR_TO_DATE(@authorised_by_dtl,"%d-%m-%Y"),
-			authorised_date = STR_TO_DATE(@authorised_date,"%d-%m-%Y")';
-			$query = $this->db->query($csvimp);
-			$minutes = 0;
-			$seconds = 0;
-			$end = microtime(true);
-			$diff = round($end - $start);
-			$minutes = floor($diff / 60);
-			$seconds = $diff % 60;
-			$message = 'Successfully Inserted <b>'.($total_row-1).'</b> records in '.$minutes.' mintues and '.$seconds.' seconds';
+			$file_name = $path.'/'.$res['filename'];
+			$cols = array('request_no','request_date','authority_no','authority_gen_date','series','ac_code','subscriber_name','alias_name','subscriber_claimant_address','aloc_sec','ddo_code','ddo_name','ddo_address','try_code','try_name','try_address','amt_topay','fp_amt_words','drcr_head','not_payablebefore_date','letter_no','letter_date','retirement_type','rule_no','nominee_name','nom_sh_details','nom_type','nominee_guardian_name','authorised_by_dtl','authorised_date_dtl','authorised_by','authorised_date','final_amt');
+			$date_cols = array('request_date','authority_gen_date','not_payablebefore_date','letter_date','authorised_date_dtl','authorised_date');
+			$inserted = 0;
+			$this->db->trans_start();
+			if (($handle = fopen($file_name, 'r')) !== false) {
+				fgetcsv($handle);
+				$batch = array();
+				$colCount = count($cols);
+				while (($row = fgetcsv($handle)) !== false) {
+					if (count($row) < $colCount) {
+						continue;
+					}
+					$rec = array();
+					for ($i = 0; $i < $colCount; $i++) {
+						$c = $cols[$i];
+						$v = trim((string) $row[$i]);
+						$rec[$c] = in_array($c, $date_cols, true) ? $this->_parse_dmy_date($v) : $v;
+					}
+					$batch[] = $rec;
+					$inserted++;
+					if (count($batch) >= 300) {
+						$this->db->insert_batch('gpf_fp_authority', $batch);
+						$batch = array();
+					}
+				}
+				if (!empty($batch)) {
+					$this->db->insert_batch('gpf_fp_authority', $batch);
+				}
+				fclose($handle);
+			}
+			$this->db->trans_complete();
+			$diff = round(microtime(true) - $start);
+			$message = 'Successfully Inserted <b>'.$inserted.'</b> records in '.floor($diff / 60).' mintues and '.($diff % 60).' seconds';
 			$is_success = true;
 			@unlink($file_name);
 		}else{
 			$message = 'No file selected.';
 			$is_success = false;
 		}
-		$response = array(
-						'is_success'	=> $is_success,
-						'message'		=> $message
-					);
-		echo json_encode($response);
+		echo json_encode(array('is_success' => $is_success, 'message' => $message));
 		exit();
 	}
 	//Hirani
@@ -3886,7 +3686,7 @@ class Gpf extends MY_Controller {
 		$ip = $this->input->ip_address();
 		$clear_dt = date('Y-m-d');
 
-		$this->db->where('id', $id)->update('agb_missingcr_reply', array(
+		$this->db->where('id', $id)->update('missingcr_reply', array(
 			'reply_sts'  => $sts,
 			'rply_rem'   => $remarks,
 			'userid'     => $usr,
@@ -3896,7 +3696,7 @@ class Gpf extends MY_Controller {
 
 		$crdr_flag = ($sts === 'C') ? 'Y' : (($sts === 'I') ? 'I' : 'N');
 		if ($mid > 0) {
-			$this->db->where('id', $mid)->update('agb_missingcr', array(
+			$this->db->where('id', $mid)->update('missingcr', array(
 				'crdr_flag' => $crdr_flag,
 				'remarks'   => $remarks
 			));
@@ -3969,46 +3769,28 @@ class Gpf extends MY_Controller {
 	}
 	public function mjh_head_ajax_upload(){
 		$data['results'] = array();
-		if(isset($_FILES)){
+		if(isset($_FILES['file'])){
 			$path = 'excel';
-			$file_name = '';
-			$res = $this->common_model->upload_file('file',"*",$path);
-			
-			if($res['is_success']){
-				$file_name = $path.'/'.$res['filename'];
-			}else{
-				@unlink($file_name);
-				$error_msg = $res['message'];
+			$res = $this->common_model->upload_file('file', 'csv', $path);
+			if(!$res['is_success']){
 				echo json_encode($res);
 				exit();
 			}
-			$ins="truncate table agb_mjrhead_tmp";
- 			$query = $this->db->query($ins);
-			$total_row = count(file($file_name));
- 			$file_location = str_replace("\\", "/", $file_name);
- 			$csvimp = '
- 			LOAD DATA LOCAL INFILE "'.$file_location.'" IGNORE 
- 			INTO TABLE agb_mjrhead_tmp 
- 			FIELDS TERMINATED BY "," 
- 			ENCLOSED BY '.chr(39).chr(34).chr(39).'
- 			LINES TERMINATED BY "\r\n" 
- 			IGNORE 1 LINES ';
-			$query = $this->db->query($csvimp);
- 			$ins="insert ignore into agb_mjrhead (mjrhd,mjrhddesc) select mjrhd,mjrhddesc from agb_mjrhead_tmp";
- 			$query = $this->db->query($ins);
- 			//$output = array('success' => 'Total <b>'.($total_row-1).'</b> Data imported');
-			$message = 'Successfully Inserted <b>'.($total_row-1).'</b> records...';
+			$file_name = $path.'/'.$res['filename'];
+			$total_inserted = $this->_stage_csv_to_temp($file_name, 'mjrhead_tmp', array('mjrhd','mjrhddesc'));
+			$this->db->trans_start();
+			$tmpTbl = $this->db->dbprefix('mjrhead_tmp');
+			$mainTbl = $this->db->dbprefix('mjrhead');
+			$this->db->query("INSERT IGNORE INTO `{$mainTbl}` (mjrhd,mjrhddesc) SELECT mjrhd,mjrhddesc FROM `{$tmpTbl}`");
+			$this->db->trans_complete();
+			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records...';
 			$is_success = true;
 			@unlink($file_name);
 		}else{
 			$message = 'No file selected.';
 			$is_success = false;
 		}
-		$response = array(
-						'is_success'	=> $is_success,
-						'message'		=> $message
-					);
-		echo json_encode($response);
+		echo json_encode(array('is_success' => $is_success, 'message' => $message));
 		exit();
 	}
 	public function gpf_preview(){

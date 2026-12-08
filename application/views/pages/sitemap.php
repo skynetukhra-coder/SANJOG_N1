@@ -1,5 +1,6 @@
 <?php
-function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
+function office_sub($sub,$parent_id = 0,$mnu_nm = '',$office_base = null){
+				if ($office_base === null) { $office_base = AGAE_BASE_URL; }
 				$submenu = $sub[$parent_id];
 				$href = 'javascript:void(0)';
 				echo '<ul>';
@@ -16,11 +17,7 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 							$href = 'javascript:void(0)';
 						}						
 					}else{
-						//if(trim($r['page_office_code']) == 'AGAE'){
-							$href = trim($r['page_url']) != '' ? AGAE_BASE_URL.'page/'.trim($r['page_url']).'?c='.$mnu_nm: 'javascript:void(0)';
-						//}else{
-							//$href = 'javascript:void(0)';
-						//}
+						$href = trim($r['page_url']) != '' ? $office_base.'page/'.trim($r['page_url']).'?c='.$mnu_nm: 'javascript:void(0)';
 					}
 				?>
 					<li>
@@ -33,7 +30,7 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 						$mnu_nm_sub = '';
 						if(isset($sub[$r['office_menu_id']])){
 							$mnu_nm_sub = $mnu_nm.'@'.str_replace(array(' ','–'),array('&nbsp;','&ndash;'),$m_nm);
-							office_sub($sub,$r['office_menu_id'],$mnu_nm_sub);
+							office_sub($sub,$r['office_menu_id'],$mnu_nm_sub,$office_base);
 						}?>
 					</li>
 			<?php 
@@ -141,11 +138,7 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 												$href = 'javascript:void(0)';
 											}						
 										}else{
-											//if(trim($row['page_office_code']) == 'AGAE'){
-												$href = trim($row['page_url']) != '' ? AGAE_BASE_URL.'page/'.trim($row['page_url']): 'javascript:void(0)';
-											//}else{
-											//	$href = 'javascript:void(0)';
-											//}
+												$href = trim($row['page_url']) != '' ? AGGSSA_BASE_URL.'page/'.trim($row['page_url']): 'javascript:void(0)';
 										}
 										$m_nm = trim($row['display_name']) != '' ? $row['display_name']: $row['menu_name'];
 										$mnu_nm = str_replace(array(' ','–'),array('&nbsp;','&ndash;'),$m_nm);
@@ -160,7 +153,7 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 												</a>
 												<?php 
 													if(isset($AGGSSA_menu_sub[$row['office_menu_id']])){
-														office_sub($AGGSSA_menu_sub,$row['office_menu_id'],$mnu_nm);
+														office_sub($AGGSSA_menu_sub,$row['office_menu_id'],$mnu_nm,AGGSSA_BASE_URL);
 													}
 												?>
 											</li>
@@ -193,11 +186,7 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 												$href = 'javascript:void(0)';
 											}						
 										}else{
-											//if(trim($row['page_office_code']) == 'AGAE'){
-												$href = trim($row['page_url']) != '' ? AGAE_BASE_URL.'page/'.trim($row['page_url']): 'javascript:void(0)';
-											//}else{
-											//	$href = 'javascript:void(0)';
-											//}
+												$href = trim($row['page_url']) != '' ? AGERSA_BASE_URL.'page/'.trim($row['page_url']): 'javascript:void(0)';
 										}
 										$m_nm = trim($row['display_name']) != '' ? $row['display_name']: $row['menu_name'];
 										$mnu_nm = str_replace(array(' ','–'),array('&nbsp;','&ndash;'),$m_nm);
@@ -212,7 +201,7 @@ function office_sub($sub,$parent_id = 0,$mnu_nm = ''){
 												</a>
 												<?php 
 													if(isset($AGERSA_menu_sub[$row['office_menu_id']])){
-														office_sub($AGERSA_menu_sub,$row['office_menu_id'],$mnu_nm);
+														office_sub($AGERSA_menu_sub,$row['office_menu_id'],$mnu_nm,AGERSA_BASE_URL);
 													}
 												?>
 											</li>

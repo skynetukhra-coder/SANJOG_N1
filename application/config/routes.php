@@ -84,7 +84,7 @@ $route[AGGSSA_BASE.'/circular_office_order'] = "gssa/circular_office_order";
 $route[AGERSA_BASE.'/circular_office_order'] = "ersa/circular_office_order";
 $route['content/(:any)'] = "content/index/$1";
 $route[AGAE_BASE.'/*'] = "agae/*";
-$route['emp/form-16'] = 'emp/form_sixteen_redirect';
+$route['emp/form-16'] = 'emp/form_sixteen';
 $route['screen_reader_access'] = 'home/screen_reader_access';
 $route['pension/login'] = 'pension/final_payment_cases';
 /************************

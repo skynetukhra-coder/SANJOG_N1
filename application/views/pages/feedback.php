@@ -40,7 +40,7 @@
 							<div class="error" style="color:red; margin-bottom:5px;">
 								
 							</div>
-							<form onsubmit="return check_validation_feed()" action="<?php echo base_url()?>feedback" method="post">
+							<form id="feedback_form" onsubmit="return check_validation_feed()" action="<?php echo base_url()?>feedback" method="post">
 								<div class="form-group row">
 									<div class="col-sm-4">
 										<label class="input-label"><?php echo $this->lang->line('name'); ?>  <span class="required_star">*</span>:</label>
@@ -49,7 +49,7 @@
 										<input id="tryid" type="hidden" name="tryid" class="form-control" value="<?php echo set_value('tryid',$tryid)?>" readonly />
 									</div>
 									<div class="col-sm-8">
-										<input id="name" type="text" name="name" class="form-control" value="<?php echo set_value('name',$name)?>" readonly />
+										<input id="name" type="text" name="name" class="form-control" value="<?php echo set_value('name',$name)?>" <?php echo $name !== '' ? 'readonly' : ''; ?> />
 										<span id="name_err" class="error"></span>
 									</div>
 								</div>
@@ -58,7 +58,7 @@
 										<label class="input-label"><?php echo $this->lang->line('mobile_number'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
-										<input  id="mobile" type="text" name="mobile" class="form-control" value="<?php echo set_value('mobile',$mobile)?>" readonly >
+										<input  id="mobile" type="text" name="mobile" class="form-control" value="<?php echo set_value('mobile',$mobile)?>" <?php echo $mobile !== '' ? 'readonly' : ''; ?> >
 										<span id="mobile_err" class="error"></span>
 									</div>
 								</div>
@@ -68,7 +68,7 @@
 										<label class="input-label"><?php echo $this->lang->line('email'); ?>:</label>
 									</div>
 									<div class="col-sm-8">
-										<input id="email" type="text" name="email" class="form-control" value="<?php echo set_value('email',$email)?>" readonly >
+										<input id="email" type="text" name="email" class="form-control" value="<?php echo set_value('email',$email)?>" <?php echo $email !== '' ? 'readonly' : ''; ?> >
 									</div>
 								</div>
                                 
@@ -414,7 +414,6 @@ function check_validation_feed(){
 		$('#c_image_err').text('');
 	}
 	if(!error){
-		$('#feedback_form').submit();
 		return true;
 	}
 	return false;
@@ -422,8 +421,9 @@ function check_validation_feed(){
 </script>
 
 <script>
-
-$(document).ready(function(){
+window.addEventListener('DOMContentLoaded', function() {
+if (typeof jQuery === 'undefined') return;
+jQuery(function($){
   
   /* 1. Visualizing things on Hover - See next part for action on click */
   $('.stars li').on('mouseover', function(){
@@ -452,15 +452,16 @@ $(document).ready(function(){
     var stars = $(this).parent().children('li.star');
     var rating = onStar;
 	$(this).parents('.rating-stars').find('.input_rating').val(rating);
-    for (i = 0; i < stars.length; i++) {
+    for (var i = 0; i < stars.length; i++) {
       $(stars[i]).removeClass('selected');
     }
-    for (i = 0; i < onStar; i++) {
+    for (var i = 0; i < onStar; i++) {
       $(stars[i]).addClass('selected');
     }
   });
   
   
+});
 });
 
 

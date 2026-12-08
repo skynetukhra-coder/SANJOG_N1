@@ -9,9 +9,10 @@
 /captcha/*.jpg
 !/captcha/.gitkeep
 
-# Application logs
+# Application logs & runtime JSON caches
 /application/logs/*.php
 !/application/logs/index.html
+/application/cache/*.json
 /error_log
 
 # CodeIgniter 4 writable directories

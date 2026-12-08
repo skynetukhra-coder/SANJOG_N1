@@ -11,14 +11,15 @@
     ],
     "require": {
         "php": ">=7.4 || >=8.0",
-        "vlucas/phpdotenv": "^5.5",
-        "firebase/php-jwt": "^6.8",
-        "phpseclib/phpseclib": "^3.0",
-        "robmorgan/phinx": "^0.13.4"
+        "endroid/qr-code": "^5.1",
+        "mpdf/mpdf": "^8.3",
+        "phpmailer/phpmailer": "^6.12",
+        "phpoffice/phpspreadsheet": "^2.4"
     },
     "require-dev": {
         "phpunit/phpunit": "^9.5 || ^10.0",
-        "phpstan/phpstan": "^1.10"
+        "phpstan/phpstan": "^1.10",
+        "robmorgan/phinx": "^0.13.4"
     },
     "autoload": {
         "psr-4": {
@@ -27,7 +28,8 @@
         "classmap": [
             "application/core",
             "application/libraries",
-            "application/models"
+            "application/models",
+            "application/services"
         ]
     },
     "config": {

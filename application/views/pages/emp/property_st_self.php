@@ -9,6 +9,7 @@
 			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('my_application'); ?> </div>
 			
 			<div class="login-box">
+				<?php echo ehrms_archive_banner('Asset Declaration (Self)'); ?>
 					<div class="new-cont medium whats-new">
 						<ul class="nav nav-tabs " style="background-color: ">
 							<ul class="nav nav-tabs " style="background-color: ">

@@ -150,10 +150,10 @@ class Pension_model extends CI_Model {
 		$this->db->where('p_p_id',$id)->delete('agb_pension_to_ppo');
 	}
 	public function get_duplicate_ppo_list(){
-		$res = $this->db->select('p_p_id, apa_appln_pk, COUNT(apa_appln_pk)')
-						->from('agb_pension_to_ppo')
-						->group_by ('apa_appln_pk')
-						->having ('COUNT(apa_appln_pk) >', 1);						
+		$res = $this->db->select('MIN(p_p_id) as p_p_id, apa_appln_pk, COUNT(apa_appln_pk) as dup_count', FALSE)
+						->from('pension_to_ppo')
+						->group_by('apa_appln_pk')
+						->having('COUNT(apa_appln_pk) >', 1);						
 		$res = $this->db->order_by('apa_appln_pk','asc')
 						->get()
 						->result_array();
@@ -267,27 +267,34 @@ class Pension_model extends CI_Model {
 				$this->db->where('mobile_no',$mobile);
 				$this->db->or_where('mobile_num',$mobile);
 			$this->db->group_end();
-		}else if($fname != '' && $post['doa'] != '' &&  $post['dob'] != ''){
+		}else if($fname != '' && ($post['doa'] ?? '') != '' && ($post['dob'] ?? '') != ''){
+			$doaTs = strtotime(str_replace('/','-',$post['doa']));
+			$dobTs = strtotime(str_replace('/','-',$post['dob']));
+			if (!$doaTs || !$dobTs) {
+				return array();
+			}
 			$this->db->where('appln_first_name',trim($fname));
-			$this->db->where('date(apen_doa)',date('Y-m-d',strtotime(str_replace('/','-',$post['doa']))));
-			$this->db->where('date(apen_dob)',date('Y-m-d',strtotime(str_replace('/','-',$post['dob']))));
+			$this->db->where('date(apen_doa)',date('Y-m-d',$doaTs));
+			$this->db->where('date(apen_dob)',date('Y-m-d',$dobTs));
 		}else{
 			return array();
 		}
-		$results = '';
-		if(is_numeric($application_no) != '' || is_numeric($mobile) != '' || $fname != ''){
+		$results = array();
+		if(is_numeric($application_no) || is_numeric($mobile) || $fname != ''){
 			$results = $this->db->select('pc.*,ppo.ppo_no')->from('pension_case pc')->join('pension_to_ppo ppo','pc.appln_pk = ppo.apa_appln_pk','left')->get()->result_array();
 		}
 		return $results;
 	}
 	
 	public function get_pension_case_return($case_id = 0){
+		$results = array();
 		if(is_numeric($case_id)){
 			$results = $this->db->select('*')->from('pension_case_return_reason')->where('apr_appln_pk',$case_id)->get()->result_array();
 		}
 		return $results;
 	}
 	public function get_pension_case_dispatched($case_id = 0){
+		$results = array();
 		if(is_numeric($case_id)){
 			$results = $this->db->select('*')->from('pension_case_dispatch')->where('inout_appln_pk',$case_id)->get()->result_array();
 		}

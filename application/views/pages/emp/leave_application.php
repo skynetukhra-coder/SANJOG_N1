@@ -116,6 +116,7 @@ $member_dob = isset($members['member_dob']) ? $members['member_dob'] : '';
 						</div>
 				</form>
 			<div class="login-box">
+				<?php echo ehrms_archive_banner('Leave Application (EL / HPL / Other)'); ?>
 				<div class="application-formwrap">
 					<form method="post" onmouseover ="disabledField(); AvailByCheck(); FieldsReadOnly();"enctype="multipart/form-data" >
 						<?php

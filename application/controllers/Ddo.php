@@ -349,8 +349,8 @@ class Ddo extends MY_Controller {
 			show_404();
 		}
 		$data['fpa1'] = isset($data['fpa'][0]) ? $data['fpa'][0] : array();
-		$data['fpa2'] = isset($data['fpa'][1]) ? $data['fpa'][1] : array();
-		$data['nominees'] = $this->gpf_model->get_final_payment_nominee($data['fpa1']['authority_no']);
+		$data['fpa2'] = isset($data['fpa'][1]) ? $data['fpa'][1] : $data['fpa1'];
+		$data['nominees'] = $this->gpf_model->get_final_payment_nominee($data['fpa1']['authority_no'], $series, $ac_code);
 		$html = $this->load->view('pages/subs/final_payment_authority_pdf',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
 		$pdfFilePath ="fp_authority_".$series."_".$ac_code."_".time().".pdf";
 		$pdf = $this->m_pdf->generate();
@@ -399,11 +399,11 @@ class Ddo extends MY_Controller {
 //		$data['treasury_list'] = $this->accounts_model->get_treasury_name($users);
 		$data['series_codes'] = $this->gpf_model->get_all_series_code();
 			
-		$id = $this->uri->segment(4);
+		$id = $this->uri->segment(3) ?: $this->uri->segment(4);
 		$data['row'] = array();
 		$data['asign_try'] = array();
 		if(!empty($id)){
-			$data['row'] = $this->wing_model->getTreasuryReportByID($id);
+			$data['row'] = $this->db->select('*')->from('ddo_files')->where('ddo_rec_id', (int)$id)->where('ddo_cd', $users)->limit(1)->get()->row_array();
 			if(empty($data['row'])){
 				show_404('admin');
 			}

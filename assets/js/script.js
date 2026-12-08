@@ -288,3 +288,91 @@ function reload_captcha(){
 }
 $('.panel-group').on('hidden.bs.collapse', toggleIcon);
 $('.panel-group').on('shown.bs.collapse', toggleIcon);
+
+(function initSanjogNotifications() {
+	if (typeof jQuery === 'undefined') return;
+	jQuery(function($) {
+		var $bell = $('#notificationBellBtn');
+		var $badge = $('#notificationBadge');
+		var $box = $('#notificationPopoverBox');
+		var $list = $('#notificationPopoverList');
+		var $hdrCount = $('#notificationHeaderCount');
+		if (!$bell.length || !$box.length) return;
+
+		function renderItems(payload) {
+			var unread = parseInt(payload && payload.unread_count ? payload.unread_count : 0, 10) || 0;
+			var items = (payload && Array.isArray(payload.items)) ? payload.items : [];
+			if (unread > 0) {
+				$badge.text(unread > 99 ? '99+' : unread).show();
+				$hdrCount.text(unread + ' Unread');
+			} else {
+				$badge.hide();
+				$hdrCount.text(items.length ? items.length + ' Recent' : 'Recent');
+			}
+			$list.empty();
+			if (!items.length) {
+				$list.append('<div style="padding:14px; text-align:center; color:#64748B;">No new notifications.</div>');
+				return;
+			}
+			items.forEach(function(item) {
+				var $row = $('<a class="notification-item" style="display:block; padding:10px 12px; border-bottom:1px solid #f1f5f9; text-decoration:none; color:#0f172a;"></a>');
+				$row.attr('href', item.link || '#');
+				if (item.is_unread) {
+					$row.css('background', '#f8fafc');
+				}
+				var $title = $('<div style="font-weight:600; font-size:12.5px; color:#1e293b;"></div>');
+				$title.append($('<i>').addClass('fa ' + (item.icon || 'fa-bell-o')).css('margin-right', '6px'));
+				$title.append(document.createTextNode($('<textarea/>').html(item.title || '').text()));
+				var $summary = $('<div style="font-size:12px; color:#475569; margin-top:2px;"></div>');
+				$summary.text($('<textarea/>').html(item.summary || '').text());
+				var $time = $('<div style="font-size:11px; color:#94a3b8; margin-top:3px;"></div>').text(item.time || '');
+				$row.append($title, $summary, $time);
+				$row.on('click', function() {
+					if (item.type === 'message' && typeof item.id === 'string' && item.id.indexOf('msg_') === 0) {
+						var msgId = parseInt(item.id.slice(4), 10);
+						if (msgId > 0) {
+							var postData = { msg_id: msgId };
+							if (window.SANJOG_CSRF_NAME) {
+								postData[window.SANJOG_CSRF_NAME] = (window.sanjogGetCookie && window.SANJOG_CSRF_COOKIE)
+									? (window.sanjogGetCookie(window.SANJOG_CSRF_COOKIE) || window.SANJOG_CSRF_HASH || '')
+									: (window.SANJOG_CSRF_HASH || '');
+							}
+							$.post(BASEPATH + 'ajax/mark_notification_read', postData);
+						}
+					}
+				});
+				$list.append($row);
+			});
+		}
+
+		function loadNotifications() {
+			$.getJSON(BASEPATH + 'ajax/get_notifications', function(res) {
+				if (res && res.success && res.data) {
+					renderItems(res.data);
+				}
+			});
+		}
+
+		loadNotifications();
+
+		$bell.on('click', function(e) {
+			e.stopPropagation();
+			var isOpen = $box.is(':visible');
+			if (isOpen) {
+				$box.hide();
+				$bell.attr('aria-expanded', 'false');
+			} else {
+				$box.show();
+				$bell.attr('aria-expanded', 'true');
+				loadNotifications();
+			}
+		});
+
+		$(document).on('click', function(e) {
+			if (!$(e.target).closest('#notificationDropdownWrapper').length && $box.is(':visible')) {
+				$box.hide();
+				$bell.attr('aria-expanded', 'false');
+			}
+		});
+	});
+})();

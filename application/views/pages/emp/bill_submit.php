@@ -29,6 +29,7 @@ $attachment = isset($records['attachment']) ? $records['attachment'] : '';
 				</div>
 			</div>
 			<div class="login-box">
+				<?php echo ehrms_archive_banner('HR Reimbursements / LTC Bills'); ?>
 				<div class="application-formwrap">
 					<form method="post">
 						<div class="row">

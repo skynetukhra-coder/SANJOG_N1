@@ -499,7 +499,7 @@ class Accounts_model extends CI_Model {
 		$update['dept_official_name'] = $post['dept_official_name'];
 		$update['dept_official_desig'] = $post['dept_official_desig'];
 		$update['dept_official_contact'] = $post['dept_official_contact'];
-		$update['dept_date'] = !empty($post['dept_date']) ? date('Y-m-d',strtotime($post['dept_date'])) : '';
+		$update['dept_date'] = (!empty($post['dept_date']) && strtotime($post['dept_date'])) ? date('Y-m-d',strtotime($post['dept_date'])) : null;
 		
 		if(!empty($update) && $id != ''){
 			$this->db->where('file_id',$id)->update('department_files',$update);	
@@ -629,7 +629,7 @@ class Accounts_model extends CI_Model {
 		$update['dept_official_name'] = $post['dept_official_name'];
 		$update['dept_official_desig'] = $post['dept_official_desig'];
 		$update['dept_official_contact'] = $post['dept_official_contact'];
-		$update['dept_date'] = !empty($post['dept_date']) ? date('Y-m-d',strtotime($post['dept_date'])) : '';
+		$update['dept_date'] = (!empty($post['dept_date']) && strtotime($post['dept_date'])) ? date('Y-m-d',strtotime($post['dept_date'])) : null;
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		if(!empty($update) && $id != ''){
 			$this->db->where('recd_id',$id);
@@ -680,7 +680,7 @@ class Accounts_model extends CI_Model {
 		$update['dept_official_name'] = $post['dept_official_name'];
 		$update['dept_official_desig'] = $post['dept_official_desig'];
 		$update['dept_official_contact'] = $post['dept_official_contact'];
-		$update['dept_date'] = !empty($post['dept_date']) ? date('Y-m-d',strtotime($post['dept_date'])) : '';
+		$update['dept_date'] = (!empty($post['dept_date']) && strtotime($post['dept_date'])) ? date('Y-m-d',strtotime($post['dept_date'])) : null;
 		
 		if(!empty($update) && $id != ''){
 			$this->db->where('recd_id',$id);
@@ -999,17 +999,17 @@ class Accounts_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_treasury_office_inspection_report($limit_to = 0, $tusers = '' ){
-		$post = $this->input->post(array('dmonth','dyear'), TRUE);
+		$get = $this->input->get(array('dmonth','dyear'), TRUE);
 		$this->db->select('*')
 						->from('treasury_orders ot')
 						->join('treasury_orders_to_try e','e.tfiles_id = ot.file_id')
 						->where('e.tusers',$tusers)
 						->where('order_type','Inspection Report');
-		if($post['dmonth'] != ''){
-			$this->db->where('dmonth',$post['dmonth']);
+		if(($get['dmonth'] ?? '') != ''){
+			$this->db->where('dmonth',$get['dmonth']);
 		}
-		if($post['dyear'] != ''){
-			$this->db->where('dyear',$post['dyear']);
+		if(($get['dyear'] ?? '') != ''){
+			$this->db->where('dyear',$get['dyear']);
 		}
 		$this->db->order_by('file_id','desc')
 				 ->group_by('ot.file_id');
@@ -1079,7 +1079,7 @@ class Accounts_model extends CI_Model {
 		$update['try_official_name'] = $post['try_official_name'];
 		$update['try_official_desig'] = $post['try_official_desig'];
 		$update['try_official_contact'] = $post['try_official_contact'];
-		$update['try_date'] = !empty($post['try_date']) ? date('Y-m-d',strtotime($post['try_date'])) : '';
+		$update['try_date'] = (!empty($post['try_date']) && strtotime($post['try_date'])) ? date('Y-m-d',strtotime($post['try_date'])) : null;
 		$update['action_status'] = 'Uploaded';
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
@@ -1097,7 +1097,7 @@ class Accounts_model extends CI_Model {
 		$update['try_official_name'] = $post['try_official_name'];
 		$update['try_official_desig'] = $post['try_official_desig'];
 		$update['try_official_contact'] = $post['try_official_contact'];
-		$update['try_date'] = !empty($post['try_date']) ? date('Y-m-d',strtotime($post['try_date'])) : '';
+		$update['try_date'] = (!empty($post['try_date']) && strtotime($post['try_date'])) ? date('Y-m-d',strtotime($post['try_date'])) : null;
 		$update['action_status'] = 'Updated';
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
@@ -1181,7 +1181,7 @@ class Accounts_model extends CI_Model {
 		$post =  $this->input->post(array('tr_cd','tr_name','yr_ta','tr_mn','lop_cac','mjh_cd','smjh_cd','mih_cd','sbh_cd','dtlh_cd','sdtlh_cd','tv_tc_no','cv_cd','amt_ded_add','lop_cac_amt','actual_amt','reasons','upload_dt','try_lop_cac','mjh_cd_new','smjh_cd_new','mih_cd_new','sbh_cd_new','dtlh_cd_new','sdtlh_cd_new','try_tv_tc_no','cv_cd_new','try_amt_ded_add','try_lop_cac_amt','try_actual_amt','try_remark','try_attachment','try_official_name','try_official_desig','try_official_contact','try_date','action_status','update_dt'), TRUE);
 		$post['tr_cd'] = $users;
 		$post['upload_dt'] = date('Y-m-d H:i:s');
-		$post['try_date'] = !empty($post['try_date']) ? date('Y-m-d',strtotime($post['try_date'])) : '';
+		$post['try_date'] = (!empty($post['try_date']) && strtotime($post['try_date'])) ? date('Y-m-d',strtotime($post['try_date'])) : null;
 		$post['update_dt'] =  date('Y-m-d H:i:s');
 		$post['action_status'] = 'Submitted';
 

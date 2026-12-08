@@ -90,16 +90,16 @@ class Subs extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
-					$series = $this->input->post('series');
-					$gpf_account = $this->input->post('gpf_account');
-					$dob = $this->input->post('dob');
+					$series = $this->input->post('series', true);
+					$gpf_account = $this->input->post('gpf_account', true);
+					$dob = $this->input->post('dob', true);
 					$login_allowed = $this->gpf_model->subscriber_login_allowed($gpf_account,$series,$dob);			
-					if($login_allowed['account_active'] == 'No'){
+					if(empty($login_allowed) || ($login_allowed['account_active'] ?? '') == 'No'){
 						$this->session->set_flashdata('error','You are not allowed to login');
+						$data['error'] = 'You are not allowed to login';
 					}else{
 						$res = $this->gpf_model->subscriber_login($gpf_account,$series,$dob);
 						if($res['success'] === false){
@@ -474,6 +474,66 @@ class Subs extends MY_Controller {
 		$this->load->view('pages/subs/account_statement',$data);
 		$this->load->view('layout/footer');
 	}
+	public function account_statement_last_year(){
+		if(!$this->session->userdata('subscribers_data')){
+			redirect('subs/login');
+		}
+		$data['subscribers_data'] = $this->session->userdata('subscribers_data');
+		$ac_code = $data['subscribers_data']['ac_code'];
+		$series = $data['subscribers_data']['series'];
+		$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
+		$latestRow = $this->db->select('fyear')
+			->from('gpf_summary')
+			->where('ac_code', $ac_code)
+			->where('series', $series)
+			->order_by('fyear', 'desc')
+			->limit(1)
+			->get()
+			->row_array();
+		if (!empty($latestRow['fyear'])) {
+			$year = date('Y-m-d', strtotime($latestRow['fyear']));
+		} else {
+			$fy = ((int)date('m') >= 4) ? (int)date('Y') : ((int)date('Y') - 1);
+			$year = $fy . '-03-31';
+		}
+		$data['subs_details'] = $this->gpf_model->get_subscribers_financial_years($ac_code, $series, $year);
+		$data['tax_details'] = $this->gpf_model->get_subscribers_financial_years_TaxNonTax($ac_code, $series, $year);
+		$this->load->view('layout/header');
+		$this->load->view('pages/subs/account_statement', $data);
+		$this->load->view('layout/footer');
+	}
+	public function account_statement_last_five_year(){
+		if(!$this->session->userdata('subscribers_data')){
+			redirect('subs/login');
+		}
+		$data['subscribers_data'] = $this->session->userdata('subscribers_data');
+		$ac_code = $data['subscribers_data']['ac_code'];
+		$series = $data['subscribers_data']['series'];
+		$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
+		$data['subs_details'] = $this->db->select('fyear')
+			->from('gpf_summary')
+			->where('ac_code', $ac_code)
+			->where('series', $series)
+			->order_by('fyear', 'desc')
+			->limit(5)
+			->get()
+			->result_array();
+		$data['tax_details'] = array();
+		if (!empty($data['subs_details'])) {
+			$years = array_column($data['subs_details'], 'fyear');
+			$data['tax_details'] = $this->db->select('*')
+				->from('gpf_tax_nontax')
+				->where('accode', $ac_code)
+				->where('series', $series)
+				->where_in('fyear', $years)
+				->order_by('fyear', 'desc')
+				->get()
+				->result_array();
+		}
+		$this->load->view('layout/header');
+		$this->load->view('pages/subs/account_statement', $data);
+		$this->load->view('layout/footer');
+	}
 */
 	public function account_statement(){
 		if(!$this->session->userdata('subscribers_data')){
@@ -496,6 +556,66 @@ class Subs extends MY_Controller {
 		}
 		$this->load->view('layout/header');
 		$this->load->view('pages/subs/account_statement',$data);
+		$this->load->view('layout/footer');
+	}
+	public function account_statement_last_year(){
+		if(!$this->session->userdata('subscribers_data')){
+			redirect('subs/login');
+		}
+		$data['subscribers_data'] = $this->session->userdata('subscribers_data');
+		$ac_code = $data['subscribers_data']['ac_code'];
+		$series = $data['subscribers_data']['series'];
+		$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
+		$latestRow = $this->db->select('fyear')
+			->from('gpf_summary')
+			->where('ac_code', $ac_code)
+			->where('series', $series)
+			->order_by('fyear', 'desc')
+			->limit(1)
+			->get()
+			->row_array();
+		if (!empty($latestRow['fyear'])) {
+			$year = date('Y-m-d', strtotime($latestRow['fyear']));
+		} else {
+			$fy = ((int)date('m') >= 4) ? (int)date('Y') : ((int)date('Y') - 1);
+			$year = $fy . '-03-31';
+		}
+		$data['subs_details'] = $this->gpf_model->get_subscribers_financial_years($ac_code, $series, $year);
+		$data['tax_details'] = $this->gpf_model->get_subscribers_financial_years_TaxNonTax($ac_code, $series, $year);
+		$this->load->view('layout/header');
+		$this->load->view('pages/subs/account_statement', $data);
+		$this->load->view('layout/footer');
+	}
+	public function account_statement_last_five_year(){
+		if(!$this->session->userdata('subscribers_data')){
+			redirect('subs/login');
+		}
+		$data['subscribers_data'] = $this->session->userdata('subscribers_data');
+		$ac_code = $data['subscribers_data']['ac_code'];
+		$series = $data['subscribers_data']['series'];
+		$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
+		$data['subs_details'] = $this->db->select('fyear')
+			->from('gpf_summary')
+			->where('ac_code', $ac_code)
+			->where('series', $series)
+			->order_by('fyear', 'desc')
+			->limit(5)
+			->get()
+			->result_array();
+		$data['tax_details'] = array();
+		if (!empty($data['subs_details'])) {
+			$years = array_column($data['subs_details'], 'fyear');
+			$data['tax_details'] = $this->db->select('*')
+				->from('gpf_tax_nontax')
+				->where('accode', $ac_code)
+				->where('series', $series)
+				->where_in('fyear', $years)
+				->order_by('fyear', 'desc')
+				->get()
+				->result_array();
+		}
+		$this->load->view('layout/header');
+		$this->load->view('pages/subs/account_statement', $data);
 		$this->load->view('layout/footer');
 	}
 	public function tax_nontax_download() { 
@@ -536,6 +656,7 @@ class Subs extends MY_Controller {
 			redirect('subs/login');
 		}
 		$this->load->library('m_pdf');
+		$data['subscribers_data'] = $this->session->userdata('subscribers_data');
 		$html = $this->load->view('pages/subs/gpf_form',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
 		$pdfFilePath ="gpf_form".time().".pdf";
 		$pdf = $this->m_pdf->generate();
@@ -568,6 +689,93 @@ class Subs extends MY_Controller {
 		$this->load->view('pages/subs/missing_debit_credit',$data);
 		$this->load->view('layout/footer');
 	}
+	public function missreplyadd(){
+		$this->output->set_content_type('application/json');
+		if(!$this->session->userdata('subscribers_data')){
+			return $this->output->set_status_header(401)->set_output(json_encode(array('success' => false, 'message' => 'Authentication required.')));
+		}
+		if($this->input->method() !== 'post'){
+			return $this->output->set_status_header(405)->set_output(json_encode(array('success' => false, 'message' => 'Method not allowed.')));
+		}
+		$subs = $this->session->userdata('subscribers_data');
+		$series = (string)$subs['series'];
+		$accno = (string)$subs['ac_code'];
+		$missing_id = (int)$this->input->post('id', TRUE);
+		if ($missing_id <= 0) {
+			return $this->output->set_status_header(400)->set_output(json_encode(array('success' => false, 'message' => 'Invalid missing credit record ID.', 'csrf_hash' => $this->security->get_csrf_hash())));
+		}
+		$orig = $this->db->select('id, series, accno')
+			->from('missingcr')
+			->where('id', $missing_id)
+			->where('series', $series)
+			->where('accno', $accno)
+			->limit(1)
+			->get()
+			->row_array();
+		if (empty($orig)) {
+			return $this->output->set_status_header(403)->set_output(json_encode(array('success' => false, 'message' => 'Unauthorized missing credit reference.', 'csrf_hash' => $this->security->get_csrf_hash())));
+		}
+
+		$file_location = '';
+		if (!empty($_FILES['file']['name']) && (int)$_FILES['file']['error'] === UPLOAD_ERR_OK) {
+			$uploadDir = FCPATH . 'files' . DIRECTORY_SEPARATOR . 'agae' . DIRECTORY_SEPARATOR . 'missingcr' . DIRECTORY_SEPARATOR;
+			if (!is_dir($uploadDir)) {
+				@mkdir($uploadDir, 0755, true);
+			}
+			$config = array(
+				'upload_path'   => $uploadDir,
+				'allowed_types' => 'pdf|jpg|jpeg|png',
+				'max_size'      => 2048,
+				'encrypt_name'  => TRUE
+			);
+			$this->load->library('upload', $config);
+			if (!$this->upload->do_upload('file')) {
+				return $this->output->set_status_header(400)->set_output(json_encode(array('success' => false, 'message' => strip_tags($this->upload->display_errors('', '')), 'csrf_hash' => $this->security->get_csrf_hash())));
+			}
+			$upData = $this->upload->data();
+			$file_location = 'files/agae/missingcr/' . $upData['file_name'];
+		}
+
+		$rawTvDt = trim((string)$this->input->post('tvdt', TRUE));
+		$tvDt = ($rawTvDt !== '' && strtotime($rawTvDt)) ? date('Y-m-d', strtotime($rawTvDt)) : null;
+		$now = date('Y-m-d H:i:s');
+		$insertData = array(
+			'missing_id'    => $missing_id,
+			'series'        => $series,
+			'accno'         => $accno,
+			'misscrdr'      => substr(trim((string)$this->input->post('misscrdr', TRUE)), 0, 50),
+			'mcode'         => substr(trim((string)$this->input->post('mcode', TRUE)), 0, 20),
+			'payhead'       => substr(trim((string)$this->input->post('payhead', TRUE)), 0, 100),
+			'tcode'         => substr(trim((string)$this->input->post('tcode', TRUE)), 0, 20),
+			'treasury'      => substr(trim((string)$this->input->post('treasury', TRUE)), 0, 100),
+			'dcode'         => substr(trim((string)$this->input->post('dcode', TRUE)), 0, 20),
+			'ddo'           => substr(trim((string)$this->input->post('ddo', TRUE)), 0, 150),
+			'scat'          => substr(trim((string)$this->input->post('scat', TRUE)), 0, 50),
+			'samt'          => is_numeric($this->input->post('samt')) ? (float)$this->input->post('samt') : 0,
+			'othcat'        => substr(trim((string)$this->input->post('othcat', TRUE)), 0, 50),
+			'ramt'          => is_numeric($this->input->post('ramt')) ? (float)$this->input->post('ramt') : 0,
+			'tvno'          => substr(trim((string)$this->input->post('tvno', TRUE)), 0, 50),
+			'tvdt'          => $tvDt,
+			'misscdmnth'    => substr(trim((string)$this->input->post('misscdmnth', TRUE)), 0, 30),
+			'file_location' => $file_location,
+			'reply_sts'     => 'P',
+			'remarks'       => substr(trim((string)$this->input->post('remarks', TRUE)), 0, 500),
+			'reply_date'    => $now,
+			'userid'        => $series . '/' . $accno,
+			'ipaddress'     => (string)$this->input->ip_address(),
+			'datetime'      => $now
+		);
+		$ok = $this->db->insert('missingcr_reply', $insertData);
+		if ($ok) {
+			$this->audit_model->log('MISSING_CREDIT_REPLY', 'subs', $series . '/' . $accno, 'subscriber', (string)$missing_id, 'SUCCESS');
+		}
+		echo json_encode(array(
+			'success'   => (bool)$ok,
+			'message'   => $ok ? 'Claim submitted successfully for missing credit adjustment.' : 'Failed to save missing credit claim.',
+			'csrf_name' => $this->security->get_csrf_token_name(),
+			'csrf_hash' => $this->security->get_csrf_hash()
+		));
+	}
 */
 	public function missing_debit_credit(){
 		if(!$this->session->userdata('subscribers_data')){
@@ -598,6 +806,93 @@ class Subs extends MY_Controller {
 		$this->load->view('layout/header');
 		$this->load->view('pages/subs/missing_debit_credit',$data);
 		$this->load->view('layout/footer');
+	}
+	public function missreplyadd(){
+		$this->output->set_content_type('application/json');
+		if(!$this->session->userdata('subscribers_data')){
+			return $this->output->set_status_header(401)->set_output(json_encode(array('success' => false, 'message' => 'Authentication required.')));
+		}
+		if($this->input->method() !== 'post'){
+			return $this->output->set_status_header(405)->set_output(json_encode(array('success' => false, 'message' => 'Method not allowed.')));
+		}
+		$subs = $this->session->userdata('subscribers_data');
+		$series = (string)$subs['series'];
+		$accno = (string)$subs['ac_code'];
+		$missing_id = (int)$this->input->post('id', TRUE);
+		if ($missing_id <= 0) {
+			return $this->output->set_status_header(400)->set_output(json_encode(array('success' => false, 'message' => 'Invalid missing credit record ID.', 'csrf_hash' => $this->security->get_csrf_hash())));
+		}
+		$orig = $this->db->select('id, series, accno')
+			->from('missingcr')
+			->where('id', $missing_id)
+			->where('series', $series)
+			->where('accno', $accno)
+			->limit(1)
+			->get()
+			->row_array();
+		if (empty($orig)) {
+			return $this->output->set_status_header(403)->set_output(json_encode(array('success' => false, 'message' => 'Unauthorized missing credit reference.', 'csrf_hash' => $this->security->get_csrf_hash())));
+		}
+
+		$file_location = '';
+		if (!empty($_FILES['file']['name']) && (int)$_FILES['file']['error'] === UPLOAD_ERR_OK) {
+			$uploadDir = FCPATH . 'files' . DIRECTORY_SEPARATOR . 'agae' . DIRECTORY_SEPARATOR . 'missingcr' . DIRECTORY_SEPARATOR;
+			if (!is_dir($uploadDir)) {
+				@mkdir($uploadDir, 0755, true);
+			}
+			$config = array(
+				'upload_path'   => $uploadDir,
+				'allowed_types' => 'pdf|jpg|jpeg|png',
+				'max_size'      => 2048,
+				'encrypt_name'  => TRUE
+			);
+			$this->load->library('upload', $config);
+			if (!$this->upload->do_upload('file')) {
+				return $this->output->set_status_header(400)->set_output(json_encode(array('success' => false, 'message' => strip_tags($this->upload->display_errors('', '')), 'csrf_hash' => $this->security->get_csrf_hash())));
+			}
+			$upData = $this->upload->data();
+			$file_location = 'files/agae/missingcr/' . $upData['file_name'];
+		}
+
+		$rawTvDt = trim((string)$this->input->post('tvdt', TRUE));
+		$tvDt = ($rawTvDt !== '' && strtotime($rawTvDt)) ? date('Y-m-d', strtotime($rawTvDt)) : null;
+		$now = date('Y-m-d H:i:s');
+		$insertData = array(
+			'missing_id'    => $missing_id,
+			'series'        => $series,
+			'accno'         => $accno,
+			'misscrdr'      => substr(trim((string)$this->input->post('misscrdr', TRUE)), 0, 50),
+			'mcode'         => substr(trim((string)$this->input->post('mcode', TRUE)), 0, 20),
+			'payhead'       => substr(trim((string)$this->input->post('payhead', TRUE)), 0, 100),
+			'tcode'         => substr(trim((string)$this->input->post('tcode', TRUE)), 0, 20),
+			'treasury'      => substr(trim((string)$this->input->post('treasury', TRUE)), 0, 100),
+			'dcode'         => substr(trim((string)$this->input->post('dcode', TRUE)), 0, 20),
+			'ddo'           => substr(trim((string)$this->input->post('ddo', TRUE)), 0, 150),
+			'scat'          => substr(trim((string)$this->input->post('scat', TRUE)), 0, 50),
+			'samt'          => is_numeric($this->input->post('samt')) ? (float)$this->input->post('samt') : 0,
+			'othcat'        => substr(trim((string)$this->input->post('othcat', TRUE)), 0, 50),
+			'ramt'          => is_numeric($this->input->post('ramt')) ? (float)$this->input->post('ramt') : 0,
+			'tvno'          => substr(trim((string)$this->input->post('tvno', TRUE)), 0, 50),
+			'tvdt'          => $tvDt,
+			'misscdmnth'    => substr(trim((string)$this->input->post('misscdmnth', TRUE)), 0, 30),
+			'file_location' => $file_location,
+			'reply_sts'     => 'P',
+			'remarks'       => substr(trim((string)$this->input->post('remarks', TRUE)), 0, 500),
+			'reply_date'    => $now,
+			'userid'        => $series . '/' . $accno,
+			'ipaddress'     => (string)$this->input->ip_address(),
+			'datetime'      => $now
+		);
+		$ok = $this->db->insert('missingcr_reply', $insertData);
+		if ($ok) {
+			$this->audit_model->log('MISSING_CREDIT_REPLY', 'subs', $series . '/' . $accno, 'subscriber', (string)$missing_id, 'SUCCESS');
+		}
+		echo json_encode(array(
+			'success'   => (bool)$ok,
+			'message'   => $ok ? 'Claim submitted successfully for missing credit adjustment.' : 'Failed to save missing credit claim.',
+			'csrf_name' => $this->security->get_csrf_token_name(),
+			'csrf_hash' => $this->security->get_csrf_hash()
+		));
 	}
 	public function debit_credit_bck(){
 		if(!$this->session->userdata('subscribers_data')){
@@ -668,19 +963,16 @@ class Subs extends MY_Controller {
 			show_404();
 		}
 		$data['fpa1'] = isset($data['fpa'][0]) ? $data['fpa'][0] : array();
-		//$data['fpa2'] = isset($data['fpa'][1]) ? $data['fpa'][1] : array(); //Hirani
-		$data['fpa2'] = isset($data['fpa'][0]) ? $data['fpa'][0] : array(); //Hirani
+		$data['fpa2'] = isset($data['fpa'][1]) ? $data['fpa'][1] : $data['fpa1'];
 		$data['nominees'] = $this->gpf_model->get_final_payment_nominee($data['fpa1']['authority_no'],$data['fpa1']['series'],$data['fpa1']['ac_code']);
-		$html = $this->load->view('pages/subs/final_payment_authority_pdf',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
-		//echo $html; //Hirani
+		$html = $this->load->view('pages/subs/final_payment_authority_pdf',$data, true);
 		$pdfFilePath ="fp_authority".$series.$ac_code.".pdf";
-		echo $pdfFilePath;
 		$pdf = $this->m_pdf->generate();
 		$pdf->SetWatermarkText('THIS IS FOR INFORMATION ONLY');
 		$pdf->watermark_font = 'DejaVuSansCondensed';
 		$pdf->showWatermarkText = true;
 		$pdf->WriteHTML($html,0);
-		$pdf->Output($pdfFilePath, "D")->setContentType('application/pdf'); ;
+		$pdf->Output($pdfFilePath, "D");
 	}
 	//Hirani
 	public function logout(){
@@ -744,7 +1036,7 @@ class Subs extends MY_Controller {
 			$year = intval($this->input->get('year',true));
 			$data['results'] = $this->gpf_model->search_rates_of_interest_by_year($year);
 		}else{
-			$data['results'] =[];// $this->gpf_model->get_rates_of_interest_last_15_years();
+			$data['results'] = $this->gpf_model->get_rates_of_interest_last_15_years();
 		}
 		$this->load->view('layout/header');
 		$this->load->view('pages/subs/rates_of_interest',$data);

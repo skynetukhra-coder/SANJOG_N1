@@ -109,7 +109,7 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_admin_fp_authority($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
+		$this->db->select('MIN(fp_a_id) as fp_a_id, request_no, MAX(authority_no) as authority_no, MAX(authority_gen_date) as authority_gen_date, MAX(series) as series, MAX(ac_code) as ac_code, MAX(subscriber_name) as subscriber_name, MAX(alias_name) as alias_name, MAX(ddo_code) as ddo_code, MAX(letter_no) as letter_no', FALSE)
 				 ->from('gpf_fp_authority')
 				 ->group_by('request_no')
 				 ->order_by('fp_a_id','desc');
@@ -590,7 +590,7 @@ class Gpf_model extends CI_Model {
 						->from('subscriber_master')
 						->join('gpf','subscriber_master.series = gpf.series AND subscriber_master.ac_code = gpf.ac_code')
 						->where('subscriber_master.cur_ddo',$code)
-						->group_by('gpf.series,gpf.ac_code')
+						->group_by('subscriber_master.series,subscriber_master.ac_code,subscriber_master.fst_nme')
 						->order_by('fst_nme')
 						->get()
 						->result_array();
@@ -772,26 +772,44 @@ class Gpf_model extends CI_Model {
 		return $res;
 	}
 	public function get_subscribers_final_payment_authority_group($ac_code = '',$series = ''){
-		$res = $this->db->select('*')
+		$rows = $this->db->select('*')
 						->from('gpf_fp_authority')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
 						->order_by('authority_no')
-						->group_by('authority_no')
+						->order_by('fp_a_id')
 						->get()
 						->result_array();
+		$res = array();
+		$seen = array();
+		foreach ($rows as $row) {
+			$key = (string)($row['authority_no'] ?? '');
+			if (!isset($seen[$key])) {
+				$seen[$key] = true;
+				$res[] = $row;
+			}
+		}
 		return $res;
 	}
 	public function ddo_fp_authority($ddo_code='',$ac_code = '',$series = ''){
-		$res = $this->db->select('*')
+		$rows = $this->db->select('*')
 						->from('gpf_fp_authority')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
 						->where('ddo_code',$ddo_code)
 						->order_by('authority_no')
-						->group_by('authority_no')
+						->order_by('fp_a_id')
 						->get()
 						->result_array();
+		$res = array();
+		$seen = array();
+		foreach ($rows as $row) {
+			$key = (string)($row['authority_no'] ?? '');
+			if (!isset($seen[$key])) {
+				$seen[$key] = true;
+				$res[] = $row;
+			}
+		}
 		return $res;
 	}
 	//Hirani
@@ -1074,8 +1092,7 @@ class Gpf_model extends CI_Model {
 	}
 	
 	public function update_ddo_files_record($id,$update){
-		$this->db->where('ddo_rec_id',$id)->update('ddo_files',$update);
-		return $this->db->insert_id();
+		return $this->db->where('ddo_rec_id',$id)->update('ddo_files',$update);
 	}
 	
 	public function get_all_ddo_documents($limit_to=0){

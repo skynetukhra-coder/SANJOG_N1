@@ -111,6 +111,7 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 						</div>
 				</form>
 			<div class="login-box">
+				<?php echo ehrms_archive_banner('Leave Application (CL / RH)'); ?>
 				<div class="application-formwrap">
 					<form method="post" onmouseover= "disabledField();" >
 							<?php

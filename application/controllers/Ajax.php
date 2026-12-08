@@ -98,14 +98,25 @@ class Ajax extends MY_Controller {
 			$userType = 'ADMIN';
 			$adminData = $this->session->userdata('admin_details');
 			$userId = isset($adminData['id']) ? $adminData['id'] : 'admin';
+		} elseif ($this->session->userdata('subscribers_data')) {
+			$userType = 'SUBSCRIBER';
+			$userId = $this->session->userdata('subscribers_data');
 		} elseif ($this->session->userdata('subs_login')) {
 			$userType = 'SUBSCRIBER';
 			$userId = $this->session->userdata('subs_login');
+		} elseif ($this->session->userdata('pension_otp_verified') === TRUE && $this->session->userdata('pension_auth')) {
+			$userType = 'PENSIONER';
+			$userId = $this->session->userdata('pension_auth');
 		}
 
 		$notificationService = new NotificationService();
 		$data = $notificationService->getNotifications($userType, $userId);
-		echo json_encode(['success' => true, 'data' => $data]);
+		echo json_encode([
+			'success'   => true,
+			'data'      => $data,
+			'csrf_name' => $this->security->get_csrf_token_name(),
+			'csrf_hash' => $this->security->get_csrf_hash()
+		]);
 	}
 
 	/**
@@ -148,7 +159,7 @@ class Ajax extends MY_Controller {
 		$userType = 'GUEST';
 		if ($this->session->userdata('emp_data')) {
 			$userType = 'EMPLOYEE';
-		} elseif ($this->session->userdata('subs_login')) {
+		} elseif ($this->session->userdata('subscribers_data') || $this->session->userdata('subs_login')) {
 			$userType = 'SUBSCRIBER';
 		} elseif ($this->session->userdata('pension_auth')) {
 			$userType = 'PENSIONER';
@@ -159,11 +170,19 @@ class Ajax extends MY_Controller {
 
 		// Record query interaction in immutable audit log
 		$empData = $this->session->userdata('emp_data');
+		$subsData = $this->session->userdata('subscribers_data');
 		$userId = 'guest';
 		if ($empData) {
 			$userId = isset($empData['empid']) ? $empData['empid'] : 'employee';
+		} elseif ($subsData) {
+			$userId = trim((string)($subsData['series'] ?? '') . '/' . (string)($subsData['ac_code'] ?? ''), '/');
+			if ($userId === '') {
+				$userId = (string)($subsData['subs_id'] ?? 'subscriber');
+			}
 		} elseif ($this->session->userdata('subs_login')) {
 			$userId = $this->session->userdata('subs_login');
+		} elseif ($this->session->userdata('pension_auth')) {
+			$userId = (string)$this->session->userdata('pension_auth');
 		}
 
 		$auditService = new AuditLogService();
@@ -189,7 +208,9 @@ class Ajax extends MY_Controller {
 			'menu_items' => isset($response['menu_items']) ? $response['menu_items'] : [],
 			'action_links' => isset($response['action_links']) ? $response['action_links'] : [],
 			'suggestions' => isset($response['suggestions']) ? $response['suggestions'] : [],
-			'source' => isset($response['source']) ? $response['source'] : 'SANJOG Portal'
+			'source' => isset($response['source']) ? $response['source'] : 'SANJOG Portal',
+			'csrf_name' => $this->security->get_csrf_token_name(),
+			'csrf_hash' => $this->security->get_csrf_hash()
 		], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 	}
 
@@ -198,6 +219,10 @@ class Ajax extends MY_Controller {
 	 */
 	public function assistant_feedback() {
 		$this->output->set_content_type('application/json');
+		if ($this->input->method() !== 'post') {
+			return $this->output->set_status_header(405)
+				->set_output(json_encode(['success' => false, 'message' => 'Method not allowed']));
+		}
 		$query = trim((string)$this->input->post('query'));
 		$helpful = (int)$this->input->post('helpful');
 		$source = trim((string)$this->input->post('source'));
@@ -208,6 +233,13 @@ class Ajax extends MY_Controller {
 			$emp = $this->session->userdata('emp_data');
 			$userId = isset($emp['empid']) ? $emp['empid'] : 'employee';
 			$userType = 'EMPLOYEE';
+		} elseif ($this->session->userdata('subscribers_data')) {
+			$subsData = $this->session->userdata('subscribers_data');
+			$userId = trim((string)($subsData['series'] ?? '') . '/' . (string)($subsData['ac_code'] ?? ''), '/');
+			if ($userId === '') {
+				$userId = (string)($subsData['subs_id'] ?? 'subscriber');
+			}
+			$userType = 'SUBSCRIBER';
 		} elseif ($this->session->userdata('subs_login')) {
 			$userId = $this->session->userdata('subs_login');
 			$userType = 'SUBSCRIBER';
@@ -234,7 +266,9 @@ class Ajax extends MY_Controller {
 
 		echo json_encode([
 			'success' => true,
-			'message' => 'Thank you for your feedback! It helps us improve official assistance.'
+			'message' => 'Thank you for your feedback! It helps us improve official assistance.',
+			'csrf_name' => $this->security->get_csrf_token_name(),
+			'csrf_hash' => $this->security->get_csrf_hash()
 		], JSON_UNESCAPED_UNICODE);
 	}
 } // End of Class

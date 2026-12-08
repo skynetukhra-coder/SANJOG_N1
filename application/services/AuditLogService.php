@@ -61,23 +61,29 @@ class AuditLogService {
         }
 
         $data = [
-            'user_id'    => (string)$userId,
-            'user_type'  => (string)$userType,
-            'action'     => (string)$action,
-            'module'     => (string)$module,
-            'record_id'  => $recordId !== null ? (string)$recordId : null,
+            'user_id'    => substr((string)$userId, 0, 100),
+            'user_role'  => substr((string)$userType, 0, 50),
+            'portal'     => substr((string)$module, 0, 50),
+            'action'     => substr((string)$action, 0, 100),
+            'target_id'  => $recordId !== null ? substr((string)$recordId, 0, 100) : null,
             'ip_address' => $ip,
             'user_agent' => $userAgent,
+            'status'     => 'SUCCESS',
             'details'    => $details,
             'created_at' => date('Y-m-d H:i:s')
         ];
 
         if (isset($this->CI->db)) {
-            return $this->CI->db->insert('agb_audit_log', $data);
+            try {
+                return $this->CI->db->insert('security_audit_log', $data);
+            } catch (\Throwable $e) {
+                log_message('error', 'AuditLogService::logAction failure: ' . $e->getMessage());
+                return false;
+            }
         } else {
-            // Direct PDO / MySQLi fallback for CLI or isolated contexts
+            // Direct MySQLi fallback for CLI or isolated contexts
             require_once APPPATH . 'config/env_loader.php';
-            $mysqli = new mysqli(
+            $mysqli = @new mysqli(
                 getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? ($_ENV['DB_HOSTNAME'] ?? 'localhost')),
                 getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? ($_ENV['DB_USERNAME'] ?? '')),
                 getenv('DB_PASS') !== false ? getenv('DB_PASS') : ($_ENV['DB_PASS'] ?? ($_ENV['DB_PASSWORD'] ?? '')),
@@ -86,10 +92,14 @@ class AuditLogService {
             if ($mysqli->connect_errno) {
                 return false;
             }
-            $stmt = $mysqli->prepare("INSERT INTO agb_audit_log (user_id, user_type, action, module, record_id, ip_address, user_agent, details, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param("sssssssss", 
-                $data['user_id'], $data['user_type'], $data['action'], $data['module'],
-                $data['record_id'], $data['ip_address'], $data['user_agent'], $data['details'], $data['created_at']
+            $stmt = $mysqli->prepare("INSERT INTO agb_security_audit_log (user_id, user_role, portal, action, target_id, ip_address, user_agent, status, details, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            if (!$stmt) {
+                $mysqli->close();
+                return false;
+            }
+            $stmt->bind_param("ssssssssss",
+                $data['user_id'], $data['user_role'], $data['portal'], $data['action'],
+                $data['target_id'], $data['ip_address'], $data['user_agent'], $data['status'], $data['details'], $data['created_at']
             );
             $res = $stmt->execute();
             $stmt->close();
@@ -108,9 +118,9 @@ class AuditLogService {
     public function getRecentLogs($limit = 50, $module = null) {
         $limit = max(1, min((int)$limit, 500));
         if (isset($this->CI->db)) {
-            $this->CI->db->select('*')->from('agb_audit_log');
+            $this->CI->db->select('*')->from('security_audit_log');
             if (!empty($module)) {
-                $this->CI->db->where('module', $module);
+                $this->CI->db->where('portal', $module);
             }
             return $this->CI->db->order_by('id', 'DESC')->limit($limit)->get()->result_array();
         }
@@ -128,7 +138,7 @@ class AuditLogService {
         $limit = max(1, min((int)$limit, 500));
         if (isset($this->CI->db)) {
             return $this->CI->db->select('*')
-                ->from('agb_audit_log')
+                ->from('security_audit_log')
                 ->where('user_id', $userId)
                 ->order_by('id', 'DESC')
                 ->limit($limit)
@@ -139,19 +149,19 @@ class AuditLogService {
     }
 
     /**
-     * Resolve true client IP taking proxy headers into account.
+     * Resolve client IP via CodeIgniter trusted-proxy configuration (never trust raw spoofable headers).
      *
      * @return string
      */
     protected function getClientIp() {
-        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            $ip = $_SERVER['HTTP_CLIENT_IP'];
-        } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-            $ip = trim($ips[0]);
-        } elseif (!empty($_SERVER['REMOTE_ADDR'])) {
-            $ip = $_SERVER['REMOTE_ADDR'];
-        } else {
+        $ip = '';
+        if (isset($this->CI->input)) {
+            $ip = (string)$this->CI->input->ip_address();
+        }
+        if (($ip === '' || $ip === '0.0.0.0') && !empty($_SERVER['REMOTE_ADDR'])) {
+            $ip = (string)$_SERVER['REMOTE_ADDR'];
+        }
+        if ($ip === '' || $ip === '::1') {
             $ip = '127.0.0.1';
         }
         return substr($ip, 0, 45);

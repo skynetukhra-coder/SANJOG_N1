@@ -20,6 +20,12 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 				</a>
 			</li>
 			<li class="item-direct">
+				<a class="tree-link" href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer" style="background:#eff6ff; color:#1e3a8a; font-weight:600;">
+					<span class="sign"><i class="fa fa-lg fa-external-link"></i></span>
+					<span class="lbl">e-HRMS 2.0 Portal (New HR)</span>
+				</a>
+			</li>
+			<li class="item-direct">
 				<a class="tree-link" href="<?php echo SITE_BASE_URL?>emp/administrative_order">
 					<span class="sign"><i class="fa fa-lg fa-file-text-o"></i></span>
 					<span class="lbl"><?php echo $this->lang->line('kms_document') ?: 'KMS Documents'; ?></span>                      
@@ -176,17 +182,22 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 				<li class="deeper parent">
 						<a class="tree-parent" data-toggle="collapse" data-parent="#menu-group-1" href="#sub-6">
 							<span class="sign"><i class="fa fa-lg fa-caret-right"></i></span>
-							<span class="lbl">Apply / Declare</span>                      
+							<span class="lbl">Local Exam / NOC &amp; Archived HR</span>                      
 						</a>
 						<ul class="children nav-child unstyled small collapse" id="sub-6">
 							<li>
+								<a href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer">
+									<span class="lbl">Apply CL / RH &amp; Leave (e-HRMS 2.0) &nearr;</span>
+								</a>
+							</li>
+							<li>
 								<a href="<?php echo SITE_BASE_URL?>emp/leave_application_clrh">
-									<span class="lbl">Apply for CL / RH</span>                         
+									<span class="lbl">CL / RH Forms (Archive)</span>                         
 								</a>
 							</li>
 							<li>
 								<a href="<?php echo SITE_BASE_URL?>emp/leave_application">
-									<span class="lbl">Apply for Other Leave</span>                      
+									<span class="lbl">Other Leave Forms (Archive)</span>                      
 								</a>
 							</li>
 							<li>
@@ -205,8 +216,8 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 								</a>
 							</li>
 							<li>
-								<a href="<?php echo SITE_BASE_URL?>emp/property_st_self">
-									<span class="lbl">Asset Declaration</span>                      
+								<a href="<?php echo SITE_BASE_URL?>emp/property_statement">
+									<span class="lbl">Asset Declaration (Archive)</span>                      
 								</a>
 							</li>
 						</ul>

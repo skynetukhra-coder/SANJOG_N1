@@ -78,7 +78,7 @@
 											<td style="text-align: center; font-weight: 600; color: #0f172a;"><?php echo get_datepicker_date($row['intrst_to']); ?></td>
 											<td style="text-align: center;">
 												<span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 13.5px; padding: 5px 14px; border: 1px solid #bfdbfe; font-weight: 700;">
-													<?php echo substr($row['intrst_rate'], 0, 4); ?> %
+													<?php echo htmlspecialchars(rtrim(rtrim(number_format((float)$row['intrst_rate'], 2, '.', ''), '0'), '.')); ?> %
 												</span>
 											</td>
 										</tr>

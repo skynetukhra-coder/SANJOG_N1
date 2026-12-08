@@ -45,8 +45,9 @@ class Ersa extends MY_Controller {
 		$response = $this->wing_model->get_circular_office_order($page_no,'AGERSA');
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/ersa/circular_office_order';
+		$config['base_url'] = base_url('ersa/circular_office_order');
 		$config['total_rows'] = $response['total'];
+		$config['per_page'] = PAGINATION_DATA_PER_PAGE;
 		
 		$this->pagination->initialize($config);
 		$data['language_id']=$this->language_id;
@@ -65,8 +66,9 @@ class Ersa extends MY_Controller {
 		$response = $this->wing_model->get_tender_notice($page_no,'AGERSA');
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/ersa/tender_notice';
+		$config['base_url'] = base_url('ersa/tender_notice');
 		$config['total_rows'] = $response['total'];
+		$config['per_page'] = PAGINATION_DATA_PER_PAGE;
 		
 		$this->pagination->initialize($config);
 		$data['language_id']=$this->language_id;

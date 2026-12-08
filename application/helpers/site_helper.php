@@ -2,37 +2,47 @@
 
 if (! function_exists('get_date')){
     function get_date($date = '') {
-		if(trim($date) != '' && $date != '0000-00-00' && $date != '0000-00-00 00:00:00' && $date != null){
-			return date(DATE_FORMAT,strtotime($date));
+		$d = trim((string)$date);
+		if($d !== '' && $d !== '0000-00-00' && $d !== '0000-00-00 00:00:00'){
+			$ts = strtotime($d);
+			if ($ts !== false) {
+				return date(DATE_FORMAT, $ts);
+			}
 		}
 		return '' ;
     }   
 }
 if (! function_exists('get_datepicker_date')){
     function get_datepicker_date($date = '') {
-		if(trim($date) && $date != '0000-00-00' && $date != '0000-00-00 00:00:00' && $date != null){
-			return date('d-m-Y',strtotime($date));
+		$d = trim((string)$date);
+		if($d !== '' && $d !== '0000-00-00' && $d !== '0000-00-00 00:00:00'){
+			$ts = strtotime($d);
+			if ($ts !== false) {
+				return date('d-m-Y', $ts);
+			}
 		}
 		return '00-00-0000' ;
     }   
 }
 if (! function_exists('get_display_date')){
     function get_display_date($date = '') {
-		if(trim($date) && $date != '0000-00-00' && $date != '0000-00-00 00:00:00' && $date != null){
-			return date('d-m-Y',strtotime($date));
+		$d = trim((string)$date);
+		if($d !== '' && $d !== '0000-00-00' && $d !== '0000-00-00 00:00:00'){
+			$ts = strtotime($d);
+			if ($ts !== false) {
+				return date('d-m-Y', $ts);
+			}
 		}
 		return '00/00/0000' ;
     }   
 }
 if (! function_exists('getAge')){
 	function getAge($dob){ 
-/*		$asOnDate = date('Y-m-d');         
-		$birthdate = new DateTime(date("Y-m-d",  strtotime($dob)));
-		$today= new DateTime(date("Y-m-d",  strtotime($asOnDate)));           
-		$age = $birthdate->diff($today)->y;
-		return $age;
-*/
-		$ageY = intval(date('Y', time() - strtotime($dob))) - 1970;
+		$ts = strtotime((string)$dob);
+		if ($ts === false) {
+			return '0 Years ';
+		}
+		$ageY = intval(date('Y', time() - $ts)) - 1970;
 		return ( $ageY.' Years ');
 		
 	}

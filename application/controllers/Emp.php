@@ -32,7 +32,7 @@ class Emp extends MY_Controller {
 			$this->_require_grievance_monitor_access($emp_data);
 		}
 	}
-	private function _require_post_method() {
+	protected function _require_post_method() {
 		if (strtoupper((string) $this->input->server('REQUEST_METHOD')) !== 'POST') {
 			show_error('Method Not Allowed.', 405);
 		}
@@ -816,6 +816,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Applications (CL / RH)', 'emp/leave_clrh');
 		$this->load->helper('security');
 		
 		$data['csrf'] = array(
@@ -913,6 +914,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Deduction (CL / RH)', 'emp/leave_clrh');
 		$this->load->helper('security'); 
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -980,6 +982,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Applications (CL / RH)', 'emp/leave_clrh');
 		$this->load->model('emp_model');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -1045,6 +1048,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Sanction (CL / RH)', 'emp/leave_pending_clrh');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -1172,6 +1176,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Applications (EL / HPL / Other)', 'emp/leave_debit');
 		$this->load->helper('security');
 		$this->load->model('common_model');
 		
@@ -1347,6 +1352,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Applications (EL / HPL / Other)', 'emp/leave_debit');
 		$this->load->model('emp_model');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -1459,105 +1465,24 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
-		$this->load->model('emp_model');
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
-		);
-		$id = $this->uri->segment(3);
-		$data['error'] = '';
-		$data['emp_data'] = $this->session->userdata('emp_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
-		$empid = $data['emp_data']['empid'];
-		$data['profile'] = $this->emp_model->get_employee_details($empid);
-
-		if(!empty($id)){		
-			$data['leaves'] = $this->emp_model->fetch_employee_leave_application($empid,$id);
-
-			if(empty($data['leaves'])){
-				show_404('admin');
-			}
-		}
-		$leave_type = $data['leaves']['leave_type'];
-		$no_days = $data['leaves']['leave_day_no'];
-		
-		$data['leave_balance'] = $this->emp_model->get_elhpl_closing_balance($empid,$leave_type);
-		if($leave_type == 'Earned Leave' && $data['leave_balance']['leave_cb']<=315 ){
-			$bal_restore = $data['leave_balance']['leave_cb'] + $no_days ; 
-			if($bal_restore>315){
-				$bal_restore = 315;
-			}
-		}
-		if($leave_type == 'Half Pay Leave'){
-			$bal_restore = $data['leave_balance']['leave_cb'] + $no_days ; 
-		}
-		if(!empty($id)){
-			$this->emp_model->update_employee_other_leave_debit_hold($id,$empid,$leave_type,$bal_restore);	
-			$this->session->set_flashdata('success','Leave is held for submission later.');
-			redirect(SITE_BASE_URL.'emp/leave_debit');
-		}
-		$this->load->view('layout/header');			
-		$this->load->view('pages/emp/leave_debit',$data);
-		$this->load->view('layout/footer');
-	}	
+		$this->session->set_flashdata('error', 'Leave Management is archived in read-only mode on SANJOG. Please submit new leave changes on <a href="' . ehrms_portal_url() . '" target="_blank" rel="noopener noreferrer">' . ehrms_portal_url() . '</a>.');
+		redirect(SITE_BASE_URL.'emp/leave_debit');
+	}
 	public function leave_application_hold_clrh(){
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
 		$this->_require_post_method();
-		$this->load->model('emp_model');
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
-		);
-		$id = $this->uri->segment(3);
-		$data['error'] = '';
-		$data['emp_data'] = $this->session->userdata('emp_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
-		$empid = $data['emp_data']['empid'];
-		$data['profile'] = $this->emp_model->get_employee_details($empid);
-		if(!empty($id)){		
-			$data['leaves'] = $this->emp_model->fetch_employee_leave_application($empid,$id);
-
-			if(empty($data['leaves'])){
-				show_404('admin');
-			}
-		}
-		$leave_type = $data['leaves']['leave_type'];
-		$leave_cr_year = $data['leaves']['leave_dr_year'];
-		$no_days = $data['leaves']['leave_day_no'];
-		
-		$data['leave_balance'] = $this->emp_model->get_yearwise_closing_clrh_balance($empid,$leave_type,$leave_cr_year);
-		$bal_restore = $data['leave_balance']['leave_cb'] + $no_days ; 
-		if(!empty($id)){
-			$this->emp_model->update_employee_clrh_leave_debit_hold($id,$empid,$leave_type,$leave_cr_year,$bal_restore);	
-			$this->session->set_flashdata('success','Leave is held for submission later.');
-			redirect(SITE_BASE_URL.'emp/leave_clrh');
-		}
-		$this->load->view('layout/header');			
-		$this->load->view('pages/emp/leave_clrh',$data);
-		$this->load->view('layout/footer');
+		ehrms_block_new_submission($this, 'Leave Management (CL / RH Hold)', 'emp/leave_clrh');
+		redirect(SITE_BASE_URL.'emp/leave_clrh');
 	}
 	public function leave_convert(){
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
 		$this->_require_post_method();
-		$data['emp_data'] = $this->session->userdata('emp_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
-		$id = $this->uri->segment(3);
-		if(!empty($id)){
-			$row = $this->emp_model->leave_debits($id);
-			if(empty($row)){
-				show_404('admin');
-			}
-			if(!$this->_can_access_record($row, $data['emp_data'], array('empid')) && !$this->_is_approver_officer($data['emp_data'])){
-				show_error('Unauthorized leave conversion.', 403);
-			}
-			$this->emp_model->leave_convertByID($id, $row['empid']);
-			$this->session->set_flashdata('success','Leave converted successfully.');
-		}
-		redirect(SITE_BASE_URL.'emp/leave_application_clrh');	
+		ehrms_block_new_submission($this, 'Leave Conversion', 'emp/leave_clrh');
+		redirect(SITE_BASE_URL.'emp/leave_clrh');
 	}	
 	public function leave_improper(){
 		if(!$this->session->userdata('emp_data')){
@@ -1590,6 +1515,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Verification', 'emp/leave_pending_check_all');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -1640,6 +1566,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Sanction', 'emp/leave_pending_sanction_all');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -1699,6 +1626,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Recommendation', 'emp/leave_pending_recommendation_all');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -1980,6 +1908,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Joining Report', 'emp/leave_joining_report');
 		$this->load->model('emp_model');
 		$this->load->model('common_model');
 		$data['csrf'] = array(
@@ -2044,6 +1973,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Joining Approval', 'emp/leave_joining_report_all');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -2246,6 +2176,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'HR Reimbursements / LTC Bills', 'emp/bill_details');
 		$this->load->helper('security');
 		$data['bill_tot'] = $this->emp_model->get_empployee_bill_count();
 		
@@ -2547,9 +2478,75 @@ class Emp extends MY_Controller {
 		$this->load->view('pages/emp/emp_form_sixteen',$data);
 		$this->load->view('layout/footer');
 	}
+	public function form_sixteen(){
+		$emp_data = $this->session->userdata('emp_data');
+		$is_dacadre = false;
+		if (empty($emp_data) && $this->session->userdata('emp_dacadre_data')) {
+			$emp_data = $this->session->userdata('emp_dacadre_data');
+			$is_dacadre = true;
+		}
+		if (empty($emp_data) || empty($emp_data['empid'])) {
+			redirect('emp/login');
+		}
+		$pan = strtoupper(trim((string)$emp_data['empid']));
+		$emp_name = isset($emp_data['empname']) ? (string)$emp_data['empname'] : 'Employee';
+		$folder = FCPATH . 'storage' . DIRECTORY_SEPARATOR . 'secure_documents' . DIRECTORY_SEPARATOR . 'form16' . DIRECTORY_SEPARATOR;
+		$error = '';
+		$files = array();
+
+		if (!preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/', $pan)) {
+			$error = 'Your authenticated Employee ID / PAN format is not linked to a Form-16 PAN prefix.';
+		} elseif (!is_dir($folder)) {
+			$error = 'Form-16 repository directory does not exist on the server.';
+		} else {
+			$allFiles = @scandir($folder);
+			if (is_array($allFiles)) {
+				foreach ($allFiles as $file) {
+					if ($file === '.' || $file === '..') {
+						continue;
+					}
+					if (stripos($file, $pan) === 0 && is_file($folder . $file)) {
+						$files[] = $file;
+					}
+				}
+			}
+		}
+
+		$download_req = $this->input->get('download', TRUE);
+		if (!empty($download_req) && empty($error)) {
+			$download_file = basename((string)$download_req);
+			$real_folder = realpath($folder);
+			$real_file = realpath($folder . $download_file);
+			if ($real_folder && $real_file && strpos($real_file, $real_folder . DIRECTORY_SEPARATOR) === 0 && stripos($download_file, $pan) === 0 && is_file($real_file)) {
+				$this->audit_model->log('FORM16_DOWNLOAD', $is_dacadre ? 'emp_dacadre' : 'emp', $pan, 'employee', $download_file, 'SUCCESS');
+				header('Content-Description: File Transfer');
+				header('Content-Type: application/pdf');
+				header('Content-Disposition: attachment; filename="' . str_replace(array('"', "\r", "\n"), '', $download_file) . '"');
+				header('Expires: 0');
+				header('Cache-Control: must-revalidate');
+				header('Pragma: public');
+				header('Content-Length: ' . filesize($real_file));
+				readfile($real_file);
+				exit;
+			} else {
+				$error = 'Access denied or requested Form-16 document was not found.';
+			}
+		}
+
+		$data = array(
+			'emp_data' => $emp_data,
+			'header' => array('name' => $emp_name, 'emp_data' => $emp_data),
+			'pan' => $pan,
+			'emp_name' => $emp_name,
+			'files' => $files,
+			'error' => $error
+		);
+		$this->load->view('layout/header');
+		$this->load->view('pages/emp/form_sixteen', $data);
+		$this->load->view('layout/footer');
+	}
 	public function form_sixteen_redirect(){
-		header('Location: ' . SITE_BASE_URL . 'form-16.php');
-		exit;
+		redirect('emp/form_sixteen');
 	}
 
 	public function circular(){
@@ -3354,7 +3351,7 @@ class Emp extends MY_Controller {
 		$response = $this->emp_model->get_employee_training_detail_all($page_no, $empid);
 		$data['results'] = $response['results'];
 
-		$config['base_url'] = base_url().'emp/training_details_all';
+		$config['base_url'] = base_url().'emp/property_statement';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = PAGINATION_DATA_PER_PAGE;
 
@@ -3875,7 +3872,7 @@ class Emp extends MY_Controller {
 		$response = $this->emp_model->get_employee_property_decla_all($page_no, $empid);
 		$data['results'] = $response['results'];
 
-		$config['base_url'] = base_url().'emp/training_details_all';
+		$config['base_url'] = base_url().'emp/property_statement';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = PAGINATION_DATA_PER_PAGE;
 
@@ -3890,6 +3887,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Immovable Property / Asset Declarations', 'emp/property_statement');
 		$this->load->helper('security');
 		
 		$data['csrf'] = array(
@@ -3939,6 +3937,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Immovable Property / Asset Declarations', 'emp/property_statement');
 		$this->load->helper('security');
 		
 		$data['csrf'] = array(
@@ -4186,6 +4185,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Transfer & Posting Release', 'emp/transfer_release');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -4246,6 +4246,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Transfer & Posting Joining', 'emp/transfer_joining');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -4953,6 +4954,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'HR Bill Recommendation', 'emp/bill_details_all');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -5009,6 +5011,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'HR Bill Sanction', 'emp/bill_pending_sanction');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -5114,6 +5117,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Medical Verification', 'emp/leave_application_chk_all');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),

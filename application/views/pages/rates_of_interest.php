@@ -47,7 +47,7 @@
 								<td style="text-align:center"><?php echo $sl++ ?></td>
 								<td style="text-align:center"><?php echo get_datepicker_date($row['intrst_from'])?></td>
 								<td style="text-align:center"><?php echo get_datepicker_date($row['intrst_to'])?></td>
-								<td style="text-align:center"><?php echo substr($row['intrst_rate'],0,4) ?></td>
+								<td style="text-align:center"><?php echo htmlspecialchars(rtrim(rtrim(number_format((float)$row['intrst_rate'], 2, '.', ''), '0'), '.')); ?></td>
 							</tr>
 							<?php
 						}

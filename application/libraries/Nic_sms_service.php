@@ -105,11 +105,15 @@ class Nic_sms_service {
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
-        curl_close($ch);
+        if (PHP_VERSION_ID < 80000) {
+            @curl_close($ch);
+        }
+        unset($ch);
 
-        $isSuccess = ($httpCode === 200 && (stripos($response, 'Message Accepted') !== false || stripos($response, 'success') !== false));
+        $respStr = is_string($response) ? $response : '';
+        $isSuccess = ($httpCode === 200 && (stripos($respStr, 'Message Accepted') !== false || stripos($respStr, 'success') !== false));
         $status = $isSuccess ? 'SENT' : 'FAILED';
-        $logResponse = $isSuccess ? $response : ($error ?: 'HTTP ' . $httpCode . ' ' . $response);
+        $logResponse = $isSuccess ? $respStr : ($error ?: 'HTTP ' . $httpCode . ' ' . $respStr);
 
         $this->log_dispatch($cleanMobile, $templateKey, $status, $logResponse, $dltTemplateId, $message);
 

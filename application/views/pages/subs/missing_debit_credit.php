@@ -309,22 +309,36 @@ function submitReplyForm(){
 	formData.append('tvno', $('#tvno').val());
 	formData.append('tvdt', $('#tvdt').val());
     formData.append('remarks', $('#remarks').val());
+	if (window.SANJOG_CSRF_NAME) {
+		var csrfVal = (typeof window.sanjogGetCookie === 'function' && window.SANJOG_CSRF_COOKIE)
+			? (window.sanjogGetCookie(window.SANJOG_CSRF_COOKIE) || window.SANJOG_CSRF_HASH || '')
+			: (window.SANJOG_CSRF_HASH || '');
+		formData.append(window.SANJOG_CSRF_NAME, csrfVal);
+	}
 
 	$.ajax({
 		type: "POST",
-		url: "<?php echo base_url()?>sus/missreplyadd.php",
+		url: "<?php echo base_url()?>subs/missreplyadd",
 		cache: false,
 		data: formData,
 		processData: false,
 		contentType: false,
 		success: function(response){
 			$("#Updt_Rec").modal('hide');
-			alert("Claim submitted successfully for missing credit adjustment.");
+			if (response && response.csrf_hash) {
+				window.SANJOG_CSRF_HASH = response.csrf_hash;
+			}
+			alert((response && response.message) ? response.message : "Claim submitted successfully for missing credit adjustment.");
 			window.location.reload();
 		},
-		error: function(){
+		error: function(xhr){
 			$("#Updt_Rec").modal('hide');
-			alert("Error submitting claim. Please verify all fields and retry.");
+			var msg = "Error submitting claim. Please verify all fields and retry.";
+			try {
+				var res = JSON.parse(xhr.responseText);
+				if (res && res.message) msg = res.message;
+			} catch (e) {}
+			alert(msg);
 		}
 	});
 }	

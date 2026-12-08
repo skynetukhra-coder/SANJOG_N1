@@ -1018,7 +1018,7 @@ public function get_treasury_obsuspense($limit_to=0){
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function deleteDepartmentGiaByID($id){
-		$this->db->where('recd_id',$id)->delete('department_investment');
+		$this->db->where('recd_id',$id)->delete('department_gia');
 	}
 	
 	public function get_department_acdc($limit_to=0){
@@ -1312,8 +1312,7 @@ public function get_all_treasury_users_list($users = 0){
 	}
 	
 	public function update_treasury_orders($id,$update){
-		$this->db->where('file_id',$id)->update('treasury_orders',$update);
-		return $this->db->insert_id();
+		return $this->db->where('file_id',$id)->update('treasury_orders',$update);
 	}
 	
 	public function add_treasury_report($update){
@@ -1322,8 +1321,7 @@ public function get_all_treasury_users_list($users = 0){
 	}
 	
 	public function update_treasury_report($id,$update){
-		$this->db->where('file_id',$id)->update('treasury_report',$update);
-		return $this->db->insert_id();
+		return $this->db->where('report_id',$id)->update('treasury_report',$update);
 	}
 	
 	

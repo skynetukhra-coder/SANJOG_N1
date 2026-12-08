@@ -19,6 +19,32 @@ class QueryAssistantService {
 
     protected $CI;
     protected static $faqCache = [];
+    protected static $gpfRateCache = null;
+
+    /**
+     * Fetch latest notified GPF interest rate from rate_of_interest table (fallback 7.1%).
+     *
+     * @return string
+     */
+    protected function getCurrentGpfRate() {
+        if (self::$gpfRateCache !== null) {
+            return self::$gpfRateCache;
+        }
+        $rate = '7.1';
+        if (isset($this->CI->db)) {
+            $row = $this->CI->db->select('intrst_rate')
+                ->from('rate_of_interest')
+                ->order_by('int_id', 'DESC')
+                ->limit(1)
+                ->get()
+                ->row_array();
+            if ($row && !empty($row['intrst_rate']) && is_numeric($row['intrst_rate'])) {
+                $rate = rtrim(rtrim(number_format((float)$row['intrst_rate'], 2, '.', ''), '0'), '.');
+            }
+        }
+        self::$gpfRateCache = $rate;
+        return $rate;
+    }
 
     public function __construct() {
         if (function_exists('get_instance')) {
@@ -152,7 +178,7 @@ class QueryAssistantService {
                     ],
                     'action_links' => [
                         ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
-                        ['title' => 'Download PPO Copy', 'url' => base_url('pensioners_copy_download'), 'icon' => 'fa-download']
+                        ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
                     ],
                     'suggestions' => ['Track another case', 'How to download PPO copy?', '« Back to Pension Menu', '« Back to Main Categories'],
                     'source' => 'Pension Database (agb_pension_case)'
@@ -168,8 +194,8 @@ class QueryAssistantService {
                 'reply' => "<strong>Track Pension Case / PPO Status:</strong><br/><br/>"
                     . "To check the real-time processing status of your pension file directly from the official database:<br/><br/>"
                     . "&bull; <strong>Quick Track in Chat:</strong> Simply type your <strong>Application Number</strong> or <strong>PPO Number</strong> (e.g. <code>1117123458</code> or <code>12345/PEN</code>) into this chat window.<br/>"
-                    . "&bull; <strong>Online Pension Portal:</strong> You can also log in to the <a href='" . base_url('pension/login') . "' target='_blank'>Pension Portal</a> to view sanction stages, objection memos, and authorization slips.<br/>"
-                    . "&bull; <strong>e-PPO Download:</strong> If your case has been approved, download your digitally authorized PPO on the <a href='" . base_url('pensioners_copy_download') . "' target='_blank'>Pensioner Copy Download</a> page.",
+                    . "&bull; <strong>Online Pension Portal:</strong> You can also log in to the <a href='" . base_url('pension/auth') . "' target='_blank'>Pension Portal</a> to view sanction stages, objection memos, and authorization slips.<br/>"
+                    . "&bull; <strong>e-PPO Download:</strong> If your case has been approved, download your digitally authorized PPO on the <a href='" . base_url('pension/pensioners_copy_download') . "' target='_blank'>Pensioner Copy Download</a> page.",
                 'type' => 'answer',
                 'wing' => 'pension',
                 'menu_title' => 'Pension Navigation',
@@ -178,8 +204,8 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/login'), 'icon' => 'fa-sign-in'],
-                    ['title' => 'Download PPO Copy', 'url' => base_url('pensioners_copy_download'), 'icon' => 'fa-download']
+                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
+                    ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
                 ],
                 'suggestions' => ['Enter PPO Number', 'Commutation Rules', 'Gratuity Ceiling', '« Back to Pension Menu'],
                 'source' => 'Pension Case Tracking System'
@@ -191,7 +217,7 @@ class QueryAssistantService {
             return [
                 'reply' => "<strong>Download Pensioner's Copy / e-PPO Authorization:</strong><br/><br/>"
                     . "Pensioners under the Government of West Bengal can download their authorized electronic Pension Payment Order (e-PPO) copy directly online:<br/><br/>"
-                    . "1. Visit the <a href='" . base_url('pensioners_copy_download') . "' target='_blank'><strong>Pensioner Copy Download Portal</strong></a>.<br/>"
+                    . "1. Visit the <a href='" . base_url('pension/pensioners_copy_download') . "' target='_blank'><strong>Pensioner Copy Download Portal</strong></a>.<br/>"
                     . "2. Enter your <strong>Application Number</strong> or <strong>PPO Number</strong>.<br/>"
                     . "3. Enter your <strong>Date of Birth (DOB)</strong> and registered Mobile Number to verify with OTP.<br/>"
                     . "4. Download your digitally signed e-PPO PDF with QR-code security verification.<br/><br/>"
@@ -204,8 +230,8 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Download PPO Copy', 'url' => base_url('pensioners_copy_download'), 'icon' => 'fa-download'],
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/login'), 'icon' => 'fa-sign-in']
+                    ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download'],
+                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in']
                 ],
                 'suggestions' => ['Track Pension Status', 'Commutation Rules', '« Back to Pension Menu'],
                 'source' => 'Official CAG FAQ (Pension Wing - Rule 87)'
@@ -231,8 +257,8 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/login'), 'icon' => 'fa-sign-in'],
-                    ['title' => 'Download PPO Copy', 'url' => base_url('pensioners_copy_download'), 'icon' => 'fa-download']
+                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
+                    ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
                 ],
                 'suggestions' => ['« Back to Pension Menu', '« Back to Main Categories', 'Maximum Gratuity Ceiling', 'Track Pension Status'],
                 'source' => 'Official CAG FAQ (Pension Wing - Rules 73-77)'
@@ -256,7 +282,7 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/login'), 'icon' => 'fa-sign-in']
+                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in']
                 ],
                 'suggestions' => ['« Back to Pension Menu', 'Commutation Rules', 'Family Pension Criteria'],
                 'source' => 'Official CAG FAQ (Pension Wing - Rule 70)'
@@ -280,7 +306,7 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/login'), 'icon' => 'fa-sign-in']
+                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in']
                 ],
                 'suggestions' => ['« Back to Pension Menu', '« Back to Main Categories', 'Gratuity Rules', 'PPO Copy Download'],
                 'source' => 'Official CAG FAQ (Pension Wing - Rules 53-66)'
@@ -305,8 +331,8 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/login'), 'icon' => 'fa-sign-in'],
-                    ['title' => 'Download PPO Copy', 'url' => base_url('pensioners_copy_download'), 'icon' => 'fa-download']
+                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
+                    ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
                 ],
                 'suggestions' => ['« Back to Pension Menu', 'Commutation Rules', 'Maximum Gratuity Ceiling'],
                 'source' => 'Official CAG FAQ (Pension Wing - Rule 39)'
@@ -315,13 +341,14 @@ class QueryAssistantService {
 
         // 5.6 GPF Interest Rate Intent
         if (strpos($q, 'interest rate') !== false && (strpos($q, 'gpf') !== false || strpos($q, 'fund') !== false || strpos($q, 'current') !== false || strpos($q, 'rate') !== false)) {
+            $gpfRate = $this->getCurrentGpfRate();
             return [
                 'reply' => "<strong>General Provident Fund (GPF) Interest Rate:</strong><br/><br/>"
-                    . "&bull; <strong>Current Rate:</strong> <code>7.1% per annum</code> (notified quarterly by Ministry of Finance, Govt. of India and adopted by Govt. of West Bengal).<br/>"
+                    . "&bull; <strong>Latest Recorded Rate:</strong> <code>{$gpfRate}% per annum</code> (notified quarterly by Ministry of Finance, Govt. of India and adopted by Govt. of West Bengal).<br/>"
                     . "&bull; <strong>Compounding:</strong> Compounded annually at the end of each financial year (31st March).<br/>"
                     . "&bull; <strong>Calculation Method:</strong> Interest is calculated on monthly running balances credited from monthly deductions.<br/>"
                     . "&bull; <strong>Final Payment Interest:</strong> In final retirement cases, interest is allowed up to the end of the month excluding the month in which Accounts Officer signs the Final Payment Authority (subject to maximum 6 months from retirement if papers submitted on time).<br/><br/>"
-                    . "You can estimate your annual interest using the <a href='" . base_url('gpf/interest_calculator') . "' target='_blank'><strong>GPF Interest Calculator</strong></a>.",
+                    . "You can check historical notified rates on the <a href='" . base_url('rates_of_interest') . "' target='_blank'><strong>GPF Rates of Interest</strong></a> page.",
                 'type' => 'answer',
                 'wing' => 'fund',
                 'menu_title' => 'GPF Navigation',
@@ -330,8 +357,8 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'GPF Interest Calculator', 'url' => base_url('gpf/interest_calculator'), 'icon' => 'fa-calculator'],
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login_page'), 'icon' => 'fa-sign-in']
+                    ['title' => 'GPF Rates of Interest', 'url' => base_url('rates_of_interest'), 'icon' => 'fa-line-chart'],
+                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in']
                 ],
                 'suggestions' => ['« Back to GPF Menu', '« Back to Main Categories', 'Missing Credits Procedure', 'Subscription Limits'],
                 'source' => 'Official CAG FAQ (Fund Wing - Rules 16 & statutory notifications)'
@@ -359,10 +386,10 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login_page'), 'icon' => 'fa-sign-in'],
+                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in'],
                     ['title' => 'Fund Discrepancy Email', 'url' => 'mailto:edpfnd-agae-wb@nic.in', 'icon' => 'fa-envelope']
                 ],
-                'suggestions' => ['« Back to GPF Menu', 'GPF 7.1% Interest Rate', 'Final Payment Form 10A'],
+                'suggestions' => ['« Back to GPF Menu', 'GPF Interest Rate', 'Final Payment Form 10A'],
                 'source' => 'Official CAG FAQ (Fund Wing - Rule 14)'
             ];
         }
@@ -372,7 +399,7 @@ class QueryAssistantService {
             return [
                 'reply' => "<strong>Annual GPF Account Statement &amp; Balance:</strong><br/><br/>"
                     . "Subscribers can view and download their verified Annual GPF Account Slip (Parts I to IV) directly online:<br/><br/>"
-                    . "1. Visit the <a href='" . base_url('subs/login_page') . "' target='_blank'><strong>Subscriber Portal Login</strong></a>.<br/>"
+                    . "1. Visit the <a href='" . base_url('subs/login') . "' target='_blank'><strong>Subscriber Portal Login</strong></a>.<br/>"
                     . "2. Select your <strong>GPF Series</strong> (e.g. EDN, AGRI, POL, VET, MED, etc.) and enter your <strong>Account Number</strong>.<br/>"
                     . "3. Enter your password or authenticate with OTP.<br/>"
                     . "4. Go to <strong>Account Statement</strong> to view Opening Balance, Monthly Deposits, Withdrawals, Missing Credits, and Closing Balance with credited interest.<br/><br/>"
@@ -385,10 +412,10 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login_page'), 'icon' => 'fa-sign-in'],
-                    ['title' => 'GPF Interest Calculator', 'url' => base_url('gpf/interest_calculator'), 'icon' => 'fa-calculator']
+                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in'],
+                    ['title' => 'GPF Rates of Interest', 'url' => base_url('rates_of_interest'), 'icon' => 'fa-line-chart']
                 ],
-                'suggestions' => ['« Back to GPF Menu', '« Back to Main Categories', 'GPF 7.1% Interest Rate', 'Missing Credits Procedure'],
+                'suggestions' => ['« Back to GPF Menu', '« Back to Main Categories', 'GPF Interest Rate', 'Missing Credits Procedure'],
                 'source' => 'GPF Subscriber Portal Framework'
             ];
         }
@@ -409,7 +436,7 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login_page'), 'icon' => 'fa-sign-in']
+                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in']
                 ],
                 'suggestions' => ['« Back to GPF Menu', 'Final Withdrawal Form 10A', 'GPF Interest Rate'],
                 'source' => 'Official CAG FAQ (Fund Wing - Rule 15)'
@@ -432,9 +459,9 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login_page'), 'icon' => 'fa-sign-in']
+                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in']
                 ],
-                'suggestions' => ['« Back to GPF Menu', 'GPF 7.1% Interest Rate', 'Missing Credits Procedure'],
+                'suggestions' => ['« Back to GPF Menu', 'GPF Interest Rate', 'Missing Credits Procedure'],
                 'source' => 'Official CAG FAQ (Fund Wing - Rules 4, 5, 6)'
             ];
         }
@@ -455,7 +482,7 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login_page'), 'icon' => 'fa-sign-in']
+                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in']
                 ],
                 'suggestions' => ['« Back to GPF Menu', '« Back to Main Categories', 'Final Withdrawal of GPF'],
                 'source' => 'Official CAG FAQ (Fund Wing - Rules 9 & 10)'
@@ -651,13 +678,14 @@ class QueryAssistantService {
         // 5.17 Leave Rules Intent
         if (strpos($q, 'leave') !== false || strpos($q, 'casual leave') !== false || strpos($q, 'earned leave') !== false || strpos($q, 'maternity leave') !== false || strpos($q, 'ccl') !== false || strpos($q, 'hpl') !== false) {
             return [
-                'reply' => "<strong>West Bengal Service Rules (WBSR) Leave Entitlements:</strong><br/><br/>"
+                'reply' => "<strong>West Bengal Service Rules (WBSR) Leave Entitlements &amp; e-HRMS 2.0 Migration:</strong><br/><br/>"
                     . "&bull; <strong>Casual Leave (CL):</strong> 14 days per calendar year (normally maximum 3 consecutive days).<br/>"
                     . "&bull; <strong>Restricted Holidays (RH):</strong> 2 days per calendar year.<br/>"
                     . "&bull; <strong>Earned Leave (EL):</strong> 30 days per year credited in two installments of 15 days on 1st Jan &amp; 1st July (Maximum accumulation: 300 days).<br/>"
                     . "&bull; <strong>Half Pay Leave (HPL):</strong> 20 days per completed year of service.<br/>"
                     . "&bull; <strong>Maternity Leave:</strong> 180 days for female employees.<br/>"
-                    . "&bull; <strong>Child Care Leave (CCL):</strong> Up to 730 days during entire service for female employees with minor children.",
+                    . "&bull; <strong>Child Care Leave (CCL):</strong> Up to 730 days during entire service for female employees with minor children.<br/><br/>"
+                    . "<em><strong>Notice:</strong> Historical leave records remain available read-only on SANJOG. New leave applications, service book updates, APAR, and transfers are processed via the Central Government <a href='https://e-hrms.gov.in' target='_blank' rel='noopener'><strong>e-HRMS 2.0 Portal</strong></a>.</em>",
                 'type' => 'answer',
                 'wing' => 'administration',
                 'menu_title' => 'Administration Navigation',
@@ -666,10 +694,11 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
                 ],
                 'action_links' => [
-                    ['title' => 'Employee Portal Login', 'url' => base_url('emp/login_page'), 'icon' => 'fa-sign-in']
+                    ['title' => 'Open e-HRMS 2.0 Portal', 'url' => 'https://e-hrms.gov.in', 'icon' => 'fa-external-link'],
+                    ['title' => 'View Historical Archive (Employee Portal)', 'url' => base_url('emp/login_page'), 'icon' => 'fa-sign-in']
                 ],
                 'suggestions' => ['« Back to Administration Menu', 'Form-16 Access', 'Holiday Calendar'],
-                'source' => 'WBSR Leave Rules'
+                'source' => 'WBSR Leave Rules & e-HRMS 2.0 Directive'
             ];
         }
 
@@ -879,8 +908,8 @@ class QueryAssistantService {
                 ]
             ],
             'action_links' => [
-                ['title' => 'Pension Portal Login', 'url' => base_url('pension/login'), 'icon' => 'fa-sign-in'],
-                ['title' => 'Download PPO Copy', 'url' => base_url('pensioners_copy_download'), 'icon' => 'fa-download']
+                ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
+                ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
             ],
             'suggestions' => ['« Back to Main Categories', 'Track Pension Status', 'Commutation Rules', 'Family Pension Criteria'],
             'source' => 'Official CAG FAQ (Pension Wing)'
@@ -950,10 +979,10 @@ class QueryAssistantService {
                 ]
             ],
             'action_links' => [
-                ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login_page'), 'icon' => 'fa-sign-in'],
-                ['title' => 'GPF Interest Calculator', 'url' => base_url('gpf/interest_calculator'), 'icon' => 'fa-calculator']
+                ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in'],
+                ['title' => 'GPF Rates of Interest', 'url' => base_url('rates_of_interest'), 'icon' => 'fa-line-chart']
             ],
-            'suggestions' => ['« Back to Main Categories', 'GPF 7.1% Interest Rate', 'Missing Credits Procedure', 'Nomination Rules'],
+            'suggestions' => ['« Back to Main Categories', 'GPF Interest Rate', 'Missing Credits Procedure', 'Nomination Rules'],
             'source' => 'Official CAG FAQ (Fund Wing)'
         ];
     }
@@ -1103,20 +1132,41 @@ class QueryAssistantService {
 
         // 1. Fast indexed lookup on application_no (< 2ms across 260,000 records)
         $case = $this->CI->db->select('*')
-            ->from('agb_pension_case')
+            ->from('pension_case')
             ->where('application_no', $id)
             ->limit(1)
             ->get()
             ->row_array();
 
-        // 2. Fast indexed lookup on ppo_no (< 2ms)
+        // 2. Fast indexed lookup on ppo_no in pension_case (< 2ms)
         if (!$case) {
             $case = $this->CI->db->select('*')
-                ->from('agb_pension_case')
+                ->from('pension_case')
                 ->where('ppo_no', $id)
                 ->limit(1)
                 ->get()
                 ->row_array();
+        }
+
+        // 3. Fallback lookup via pension_to_ppo (indexed ppo_no -> apa_appln_pk = appln_pk)
+        if (!$case) {
+            $ppoRow = $this->CI->db->select('apa_appln_pk, ppo_no')
+                ->from('pension_to_ppo')
+                ->where('ppo_no', $id)
+                ->limit(1)
+                ->get()
+                ->row_array();
+            if ($ppoRow && !empty($ppoRow['apa_appln_pk'])) {
+                $case = $this->CI->db->select('*')
+                    ->from('pension_case')
+                    ->where('appln_pk', $ppoRow['apa_appln_pk'])
+                    ->limit(1)
+                    ->get()
+                    ->row_array();
+                if ($case && empty($case['ppo_no'])) {
+                    $case['ppo_no'] = $ppoRow['ppo_no'];
+                }
+            }
         }
 
         if ($case) {
@@ -1134,7 +1184,7 @@ class QueryAssistantService {
                 . "&bull; <strong>Sanctioning Authority:</strong> {$psa}<br/>"
                 . "&bull; <strong>Current Status:</strong> <span class='label label-success' style='font-size:12px; background:#059669; padding:2px 8px; border-radius:4px; color:#fff;'>{$status}</span><br/>"
                 . "&bull; <strong>Inward Receipt Date:</strong> {$date}<br/><br/>"
-                . "<em>For official PPO authorization copy or dispatch tracking slip, please log in to the <a href='" . base_url('pension/login') . "' target='_blank'>Pension Portal</a> or download on the <a href='" . base_url('pensioners_copy_download') . "' target='_blank'>Pensioner Copy Portal</a>.</em>";
+                . "<em>For official PPO authorization copy or dispatch tracking slip, please log in to the <a href='" . base_url('pension/auth') . "' target='_blank'>Pension Portal</a> or download on the <a href='" . base_url('pension/pensioners_copy_download') . "' target='_blank'>Pensioner Copy Portal</a>.</em>";
         }
 
         return "<strong>Pension Case Status:</strong> No active pension case record found matching identifier <code>" . htmlspecialchars($id) . "</code>.<br/><br/>Please verify your Application Number or contact the Pension Facilitation Cell at <code>033-2213-8182 / 8183</code>.";
@@ -1146,10 +1196,6 @@ class QueryAssistantService {
      * @return array
      */
     protected function loadAllFaqs() {
-        if (!empty(self::$faqCache)) {
-            return self::$faqCache;
-        }
-
         if (!isset($this->CI->db)) {
             return [];
         }
@@ -1159,9 +1205,13 @@ class QueryAssistantService {
             $langId = (int)$this->CI->session->userdata('language_id');
         }
 
+        if (isset(self::$faqCache[$langId])) {
+            return self::$faqCache[$langId];
+        }
+
         $rows = $this->CI->db->select('f.faq_id, f.wing, fd.question, fd.answer')
-            ->from('agb_faq f')
-            ->join('agb_faq_details fd', 'f.faq_id = fd.faq_id')
+            ->from('faq f')
+            ->join('faq_details fd', 'f.faq_id = fd.faq_id')
             ->where('f.status', 'ACTIVE')
             ->where('fd.language_id', $langId)
             ->get()
@@ -1169,21 +1219,21 @@ class QueryAssistantService {
 
         if (empty($rows) && $langId !== 1) {
             $rows = $this->CI->db->select('f.faq_id, f.wing, fd.question, fd.answer')
-                ->from('agb_faq f')
-                ->join('agb_faq_details fd', 'f.faq_id = fd.faq_id')
+                ->from('faq f')
+                ->join('faq_details fd', 'f.faq_id = fd.faq_id')
                 ->where('f.status', 'ACTIVE')
                 ->where('fd.language_id', 1)
                 ->get()
                 ->result_array();
         }
 
-        self::$faqCache = $rows;
-        return self::$faqCache;
+        self::$faqCache[$langId] = $rows;
+        return self::$faqCache[$langId];
     }
 
     /**
      * Ranked multi-pass FAQ Matcher across active database records.
-     * Evaluates exact equality, substring match, and weighted token overlap to eliminate false matches.
+     * Evaluates exact equality, substring match, and weighted token overlap (Unicode-safe for Hindi/Bengali).
      *
      * @param string $query
      * @return array|false
@@ -1194,10 +1244,11 @@ class QueryAssistantService {
             return false;
         }
 
-        $cleanQ = strtolower(trim(preg_replace('/[^a-zA-Z0-9\s]/', ' ', $query)));
-        $cleanQ = preg_replace('/\s+/', ' ', $cleanQ);
-        $qWords = array_values(array_filter(explode(' ', $cleanQ), function($w) {
-            return strlen($w) > 2 && !in_array($w, ['what', 'when', 'where', 'which', 'who', 'whom', 'how', 'does', 'have', 'from', 'this', 'that', 'with', 'about', 'the', 'for', 'are', 'can', 'and', 'tell', 'show', 'give']);
+        $cleanQ = mb_strtolower(trim((string)preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', (string)$query)), 'UTF-8');
+        $cleanQ = (string)preg_replace('/\s+/u', ' ', $cleanQ);
+        $stopWords = ['what', 'when', 'where', 'which', 'who', 'whom', 'how', 'does', 'have', 'from', 'this', 'that', 'with', 'about', 'the', 'for', 'are', 'can', 'and', 'tell', 'show', 'give'];
+        $qWords = array_values(array_filter(explode(' ', $cleanQ), function($w) use ($stopWords) {
+            return mb_strlen($w, 'UTF-8') > 2 && !in_array($w, $stopWords, true);
         }));
 
         if (empty($qWords)) {
@@ -1208,17 +1259,17 @@ class QueryAssistantService {
         $bestScore = 0;
 
         foreach ($faqs as $faq) {
-            $fQ = strtolower(trim($faq['question']));
-            $cleanFq = strtolower(trim(preg_replace('/[^a-zA-Z0-9\s]/', ' ', $fQ)));
-            $cleanFq = preg_replace('/\s+/', ' ', $cleanFq);
+            $fQ = mb_strtolower(trim((string)$faq['question']), 'UTF-8');
+            $cleanFq = mb_strtolower(trim((string)preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $fQ)), 'UTF-8');
+            $cleanFq = (string)preg_replace('/\s+/u', ' ', $cleanFq);
 
             // 1. Exact match check (Highest confidence)
-            if ($cleanQ === $cleanFq) {
+            if ($cleanQ === $cleanFq && $cleanFq !== '') {
                 return $faq;
             }
 
             // 2. Substring match check
-            if (strpos($cleanQ, $cleanFq) !== false || strpos($cleanFq, $cleanQ) !== false) {
+            if ($cleanFq !== '' && (mb_strpos($cleanQ, $cleanFq, 0, 'UTF-8') !== false || mb_strpos($cleanFq, $cleanQ, 0, 'UTF-8') !== false)) {
                 $score = 80;
                 if ($score > $bestScore) {
                     $bestScore = $score;
@@ -1227,15 +1278,15 @@ class QueryAssistantService {
             }
 
             // 3. Weighted Token Overlap Check
-            $fqWords = array_values(array_filter(explode(' ', $cleanFq), function($w) {
-                return strlen($w) > 2 && !in_array($w, ['what', 'when', 'where', 'which', 'who', 'whom', 'how', 'does', 'have', 'from', 'this', 'that', 'with', 'about', 'the', 'for', 'are', 'can', 'and', 'tell', 'show', 'give']);
+            $fqWords = array_values(array_filter(explode(' ', $cleanFq), function($w) use ($stopWords) {
+                return mb_strlen($w, 'UTF-8') > 2 && !in_array($w, $stopWords, true);
             }));
 
             $hits = 0;
             foreach ($qWords as $qw) {
-                if (in_array($qw, $fqWords)) {
+                if (in_array($qw, $fqWords, true)) {
                     $hits += 2.0; // exact word hit
-                } elseif (strpos($cleanFq, $qw) !== false) {
+                } elseif (mb_strpos($cleanFq, $qw, 0, 'UTF-8') !== false) {
                     $hits += 1.0; // root match
                 }
             }

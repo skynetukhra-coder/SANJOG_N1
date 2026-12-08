@@ -398,23 +398,22 @@ class Pension extends MY_Controller {
 			$this->form_validation->set_rules('application_no', 'Application no', 'xss_clean');
 			$this->form_validation->set_rules('mobile', 'Pensioner mobile number', 'xss_clean');
 			$this->form_validation->set_rules('fname', 'First Name', 'xss_clean');
-			$this->form_validation->set_rules('doa', 'Date of Appointment', 'regex_match[/^[0-9]{2}\/[0-9]{2}\/[0-9]{4}$/]|xss_clean');
-			$this->form_validation->set_rules('dob', 'Date of Birth', 'regex_match[/^[0-9]{2}\/[0-9]{2}\/[0-9]{4}$/]|xss_clean');
+			$this->form_validation->set_rules('doa', 'Date of Appointment', 'regex_match[/^[0-9]{2}[\/\-][0-9]{2}[\/\-][0-9]{4}$/]|xss_clean');
+			$this->form_validation->set_rules('dob', 'Date of Birth', 'regex_match[/^[0-9]{2}[\/\-][0-9]{2}[\/\-][0-9]{4}$/]|xss_clean');
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
-			$appli_no = strip_tags($this->input->post('application_no'));
-			$mobile_no = strip_tags($this->input->post('mobile'));
-			$f_name = strip_tags($this->input->post('fname'));
+			$appli_no = strip_tags((string)$this->input->post('application_no'));
+			$mobile_no = strip_tags((string)$this->input->post('mobile'));
+			$f_name = strip_tags((string)$this->input->post('fname'));
 	
 			$application_no = preg_replace("/[^0-9]+/", "",  $appli_no);		
 			$mobile = preg_replace("/[^0-9]+/", "",  $mobile_no);	
-			$fname = preg_replace("/[^a-zA-Z]+/", "", $f_name);
+			$fname = preg_replace("/[^a-zA-Z ]+/", "", $f_name);
 	
 			if(!empty($application_no) || !empty($mobile) || !empty($fname)){	
 				if ($this->form_validation->run() == FALSE){
 				   $data['error'] = validation_errors();
 				}else{
-					$cap_code = $this->session->userdata('cap_data');
-					if($cap_code != $this->input->post('c_image')){
+					if(!verify_captcha($this->input->post('c_image',true))){
 						$data['error'] = $this->lang->line('image_code_not_matched');
 					}else{
 						$data['results'] = $this->pension_model->get_pension_case_status($application_no,$mobile,$fname);
@@ -428,7 +427,7 @@ class Pension extends MY_Controller {
 					}
 				}	
 			}else{
-				redirect('pension/final_payment_cases');
+				$data['error'] = 'Please enter Application Number, Mobile Number, or First Name with DOA/DOB.';
 			}
 		}
 		$data['cap'] = get_captcha();
@@ -447,10 +446,9 @@ class Pension extends MY_Controller {
 		$data['results'] =[];
 		if($this->input->post()){
 			$error = '';
-			$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
-					$data['error'] = $this->lang->line('image_code_not_matched');
-				}else{
+			if(!verify_captcha($this->input->post('c_image',true))){
+				$data['error'] = $this->lang->line('image_code_not_matched');
+			}else{
 					$update = array(
 								'full_name'	=> $this->input->post('full_name',true),
 								'ppo_no'	=> $this->input->post('ppo_no',true),

@@ -4946,7 +4946,7 @@ class Emp_model extends CI_Model {
 			$email = '';
 			foreach($emp_concerned as $empid=>$mobile){
 				send_TSMS($mobile); // from helper
-				$this->db->insert('training_to_employee',array('training_id'=>$id,'empid'=>$empid));
+				$this->db->insert('training_to_faculty',array('training_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}
@@ -4955,7 +4955,7 @@ class Emp_model extends CI_Model {
 			$email = '';
 			foreach($emp_concerned as $empid=>$mobile){
 				send_TSMS($mobile); // from helper
-				$this->db->insert('training_to_employee',array('training_id'=>$id,'empid'=>$empid));
+				$this->db->insert('training_to_faculty',array('training_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}

@@ -8,6 +8,7 @@
 		<div class="right-panel">
 			<div class="login-box">
 				<div class="heading">Welcome, <?php echo $emp_data['empname'] ?></div>
+				<?php echo ehrms_archive_banner('Leave Management'); ?>
 				<br />
 				<div class="row">
 					

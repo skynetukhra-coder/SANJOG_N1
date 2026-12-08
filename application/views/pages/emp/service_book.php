@@ -8,6 +8,7 @@
 		<div class="right-panel">
 			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('my_documents'); ?> &raquo; Documents</div>
 			<div class="login-box">
+				<?php echo ehrms_archive_banner('Service Book'); ?>
 					<div class="new-cont medium whats-new">
 						<ul class="nav nav-tabs " style="background-color: ">
 							<li class="active" ><a data-toggle="tab" href="#tab" onclick="mySBook()" >Service Book</a></li>
@@ -32,7 +33,7 @@
 													<div style="width:100%; height:30px; font-size:18px;">Uploaded on <?php echo get_datepicker_date($order['update_dt']) ?></div>
 													<!------------Reader Display---------->		
 													<div style="width:100%; height:700px;"> 
-														<object data="https://agwb.cag.gov.in/files/agae/servicebook/<?php echo ($filename)?>" type="application/pdf" width="100%" height="100%"></object>
+														<object data="<?php echo base_url('files/agae/servicebook/' . rawurlencode($filename)); ?>" type="application/pdf" width="100%" height="100%"></object>
 													</div>
 										<?php
 												}

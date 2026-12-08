@@ -1,6 +1,14 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+spl_autoload_register(function ($class) {
+    $safe = str_replace('\\', DIRECTORY_SEPARATOR, ltrim($class, '\\'));
+    $serviceFile = APPPATH . 'services' . DIRECTORY_SEPARATOR . basename($safe) . '.php';
+    if (is_file($serviceFile)) {
+        require_once $serviceFile;
+    }
+});
+
 /**
  * SANJOG 2.0 Base Controller
  * Provides PHP 8.2 - 8.5 dynamic properties compatibility,

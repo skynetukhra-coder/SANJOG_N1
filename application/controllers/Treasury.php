@@ -791,23 +791,22 @@ class Treasury extends MY_Controller {
 		$data['row'] = array();
 
 		if($this->input->post()){
-						//------------------- upload file				
-						if(isset($_FILES['try_attachment']) && $_FILES['try_attachment']['size'] > 0){
-						//upload file
-						$upload_details = $this->common_model->upload_department_files('try_attachment'); //SINGLE FILE UPLOAD
-						//print_r ($upload_details);										
-						if(!$upload_details['is_success']){
-							$this->session->set_flashdata('error',$upload_details['message']);
-							$error = $upload_details['message'];
-						}else{
-//							$this->input->post('try_attachment',$upload_details['filename']);
-							$_POST['try_attachment'] = $upload_details['filename'];
-//							$update['try_attachment'] = $upload_details['filename'];
-						}
-						}
-			$this->accounts_model->add_try_correction_slip($users );
-			$this->session->set_flashdata('success','Successfully submitted.');
-			redirect(SITE_BASE_URL.'treasury/all_correction_slips');
+			$uploadError = '';
+			if(isset($_FILES['try_attachment']) && $_FILES['try_attachment']['size'] > 0){
+				$upload_details = $this->common_model->upload_department_files('try_attachment'); //SINGLE FILE UPLOAD
+				if(!$upload_details['is_success']){
+					$this->session->set_flashdata('error',$upload_details['message']);
+					$uploadError = $upload_details['message'];
+					$data['error'] = $uploadError;
+				}else{
+					$_POST['try_attachment'] = $upload_details['filename'];
+				}
+			}
+			if($uploadError === ''){
+				$this->accounts_model->add_try_correction_slip($users);
+				$this->session->set_flashdata('success','Successfully submitted.');
+				redirect(SITE_BASE_URL.'treasury/all_correction_slips');
+			}
 		}
 		
 		$data['cap'] = get_captcha();

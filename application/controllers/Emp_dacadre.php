@@ -302,14 +302,21 @@ class Emp_dacadre extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image',true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
-					$is_uopdate = $this->emp_model->update_employee($data['emp_data']['empid']);
-					if($is_uopdate){
-						$this->session->set_flashdata('success',$this->lang->line('successfully_updated'));
-						redirect('emp_dacadre/information');
+					$passErr = '';
+					if ((string)$this->input->post('password', FALSE) !== '') {
+						$passErr = validate_PASS((string)$this->input->post('password', FALSE));
+					}
+					if ($passErr !== '') {
+						$data['error'] = $passErr;
+					} else {
+						$is_uopdate = $this->emp_model->update_employee($data['emp_data']['empid'], 'AGAE');
+						if($is_uopdate){
+							$this->session->set_flashdata('success',$this->lang->line('successfully_updated'));
+							redirect('emp_dacadre/information');
+						}
 					}
 				}
 			}
@@ -329,7 +336,7 @@ class Emp_dacadre extends MY_Controller {
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
 		);
-		$data['emp_data'] = $this->session->userdata('emp_data');
+		$data['emp_data'] = $this->session->userdata('emp_dacadre_data');
 		$data['header']['name'] = $data['emp_data']['empname'];
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->emp_model->get_dacadre_employee_circular($page_no);
@@ -364,6 +371,7 @@ class Emp_dacadre extends MY_Controller {
 		}
 		$data['emp_data'] = $this->session->userdata('emp_dacadre_data');
 		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['ehrms_archive_notice'] = ehrms_archive_banner('Service Book');
 		$data['office_orders'] = $this->emp_model->get_employee_service_book($data['emp_data']['empid']);
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp_dacadre/service_book',$data);

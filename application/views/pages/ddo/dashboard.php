@@ -37,12 +37,12 @@
 							<?php echo htmlspecialchars($ddo_data['ddo_desc'] ?? 'DDO Office'); ?>
 						</h2>
 						<p class="portal-hero-meta">
-							DDO Code: <strong><?php echo htmlspecialchars($this->session->userdata('ddo_user_id') ?? 'N/A'); ?></strong> | 
+							DDO Code: <strong><?php echo htmlspecialchars($ddo_data['ddo_cd'] ?? ($this->session->userdata('ddo_user_id') ?: 'N/A')); ?></strong> | 
 							Total Mapped Subscribers: <strong><?php echo count($subscribers); ?></strong>
 						</p>
 					</div>
 					<div class="col-sm-4 text-right" style="margin-top: 10px;">
-						<a href="<?php echo base_url('ddo/subscriber_search'); ?>" class="btn btn-primary" style="background: #2563eb; border: none; font-weight: 700; padding: 9px 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+						<a href="<?php echo base_url('ddo/subscriber_ddo'); ?>" class="btn btn-primary" style="background: #2563eb; border: none; font-weight: 700; padding: 9px 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
 							<i class="fa fa-user-plus"></i> Map Subscriber
 						</a>
 					</div>

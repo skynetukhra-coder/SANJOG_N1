@@ -48,7 +48,7 @@ class Agae extends CI_Controller {
 			$year = intval($this->input->get('year',true));
 			$data['results'] = $this->gpf_model->search_rates_of_interest_by_year($year);
 		}else{
-			$data['results'] =[];// $this->gpf_model->get_rates_of_interest_last_15_years();
+			$data['results'] = $this->gpf_model->get_rates_of_interest_last_15_years();
 		}
 		$this->load->view('layout/header');
 		$this->load->view('pages/rates_of_interest',$data);

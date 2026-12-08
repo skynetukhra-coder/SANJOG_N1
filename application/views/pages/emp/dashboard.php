@@ -47,12 +47,14 @@
 						</p>
 					</div>
 					<div class="col-sm-4 text-right" style="margin-top: 10px;">
-						<a href="<?php echo base_url('emp/leave_application_clrh'); ?>" class="btn btn-default" style="background: #ffffff; color: #1e3a8a; border: none; font-weight: 700; padding: 8px 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
-							<i class="fa fa-calendar-plus-o"></i> Apply for Leave
+						<a href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-default" style="background: #ffffff; color: #1e3a8a; border: none; font-weight: 700; padding: 8px 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+							<i class="fa fa-external-link"></i> Open e-HRMS 2.0 Portal
 						</a>
 					</div>
 				</div>
 			</div>
+
+			<?php echo ehrms_archive_banner('Leave, Service Book, APAR, Property & Transfers'); ?>
 
 			<!-- Self-Service Action Center -->
 			<h4 class="portal-actions-heading">

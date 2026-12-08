@@ -115,14 +115,13 @@ public function get_FAQs($limit_to = 0){
 	return $results;
 }
 public function get_TotalFAQs(){
-	$results = 		$this->db->select('count(*) as total')
-							 ->from('faq f')
-							 ->join('faq_details fd','f.faq_id = fd.faq_id')
-							 ->where('language_id',$this->language_id)
-							 ->group_by('fd.category')
-							 ->get()
-							 ->row_array();
-	return isset($results['total']) ? $results['total'] : 0;
+	$query = $this->db->select('fd.category')
+					  ->from('faq f')
+					  ->join('faq_details fd','f.faq_id = fd.faq_id')
+					  ->where('language_id',$this->language_id)
+					  ->group_by('fd.category')
+					  ->get();
+	return $query ? $query->num_rows() : 0;
 }
 
 public function get_Fund_FAQs($limit_to = 0){
@@ -151,15 +150,14 @@ public function get_Fund_FAQs($limit_to = 0){
 	return $results;
 }
 public function get_Fund_TotalFAQs(){
-	$results = 		$this->db->select('count(*) as total')
-							 ->from('faq f')
-							 ->join('faq_details fd','f.faq_id = fd.faq_id')
-							 ->where('language_id',$this->language_id)
-							 ->where('wing','fund')
-							 ->group_by('fd.category')
-							 ->get()
-							 ->row_array();
-	return isset($results['total']) ? $results['total'] : 0;
+	$query = $this->db->select('fd.category')
+					  ->from('faq f')
+					  ->join('faq_details fd','f.faq_id = fd.faq_id')
+					  ->where('language_id',$this->language_id)
+					  ->where('wing','fund')
+					  ->group_by('fd.category')
+					  ->get();
+	return $query ? $query->num_rows() : 0;
 }
 
 public function get_Pensoins_FAQs($limit_to = 0){
@@ -189,15 +187,14 @@ public function get_Pensoins_FAQs($limit_to = 0){
 	return $results;
 }
 public function get_Pensoins_TotalFAQs(){
-	$results = 		$this->db->select('count(*) as total')
-							 ->from('faq f')
-							 ->join('faq_details fd','f.faq_id = fd.faq_id')
-							 ->where('language_id',$this->language_id)
-							 ->where('wing','pension')
-							 ->group_by('fd.category')
-							 ->get()
-							 ->row_array();
-	return isset($results['total']) ? $results['total'] : 0;
+	$query = $this->db->select('fd.category')
+					  ->from('faq f')
+					  ->join('faq_details fd','f.faq_id = fd.faq_id')
+					  ->where('language_id',$this->language_id)
+					  ->where('wing','pension')
+					  ->group_by('fd.category')
+					  ->get();
+	return $query ? $query->num_rows() : 0;
 }
 
 public function get_Dacadre_FAQs($limit_to = 0){
@@ -226,15 +223,14 @@ public function get_Dacadre_FAQs($limit_to = 0){
 	return $results;
 }
 public function get_Dacadre_TotalFAQs(){
-	$results = 		$this->db->select('count(*) as total')
-							 ->from('faq f')
-							 ->join('faq_details fd','f.faq_id = fd.faq_id')
-							 ->where('language_id',$this->language_id)
-							 ->where('wing','da_cadre')
-							 ->group_by('fd.category')
-							 ->get()
-							 ->row_array();
-	return isset($results['total']) ? $results['total'] : 0;
+	$query = $this->db->select('fd.category')
+					  ->from('faq f')
+					  ->join('faq_details fd','f.faq_id = fd.faq_id')
+					  ->where('language_id',$this->language_id)
+					  ->where('wing','da_cadre')
+					  ->group_by('fd.category')
+					  ->get();
+	return $query ? $query->num_rows() : 0;
 }
 
 public function get_Accounts_FAQs($limit_to = 0){
@@ -264,15 +260,14 @@ public function get_Accounts_FAQs($limit_to = 0){
 	return $results;
 }
 public function get_Accounts_TotalFAQs(){
-	$results = 		$this->db->select('count(*) as total')
-							 ->from('faq f')
-							 ->join('faq_details fd','f.faq_id = fd.faq_id')
-							 ->where('language_id',$this->language_id)
-							 ->where('wing','accounts')
-							 ->group_by('fd.category')
-							 ->get()
-							 ->row_array();
-	return isset($results['total']) ? $results['total'] : 0;
+	$query = $this->db->select('fd.category')
+					  ->from('faq f')
+					  ->join('faq_details fd','f.faq_id = fd.faq_id')
+					  ->where('language_id',$this->language_id)
+					  ->where('wing','accounts')
+					  ->group_by('fd.category')
+					  ->get();
+	return $query ? $query->num_rows() : 0;
 }
 
 public function get_Administrator_FAQs($limit_to = 0){
@@ -302,15 +297,14 @@ public function get_Administrator_FAQs($limit_to = 0){
 	return $results;
 }
 public function get_Administrator_TotalFAQs(){
-	$results = 		$this->db->select('count(*) as total')
-							 ->from('faq f')
-							 ->join('faq_details fd','f.faq_id = fd.faq_id')
-							 ->where('language_id',$this->language_id)
-							 ->where('wing','administration')
-							 ->group_by('fd.category')
-							 ->get()
-							 ->row_array();
-	return isset($results['total']) ? $results['total'] : 0;
+	$query = $this->db->select('fd.category')
+					  ->from('faq f')
+					  ->join('faq_details fd','f.faq_id = fd.faq_id')
+					  ->where('language_id',$this->language_id)
+					  ->where('wing','administration')
+					  ->group_by('fd.category')
+					  ->get();
+	return $query ? $query->num_rows() : 0;
 }
 public function get_gssa_FAQs($limit_to = 0){
 	$results = 	$this->db->select('*')
@@ -338,15 +332,14 @@ public function get_gssa_FAQs($limit_to = 0){
 	return $results;
 }
 public function get_gssa_TotalFAQs(){
-	$results = 		$this->db->select('count(*) as total')
-							 ->from('faq f')
-							 ->join('faq_details fd','f.faq_id = fd.faq_id')
-							 ->where('language_id',$this->language_id)
-							 ->where('wing','G&SSA')
-							 ->group_by('fd.category')
-							 ->get()
-							 ->row_array();
-	return isset($results['total']) ? $results['total'] : 0;
+	$query = $this->db->select('fd.category')
+					  ->from('faq f')
+					  ->join('faq_details fd','f.faq_id = fd.faq_id')
+					  ->where('language_id',$this->language_id)
+					  ->where('wing','G&SSA')
+					  ->group_by('fd.category')
+					  ->get();
+	return $query ? $query->num_rows() : 0;
 }
 public function get_ersa_FAQs($limit_to = 0){
 	$results = 	$this->db->select('*')
@@ -374,15 +367,14 @@ public function get_ersa_FAQs($limit_to = 0){
 	return $results;
 }
 public function get_ersa_TotalFAQs(){
-	$results = 		$this->db->select('count(*) as total')
-							 ->from('faq f')
-							 ->join('faq_details fd','f.faq_id = fd.faq_id')
-							 ->where('language_id',$this->language_id)
-							 ->where('wing','E&RSA')
-							 ->group_by('fd.category')
-							 ->get()
-							 ->row_array();
-	return isset($results['total']) ? $results['total'] : 0;
+	$query = $this->db->select('fd.category')
+					  ->from('faq f')
+					  ->join('faq_details fd','f.faq_id = fd.faq_id')
+					  ->where('language_id',$this->language_id)
+					  ->where('wing','E&RSA')
+					  ->group_by('fd.category')
+					  ->get();
+	return $query ? $query->num_rows() : 0;
 }
 	
 }// End of class

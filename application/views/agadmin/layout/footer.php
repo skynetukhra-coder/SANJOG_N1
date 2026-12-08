@@ -21,7 +21,7 @@ window.sanjogPostAction = function(url) {
 	form.method = 'POST';
 	form.action = url;
 	var csrfName = '<?php echo $this->security->get_csrf_token_name(); ?>';
-	var csrfVal = window.sanjogGetCookie('<?php echo $this->config->item('csrf_cookie_name'); ?>') || '<?php echo $this->security->get_csrf_hash(); ?>';
+	var csrfVal = window.sanjogGetCookie('<?php echo $this->config->item('cookie_prefix') . $this->config->item('csrf_cookie_name'); ?>') || '<?php echo $this->security->get_csrf_hash(); ?>';
 	var input = document.createElement('input');
 	input.type = 'hidden';
 	input.name = csrfName;
@@ -33,7 +33,7 @@ window.sanjogPostAction = function(url) {
 if (typeof jQuery !== 'undefined') {
 	jQuery(function($) {
 		var csrfName = '<?php echo $this->security->get_csrf_token_name(); ?>';
-		var csrfCookie = '<?php echo $this->config->item('csrf_cookie_name'); ?>';
+		var csrfCookie = '<?php echo $this->config->item('cookie_prefix') . $this->config->item('csrf_cookie_name'); ?>';
 		$.ajaxPrefilter(function(options) {
 			if ((options.type || 'GET').toUpperCase() === 'POST') {
 				var latest = window.sanjogGetCookie(csrfCookie);

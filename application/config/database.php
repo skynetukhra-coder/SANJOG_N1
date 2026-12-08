@@ -102,9 +102,9 @@ $db['default'] = array(
 	'char_set' => 'utf8mb4',
 	'dbcollat' => 'utf8mb4_unicode_ci',
 	'swap_pre' => '',
-	'encrypt' => FALSE,
+	'encrypt' => (getenv('DB_ENCRYPT') === 'true'),
 	'compress' => FALSE,
-	'stricton' => FALSE,
+	'stricton' => TRUE,
 	'failover' => array(),
-	'save_queries' => TRUE
+	'save_queries' => (defined('ENVIRONMENT') && ENVIRONMENT !== 'production')
 );
