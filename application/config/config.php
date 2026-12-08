@@ -85,4 +85,4 @@ $config['compress_output'] = FALSE;
 $config['time_reference'] = 'local';
 $config['rewrite_short_tags'] = FALSE;
 
-$config['proxy_ips'] = '';
+$config['proxy_ips'] = getenv('TRUSTED_PROXIES') ?: '';

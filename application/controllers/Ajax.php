@@ -185,6 +185,11 @@ class Ajax extends MY_Controller {
 			$userId = (string)$this->session->userdata('pension_auth');
 		}
 
+		if (!class_exists('PiiRedactor')) {
+			require_once APPPATH . 'services/PiiRedactor.php';
+		}
+		$redactedQuery = PiiRedactor::redact($query);
+
 		$auditService = new AuditLogService();
 		$auditService->log(
 			$userId,
@@ -193,9 +198,11 @@ class Ajax extends MY_Controller {
 			'AI_ASSISTANT',
 			null,
 			[
-				'query' => substr($query, 0, 150),
+				'query' => substr($redactedQuery['text'], 0, 150),
+				'redacted_count' => $redactedQuery['redacted_count'],
 				'type' => isset($response['type']) ? $response['type'] : 'answer',
-				'wing' => isset($response['wing']) ? $response['wing'] : 'general'
+				'wing' => isset($response['wing']) ? $response['wing'] : 'general',
+				'ai_mode' => isset($response['ai_mode']) ? $response['ai_mode'] : 'local-rules'
 			]
 		);
 
@@ -208,6 +215,8 @@ class Ajax extends MY_Controller {
 			'menu_items' => isset($response['menu_items']) ? $response['menu_items'] : [],
 			'action_links' => isset($response['action_links']) ? $response['action_links'] : [],
 			'suggestions' => isset($response['suggestions']) ? $response['suggestions'] : [],
+			'rag_sources' => isset($response['rag_sources']) ? $response['rag_sources'] : [],
+			'ai_mode' => isset($response['ai_mode']) ? $response['ai_mode'] : 'local-rules',
 			'source' => isset($response['source']) ? $response['source'] : 'SANJOG Portal',
 			'csrf_name' => $this->security->get_csrf_token_name(),
 			'csrf_hash' => $this->security->get_csrf_hash()

@@ -20,3 +20,7 @@ require_once __DIR__ . '/TestCaseBase.php';
 require_once APPPATH . 'helpers/site_helper.php';
 require_once APPPATH . 'helpers/ehrms_helper.php';
 require_once APPPATH . 'helpers/admin_helper.php';
+require_once APPPATH . 'services/PiiRedactor.php';
+require_once APPPATH . 'services/RagSearchService.php';
+require_once APPPATH . 'services/LlmGatewayService.php';
+require_once APPPATH . 'services/TotpMfaService.php';

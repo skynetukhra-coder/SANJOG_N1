@@ -87,6 +87,7 @@ $route[AGAE_BASE.'/*'] = "agae/*";
 $route['emp/form-16'] = 'emp/form_sixteen';
 $route['screen_reader_access'] = 'home/screen_reader_access';
 $route['pension/login'] = 'pension/final_payment_cases';
+$route['healthz'] = 'health/index';
 /************************
 	End Front End
 ************************/

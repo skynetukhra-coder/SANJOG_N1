@@ -146,7 +146,7 @@
                 if (Array.isArray(responseMeta.action_links) && responseMeta.action_links.length) {
                     extraHtml += '<div style="display:flex; flex-direction:column; gap:6px; margin-top:10px;">';
                     responseMeta.action_links.forEach(function(link) {
-                        extraHtml += '<a href="' + escapeHtml(link.url || '#') + '" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-align:left; background:#1e40af; color:#fff; padding:6px 12px; border-radius:6px; font-weight:600; text-decoration:none;">' +
+                        extraHtml += '<a href="' + escapeHtml(link.url || '#') + '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="text-align:left; background:#1e40af; color:#fff; padding:6px 12px; border-radius:6px; font-weight:600; text-decoration:none;">' +
                             '<i class="fa ' + escapeHtml(link.icon || 'fa-external-link') + '"></i> ' + escapeHtml(link.title || 'Open Link') + ' &raquo;</a>';
                     });
                     extraHtml += '</div>';

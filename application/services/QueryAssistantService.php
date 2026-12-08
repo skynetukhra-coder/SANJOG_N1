@@ -761,12 +761,115 @@ class QueryAssistantService {
                     ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'View all portal service wings']
                 ],
                 'suggestions' => ['« Back to ' . ucfirst($wing) . ' Menu', '« Back to Main Categories'],
-                'source' => 'Official CAG FAQ (' . ucfirst($wing) . ' Wing)'
+                'source' => 'Official CAG FAQ (' . ucfirst($wing) . ' Wing)',
+                'ai_mode' => 'local-faq',
             ];
         }
 
-        // 7. Strict Compliance & Anti-Hallucination Fallback
+        // 7. Grounded Enterprise RAG Search + Pluggable AWS/OpenAI Synthesis
+        $ragResponse = $this->tryRagAndLlmSynthesis($raw);
+        if ($ragResponse !== null) {
+            return $ragResponse;
+        }
+
+        // 8. Strict Compliance & Anti-Hallucination Fallback
         return $this->getFallbackResponse();
+    }
+
+    /**
+     * Execute grounded RAG retrieval across FAQs, CMS pages, circulars, tenders, and extracted PDFs.
+     * Synthesizes via configured AWS/OpenAI provider when enabled in .env, otherwise returns
+     * cited official local RAG results cleanly without needing an API key.
+     *
+     * @param string $rawQuery
+     * @return array<string, mixed>|null
+     */
+    protected function tryRagAndLlmSynthesis(string $rawQuery): ?array {
+        $langId = 1;
+        if (isset($this->CI->session) && $this->CI->session->userdata('language_id')) {
+            $langId = (int)$this->CI->session->userdata('language_id');
+        }
+
+        if (!class_exists('RagSearchService')) {
+            require_once __DIR__ . '/RagSearchService.php';
+        }
+        if (!class_exists('LlmGatewayService')) {
+            require_once __DIR__ . '/LlmGatewayService.php';
+        }
+
+        $ragService = new RagSearchService($this->CI);
+        $docs = $ragService->search($rawQuery, $langId, 5);
+
+        $actionLinks = [];
+        $citations = [];
+        foreach (array_slice($docs, 0, 3) as $doc) {
+            $url = trim((string)($doc['url'] ?? ''));
+            $title = trim((string)($doc['title'] ?? 'Official Document'));
+            $typeLabel = strtoupper((string)($doc['source_type'] ?? 'DOC'));
+            if ($url !== '') {
+                $actionLinks[] = [
+                    'title' => mb_substr("[{$typeLabel}] {$title}", 0, 64, 'UTF-8'),
+                    'url'   => $url,
+                    'icon'  => $typeLabel === 'CIRCULAR' ? 'fa-file-pdf-o' : ($typeLabel === 'TENDER' ? 'fa-bullhorn' : 'fa-book'),
+                ];
+            }
+            $citations[] = [
+                'type'    => $doc['source_type'] ?? 'doc',
+                'title'   => $title,
+                'snippet' => (string)($doc['snippet'] ?? ''),
+                'url'     => $url,
+            ];
+        }
+
+        $gateway = new LlmGatewayService();
+        if (!empty($docs) && $gateway->isRemoteConfigured()) {
+            $llm = $gateway->synthesize($rawQuery, $docs, $langId);
+            if (!empty($llm['ok']) && !empty($llm['html'])) {
+                $topWing = !empty($docs[0]['wing']) ? strtolower((string)$docs[0]['wing']) : 'general';
+                return [
+                    'reply'        => $llm['html'],
+                    'type'         => 'answer',
+                    'wing'         => $topWing,
+                    'menu_title'   => 'Portal Navigation',
+                    'menu_items'   => [
+                        ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories'],
+                    ],
+                    'action_links' => $actionLinks,
+                    'suggestions'  => ['Track Pension Status', 'GPF 7.1% Interest Rate', '« Back to Main Categories'],
+                    'source'       => 'SANJOG AI (' . strtoupper((string)$llm['provider']) . ' RAG)',
+                    'ai_mode'      => (string)$llm['provider'],
+                    'rag_sources'  => $citations,
+                ];
+            }
+        }
+
+        if (!empty($docs)) {
+            $topWing = !empty($docs[0]['wing']) ? strtolower((string)$docs[0]['wing']) : 'general';
+            $summaryLines = ["<strong>Relevant Official Records Found (" . count($docs) . "):</strong><br/>"];
+            foreach (array_slice($docs, 0, 3) as $idx => $doc) {
+                $num = $idx + 1;
+                $t = htmlspecialchars((string)($doc['title'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $snip = htmlspecialchars((string)($doc['snippet'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $badge = htmlspecialchars(strtoupper((string)($doc['source_type'] ?? 'DOC')), ENT_QUOTES, 'UTF-8');
+                $summaryLines[] = "<br/><strong>{$num}. [{$badge}] {$t}</strong><br/><span style='color:#475569;font-size:12.5px;'>{$snip}</span>";
+            }
+            return [
+                'reply'        => implode('', $summaryLines),
+                'type'         => 'answer',
+                'wing'         => $topWing,
+                'menu_title'   => 'Related Portal Portals',
+                'menu_items'   => [
+                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories'],
+                ],
+                'action_links' => $actionLinks,
+                'suggestions'  => ['Track Pension Status', 'GPF 7.1% Interest Rate', 'Leave Rules', '« Back to Main Categories'],
+                'source'       => 'SANJOG Grounded Search (RAG)',
+                'ai_mode'      => 'local-rag',
+                'rag_sources'  => $citations,
+            ];
+        }
+
+        return null;
     }
 
     /**
