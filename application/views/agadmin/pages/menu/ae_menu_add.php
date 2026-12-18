@@ -54,7 +54,7 @@ $status = isset($row['status']) ? $row['status'] : '';
 								}
 					if(!empty($results)){
 						foreach($results as $row){?>
-							<option value="<?php echo $row['office_menu_id'] ?>" <?php echo $row['office_menu_id'] == $parent_menu_id ? 'selected' :'' ?> ><?php echo $row['menu_name'] ?></option>
+							<option value="<?php echo html_escape((string)($row['office_menu_id'] ?? "")); ?>" <?php echo $row['office_menu_id'] == $parent_menu_id ? 'selected' :'' ?> ><?php echo html_escape((string)($row['menu_name'] ?? "")); ?></option>
 							<?php
 							if(isset($sub[$row['office_menu_id']])){
 								// Has sub menu

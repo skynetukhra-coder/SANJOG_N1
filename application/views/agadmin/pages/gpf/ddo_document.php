@@ -23,7 +23,7 @@
     <div class="span12" id="filter-content">
         <div class="block">
             <div class="block-content">
-                <form method="post" action="<?php echo ADMIN_BASE_URL ?>gpf/treasury_reports_download">
+                <form method="post" action="<?php echo ADMIN_BASE_URL ?>gpf/ddo_document_download">
                     <div class="control-form">
                         <label class="control-label">From </label>
                         <div class="controls">
@@ -109,10 +109,10 @@
 							<tr >
 								<td style="text-align:center"><?php echo $sl++ ?></td>
 								<td style="text-align:center"><?php echo date('d-m-Y',strtotime($row['upload_dt'])) ?></td>
-								<td><?php echo $row['drec_month'] ?>, <?php echo $row['drec_year'] ?></td>
-								<td ><?php echo $row['sub_series'] ?> / WB/ <?php echo $row['sub_ac_code'] ?></td>
-								<td ><?php echo $row['drec_type'] ?></td>
-								<td ><?php echo $row['drec_type'] ?></td>
+								<td><?php echo html_escape((string)($row['drec_month'] ?? "")); ?>, <?php echo html_escape((string)($row['drec_year'] ?? "")); ?></td>
+								<td ><?php echo html_escape((string)($row['sub_series'] ?? "")); ?> / WB/ <?php echo html_escape((string)($row['sub_ac_code'] ?? "")); ?></td>
+								<td ><?php echo html_escape((string)($row['drec_type'] ?? "")); ?></td>
+								<td ><?php echo html_escape((string)($row['drec_type'] ?? "")); ?></td>
 								<td style="text-align:center">
 									<?php 
 										if(trim($row['ddo_attachment']) != '')	{
@@ -123,9 +123,9 @@
 											}
 										?>
 								</td>
-								<td style="text-align:center"><?php echo $row['drecd_status'] ?></td>
+								<td style="text-align:center"><?php echo html_escape((string)($row['drecd_status'] ?? "")); ?></td>
 								<td style="text-align:center">	
-										<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['ddo_rec_id'] ?>')"><i class="icon-pencil icon-white"></i> Update</button>
+										<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['ddo_rec_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Update</button>
 										<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['ddo_rec_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>

@@ -53,7 +53,7 @@ $try_official_contact = isset($profile['try_official_contact']) ? $profile['try_
 							</div>
 						<div class="col-sm-12">
 							<div class="top-box">
-							<label class="name" align=center>Submission of Report to Pr. Accountant General (A&E), WB.</span></label>
+							<label class="name" align="center">Submission of Report to Pr. Accountant General (A&amp;E), WB.</label>
 								<div class="row">
 									<div id="other_exam_name" class="row" style="display:none;">
 										<div class="col-md-8 col-sm-6">
@@ -160,7 +160,7 @@ $try_official_contact = isset($profile['try_official_contact']) ? $profile['try_
 									<div class="col-md-8 col-sm-8">
 										<label class="control-label">Upload Report(.pdf)<i style="color:red">[Please upload single pdf]</i></label>
 										<input id="attachment" type="file" name="try_attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($try_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/department/'.$try_attachment.'" target="_blank" rel="noopener noreferrer">'.$try_attachment.'</a>';}?></span>
+										<button type="button" class="btn btn-default btn-sm" onclick="browse()"><i class="fa fa-upload" aria-hidden="true"></i> Browse</button><span id="up_file_display"><?php if($try_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/department/'.$try_attachment.'" target="_blank" rel="noopener noreferrer">'.$try_attachment.'</a>';}?></span>
 									</div>
 								</div>
 							</div>
@@ -186,7 +186,8 @@ $try_official_contact = isset($profile['try_official_contact']) ? $profile['try_
 												<input id="try_date" name="try_date" type="text" value= "<?php echo  date("d-m-Y");?>" class="form-control " readonly>
 											</div>
 										</div>
-								   </div>	
+								   </div>
+								</div>
 							</div>
 							
 							<div class="col-sm-12">
@@ -218,6 +219,7 @@ $try_official_contact = isset($profile['try_official_contact']) ? $profile['try_
 										</div>
 									</div>
 								</div>
+							</div>
 							</div>
 						</div>
 						</div>	

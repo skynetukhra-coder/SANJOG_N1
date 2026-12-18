@@ -162,16 +162,7 @@ $level_pay = isset($emp_data['level_pay']) ? $emp_data['level_pay']: '';
 						<marquee direction="right" scrolldelay="200" scrollamount="8" behavior="alternate"><font size="6" face = "Comic Sans" color = "#513c96" >OFFICE NOTICE BOARD</font></marquee>
 				</marquee>
 				-->
-			</div> 
-			
-<!--			
-			<div class="banner" style="width:100%; height:350;" >
-			  <img  width="100%" height="350" src="<?php echo SITE_BASE_URL?>assets/images/notice_header.png" alt="" />
-			  <img width="100%" height="350" src="<?php echo base_url()?>assets/images/notice_banner1.jpg" alt=""  />
-			  <img width="100%" height="300" src="<?php echo SITE_BASE_URL?>assets/images/notice_banner.png" alt=""  />
-			  <img width="100%" height="300" src="<?php echo SITE_BASE_URL?>assets/images/notice_header.png" alt="" />
-		   </div>
--->		   
+			</div>		   
 		   <div align = "center" style ="background-color:  #275e93; font-weight: bold; font-size:2px; letter-spacing:2px; color: #fff" >&nbsp;</div>
 		
 			<div class = "col-sm-12" >
@@ -580,7 +571,7 @@ $level_pay = isset($emp_data['level_pay']) ? $emp_data['level_pay']: '';
 
 <script>
 function myFunction() {
-  window.location.href = '<?php echo SITE_BASE_URL ?>emp/information/';
+  window.location.href = '<?php echo SITE_BASE_URL ?>emp/dashboard';
 }
 </script>
 

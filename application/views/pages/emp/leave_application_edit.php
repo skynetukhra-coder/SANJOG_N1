@@ -329,7 +329,7 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 											<select name="last_leave_type" class="form-control" required>
 												<option value=""> ---- Select leave----</option>
 												<option data-value="1" value="Earned Leave" <?php echo $last_leave_type == 'Earned Leave' ? 'selected' : ''?> >Earned Leave</option>
-												<option data-value="2" value="Half Pay Leave" <?=$last_leave_taken['leave_type']=='Half Pay Leave' ? 'selected="selected"': '' ;?>>Half Pay Leave</option>
+												<option data-value="2" value="Half Pay Leave" <?php echo (isset($last_leave_taken['leave_type']) && $last_leave_taken['leave_type'] == 'Half Pay Leave') ? 'selected="selected"' : ''; ?>>Half Pay Leave</option>
 												<option data-value="3" value="Commuted Leave"<?php echo $last_leave_type == 'Commuted Leave' ? 'selected' : ''?> >Commuted Leave</option>
 												<option data-value="4" value="Child Care Leave"<?php echo $last_leave_type == 'Child Care Leave' ? 'selected' : ''?> >Child Care Leave</option>
 												<option data-value="5" value="Extra-Ordinary Leave"<?php echo $last_leave_type == 'Extra-Ordinary Leave' ? 'selected' : ''?> >Extra-Ordinary Leave</option>
@@ -388,7 +388,7 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 									<div class="col-md-9 col-sm-9">
 										<label class="control-label">Upload supporting copies of medical certificates (.pdf)</label>
 										<input id="attachment" type="file" name="link_file" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank" rel="noopener noreferrer">'.$link_file.'</a>';}?></span>
+										<button type="button" class="" onclick="browse()"><i class="fa fa-upload" aria-hidden="true"></i> Browse</button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank" rel="noopener noreferrer">'.$link_file.'</a>';}?></span>
 									</div>
 								</div>
 							</div>
@@ -522,7 +522,6 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 
 // Get the modal

@@ -1,4 +1,4 @@
-<iv class="row-fluid">
+<div class="row-fluid">
     <div class="span12" id="filter-content">
         <div class="block">
             <div class="block-content">
@@ -89,24 +89,24 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-									<td><?php echo $row['appli_date'] ?></td>
-									<td><?php echo $row['empid'] ?></td>
-                                    <td><?php echo $row['name'] ?><br> <?php echo $row['mbno'] ?></br></td>
-									<td><?php echo $row['desig'] ?></td>
-									<td><?php echo $row['pass_ren_visa'] ?></td>
-									<td><?php echo $row['reason_pp'] ?></td>
+									<td><?php echo html_escape((string)($row['appli_date'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['name'] ?? "")); ?><br> <?php echo html_escape((string)($row['mbno'] ?? "")); ?></br></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['pass_ren_visa'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['reason_pp'] ?? "")); ?></td>
 									<td><?php
 										 if(trim($row['attachment']) != ''){
 											echo '<a href="'.base_url().'files/agae/results/'.$row['attachment'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:30px;"/></a>';
 									}?></td>
-									<td><?php echo $row['reccomendation'] ?><br> <?php echo $row['dag_name_rev'] ?>[<?php echo get_datepicker_date($row['dag_dt_rev']) ?>]</br></td>
-									<td><?php echo $row['appli_status'] ?><br>[<?php echo $row['current_off_nm'] ?>]</br></td>
+									<td><?php echo html_escape((string)($row['reccomendation'] ?? "")); ?><br> <?php echo html_escape((string)($row['dag_name_rev'] ?? "")); ?>[<?php echo get_datepicker_date($row['dag_dt_rev']) ?>]</br></td>
+									<td><?php echo html_escape((string)($row['appli_status'] ?? "")); ?><br>[<?php echo html_escape((string)($row['current_off_nm'] ?? "")); ?>]</br></td>
 									<td><?php
 										 if(trim($row['draft_attachment']) != ''){
 											echo '<a href="'.base_url().'files/agae/results/'.$row['draft_attachment'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:30px;"/></a>';
 									}?></td>
-									<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['pappl_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;
-									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['pappl_id'] ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>
+									<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['pappl_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;
+									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['pappl_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>
                                 </tr>
                                 <?php
 						}

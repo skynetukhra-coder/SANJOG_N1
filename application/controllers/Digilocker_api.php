@@ -8,9 +8,42 @@ class Digilocker_api extends MY_Controller {
 		$this->load->model('audit_model');
 		$this->load->library('digilocker_service');
 		$this->language_id = 1;
+	}
 
-		$this->baseKey = (string)(getenv('DIGILOCKER_SECRET_KEY') ?: '');
-		$this->apiKey = $this->baseKey !== '' ? ($this->baseKey . date('Y-m-d H:i')) : '';
+	private function _verify_digilocker_request($endpointTag) {
+		if (!$this->digilocker_service->is_ready()) {
+			return $this->output->set_content_type('application/json')
+				->set_status_header(503)
+				->set_output(json_encode([
+					'status'  => 503,
+					'message' => 'DigiLocker service is disabled or credentials are not configured.'
+				]));
+		}
+		$queryData = $_GET;
+		ksort($queryData);
+		$canonicalPayload = json_encode($queryData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+		$rawQuery = (string)($_SERVER['QUERY_STRING'] ?? '');
+		$providedHex = trim((string)($this->input->get_request_header('x-digilocker-hmac', true) ?? ''));
+		$providedB64 = trim((string)($this->input->get_request_header('wb-dl-hmac', true) ?? ''));
+		$secretKey = (string)(getenv('DIGILOCKER_SECRET_KEY') ?: '');
+		$isValid = false;
+		if ($providedHex !== '') {
+			$isValid = $this->digilocker_service->verify_signature($canonicalPayload, $providedHex)
+				|| ($rawQuery !== '' && $this->digilocker_service->verify_signature($rawQuery, $providedHex));
+		} elseif ($providedB64 !== '' && $secretKey !== '') {
+			$expectedB64 = base64_encode(hash_hmac('sha256', (string)$canonicalPayload, $secretKey));
+			$isValid = hash_equals($expectedB64, $providedB64);
+		}
+		if (!$isValid) {
+			$this->audit_model->log('DIGILOCKER_AUTH_FAILED', 'digilocker', $endpointTag, 'api', null, 'BLOCKED');
+			return $this->output->set_content_type('application/json')
+				->set_status_header(401)
+				->set_output(json_encode([
+					'status'  => 401,
+					'message' => 'Unauthorized access.'
+				]));
+		}
+		return null;
 	}
 
 	public function index() {
@@ -35,29 +68,11 @@ class Digilocker_api extends MY_Controller {
 					    ]));
 			}
 			
-			if ($this->apiKey === '') {
-				return $this->output->set_content_type('application/json')
-					    ->set_status_header(503)
-					    ->set_output(json_encode([
-					    	'status' => 503,
-					        'message' => 'DigiLocker service secret is not configured.'
-					    ]));
+			if ($authResp = $this->_verify_digilocker_request('gpf_details')) {
+				return $authResp;
 			}
 			$this->load->library('m_pdf');
 			$data = $_GET;
-			$requestBody = json_encode($data);
-		    $hmac = base64_encode(hash_hmac('sha256', (string)$requestBody, $this->apiKey));
-	        $providedHmac = (string)($this->input->get_request_header('wb-dl-hmac', true) ?? '');
-
-	        if ($providedHmac === '' || !hash_equals($hmac, $providedHmac)) {
-	        	$this->audit_model->log('DIGILOCKER_AUTH_FAILED', 'digilocker', 'gpf_details', 'api', null, 'BLOCKED');
-	        	return $this->output->set_content_type('application/json')
-						->set_status_header(401)
-						->set_output(json_encode([
-							'status' => 401,
-						    'message' => 'Unauthorized access.'
-						]));
-	        }
 
 			$ac_code = preg_replace('/[^0-9]/', '', (string)($data['ac_code'] ?? ''));
 			$series = preg_replace('/[^A-Za-z0-9]/', '', (string)($data['series'] ?? ''));
@@ -137,29 +152,10 @@ class Digilocker_api extends MY_Controller {
 					        'message' => 'Method not allowed.'
 					    ]));
 			}
-			if ($this->apiKey === '') {
-				return $this->output->set_content_type('application/json')
-					    ->set_status_header(503)
-					    ->set_output(json_encode([
-					    	'status' => 503,
-					        'message' => 'DigiLocker service secret is not configured.'
-					    ]));
+			if ($authResp = $this->_verify_digilocker_request('ppo_gpo_cpo')) {
+				return $authResp;
 			}
-						
 			$data = $_GET;
-			$requestBody = json_encode($data);
-		    $hmac = base64_encode(hash_hmac('sha256', (string)$requestBody, $this->apiKey));
-	        $providedHmac = (string)($this->input->get_request_header('wb-dl-hmac', true) ?? '');
-
-	        if ($providedHmac === '' || !hash_equals($hmac, $providedHmac)) {
-	        	$this->audit_model->log('DIGILOCKER_AUTH_FAILED', 'digilocker', 'ppo_gpo_cpo', 'api', null, 'BLOCKED');
-	        	return $this->output->set_content_type('application/json')
-						->set_status_header(401)
-						->set_output(json_encode([
-							'status' => 401,
-						    'message' => 'Unauthorized access.'
-						]));
-	        }
 
 			$safeAppNo = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)($data['application_no'] ?? ''));
 			$document_type = isset($data['document_type']) ? $data['document_type'] : "";

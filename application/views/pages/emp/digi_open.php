@@ -3,10 +3,18 @@
 	label{margin-top:10px;}
 	.button_div{max-width:300px;text-align:center; margin:25px auto;}
 	</style>
-<!-- <div class="col-md-9 col-sm-8 col-md-push-3 col-sm-push-4">		-->
-	<div align= "center" >
+	<div class="col-md-3 col-sm-4">
+		<div class="left-panel">
+			<?php $this->load->view('layout/emp_left_panel', isset($header) ? $header : array()); ?>
+		</div>
+	</div>
+	<div class="col-md-9 col-sm-8" align="center">
 		<div class="right-panel">
-<!--			<div class="breadcrumb" align= "left"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('sanjog'); ?> </div>	-->
+			<div class="breadcrumb" align="left">
+				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo;
+				<a href="<?php echo base_url('emp/dashboard'); ?>">Employee Portal</a> &raquo; Digital Library
+			</div>
+			<?php echo sanjog_portal_backbar(base_url('emp/dashboard'), 'Employee Dashboard', 'Digital Library (eDastavez)'); ?>
 			<div class="login-box">
 <!--			
 				<div class="row light-green-bg" style="font-size:24px; font-weight:bold; ;letter-spacing:2.5px;">
@@ -20,12 +28,12 @@
 
 							<p>&nbsp;</p>
 
-							<div><img alt="" src="https://agwb.cag.gov.in/assets/images/opn.jpg" style="height:330px; width:100%" />&nbsp;</div>
+							<div><img alt="Inauguration of Digital Library" src="<?php echo SITE_BASE_URL; ?>assets/images/opn.jpg" style="height:330px; width:100%" />&nbsp;</div>
 							<p style="color: #BF7E05; font-weight:bold; font-size: 28px; text-align: center; ">By</p>
 							<p style="color: #031D9C; font-family:Stencil Std; font-weight:bold; font-size: 34px; text-align: center; ">Shri Girish Chandra Murmu</p>
 							<p style="color: #91510C; font-weight:bold; font-size: 28px; text-align: center; ">Comptroller and Auditor General of India </p>
 							<div >
-							<div style="text-align: center;"><a href = "https://agwb.cag.gov.in/emp/digi_lib"><button style="align:center; background-color:#008cba; font-weight:bold; color:white; font-size:20px; text-align:center">OPEN</button></a></div>
+							<div style="text-align: center;"><a href="<?php echo base_url('emp/digi_lib'); ?>" class="btn btn-primary btn-lg">OPEN</a></div>
 							</div>				
 						</div>
 				</div>

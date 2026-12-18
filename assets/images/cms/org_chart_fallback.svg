@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420" role="img" aria-label="Organisational Chart - Office of the Principal Accountant General (A&amp;E), West Bengal">
+  <rect width="880" height="420" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="20" y="18" width="840" height="52" rx="8" fill="#0f2d5e"/>
+  <text x="440" y="42" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">OFFICE OF THE PRINCIPAL ACCOUNTANT GENERAL (A&amp;E), WEST BENGAL</text>
+  <text x="440" y="60" font-family="Arial,sans-serif" font-size="12" fill="#cbd5e1" text-anchor="middle">Treasury Buildings, 2 Government Place (West), Kolkata - 700 001</text>
+
+  <rect x="285" y="96" width="310" height="58" rx="8" fill="#1d4ed8"/>
+  <text x="440" y="122" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">Principal Accountant General (A&amp;E)</text>
+  <text x="440" y="141" font-family="Arial,sans-serif" font-size="12" fill="#dbeafe" text-anchor="middle">Head of Department (IA&amp;AD)</text>
+
+  <line x1="440" y1="154" x2="440" y2="188" stroke="#475569" stroke-width="2"/>
+  <line x1="115" y1="188" x2="765" y2="188" stroke="#475569" stroke-width="2"/>
+  <line x1="115" y1="188" x2="115" y2="212" stroke="#475569" stroke-width="2"/>
+  <line x1="330" y1="188" x2="330" y2="212" stroke="#475569" stroke-width="2"/>
+  <line x1="550" y1="188" x2="550" y2="212" stroke="#475569" stroke-width="2"/>
+  <line x1="765" y1="188" x2="765" y2="212" stroke="#475569" stroke-width="2"/>
+
+  <rect x="25" y="212" width="180" height="165" rx="8" fill="#ffffff" stroke="#1e40af" stroke-width="1.5"/>
+  <rect x="25" y="212" width="180" height="44" rx="8" fill="#eff6ff"/>
+  <text x="115" y="232" font-family="Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">DAG (Administration)</text>
+  <text x="115" y="248" font-family="Arial,sans-serif" font-size="11" fill="#475569" text-anchor="middle">&amp; IT Security Manager</text>
+  <text x="115" y="280" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Establishment &amp; HR</text>
+  <text x="115" y="302" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Pay &amp; Cash Sections</text>
+  <text x="115" y="324" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Record, Hindi &amp; RTI</text>
+  <text x="115" y="346" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">EDP &amp; Welfare Cell</text>
+
+  <rect x="240" y="212" width="180" height="165" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="240" y="212" width="180" height="44" rx="8" fill="#f0fdfa"/>
+  <text x="330" y="232" font-family="Arial,sans-serif" font-size="12.5" font-weight="700" fill="#115e59" text-anchor="middle">DAG (Accounts &amp; VLC)</text>
+  <text x="330" y="248" font-family="Arial,sans-serif" font-size="11" fill="#475569" text-anchor="middle">State Accounts Wing</text>
+  <text x="330" y="280" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Finance &amp; Appropriation A/cs</text>
+  <text x="330" y="302" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Book, Budget &amp; Compilation</text>
+  <text x="330" y="324" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Treasury Inspection</text>
+  <text x="330" y="346" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Divisional Accountants Cadre</text>
+
+  <rect x="460" y="212" width="180" height="165" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <rect x="460" y="212" width="180" height="44" rx="8" fill="#f5f3ff"/>
+  <text x="550" y="232" font-family="Arial,sans-serif" font-size="12.5" font-weight="700" fill="#5b21b6" text-anchor="middle">DAG (Fund)</text>
+  <text x="550" y="248" font-family="Arial,sans-serif" font-size="11" fill="#475569" text-anchor="middle">General Provident Fund</text>
+  <text x="550" y="280" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">GPF Account Maintenance</text>
+  <text x="550" y="302" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Final Payment &amp; Advances</text>
+  <text x="550" y="324" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Missing Credit Reconciliation</text>
+  <text x="550" y="346" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">AISPF &amp; Annual Statements</text>
+
+  <rect x="675" y="212" width="180" height="165" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <rect x="675" y="212" width="180" height="44" rx="8" fill="#fffbeb"/>
+  <text x="765" y="232" font-family="Arial,sans-serif" font-size="12.5" font-weight="700" fill="#92400e" text-anchor="middle">DAG (Pension)</text>
+  <text x="765" y="248" font-family="Arial,sans-serif" font-size="11" fill="#475569" text-anchor="middle">Pension Entitlements</text>
+  <text x="765" y="280" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">PPO, GPO &amp; CPO Issue</text>
+  <text x="765" y="302" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Family &amp; Revised Pension</text>
+  <text x="765" y="324" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Pension Facilitation Cell</text>
+  <text x="765" y="346" font-family="Arial,sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">Peripatetic Verification</text>
+</svg>

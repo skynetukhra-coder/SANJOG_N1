@@ -1,14 +1,14 @@
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/vendors/fullcalendar/fullcalendar.css" rel="stylesheet" media="screen">
 <div class="row-fluid" style="margin-bottom: 20px;">
-	<div class="alert alert-info" style="background:#EFF6FF; border:1px solid #BFDBFE; color:#1E3A8A; border-radius:8px; padding:16px 20px; margin-bottom:0; box-shadow:0 2px 6px rgba(30,58,138,0.06);">
+	<div class="alert alert-info" style="border-radius:12px; padding:16px 20px; margin-bottom:0;">
 		<div style="display:flex; align-items:flex-start; gap:12px;">
-			<i class="fa fa-info-circle fa-lg" style="color:#2563EB; margin-top:3px;"></i>
+			<i class="fa fa-info-circle fa-lg" style="color:var(--v2-teal-700, #0f766e); margin-top:3px;"></i>
 			<div style="flex:1;">
-				<strong style="color:#1E3A8A; font-size:14px;">Official Portal Administration Notice:</strong>
-				<ul style="margin:6px 0 0 18px; padding:0; color:#334155; font-size:13px; line-height:1.6;">
-					<li>Sub-sites of all three field offices under CAG's Website are live now. Content / All Circulars / Office Orders / Tender Notices / What's New etc. should be uploaded to sub-sites for Public View.</li>
-					<li>For Pr. AG (A&amp;E) Office, mail the content to I.T Support Cell for uploading to sub-site as per Office Order dated 19-11-2020.</li>
-					<li>All Circulars / Office Orders etc. for internal logins (Employee Login, etc.) are to be uploaded as per existing procedure.</li>
+				<strong style="font-size:14px;">Official Portal Administration Notice:</strong>
+				<ul style="margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.6;">
+					<li>Circulars, Office Orders, Tender Notices, What's New, and public disclosures uploaded here publish directly on the SANJOG 2.0 portal.</li>
+					<li>New employee HR applications (Leave, Transfers, Property Returns, Passport NOC, LTC, Loans) are processed via <strong>e-HRMS 2.0</strong> (<a href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer">e-hrms.gov.in</a>); historical SANJOG records remain preserved read-only.</li>
+					<li>Verify digital signatures, PDF sanitization, and bilingual fields before publishing new public circulars.</li>
 				</ul>
 			</div>
 		</div>
@@ -71,19 +71,19 @@
 						}
 					?>
 					<div class="visitor-trend-chart-wrapper">
-						<div style="display:flex; align-items:flex-end; justify-content:space-around; height:180px; padding:10px 0; border-bottom:2px solid #E2E8F0;">
+						<div style="display:flex; align-items:flex-end; justify-content:space-around; height:180px; padding:10px 0; border-bottom:2px solid var(--v2-border, #dce4ef);">
 							<?php foreach($visitor_trend as $vt): 
 								$v_count = (int)$vt['visit_count'];
 								$bar_height = max(15, round(($v_count / $max_visits) * 140));
 							?>
 							<div class="trend-bar-col" style="display:flex; flex-direction:column; align-items:center; flex:1; max-width:80px;">
-								<span style="font-size:11px; font-weight:700; color:#0A2540; margin-bottom:6px;"><?php echo number_format($v_count); ?></span>
-								<div class="trend-bar" style="width:36px; height:<?php echo $bar_height; ?>px; background:linear-gradient(180deg, #2563EB 0%, #0A2540 100%); border-radius:4px 4px 0 0; transition:height 0.4s ease; box-shadow:0 2px 4px rgba(10,37,64,0.15);" title="<?php echo htmlspecialchars($vt['month_label']) . ': ' . number_format($v_count) . ' visits'; ?>"></div>
-								<span style="font-size:11px; color:#64748B; font-weight:600; margin-top:8px;"><?php echo htmlspecialchars($vt['month_label']); ?></span>
+								<span style="font-size:11px; font-weight:700; color:var(--v2-text, #0f1d30); margin-bottom:6px;"><?php echo number_format($v_count); ?></span>
+								<div class="trend-bar" style="width:36px; height:<?php echo $bar_height; ?>px; background:linear-gradient(180deg, var(--v2-teal-600, #0d9488) 0%, var(--v2-navy-800, #0f294a) 100%); border-radius:6px 6px 0 0; transition:height 0.4s ease;" title="<?php echo htmlspecialchars($vt['month_label']) . ': ' . number_format($v_count) . ' visits'; ?>"></div>
+								<span style="font-size:11px; color:var(--v2-text-muted, #5c6f84); font-weight:600; margin-top:8px;"><?php echo htmlspecialchars($vt['month_label']); ?></span>
 							</div>
 							<?php endforeach; ?>
 						</div>
-						<div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:12px; color:#64748B;">
+						<div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:12px; color:var(--v2-text-muted, #5c6f84);">
 							<span><i class="fa fa-info-circle"></i> Metrics tracked via O/o PAG (A&amp;E) West Bengal Visitor Counter Engine</span>
 							<span>Peak: <strong><?php echo number_format($max_visits); ?> hits</strong></span>
 						</div>
@@ -211,8 +211,8 @@
 	</div>
 </div>
 
-<!-- Modal -->
-<div id="myModal" class="modal fade" tabindex="-1" role="dialog" style="width: 35%; height: 50%;">
+<!-- Notice Modal -->
+<div id="adminNoticeModal" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="UpdateModal" aria-hidden="true">
 	<div class="modal-dialog" >
 		<div class="modal-content" style="width: 100%;">
 			<div class="modal-header">
@@ -250,15 +250,12 @@
 </div>
 
 <script>
-    $(window).load(function()
-    {
-    $('#myModal').modal('show');});
-
-    $(window).load(function()
-    {
-    setTimeout(function(){
-    $('#myModal').modal('hide')
-    }, 30000);});
+    $(window).on('load', function() {
+        $('#adminNoticeModal').modal('show');
+        setTimeout(function(){
+            $('#adminNoticeModal').modal('hide');
+        }, 6500);
+    });
 </script>
 
 <script src="<?php echo SITE_BASE_URL ?>assets/admin/vendors/fullcalendar/fullcalendar.js"></script>
@@ -313,8 +310,7 @@
                 
             },
 			editable: true,
-			// US Holidays
-			events: 'http://www.google.com/calendar/feeds/usa__en%40holiday.calendar.google.com/public/basic'
+			events: []
 			
 			});
         });

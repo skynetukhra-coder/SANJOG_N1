@@ -16,7 +16,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
             <!-- 1. Citizens' Charter -->
             <li>
                 <a href="<?php echo AGAE_BASE_URL ?>page/citizens-charter">
-                    <span class="tree-cat-icon"><i class="fa fa-id-card-o" aria-hidden="true"></i></span>
+                    <span class="tree-cat-icon"><i class="fa fa-list-alt" aria-hidden="true"></i></span>
                     <span class="lbl"><?php echo $this->lang->line('citizen_charter'); ?></span>                      
                     <span class="tree-action-arrow"><i class="fa fa-angle-right" aria-hidden="true"></i></span>
                 </a>
@@ -179,7 +179,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                 </a>
                 <ul class="children nav-child unstyled small collapse" id="sub-8">
                     <li>
-                        <a href="http://cagofindia.delhi.nic.in/cmis/main.asp" target="_blank" rel="noopener noreferrer">
+                        <a href="https://cagofindia.delhi.nic.in/cmis/main.asp" target="_blank" rel="noopener noreferrer">
                             <i class="fa fa-external-link child-marker" aria-hidden="true"></i>
                             <span class="lbl"><?php echo $this->lang->line('register_cmplnt'); ?></span> 
                         </a>
@@ -199,7 +199,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 <!-- Left Quick Service Action Cards -->
 <div class="left-action-cards-wrap" role="navigation" aria-label="Quick Entitlement Tracking Services">
     <a href="<?php echo SITE_BASE_URL ?>pension/final_payment_cases" class="left-action-card pension-theme">
-        <div class="left-action-card-icon"><i class="fa fa-id-card-o" aria-hidden="true"></i></div>
+        <div class="left-action-card-icon"><i class="fa fa-list-alt" aria-hidden="true"></i></div>
         <div class="left-action-card-content">
             <span class="left-action-tag"><?php echo $this->lang->line('left_tag_pension') ?: 'Pension Tracking'; ?></span>
             <span class="left-action-card-text"><?php echo $this->lang->line('status_for_pension_cases'); ?></span>
@@ -240,34 +240,6 @@ defined('BASEPATH') OR exit('No direct script access allowed');
     </a>
 </div>
 
-<!-- Left External Government Portals Cards -->
-<div class="left-external-cards-wrap" role="navigation" aria-label="Official External Portals">
-    <a href="https://bhavishya.nic.in/Login.aspx" target="_blank" rel="noopener noreferrer" class="left-ext-portal-card saffron">
-        <div class="ext-card-icon"><i class="fa fa-user-circle" aria-hidden="true"></i></div>
-        <div class="ext-card-details">
-            <span class="ext-card-title"><?php echo $this->lang->line('bhavishya_login'); ?></span>
-            <span class="ext-card-subtitle"><?php echo $this->lang->line('ext_sub_pension') ?: 'Pension Sanction &amp; Tracking'; ?></span>
-        </div>
-        <i class="fa fa-external-link ext-card-arrow" aria-hidden="true"></i>
-    </a>
-    <a href="https://eprocure.gov.in/cppp/" target="_blank" rel="noopener noreferrer" class="left-ext-portal-card navy">
-        <div class="ext-card-icon"><i class="fa fa-gavel" aria-hidden="true"></i></div>
-        <div class="ext-card-details">
-            <span class="ext-card-title"><?php echo $this->lang->line('cpp_prtl_lgin'); ?></span>
-            <span class="ext-card-subtitle"><?php echo $this->lang->line('ext_sub_procurement') ?: 'Central Public Procurement'; ?></span>
-        </div>
-        <i class="fa fa-external-link ext-card-arrow" aria-hidden="true"></i>
-    </a>
-    <a href="https://pfms.nic.in/Users/LoginDetails/NewLayoutLogin.aspx" target="_blank" rel="noopener noreferrer" class="left-ext-portal-card blue">
-        <div class="ext-card-icon"><i class="fa fa-university" aria-hidden="true"></i></div>
-        <div class="ext-card-details">
-            <span class="ext-card-title"><?php echo $this->lang->line('pfms_lgin'); ?></span>
-            <span class="ext-card-subtitle"><?php echo $this->lang->line('ext_sub_pfms') ?: 'Public Financial Management'; ?></span>
-        </div>
-        <i class="fa fa-external-link ext-card-arrow" aria-hidden="true"></i>
-    </a>
-</div>
-
 <!-- Modern Quick External Links Directory -->
 <div class="modern-quicklinks-card" role="navigation" aria-label="Important External Quick Links">
     <div class="tree-header-badge quicklinks">
@@ -275,14 +247,15 @@ defined('BASEPATH') OR exit('No direct script access allowed');
         <span><?php echo $this->lang->line('quick_links'); ?></span>
     </div>
     <ul>
+        <li><a href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer"><span><?php echo html_escape($this->lang->line('ehrms_portal_title') ?: 'e-HRMS 2.0 Portal'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
         <li><a href="https://www.cag.gov.in/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('c_ag_of_india'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
-        <li><a href="https://www.cag.gov.in/content/AG%27s-offices" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('accountanta_general_website'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.cag.gov.in/content/AG%27s-offices" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('accountant_general_website'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
         <li><a href="https://www.india.gov.in/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('national_portal_of_india'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
-        <li><a href="http://www.intosai.org/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('intosai'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
-        <li><a href="http://asosai.org/asosai/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('asosai'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
+        <li><a href="https://www.intosai.org/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('intosai'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
+        <li><a href="https://asosai.org/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('asosai'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
         <li><a href="https://www.finmin.nic.in/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('ministry_of_finance').', '.$this->lang->line('govt_of_india'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
-        <li><a href="http://www.wbfin.nic.in/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('finance_department').', '.$this->lang->line('govt_of_wb'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
+        <li><a href="https://finance.wb.gov.in/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('finance_department').', '.$this->lang->line('govt_of_wb'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
         <li><a href="https://www.rbi.org.in/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('RBI'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
-        <li><a href="http://dopt.gov.in/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('personal_and_training').', '.$this->lang->line('govt_of_india'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
+        <li><a href="https://dopt.gov.in/" target="_blank" rel="noopener noreferrer"><span><?php echo $this->lang->line('personal_and_training').', '.$this->lang->line('govt_of_india'); ?></span> <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
     </ul>
 </div>

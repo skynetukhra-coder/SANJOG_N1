@@ -107,17 +107,17 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-									<td><?php echo $row['empid']?></td>
-									<td><?php echo $row['emp_name']?></td>
-									<td><?php echo $row['emp_desig']?></td>
-									<td><?php echo $row['pst_year'] ?></td>
-									<td><?php echo $row['decl_for'] ?></td>
+									<td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['pst_year'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['decl_for'] ?? "")); ?></td>
 									<td><?php echo get_datepicker_date($row['decl_date']) ?></td>
 									<td><button class="btn btn-mini btn-primary"
-                                            onclick="goPrint('<?php echo $row['pst_id'] ?>')" ><i
+                                            onclick="goPrint('<?php echo html_escape((string)($row['pst_id'] ?? "")); ?>')" ><i
                                             class="icon-pencil icon-white"></i>PDF</button>
 										<button class="btn btn-mini btn-warning"
-                                            onclick="goEdit('<?php echo $row['pst_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['pst_id'] ?? "")); ?>')"><i
                                             class="icon-pencil icon-white"></i>Edit</button>
 									</td>
                                 </tr>
@@ -147,7 +147,7 @@ function goPrint(id, type) {
 //	    window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/asset_declarations_pdf/' + id;
 var url  = '<?php echo ADMIN_BASE_URL ?>administration/asset_declarations_pdf/' + id;
 //		target = "_blank"
-window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
     }
 }
 function goEdit(id, type) {

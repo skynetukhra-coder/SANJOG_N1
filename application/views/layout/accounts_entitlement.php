@@ -31,7 +31,7 @@
       <h3 class="dark"><?php echo $this->lang->line('quick_links'); ?></h3>
       <ul>
         <li><a href="https://www.cag.gov.in/" target="_blank" rel="noopener noreferrer"><?php echo $this->lang->line('c_ag_of_india'); ?></a></li>
-        <li><a href="https://agwb.cag.gov.in/" target="_blank" rel="noopener noreferrer"><?php echo $this->lang->line('accountanta_general_website'); ?></a></li>
+        <li><a href="<?php echo base_url(); ?>"><?php echo $this->lang->line('accountanta_general_website'); ?></a></li>
         <li><a href="https://www.india.gov.in/" target="_blank" rel="noopener noreferrer"><?php echo $this->lang->line('national_portal_of_india'); ?></a></li>
         <li><a href="https://www.intosai.org/" target="_blank" rel="noopener noreferrer"><?php echo $this->lang->line('intosai'); ?></a></li>
         <li><a href="https://asosai.org/asosai/" target="_blank" rel="noopener noreferrer"><?php echo $this->lang->line('asosai'); ?></a></li>

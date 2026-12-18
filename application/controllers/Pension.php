@@ -4,12 +4,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Pension extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('pension_model');
 		if($this->session->userdata('language_id')){
 			$this->language_id = $this->session->userdata('language_id');
 		}else{
-			$this->language_id = 1;
+			$this->language_id = !empty($this->language_id) ? $this->language_id : 1;
 		}
 		$this->pensionService = new PensionCaseService();
 	}
@@ -27,8 +26,7 @@ class Pension extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->pension_model->pensioner_auth();
@@ -80,7 +78,7 @@ class Pension extends MY_Controller {
 						$this->session->set_userdata('pension_auth', $pending_app);
 						$this->session->set_userdata('pension_otp_verified', TRUE);
 						$this->session->set_flashdata('success','Successfully Authenticated.');
-						redirect('pension/pensioners_copy_download');
+						redirect('pension/dashboard');
 					}else{
 						$data['error'] = 'OTP not matched.';
 						$this->session->set_flashdata('error','OTP not matched.');
@@ -98,6 +96,22 @@ class Pension extends MY_Controller {
 			redirect('pension/auth');
 		}
 		return $this->session->userdata('pension_auth');
+	}
+	public function dashboard(){
+		$application_no = $this->_require_verified_pensioner();
+		$data['application_no'] = $application_no;
+		$data['case'] = $this->pension_model->get_pension_case_details($application_no);
+		$data['returns'] = $this->pension_model->get_pension_return_details($application_no);
+		$data['dispatched'] = $this->pension_model->get_pension_dispatched_details($application_no);
+		$data['pension'] = $this->pension_model->get_pension_details($application_no);
+		$this->load->view('layout/header');
+		$this->load->view('pages/pension/dashboard', $data);
+		$this->load->view('layout/footer');
+	}
+	public function logout(){
+		$this->session->unset_userdata(array('pension_auth', 'pension_otp_verified', 'pension_pending_auth'));
+		$this->session->set_flashdata('success', 'You have safely logged out of Pensioner Self-Service.');
+		redirect('pension/auth');
 	}
 	public function pensioners_copy_download(){
 		$application_no = $this->_require_verified_pensioner();
@@ -122,7 +136,7 @@ class Pension extends MY_Controller {
 		}else if(isset($data['pension']) && !isset($data['pension'][0])){
 			$data['error'] = 'Data not found!';
 		}
-		$case = $case_details[0]; 
+		$case = !empty($case_details[0]) ? $case_details[0] : array();
 		$data['is_ppo'] = false;
 		$data['is_fppo'] = false;
 		// check PPO
@@ -169,7 +183,7 @@ class Pension extends MY_Controller {
 		$data['returns'] = $this->pension_model->get_pension_return_details($application_no); // T2
 		$data['dispatched'] = $this->pension_model->get_pension_dispatched_details($application_no); // T3
 		$data['pension'] = $this->pension_model->get_pension_details($application_no); // T4
-		$case = $data['case'][0]; 
+		$case = !empty($data['case'][0]) ? $data['case'][0] : array();
 		$data['is_ppo'] = false;
 		
 		// check PPO
@@ -221,13 +235,12 @@ class Pension extends MY_Controller {
 		);
 		$this->load->library('m_pdf');
 		$application_no = $this->session->userdata('pension_auth');
-		$data = array();
 		$data['case'] = $this->pension_model->get_pension_case_details($application_no); // T1
 		$data['returns'] = $this->pension_model->get_pension_return_details($application_no); // T2
 		$data['dispatched'] = $this->pension_model->get_pension_dispatched_details($application_no); // T3
 		$data['pension'] = $this->pension_model->get_pension_details($application_no); // T4
 		$data['spouce'] = $this->pension_model->get_spouce_details($application_no); // T5
-		$case = $data['case'][0]; 
+		$case = !empty($data['case'][0]) ? $data['case'][0] : array();
 		$data['is_fppo'] = false;
 		
 		// check FPPO
@@ -278,12 +291,11 @@ class Pension extends MY_Controller {
 		);
 		$this->load->library('m_pdf');
 		$application_no = $this->session->userdata('pension_auth');
-		$data = array();
 		$data['case'] = $this->pension_model->get_pension_case_details($application_no); // T1
 		$data['returns'] = $this->pension_model->get_pension_return_details($application_no); // T2
 		$data['dispatched'] = $this->pension_model->get_pension_dispatched_details($application_no); // T3
 		$data['pension'] = $this->pension_model->get_pension_details($application_no); // T4
-		$case = $data['case'][0]; 
+		$case = !empty($data['case'][0]) ? $data['case'][0] : array();
 		$data['is_ppo'] = false;
 		// check PPO
 		$data['error'] = '';
@@ -333,13 +345,12 @@ class Pension extends MY_Controller {
 		);
 		$this->load->library('m_pdf');
 		$application_no = $this->session->userdata('pension_auth');
-		$data = array();
 		$data['case'] = $this->pension_model->get_pension_case_details($application_no); // T1
 		$data['returns'] = $this->pension_model->get_pension_return_details($application_no); // T2
 		$data['dispatched'] = $this->pension_model->get_pension_dispatched_details($application_no); // T3
 		$data['pension'] = $this->pension_model->get_pension_details($application_no); // T4
 		$data['spouce'] = $this->pension_model->get_spouce_details($application_no); // T5
-		$case = $data['case'][0]; 
+		$case = !empty($data['case'][0]) ? $data['case'][0] : array();
 		$data['is_fppo'] = false;
 		// check FPPO
 		$data['error'] = '';

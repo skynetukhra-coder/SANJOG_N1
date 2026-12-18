@@ -3,9 +3,13 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 spl_autoload_register(function ($class) {
     $safe = str_replace('\\', DIRECTORY_SEPARATOR, ltrim($class, '\\'));
-    $serviceFile = APPPATH . 'services' . DIRECTORY_SEPARATOR . basename($safe) . '.php';
-    if (is_file($serviceFile)) {
-        require_once $serviceFile;
+    $base = basename($safe) . '.php';
+    foreach (['services', 'core'] as $dir) {
+        $candidate = APPPATH . $dir . DIRECTORY_SEPARATOR . $base;
+        if (is_file($candidate)) {
+            require_once $candidate;
+            return;
+        }
     }
 });
 
@@ -41,6 +45,15 @@ class MY_Controller extends CI_Controller {
             if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') {
                 $this->output->set_header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
             }
+            if (isset($this->security)) {
+                $csrfHash = (string) $this->security->get_csrf_hash();
+                if ($csrfHash !== '') {
+                    $this->output->set_header('X-CSRF-Hash: ' . $csrfHash);
+                    if (!headers_sent()) {
+                        header('X-CSRF-Hash: ' . $csrfHash);
+                    }
+                }
+            }
         }
 
         // Validate active admin token to mitigate concurrent session hijacking
@@ -70,6 +83,8 @@ class MY_Controller extends CI_Controller {
     protected function _require_post_method() {
         if (strtoupper((string) $this->input->server('REQUEST_METHOD')) !== 'POST') {
             show_error('Method Not Allowed.', 405);
+            return false;
         }
+        return true;
     }
 }

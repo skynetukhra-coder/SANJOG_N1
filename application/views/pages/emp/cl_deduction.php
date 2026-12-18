@@ -19,6 +19,8 @@ $approve_date = isset($leaves['approve_date']) ? $leaves['approve_date'] : '';
 $leave_status = isset($leaves['leave_status']) ? $leaves['leave_status'] : '';
 $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 
+$profile = isset($profile) && is_array($profile) ? $profile : array();
+$authority = isset($authority) && is_array($authority) ? $authority : array();
 ?>
 <div class="row">
 	<div class="col-md-3 col-sm-4">
@@ -66,15 +68,15 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 									<input type="submit" class="submit-btn" value="Find" />
 								</div>
 								<div class="col-sm-4">
-									<input type="button" class="submit-btn" onclick="window.location.href='<?php echo base_url()?>emp/leave_application'" value="<?php echo $this->lang->line('clear'); ?>" /> 
+									<input type="button" class="submit-btn" onclick="window.location.href='<?php echo base_url()?>emp/cl_deduction'" value="<?php echo $this->lang->line('clear'); ?>" /> 
 								</div>
 							</div>
 						</div>
 					</form>
 				</div>
 			<div class="login-box">
-					
-				<div class="application-formwrap">
+				<?php echo ehrms_archive_banner('CL Deduction'); ?>
+				<div class="application-formwrap" data-ehrms-readonly="1">
 				
 					<form method="post">
 							<?php
@@ -108,11 +110,11 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 								<div class="form-group row">
 									<div class="col-md-8 col-sm-6">
 										<label class="name">Full Name (as per Service Book)<span class="star">*</span></label>
-										<input id="name" name="name" value="<?php echo $profile['empname'] ?>" type="text" class="form-control" readonly>
+										<input id="name" name="name" value="<?php echo html_escape($profile['empname'] ?? ''); ?>" type="text" class="form-control" readonly>
 									</div>
 									<div class="col-md-4 col-sm-6 name-mrgbtm">
 										<label class="name">Employee ID<span class="star">*</span></label>
-										<input id="empid" name="empid" value="<?php echo $profile['empid'] ?>" type="text" class="form-control" readonly>
+										<input id="empid" name="empid" value="<?php echo html_escape($profile['empid'] ?? ''); ?>" type="text" class="form-control" readonly>
 									</div>
 								</div>
 							</div>
@@ -120,11 +122,11 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 								<div class="form-group row">
 									<div class="col-md-8 col-sm-6">
 										<label class="name">Office Name<span class="star">*</span></label>
-										<input id="office_nm" name="office_nm" value="<?php echo $profile['office'] ?>" type="text" class="form-control" readonly>
+										<input id="office_nm" name="office_nm" value="<?php echo html_escape($profile['office'] ?? ''); ?>" type="text" class="form-control" readonly>
 									</div>
 									<div class="col-md-4 col-sm-6 name-mrgbtm">
 										<label class="name">Designation<span class="star">*</span></label>
-										<input id="desig" name="desig" type="text" value="<?php echo $profile['desig'] ?>" class="form-control" readonly>
+										<input id="desig" name="desig" type="text" value="<?php echo html_escape($profile['desig'] ?? ''); ?>" class="form-control" readonly>
 									</div>
 								</div>
 							</div>
@@ -134,11 +136,11 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 										<div class="row">
 											<div class="col-md-6 col-sm-6">
 												<label class="name">Basic Pay<span class="star"></span></label>
-												<input id="leave_basic_pay" name="leave_basic_pay" type="text"  value="<?php echo $profile['basic_pay'] ?>" class="form-control"  readonly >
+												<input id="leave_basic_pay" name="leave_basic_pay" type="text"  value="<?php echo html_escape($profile['basic_pay'] ?? ''); ?>" class="form-control"  readonly >
 											</div>
 											<div class="col-md-6 col-sm-6 name-mrgbtm">
 												<label class="name">Section Name</label>
-												<input id="section" name="section"  type="text" value="<?php echo $profile['section'] ?>" class="form-control"  readonly>
+												<input id="section" name="section"  type="text" value="<?php echo html_escape($profile['section'] ?? ''); ?>" class="form-control"  readonly>
 											</div>
 										</div>
 									</div>
@@ -146,11 +148,11 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 										<div class="row apl-mrgbtm">
 											<div class="col-sm-6">
 												<label class="name">Group Name</label>
-												<input id="group_nm" name="group_nm"  type="text" value="<?php echo $profile['group_name'] ?>" class="form-control"  readonly>
+												<input id="group_nm" name="group_nm"  type="text" value="<?php echo html_escape($profile['group_name'] ?? ''); ?>" class="form-control"  readonly>
 											</div>
 											<div class="col-sm-6 name-mrgbtm">
 												<label class="name">Phone Number</label>
-												<input id="mbno" name="mbno" type="text" value="<?php echo $profile['mbno'] ?>" class="form-control"  readonly>
+												<input id="mbno" name="mbno" type="text" value="<?php echo html_escape($profile['mbno'] ?? ''); ?>" class="form-control"  readonly>
 											</div>
 										</div>
 									</div>
@@ -196,15 +198,15 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 								<div class="form-group row">
 									<div class="col-md-4 col-sm-12">
 										<label class="name">Authority Name</label>
-										<input id = "sanction_autho" name="sanction_autho" type="text" value= "<?php echo $authority['empname'] ?>" class="form-control" readonly>
+										<input id = "sanction_autho" name="sanction_autho" type="text" value= "<?php echo html_escape($authority['empname'] ?? ''); ?>" class="form-control" readonly>
 									</div>
 									<div class="col-md-4 col-sm-12">
 										<label class="name">Designation</label>
-										<input id="sanction_autho_desig" name="sanction_autho_desig" type="text" value="<?php echo $authority['desig'] ?>" class="form-control" readonly >
+										<input id="sanction_autho_desig" name="sanction_autho_desig" type="text" value="<?php echo html_escape($authority['desig'] ?? ''); ?>" class="form-control" readonly >
 									</div>
 									<div class="col-md-4 col-sm-12">
 										<label class="name">PAN</label>
-										<input id="sanction_autho_pan" name="sanction_autho_pan" type="text" value= "<?php echo $authority['empid'] ?>" class="form-control" readonly>
+										<input id="sanction_autho_pan" name="sanction_autho_pan" type="text" value= "<?php echo html_escape($authority['empid'] ?? ''); ?>" class="form-control" readonly>
 									</div>
 								</div>
 							</div>		
@@ -214,7 +216,7 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 										<div class="col-md-6 col-sm-7 col-xs-7">
 											<div class="form-group"> 
 												<?php echo $cap['image'];?>
-												<button type="button" style="width:40px;height:40px" onclick="reload_captcha()" title="Re-Generate"><i class="fa fa-refresh" style="font-size:20px" aria-hidden="true"></i></button>
+												<button type="button" class="captcha-reload-btn" onclick="reload_captcha()" title="Re-Generate"><i class="fa fa-refresh" style="font-size:18px" aria-hidden="true"></i></button>
 											</div>
 										</div>
 										<div class="col-md-6 col-sm-5 col-xs-5">
@@ -248,7 +250,6 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 function clSanc() {
   window.location.href = '<?php echo SITE_BASE_URL ?>emp/leave_pending_clrh/';

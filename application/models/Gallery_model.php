@@ -10,10 +10,11 @@ function __construct(){
 	}
 }
 public function get_admin_office_gallery($limit_to=0,$office = 'AGAE'){
-   	$this->db->select('*')
-				 ->from('gallery')
+   	$this->db->select('*, COALESCE(legacy_id, id) AS gallery_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','GALLERY')
 				 ->where('office',$office)
-				 ->order_by('gallery_id','desc');
+				 ->order_by('id','desc');
 	$total_records = $this->db->count_all_results('', FALSE);
 	$results = $this->db->limit(ADMIN_PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
 						->get()
@@ -21,25 +22,30 @@ public function get_admin_office_gallery($limit_to=0,$office = 'AGAE'){
 	return array('total'=>$total_records,'results'=>$results);
 }
 public function get_office_gallery_by_id($id=0,$office = 'AGAE'){
-   	$result   = $this->db->select('*')
-						 ->from('gallery')
+   	$result   = $this->db->select('*, COALESCE(legacy_id, id) AS gallery_id', false)
+						 ->from('notices_bulletins_faq')
+						 ->where('item_type','GALLERY')
 						 ->where('office',$office)
-						 ->where('gallery_id',$id)
+						 ->where('COALESCE(legacy_id, id) =', (int)$id, false)
 						 ->get()
 						 ->row_array();
 	return $result;
 }
 public function add_gallery($update_data = array()){
-	$res = $this->db->insert('gallery',$update_data);
-	$id = $this->db->insert_id();
+	$update_data['item_type'] = 'GALLERY';
+	$res = $this->db->insert('notices_bulletins_faq',$update_data);
+	$id = (int)$this->db->insert_id();
+	if ($id > 0) {
+		$this->db->where('id', $id)->update('notices_bulletins_faq', ['legacy_id' => $id]);
+	}
 	return $id;
 }
 public function update_gallery($id='', $update_data = array()){
-    $res = $this->db->where('gallery_id',$id)->update('gallery',$update_data);
+    $res = $this->db->where('item_type','GALLERY')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('notices_bulletins_faq',$update_data);
 	return $id;
 }
 public function delete_gallery($id=''){
-    $res = $this->db->where('gallery_id',$id)->delete('gallery');
+    $res = $this->db->where('item_type','GALLERY')->where('COALESCE(legacy_id, id) =', (int)$id, false)->delete('notices_bulletins_faq');
 	return $id;
 }
 public function get_office_gallery($office = 'AGAE'){
@@ -53,9 +59,10 @@ public function get_office_gallery($office = 'AGAE'){
 		$select = 'title_bengali as title,image';
 	}
    	$results =  $this->db->select($select)
-						 ->from('gallery')
+						 ->from('notices_bulletins_faq')
+						 ->where('item_type','GALLERY')
 						 ->where('office',$office)
-						 ->order_by('gallery_id','desc')
+						 ->order_by('id','desc')
 						 ->get()
 						 ->result_array();
 	return $results;

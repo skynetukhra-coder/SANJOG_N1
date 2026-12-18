@@ -78,6 +78,6 @@ $d = new DateTime();
 
 <script>
 function myFunction() {
-  window.location.href = '<?php echo SITE_BASE_URL ?>emp/notice_board/';
+  window.location.href = '<?php echo SITE_BASE_URL ?>emp/dashboard';
 }
 </script>

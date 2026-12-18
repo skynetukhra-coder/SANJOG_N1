@@ -61,14 +61,14 @@
 						 <tr>
 							<td><?php echo $sl++ ?></td>
 							<td><?php echo date(DATE_FORMAT,strtotime($row['fyear']))?></td>
-							<td><?php echo $row['series']?></td>
-							<td><?php echo $row['ac_code']?></td>
-							<td><?php echo $row['month']?></td>
-							<td><?php echo $row['sub_year']?></td>
-							<td><?php echo $row['sub']?></td>
-							<td><?php echo $row['dr']?></td>
+							<td><?php echo html_escape((string)($row['series'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ac_code'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['month'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['sub_year'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['sub'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['dr'] ?? "")); ?></td>
 							<td>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['gpf_transaction_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['gpf_transaction_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 				<?php

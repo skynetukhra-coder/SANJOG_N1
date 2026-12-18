@@ -35,7 +35,9 @@ class Emp extends MY_Controller {
 	protected function _require_post_method() {
 		if (strtoupper((string) $this->input->server('REQUEST_METHOD')) !== 'POST') {
 			show_error('Method Not Allowed.', 405);
+			return false;
 		}
+		return true;
 	}
 	private function _is_approver_officer($emp_data) {
 		$empid = isset($emp_data['empid']) ? $emp_data['empid'] : '';
@@ -51,8 +53,7 @@ class Emp extends MY_Controller {
 			'SUPERVISOR',
 			'HINDI OFFICER'
 		);
-		$special_ids = array('ACIPN6392E', 'BVOPB8179D', 'AUMPB6168Q', 'ABMPN8092N', 'AEJPM4439C', 'ABVPC6794M', 'AFGPP1627K');
-		return $level_pay >= 8 || in_array($desig, $allowed_desig, true) || in_array($empid, $special_ids, true);
+		return $level_pay >= 8 || in_array($desig, $allowed_desig, true) || sanjog_has_special_role($empid, 'special_approvers');
 	}
 	private function _can_access_record($row, $emp_data, $owner_keys = array('empid', 'emp_id', 'recom_autho_pan', 'sanction_autho_pan', 'currently_with', 'current_loc')) {
 		if (empty($row) || empty($emp_data['empid'])) {
@@ -85,7 +86,7 @@ class Emp extends MY_Controller {
 		$empid = isset($emp_data['empid']) ? $emp_data['empid'] : '';
 		$desig = isset($emp_data['desig']) ? $emp_data['desig'] : '';
 		$allowed = in_array($desig, array('DY. ACCOUNTANT GENERAL', 'SR.DY. ACCOUNTANT GENERAL'), true)
-			|| in_array($empid, array('ABMPN8092N', 'AEJPM4439C', 'ABVPC6794M', 'AFGPP1627K', 'AUMPB6168Q'), true)
+			|| sanjog_has_special_role($empid, 'grievance_monitors')
 			|| !empty($this->session->userdata('is_grievance_admin'));
 		if (!$allowed) {
 			show_error('Unauthorized access to Grievance/Feedback monitoring.', 403);
@@ -96,7 +97,7 @@ class Emp extends MY_Controller {
 	}
 	public function login_page(){
 		if($this->session->userdata('emp_data')){
-			redirect('emp/information');
+			redirect('emp/dashboard');
 		}
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp/login_page');
@@ -104,7 +105,7 @@ class Emp extends MY_Controller {
 	}
 	public function login_down(){
 		if($this->session->userdata('emp_data')){
-			redirect('emp/information');
+			redirect('emp/dashboard');
 		}
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp/login_down');
@@ -112,7 +113,7 @@ class Emp extends MY_Controller {
 	}
 	public function login(){
 		if($this->session->userdata('emp_data')){
-			redirect('emp/information');
+			redirect('emp/dashboard');
 		}
 		$this->load->helper('security');
 //		redirect('emp/login_down');
@@ -150,16 +151,9 @@ class Emp extends MY_Controller {
 							$this->session->sess_regenerate(TRUE);
 							$this->audit_model->log('LOGIN_SUCCESS', 'emp', $emp_id, 'employee', null, 'SUCCESS');
 							$this->session->set_userdata('emp_data',$login_details);
-							$is_uopdate = $this->emp_model->update_employee_last_login($emp_id);
-					
-						$check_sms = $this->emp_model->check_BirthDaySMS();
-						$hour = date('H');
-						if((empty($check_sms)) && $hour>=10){
-							redirect('emp/BirthDaySMS');
-						}else{
-							$this->session->set_flashdata('success','Successfully logged in.  **Please update your information in "My Information."');
-							redirect('emp/notice_board');
-						}
+							$this->emp_model->update_employee_last_login($emp_id);
+							$this->session->set_flashdata('success','Successfully logged in to SANJOG 2.0 Employee Self-Service.');
+							redirect('emp/dashboard');
 						}
 					}
 				}
@@ -173,7 +167,7 @@ class Emp extends MY_Controller {
 	
 	public function registration(){
 		if($this->session->userdata('emp_data')){
-			redirect('emp/information');
+			redirect('emp/dashboard');
 		}
 		$this->load->helper('security');
 		
@@ -225,7 +219,7 @@ class Emp extends MY_Controller {
 	}
 	public function forgot_password(){
 		if($this->session->userdata('emp_data')){
-			redirect('emp/information');
+			redirect('emp/dashboard');
 		}
 		$this->load->helper('security');
 		
@@ -277,7 +271,7 @@ class Emp extends MY_Controller {
 	}
 	public function otp(){
 		if($this->session->userdata('emp_data')){
-			redirect('emp/information');
+			redirect('emp/dashboard');
 		}
 		if(!$this->session->userdata('emp_reg')){
 			show_404();
@@ -320,7 +314,7 @@ class Emp extends MY_Controller {
 	}
 	public function reset_password(){
 		if($this->session->userdata('emp_data')){
-			redirect('emp/information');
+			redirect('emp/dashboard');
 		}
 		if(!$this->session->userdata('emp_reg')){
 			show_404();
@@ -364,14 +358,88 @@ class Emp extends MY_Controller {
 		$this->load->view('layout/footer');
 	}
 	
+	private function _prepare_employee_dashboard_data($emp_data) {
+		$empid = isset($emp_data['empid']) ? trim((string)$emp_data['empid']) : '';
+		$profile = $empid !== '' ? $this->emp_model->get_employee_details($empid) : array();
+		if (!is_array($profile)) {
+			$profile = array();
+		}
+		$header = array(
+			'name'      => $profile['empname'] ?? ($emp_data['empname'] ?? 'Employee'),
+			'empid'     => $profile['empid'] ?? $empid,
+			'office_id' => $profile['office_id'] ?? ($emp_data['office_id'] ?? ''),
+			'desig'     => $profile['desig'] ?? ($emp_data['desig'] ?? ''),
+			'section'   => $profile['section'] ?? ($emp_data['section'] ?? ''),
+		);
+		$bdResp = $this->emp_model->get_employee_birthday_list(0);
+		$birthdayCount = isset($bdResp['total']) ? (int)$bdResp['total'] : 0;
+
+		$leaveBalances = array('EL' => null, 'HPL' => null, 'CL' => null, 'RH' => null);
+		if ($empid !== '' && $this->db->table_exists('employee_leaves')) {
+			$rows = $this->db->select('leave_type, leave_cb')
+				->from('employee_leaves')
+				->where('leave_kind', 'CURRENT_BALANCE')
+				->where('empid', $empid)
+				->get()->result_array();
+			foreach ($rows as $lr) {
+				$lt = strtoupper(trim((string)($lr['leave_type'] ?? '')));
+				if (array_key_exists($lt, $leaveBalances)) {
+					$leaveBalances[$lt] = $lr['leave_cb'];
+				}
+			}
+			$yr = date('Y');
+			$clrhRows = $this->db->select('leave_type, leave_cb')
+				->from('employee_leaves')
+				->where('leave_kind', 'CREDIT')
+				->where('empid', $empid)
+				->where('leave_cr_year', $yr)
+				->get()->result_array();
+			foreach ($clrhRows as $cr) {
+				$lt = strtoupper(trim((string)($cr['leave_type'] ?? '')));
+				if ($lt === 'CL' || $lt === 'RH') {
+					$leaveBalances[$lt] = $cr['leave_cb'];
+				}
+			}
+		}
+
+		$recentOrders = array();
+		if ($empid !== '' && $this->db->table_exists('notices_bulletins_faq')) {
+			$recentOrders = $this->db->select('COALESCE(ot.legacy_id, ot.id) AS order_id, ot.order_dt, ot.title, ot.details, ot.attachment, ot.wing', false)
+				->from('notices_bulletins_faq ot')
+				->join($this->db->dbprefix('notices_bulletins_faq') . ' e', "e.item_type = 'ORDER_EMP_LINK' AND e.emp_order_id = COALESCE(ot.legacy_id, ot.id)", 'inner', false)
+				->where('ot.item_type', 'OFFICE_ORDER')
+				->where('e.empid', $empid)
+				->order_by('ot.id', 'DESC')
+				->limit(5)
+				->get()->result_array();
+		}
+
+		$unreadMsgs = 0;
+		if ($empid !== '' && $this->db->table_exists('notices_bulletins_faq')) {
+			$unreadMsgs = (int)$this->db->from('notices_bulletins_faq')
+				->where('item_type', 'EMP_MESSAGE')
+				->where('receiver_id', $empid)
+				->where('read_unread !=', 'Read')
+				->count_all_results();
+		}
+
+		return array(
+			'emp_data'       => $emp_data,
+			'header'         => $header,
+			'profile'        => $profile,
+			'birthday_count' => $birthdayCount,
+			'leave_balances' => $leaveBalances,
+			'recent_orders'  => $recentOrders,
+			'unread_msgs'    => $unreadMsgs,
+		);
+	}
+
 	public function dashboard(){
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
-		$data['emp_data'] = $this->session->userdata('emp_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
-		$page_url = 'exam-application';
-		$data['details'] = $this->page_model->getPageByURL($this->language_id,$page_url);
+		$emp_data = $this->session->userdata('emp_data');
+		$data = $this->_prepare_employee_dashboard_data($emp_data);
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp/dashboard',$data);
 		$this->load->view('layout/footer');
@@ -441,8 +509,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$is_uopdate = $this->emp_model->update_employee($data['emp_data']['empid']);
@@ -501,8 +568,7 @@ class Emp extends MY_Controller {
 		$data['exam_list'] = $this->emp_model->get_invite_exam_name_list();
 
 		if(empty($data['exam_list'])){
-			$page_url = 'exam-application';
-			$data['details'] = $this->page_model->getPageByURL($this->language_id,$page_url);
+			$data = array_merge($data, $this->_prepare_employee_dashboard_data($data['emp_data']));
 			$this->load->view('layout/header');
 			$this->load->view('pages/emp/dashboard',$data);
 			$this->load->view('layout/footer');
@@ -543,8 +609,7 @@ class Emp extends MY_Controller {
 							if ($this->form_validation->run() == FALSE){
 							   $data['error'] = validation_errors();
 							}else{
-								$cap_code = $this->session->userdata('cap_data');
-								if($cap_code != $this->input->post('c_image')){
+								if(!verify_captcha($this->input->post('c_image', true))){
 									$data['error'] = $this->lang->line('image_code_not_matched');
 								}else{
 									$reg_status = $this->emp_model->add_employee_application($data['emp_data']['empid']);
@@ -563,8 +628,7 @@ class Emp extends MY_Controller {
 							if ($this->form_validation->run() == FALSE){
 							   $data['error'] = validation_errors();
 							}else{
-								$cap_code = $this->session->userdata('cap_data');
-								if($cap_code != $this->input->post('c_image')){
+								if(!verify_captcha($this->input->post('c_image', true))){
 									$data['error'] = $this->lang->line('image_code_not_matched');
 								}else{
 									$reg_status = $this->emp_model->employee_application($data['emp_data']['empid']);
@@ -866,8 +930,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
 				$data['error'] = validation_errors();
 			}else{				
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					if(!empty($id)){ // edit
@@ -928,7 +991,10 @@ class Emp extends MY_Controller {
 		$leave_type = 'Casual Leave';
 		$data['leave_balance'] = $this->emp_model->get_leave_current_balance($empid, $leave_type);
 		$data['authority'] = $this->emp_model->get_employee_details($data['emp_data']['empid']);
-		$data['profile'] = $this->emp_model->get_employee_details($empid);	
+		$data['profile'] = !empty($empid) ? $this->emp_model->get_employee_details($empid) : array();
+		if (!is_array($data['profile'])) {
+			$data['profile'] = array();
+		}
 
 //print_r($_post['sanction_autho']);
 //echo $autho_desig;
@@ -947,8 +1013,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
 				$data['error'] = validation_errors();
 			}else{				
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 						if($data['emp_data']['desig'] == 'SR. ACCOUNTS OFFICER' || $data['emp_data']['desig']=='SR. ACCOUNTS OFFICER (Adhoc)'|| $data['emp_data']['desig'] == 'DY. ACCOUNTANT GENERAL'){
@@ -1245,8 +1310,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
 				$data['error'] = validation_errors();
 			}else{				
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					if(!empty($data['last_credit'])){			
@@ -1384,6 +1448,15 @@ class Emp extends MY_Controller {
 
 		$leave_type = $this->emp_model->fetch_employee_leave_application_leave_type($data['emp_data']['empid'],$id);
 		$data['leave_balance'] = $this->emp_model->get_leave_current_balance($data['emp_data']['empid'],$leave_type);
+		$data['last_leave_taken'] = array('leave_type' => '');
+		$last_debits = $this->emp_model->get_employee_last_leave_debit($data['emp_data']['empid']);
+		if (!empty($last_debits)) {
+			$last_leave_id = implode('', max($last_debits));
+			$last_row = $this->emp_model->leave_debits($last_leave_id);
+			if (is_array($last_row)) {
+				$data['last_leave_taken'] = $last_row;
+			}
+		}
 		$leave_days=$this->input->post('leave_day_no');
 		$leave_ground=$this->input->post('ground');
 		$leave_balan=$this->input->post('balance_leave');
@@ -1465,7 +1538,8 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
-		$this->session->set_flashdata('error', 'Leave Management is archived in read-only mode on SANJOG. Please submit new leave changes on <a href="' . ehrms_portal_url() . '" target="_blank" rel="noopener noreferrer">' . ehrms_portal_url() . '</a>.');
+		$this->_require_post_method();
+		ehrms_block_new_submission($this, 'Leave Hold', 'emp/leave_debit');
 		redirect(SITE_BASE_URL.'emp/leave_debit');
 	}
 	public function leave_application_hold_clrh(){
@@ -2105,6 +2179,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Leave Encashment', 'emp/encashment_application');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -2120,8 +2195,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->emp_model->emp_encashment_application($data['emp_data']['empid']);
@@ -2140,6 +2214,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Loans & Advances', 'emp/loan_application');
 		$this->load->helper('security');	
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -2156,8 +2231,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->emp_model->emp_loan_application($data['emp_data']['empid']);
@@ -2198,8 +2272,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$bill_type = $this->input->post('bill_type');
@@ -2329,6 +2402,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$this->_require_post_method();
 		$emp_data = $this->session->userdata('emp_data');
 		$id = $this->uri->segment(3);
 		if(!empty($id)){
@@ -2881,45 +2955,36 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
-		);
+		$this->_require_post_method();
 		$data['emp_data'] = $this->session->userdata('emp_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
-		$empid = $data['emp_data']['empid'];
-		$sms_count = 0;
-		if(!empty($data['emp_data']['empid'])){	
-//		if($data['emp_data']['empid'] == 'ASPPG2056D' || $data['emp_data']['empid'] == 'CJAPM2653Q' || $data['emp_data']['empid'] == 'ASGPG7501A'){	
-			$check_sms = $this->emp_model->check_BirthDaySMS();
-			if(empty($check_sms)){
-				$emp_sms = $this->emp_model->SendBirthDaySMS();
-				foreach($emp_sms as $emp_bd){
-					$emp_name = $emp_bd['empname'];
-					$emp_mobile = trim($emp_bd['mbno']);
-					send_BSMS($emp_name,$emp_mobile); // from helper											
-					$sms_count = $sms_count +1;
-				}		
-				$post = array(
-							'sms_no'	=> $sms_count,
-//							'sender_id'	=> $empid,
-							'sender_id'	=> 'AUMPB6168Q',
-							'sent_dt'	=> date('Y-m-d H:i:s')
-				);
-				$this->emp_model->add_bsms_tracker($post);
-//				$this->session->set_flashdata('success',$sms_count.' number(s) of Birthday SMSs are sent successfully.');
-				redirect('emp/birthday_list');				
-			}else{
-//				$this->session->set_flashdata('error','Birthday SMSs have already been sent.');
-				redirect('emp/notice_board');
-			}
-		}else{
-//			$this->session->set_flashdata('error','You are not authorised to send Birthday SMSs.');
-			redirect('emp/notice_board');
+		$empid = trim((string)($data['emp_data']['empid'] ?? ''));
+		$allowedSenders = array('AUMPB6168Q', 'ASPPG2056D', 'CJAPM2653Q', 'ASGPG7501A');
+		if (!in_array($empid, $allowedSenders, true) && !sanjog_has_special_role($empid, 'birthday_sms_senders')) {
+			$this->session->set_flashdata('error', 'You are not authorised to send Birthday SMSs.');
+			redirect('emp/birthday_list');
+			return;
 		}
-		$this->load->view('layout/header');
-		$this->load->view('pages/emp/birthday_list',$data);
-		$this->load->view('layout/footer');
+		$sms_count = 0;
+		$check_sms = $this->emp_model->check_BirthDaySMS();
+		if(empty($check_sms)){
+			$emp_sms = $this->emp_model->SendBirthDaySMS();
+			foreach($emp_sms as $emp_bd){
+				$emp_name = $emp_bd['empname'];
+				$emp_mobile = trim($emp_bd['mbno']);
+				send_BSMS($emp_name,$emp_mobile);
+				$sms_count = $sms_count + 1;
+			}
+			$post = array(
+				'sms_no'    => $sms_count,
+				'sender_id' => $empid,
+				'sent_dt'   => date('Y-m-d H:i:s')
+			);
+			$this->emp_model->add_bsms_tracker($post);
+			$this->session->set_flashdata('success', $sms_count . ' Birthday SMS notification(s) sent successfully.');
+		}else{
+			$this->session->set_flashdata('error', 'Birthday SMSs have already been sent today.');
+		}
+		redirect('emp/birthday_list');
 	}
 	public function retirement_list(){
 		if(!$this->session->userdata('emp_data')){
@@ -3351,7 +3416,7 @@ class Emp extends MY_Controller {
 		$response = $this->emp_model->get_employee_training_detail_all($page_no, $empid);
 		$data['results'] = $response['results'];
 
-		$config['base_url'] = base_url().'emp/property_statement';
+		$config['base_url'] = base_url().'emp/training_details_all';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = PAGINATION_DATA_PER_PAGE;
 
@@ -3420,28 +3485,22 @@ class Emp extends MY_Controller {
 	}
 	
 	public function logout(){
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
-		);
-		$arr_feed['empid'] 	= $this->session->userdata('emp_data')['empid'];
-		$arr_feed['name'] 	= $this->session->userdata('emp_data')['empname'];
-		$arr_feed['mobile'] = $this->session->userdata('emp_data')['mbno'];
-		$arr_feed['email']  = trim($this->session->userdata('emp_data')['nicmail']) == '' ? $this->session->userdata('emp_data')['email'] : $this->session->userdata('emp_data')['nicmail'];
-		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
-		if(!$this->session->userdata('emp_data')){
+		$emp = $this->session->userdata('emp_data');
+		if(!$emp || !is_array($emp)){
 			redirect('emp/login');
-		}else{
-			$this->audit_model->log('LOGOUT', 'emp', $arr_feed['empid'] ?? null, 'employee', null, 'SUCCESS');
-			$this->session->unset_userdata('emp_data');
-			$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
-			redirect('feedback');
+			return;
 		}
+		$arr_feed = array(
+			'empid'  => $emp['empid'] ?? '',
+			'name'   => $emp['empname'] ?? '',
+			'mobile' => $emp['mbno'] ?? '',
+			'email'  => trim((string)($emp['nicmail'] ?? '')) === '' ? ($emp['email'] ?? '') : $emp['nicmail'],
+		);
+		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
+		$this->audit_model->log('LOGOUT', 'emp', $arr_feed['empid'] ?: null, 'employee', null, 'SUCCESS');
+		$this->session->unset_userdata('emp_data');
 		$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
 		redirect('feedback');
-		$this->load->view('layout/header');
-		$this->load->view('pages/emp/login',$data);
-		$this->load->view('layout/footer');
 	}
 
 	
@@ -3466,8 +3525,24 @@ class Emp extends MY_Controller {
 			if(empty($data['row'])){
 				show_404('admin');
 			}
+		} else {
+			show_404('admin');
 		}
 		$data['candidates'] = $this->emp_model->get_trainees_list($id);
+		$emp_data = $this->session->userdata('emp_data');
+		$empid = (string)($emp_data['empid'] ?? '');
+		$is_authorized = $this->_is_approver_officer($emp_data) || (($emp_data['rol_st'] ?? '') === 'Y');
+		if (!$is_authorized && !empty($data['candidates'])) {
+			foreach ($data['candidates'] as $cand) {
+				if (isset($cand['empid']) && trim((string)$cand['empid']) === $empid) {
+					$is_authorized = true;
+					break;
+				}
+			}
+		}
+		if (!$is_authorized) {
+			show_error('Unauthorized access to training order.', 403);
+		}
 		
 		$html = $this->load->view('pages/emp/training_order_download',$data,true);//load the pdf_output.php by passing our data and get all data in $html varriable.
 		
@@ -3505,8 +3580,24 @@ class Emp extends MY_Controller {
 			if(empty($data['row'])){
 				show_404('admin');
 			}
+		} else {
+			show_404('admin');
 		}
 		$data['candidates'] = $this->emp_model->get_trainees_list($id);
+		$emp_data = $this->session->userdata('emp_data');
+		$empid = (string)($emp_data['empid'] ?? '');
+		$is_authorized = $this->_is_approver_officer($emp_data) || (($emp_data['rol_st'] ?? '') === 'Y');
+		if (!$is_authorized && !empty($data['candidates'])) {
+			foreach ($data['candidates'] as $cand) {
+				if (isset($cand['empid']) && trim((string)$cand['empid']) === $empid) {
+					$is_authorized = true;
+					break;
+				}
+			}
+		}
+		if (!$is_authorized) {
+			show_error('Unauthorized access to training order.', 403);
+		}
 		$this->load->view('pages/emp/training_order_print',$data);
 	}
 	
@@ -3540,8 +3631,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$this->emp_model->add_employee_training_feedback($id);
@@ -3639,8 +3729,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->emp_model->emp_incometax_information($data['emp_data']['empid']);
@@ -3800,8 +3889,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$this->emp_model->update_dag_feedback_action($id);
@@ -3872,7 +3960,7 @@ class Emp extends MY_Controller {
 		$response = $this->emp_model->get_employee_property_decla_all($page_no, $empid);
 		$data['results'] = $response['results'];
 
-		$config['base_url'] = base_url().'emp/property_statement';
+		$config['base_url'] = base_url().'emp/training_details_all';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = PAGINATION_DATA_PER_PAGE;
 
@@ -3912,8 +4000,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					if(empty($data['statement'])){
@@ -3962,8 +4049,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					if(empty($data['statement'])){
@@ -4313,6 +4399,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Transfer Charge Allotment', 'emp/transfer_joining');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -4564,8 +4651,24 @@ class Emp extends MY_Controller {
 			if(empty($data['row'])){
 				show_404('admin');
 			}
+		} else {
+			show_404('admin');
 		}
 		$data['candidates'] = $this->emp_model->get_transferred_employee_list($id);
+		$emp_data = $this->session->userdata('emp_data');
+		$empid = (string)($emp_data['empid'] ?? '');
+		$is_authorized = $this->_is_approver_officer($emp_data) || (($emp_data['rol_st'] ?? '') === 'Y');
+		if (!$is_authorized && !empty($data['candidates'])) {
+			foreach ($data['candidates'] as $cand) {
+				if (isset($cand['empid']) && trim((string)$cand['empid']) === $empid) {
+					$is_authorized = true;
+					break;
+				}
+			}
+		}
+		if (!$is_authorized) {
+			show_error('Unauthorized access to transfer order.', 403);
+		}
 		$html = $this->load->view('pages/emp/transfer_order_download',$data,true);//load the pdf_output.php by passing our data and get all data in $html varriable.
 		$img=FCPATH . "assets/images/top-head.png";
 		$pdfFilePath ="Training_Order".time().".pdf";
@@ -4623,6 +4726,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Family / Service Book Updates', 'emp/family');
 		$this->load->helper('security');
 		
 		$data['csrf'] = array(
@@ -4642,8 +4746,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$this->emp_model->add_new_family_member();
@@ -4661,6 +4764,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Family / Service Book Updates', 'emp/family');
 		$this->load->helper('security');
 		
 		$data['csrf'] = array(
@@ -4681,8 +4785,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$d = $this->input->post('member_dob');
@@ -4716,6 +4819,14 @@ class Emp extends MY_Controller {
 		$empid = $data['emp_data']['empid'];
 		$data['profile'] = $this->emp_model->get_employee_details($empid);
 		$data['employees'] = $this->emp_model->get_aao_officer_list();
+		$data['designation'] = array();
+		if (!empty($data['employees']) && is_array($data['employees'])) {
+			foreach ($data['employees'] as $val) {
+				if (!empty($val['desig']) && !in_array($val['desig'], $data['designation'], true)) {
+					$data['designation'][] = $val['desig'];
+				}
+			}
+		}
 		
 		if($this->input->post()){
 			$this->form_validation->set_rules('c_image', 'Image Code', 'required|xss_clean',array('required'=> 'Please write image code'));
@@ -4724,11 +4835,11 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$emp_type = $this->input->post('emp_type');				
+					$uploadError = '';
 					if($emp_type != 'Permanent'){
 						//-------------------On success, upload file				
 						if(isset($_FILES['attachment']) && $_FILES['attachment']['size'] > 0){
@@ -4737,14 +4848,17 @@ class Emp extends MY_Controller {
 						
 						if(!$upload_details['is_success']){
 							$this->session->set_flashdata('error',$upload_details['message']);
-							$error = $upload_details['message'];
+							$uploadError = $upload_details['message'];
 						}else{
 	//						$this->input->post('attachment',$upload_details['filename']);
 							$_POST['attachment'] = $upload_details['filename'];
 						}
 						}					
 	//-------------------upload file end.	
-						
+						if ($uploadError !== '') {
+							redirect('emp/application_exam_other');
+							return;
+						}
 						$this->emp_model->add_exam_application_other($exam_sl_no);
 						$this->session->set_flashdata('success','Your application submitted successfully.');
 						redirect('emp/application_exam_other_info');
@@ -4760,14 +4874,17 @@ class Emp extends MY_Controller {
 							
 							if(!$upload_details['is_success']){
 								$this->session->set_flashdata('error',$upload_details['message']);
-								$error = $upload_details['message'];
+								$uploadError = $upload_details['message'];
 							}else{
 		//						$this->input->post('attachment',$upload_details['filename']);
 								$_POST['attachment'] = $upload_details['filename'];
 							}
 							}					
 		//-------------------upload file end.	
-							
+							if ($uploadError !== '') {
+								redirect('emp/application_exam_other');
+								return;
+							}
 							$this->emp_model->add_exam_application_other($exam_sl_no);
 							$this->session->set_flashdata('success','Your application submitted successfully.');
 							redirect('emp/application_exam_other_info');
@@ -4880,7 +4997,7 @@ class Emp extends MY_Controller {
 		
 		$data['cap'] = get_captcha();
 		$this->load->view('layout/header');
-		if($data['emp_data']['empid'] != 'ACIPN6392E'){
+		if($data['emp_data']['empid'] != sanjog_rbac_value('exam_verifier_primary')){
 //		if($data['emp_data']['empid'] != 'AUMPB6168Q'){
 			if($data['emp_data']['desig']=='ASSTT. ACCOUNTS OFFICER' && $data['emp_data']['section']=='ADMINISTRATION-I'){
 			$this->load->view('pages/emp/application_exam_other_sec',$data);
@@ -4905,12 +5022,16 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		$this->_require_post_method();
+		$data['emp_data'] = $this->session->userdata('emp_data');
+		if(!$this->_is_approver_officer($data['emp_data'])){
+			show_error('Unauthorized access to permission save.', 403);
+		}
 		$id = $this->uri->segment(3);
 		if(!empty($id)){
 			$this->emp_model->save_exam_application_other($id);
 			$this->session->set_flashdata('success','Record saved successfully.');
 		}
-		$data['emp_data'] = $this->session->userdata('emp_data');
 		$data['header']['name'] = $data['emp_data']['empname'];		
 		redirect(SITE_BASE_URL.'emp/application_pending_permission_all');	
 	}
@@ -4924,7 +5045,7 @@ class Emp extends MY_Controller {
 				'name' => $this->security->get_csrf_token_name(),
 				'hash' => $this->security->get_csrf_hash()
 		);
-			
+		$data['emp_data'] = $this->session->userdata('emp_data');
 		$id = $this->uri->segment(3);
 
 		$data['row'] = array();
@@ -4933,6 +5054,11 @@ class Emp extends MY_Controller {
 			if(empty($data['record'])){
 				show_404('admin');
 			}
+			if(!$this->_can_access_record($data['record'], $data['emp_data']) && !$this->_is_approver_officer($data['emp_data'])){
+				show_error('Unauthorized access to exam permission PDF.', 403);
+			}
+		} else {
+			show_404('admin');
 		}
 
 		$html = $this->load->view('pages/emp/application_exam_other_print',$data,true);//load the pdf_output.php by passing our data and get all data in $html varriable.
@@ -5053,7 +5179,7 @@ class Emp extends MY_Controller {
 		$data['cap'] = get_captcha();
 		$this->load->view('layout/header');
 
-		if($data['emp_data']['empid'] !=='AUMPB6168Q'){
+		if($data['emp_data']['empid'] !== sanjog_rbac_value('passport_verifier_primary') && !sanjog_has_special_role($data['emp_data']['empid'], 'grievance_monitors')){
 			
 			if($data['emp_data']['desig']=='ASSTT. ACCOUNTS OFFICER' && $data['emp_data']['section']=='ADMINISTRATION-I'){
 			$this->load->view('pages/emp/bill_process_sec',$data);
@@ -5152,20 +5278,14 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
-		$data['language_id']=$this->language_id;
-		$data['emp_data'] = $this->session->userdata('emp_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
-		$data['profile'] = $this->emp_model->get_employee_details($data['emp_data']['empid']);
-		$data['employees'] = $this->emp_model->get_authority_list();
-		$this->load->view('layout/header');
-		$this->load->view('pages/emp/test_page',$data);
-		$this->load->view('layout/footer');
+		redirect('emp/dashboard');
 	}
 	
 	public function application_passport(){
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Passport / VISA NOC Application', 'emp/application_passport_info');
 		$this->load->helper('security');
 		
 		$data = $this->emp_model->get_passport_appli_count();
@@ -5180,6 +5300,14 @@ class Emp extends MY_Controller {
 		$empid = $data['emp_data']['empid'];
 		$data['profile'] = $this->emp_model->get_employee_details($empid);
 		$data['employees'] = $this->emp_model->get_aao_bo_list();
+		$data['designation'] = array();
+		if (!empty($data['employees']) && is_array($data['employees'])) {
+			foreach ($data['employees'] as $val) {
+				if (!empty($val['desig']) && !in_array($val['desig'], $data['designation'], true)) {
+					$data['designation'][] = $val['desig'];
+				}
+			}
+		}
 		$data['minors'] = $this->emp_model->family_member_minor_details($empid);
 
 		if($this->input->post()){
@@ -5192,25 +5320,28 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 	//-------------------On success, upload file				
+						$uploadError = '';
 						if(isset($_FILES['attachment']) && $_FILES['attachment']['size'] > 0){
 						//upload file
 						$upload_details = $this->common_model->upload_exam_results('attachment');
 						
 							if(!$upload_details['is_success']){
 								$this->session->set_flashdata('error',$upload_details['message']);
-								$error = $upload_details['message'];
+								$uploadError = $upload_details['message'];
 							}else{
 		//						$this->input->post('attachment',$upload_details['filename']);
 								$_POST['attachment'] = $upload_details['filename'];
 							}
 						}					
 	//-------------------upload file end.	
-						
+						if ($uploadError !== '') {
+							redirect('emp/application_passport');
+							return;
+						}
 						$id = $this->emp_model->add_passport_application($sl_no,$empid);
 						$minor_name = $this->input->post('minor_name');
 						$this->emp_model->add_pp_minor_employee($id,$empid,$minor_name);
@@ -5233,6 +5364,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Passport / VISA NOC Application', 'emp/application_passport_info');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -5244,6 +5376,14 @@ class Emp extends MY_Controller {
 		$empid = $data['emp_data']['empid'];
 		$data['profile'] = $this->emp_model->get_employee_details($empid);
 		$data['employees'] = $this->emp_model->get_aao_bo_list();
+		$data['designation'] = array();
+		if (!empty($data['employees']) && is_array($data['employees'])) {
+			foreach ($data['employees'] as $val) {
+				if (!empty($val['desig']) && !in_array($val['desig'], $data['designation'], true)) {
+					$data['designation'][] = $val['desig'];
+				}
+			}
+		}
 		$data['minors'] = $this->emp_model->family_member_minor_details($empid);
 				
 		$id = $this->uri->segment(3);
@@ -5262,25 +5402,28 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 	//-------------------On success, upload file				
+						$uploadError = '';
 						if(isset($_FILES['attachment']) && $_FILES['attachment']['size'] > 0){
 						//upload file
 						$upload_details = $this->common_model->upload_exam_results('attachment');
 						
 							if(!$upload_details['is_success']){
 								$this->session->set_flashdata('error',$upload_details['message']);
-								$error = $upload_details['message'];
+								$uploadError = $upload_details['message'];
 							}else{
 		//						$this->input->post('attachment',$upload_details['filename']);
 								$_POST['attachment'] = $upload_details['filename'];
 							}
 						}					
 	//-------------------upload file end.	
-				
+						if ($uploadError !== '') {
+							redirect('emp/application_passport_edit/' . rawurlencode((string)$id));
+							return;
+						}
 						$this->emp_model->update_passport_application($id,$empid);
 						$minor_name = $this->input->post('minor_name');
 						$this->emp_model->add_pp_minor_employee($id,$empid,$minor_name);
@@ -5335,6 +5478,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Foreign Visit Intimation', 'emp/foreign_visits');
 		$this->load->helper('security');
 		
 		$data['csrf'] = array(
@@ -5353,8 +5497,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$this->emp_model->add_foreign_visit_record();
@@ -5372,6 +5515,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Foreign Visit Intimation', 'emp/foreign_visits');
 		$this->load->helper('security');
 		
 		$data['csrf'] = array(
@@ -5392,8 +5536,7 @@ class Emp extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$d = $this->input->post('member_dob');
@@ -5456,6 +5599,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Passport / VISA NOC Recommendation', 'emp/pending_works');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -5517,6 +5661,7 @@ class Emp extends MY_Controller {
 		if(!$this->session->userdata('emp_data')){
 			redirect('emp/login');
 		}
+		ehrms_block_new_submission($this, 'Passport / VISA NOC Processing', 'emp/pending_works');
 		$this->load->helper('security');
 		$data['csrf'] = array(
 				'name' => $this->security->get_csrf_token_name(),
@@ -5554,18 +5699,23 @@ class Emp extends MY_Controller {
 //echo $this->db->last_query();
 //EXIT;
 		//-------------------On success, upload file				
+						$uploadError = '';
 						if(isset($_FILES['draft_attachment']) && $_FILES['draft_attachment']['size'] > 0){
 						//upload file
 						$upload_details = $this->common_model->upload_exam_results('draft_attachment');						
 							if(!$upload_details['is_success']){
 								$this->session->set_flashdata('error',$upload_details['message']);
-								$error = $upload_details['message'];
+								$uploadError = $upload_details['message'];
 							}else{
 		//						$this->input->post('draft_attachment',$upload_details['filename']);
 								$_POST['draft_attachment'] = $upload_details['filename'];
 							}
 						}					
 		//-------------------upload file end.
+			if ($uploadError !== '') {
+				redirect('emp/application_passport_noc/' . rawurlencode((string)$id));
+				return;
+			}
 			$this->emp_model->update_employee_pp_record($id);
 			$this->session->set_flashdata('success','Successfully updated.');
 			redirect(SITE_BASE_URL.'emp/pending_works');
@@ -5573,7 +5723,7 @@ class Emp extends MY_Controller {
 		
 		$data['cap'] = get_captcha();
 		$this->load->view('layout/header');
-	if($data['emp_data']['empid'] !='BVOPB8179D'){
+	if($data['emp_data']['empid'] != sanjog_rbac_value('passport_verifier_primary')){
 //		if($data['emp_data']['empid'] !='AUMPB6168Q'){
 			if($data['emp_data']['desig']=='ASSTT. ACCOUNTS OFFICER' && $data['emp_data']['section']=='ADMINISTRATION-I'){
 			$this->load->view('pages/emp/application_passport_sec',$data);

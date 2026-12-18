@@ -13,6 +13,28 @@ jobs:
       matrix:
         php-version: ['8.2', '8.3', '8.4', '8.5']
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: agwb_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      ENVIRONMENT: testing
+      APP_KEY: ci_ephemeral_test_key_32chars_min
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: agwb_ci
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,7 +43,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php-version }}
-          extensions: mysqli, gd, mbstring, xml, zip, curl, intl
+          extensions: mysqli, pdo_mysql, gd, mbstring, xml, zip, curl, intl
           coverage: none
 
       - name: Validate composer.json

@@ -48,7 +48,7 @@
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
 							<td><?php echo date(DATE_FORMAT,strtotime($row['f_year'])) ?></td>
-							<td><?php echo $row['description'] ?></td>
+							<td><?php echo html_escape((string)($row['description'] ?? "")); ?></td>
 							<td style="text-align:center;">
 							<?php
 							if(trim($row['url_link']) != ''){
@@ -58,7 +58,7 @@
 								echo '<a href="'.base_url().'files/gssa/'.$row['pdf_name'].'" target="_blank" rel="noopener noreferrer">'.$row['pdf_name'].'</a>';
 							}?>
 							</td>
-							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['cor_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['cor_id'] ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>
+							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['cor_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['cor_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>
 						</tr>
 				<?php
 						}

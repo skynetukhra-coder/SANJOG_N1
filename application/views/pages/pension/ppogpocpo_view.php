@@ -20,10 +20,16 @@
 <?php
 	$application_no = isset($user) ? $user: '';
 ?>
-<!--	<div class="col-md-9 col-sm-8 col-md-push-3 col-sm-push-4">		-->
-<div align= "center" >
+<div class="row">
+	<div class="col-md-3 col-sm-4">
+		<div class="left-panel">
+			<?php $this->load->view('layout/pension_left_panel'); ?>
+		</div>
+	</div>
+<div class="col-md-9 col-sm-8">
 		<div class="right-panel">
-			<div class="breadcrumb" align= "left"><a href="https://agwb.cag.gov.in/" role="link">Principal Accountant General (A & E)</a> &raquo; Pension &raquo; Pensioner Copy Download</div>
+			<div class="breadcrumb"><a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <a href="<?php echo base_url('pension/dashboard'); ?>">Pension</a> &raquo; Payment Orders</div>
+			<?php echo sanjog_portal_backbar(base_url('pension/dashboard'), 'Pensioner Dashboard', 'Payment Orders (PPO/GPO/CPO)'); ?>
 			<div class="msg_cont">
 				<div class="success">
 									</div>
@@ -31,7 +37,7 @@
 									</div>
 			</div>
 			<div>
-				<h3 class="title">Pension Payment Order(PPO) / Graguity Payment Order(GPO) / Comutation Payment Order</h3>
+				<h3 class="title">Pension Payment Order (PPO) / Gratuity Payment Order (GPO) / Commutation Payment Order (CPO)</h3>
 				<div class="page-details">
 				<form id="fpa" method="post">
 					<div class="row">
@@ -45,10 +51,10 @@
 						</div>
 -->					
 						<div class="col-md-2">
-							<Label><b>Appliction No:</b></Label>
+							<label for="accno"><b>Application No:</b></label>
 						</div>
 						<div class="col-md-2">
-							<input type="text" name="accno" id="accno" data-class="accno" placeholder="Appliction No" value="<?php echo $application_no?>" class="form-control accno" readonly>
+							<input type="text" name="accno" id="accno" data-class="accno" placeholder="Application No" value="<?php echo html_escape($application_no)?>" class="form-control accno" readonly>
 						</div>
 
 					<div class="Search-Result" id="Result"></div>
@@ -66,17 +72,17 @@
 			$ppoDir = FCPATH . 'pension/ppo/';
 			$pgc = '<div class="row row-centered"><div class="col-md-12"></div>';
 			if ($safe_app !== '' && is_file($ppoDir . $pname)) {
-				$pgc .= '<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="' . html_escape(base_url('pension/serve_order/ppo')) . '" id="lnk" style="width:25%;">VIEW PPO</a></div>';
+				$pgc .= '<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="' . html_escape(base_url('pension/serve_order/ppo')) . '" id="lnk">VIEW PPO</a></div>';
 			} else {
 				$pgc .= '<div class="col-md-4 col-centered">No PPO</div>';
 			}
 			if ($safe_app !== '' && is_file($ppoDir . $gname)) {
-				$pgc .= '<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="' . html_escape(base_url('pension/serve_order/gpo')) . '" id="lnk1" style="width:25%;">VIEW GPO</a></div>';
+				$pgc .= '<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="' . html_escape(base_url('pension/serve_order/gpo')) . '" id="lnk1">VIEW GPO</a></div>';
 			} else {
 				$pgc .= '<div class="col-md-4 col-centered">No GPO</div>';
 			}
 			if ($safe_app !== '' && is_file($ppoDir . $cname)) {
-				$pgc .= '<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="' . html_escape(base_url('pension/serve_order/cpo')) . '" id="lnk2" style="width:25%;">VIEW CPO</a></div>';
+				$pgc .= '<div class="col-md-4 col-centered"><a class="btn btn-primary" href="#" data-link="' . html_escape(base_url('pension/serve_order/cpo')) . '" id="lnk2">VIEW CPO</a></div>';
 			} else {
 				$pgc .= '<div class="col-md-4 col-centered">No CPO</div>';
 			}
@@ -84,12 +90,13 @@
 			echo $pgc;
 			?>
 			<div>
-				<iframe id="ppogpocpo" title="Pension Order PDF Preview" width="90%" height="750px;"></iframe>
+				<iframe id="ppogpocpo" title="Pension Order PDF Preview" width="90%" height="750"></iframe>
 			</div>
 
 				</div>
 			</div>
 		</div>
+</div>
 </div>
 <script>
 function show_all_return(){
@@ -110,5 +117,3 @@ $(document).ready(function () {
 	});
 });
 </script>
-
-<div id="myBtn" class="scroll-top-btn" onclick="topFunction()"><i class="fa fa-angle-up" style="font-size:35px;"></i></div>

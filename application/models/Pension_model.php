@@ -13,7 +13,7 @@ class Pension_model extends CI_Model {
 	public function get_admin_case_status($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('*')
-				 ->from('pension_case')
+				 ->from('pension_master')
 				 ->order_by('p_c_id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -36,7 +36,7 @@ class Pension_model extends CI_Model {
 	}
 	public function get_admin_case_status_details($id=0){
 		return  $this->db->select('*')
-						 ->from('pension_case')
+						 ->from('pension_master')
 						 ->where('application_no',$id)
 						 ->get()
 						 ->row_array();
@@ -44,9 +44,10 @@ class Pension_model extends CI_Model {
 	
 	public function get_admin_pension($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('pension')
-				 ->order_by('pns_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS pns_id', false)
+				 ->from('pension_activity')
+				 ->where('activity_type','PENSION_DATE')
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->where('apa_appln_pk',$get['search']);
@@ -61,9 +62,10 @@ class Pension_model extends CI_Model {
 	}
 	public function get_admin_pensioner_spouse($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('pensioner_spouse')
-				 ->order_by('ps_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS ps_id', false)
+				 ->from('pension_activity')
+				 ->where('activity_type','SPOUSE')
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->where('apf_appln_pk',$get['search']);
@@ -79,9 +81,10 @@ class Pension_model extends CI_Model {
 	}
 	public function get_admin_dispatched_status($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('pension_case_dispatch')
-				 ->order_by('p_d_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS p_d_id', false)
+				 ->from('pension_activity')
+				 ->where('activity_type','DISPATCH')
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->where('inout_appln_pk',$get['search']);
@@ -100,9 +103,10 @@ class Pension_model extends CI_Model {
 		
 	}
 	public function get_admin_case_dispatched_details($id=0,$type=''){
-		return $this->db->select('pc.application_no,pd.*')
-						->from('pension_case_dispatch pd')
-						->join('pension_case pc','pc.appln_pk = pd.inout_appln_pk')
+		return $this->db->select('pc.application_no,pd.*, COALESCE(pd.legacy_id, pd.id) AS p_d_id', false)
+						->from('pension_activity pd')
+						->join('pension_master pc','pc.appln_pk = pd.inout_appln_pk')
+						->where('pd.activity_type','DISPATCH')
 						->where('pd.inout_appln_pk',$id)
 						->where('pd.inout_out_type',$type)
 						->get()
@@ -110,9 +114,10 @@ class Pension_model extends CI_Model {
 	}
 	public function get_admin_return_status($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('pension_case_return_reason')
-				 ->order_by('p_r_r_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS p_r_r_id', false)
+				 ->from('pension_activity')
+				 ->where('activity_type','RETURN_REASON')
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->where('apr_pk',$get['search']);
@@ -128,9 +133,10 @@ class Pension_model extends CI_Model {
 	}
 	public function get_admin_pensioner_ppo_no($limit_to=0){
 		$get = $this->input->get(array('apa_appln_pk','ppo_no'), TRUE);
-		$this->db->select('*')
-				 ->from('pension_to_ppo')
-				 ->order_by('p_p_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS p_p_id', false)
+				 ->from('pension_activity')
+				 ->where('activity_type','PPO_LINK')
+				 ->order_by('id','desc');
 		if($get['apa_appln_pk'] != ''){
 			$this->db->where('apa_appln_pk',$get['apa_appln_pk']);
 		}
@@ -144,14 +150,17 @@ class Pension_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function getPPO_ByID($id,$office='AGAE'){
-		return $this->db->select('*')->from('agb_pension_to_ppo')->where('p_p_id',$id)->get()->row_array();
+		$id = (int)$id;
+		return $this->db->select('*, COALESCE(legacy_id, id) AS p_p_id', false)->from('pension_activity')->where('activity_type','PPO_LINK')->where("(legacy_id = {$id} OR (legacy_id IS NULL AND id = {$id}))", null, false)->get()->row_array();
 	}
 	public function deletePPO_ByID($id){
-		$this->db->where('p_p_id',$id)->delete('agb_pension_to_ppo');
+		$id = (int)$id;
+		$this->db->where('activity_type','PPO_LINK')->where("(legacy_id = {$id} OR (legacy_id IS NULL AND id = {$id}))", null, false)->delete('pension_activity');
 	}
 	public function get_duplicate_ppo_list(){
-		$res = $this->db->select('MIN(p_p_id) as p_p_id, apa_appln_pk, COUNT(apa_appln_pk) as dup_count', FALSE)
-						->from('pension_to_ppo')
+		$res = $this->db->select('MIN(COALESCE(legacy_id, id)) as p_p_id, apa_appln_pk, COUNT(apa_appln_pk) as dup_count', FALSE)
+						->from('pension_activity')
+						->where('activity_type','PPO_LINK')
 						->group_by('apa_appln_pk')
 						->having('COUNT(apa_appln_pk) >', 1);						
 		$res = $this->db->order_by('apa_appln_pk','asc')
@@ -168,7 +177,7 @@ class Pension_model extends CI_Model {
 			return array('success'=>false,'msg'=>$msg);
 		}
 		//$this->db->where('lower(status_des)','finalized');
-		$results = $this->db->select('*')->from('pension_case')->order_by('p_c_id','desc')->get()->row_array();
+		$results = $this->db->select('*')->from('pension_master')->order_by('p_c_id','desc')->get()->row_array();
 		if(empty($results)){
 			$msg = "Wrong Credentials.";
 			return array('success'=>false,'msg'=>$msg);
@@ -199,37 +208,41 @@ class Pension_model extends CI_Model {
 		return array('success'=>true,'msg'=>"Submit OTP",'details'=>$results);
 	}
 	public function get_pension_case_details($application_no = 0){
-		$results = $this->db->select('pc.*,ppo.ppo_no')->from('pension_case pc')->join('pension_to_ppo ppo','pc.appln_pk = ppo.apa_appln_pk','left')->where('application_no',$application_no)->get()->result_array();
+		$results = $this->db->select('pc.*,ppo.ppo_no')->from('pension_master pc')->join('pension_activity ppo',"ppo.activity_type = 'PPO_LINK' AND pc.appln_pk = ppo.apa_appln_pk",'left')->where('pc.application_no',$application_no)->get()->result_array();
 		return $results;
 	}
 	public function get_pension_return_details($application_no = 0){
-		$results = $this->db->select('pr.*')
-							->from('pension_case_return_reason pr')
-							->join('pension_case pc','pc.appln_pk = pr.apr_appln_pk')
+		$results = $this->db->select('pr.*, COALESCE(pr.legacy_id, pr.id) AS p_r_r_id', false)
+							->from('pension_activity pr')
+							->join('pension_master pc','pc.appln_pk = pr.apr_appln_pk')
+							->where('pr.activity_type','RETURN_REASON')
 							->where('pc.application_no',$application_no)
 							->get()->result_array();
 		return $results;
 	}
 	public function get_pension_dispatched_details($application_no = 0){
-		$results = $this->db->select('pd.*')
-							->from('pension_case_dispatch pd')
-							->join('pension_case pc','pc.appln_pk = pd.inout_appln_pk')
+		$results = $this->db->select('pd.*, COALESCE(pd.legacy_id, pd.id) AS p_d_id', false)
+							->from('pension_activity pd')
+							->join('pension_master pc','pc.appln_pk = pd.inout_appln_pk')
+							->where('pd.activity_type','DISPATCH')
 							->where('pc.application_no',$application_no)
 							->get()->result_array();
 		return $results;
 	}
 	public function get_pension_details($application_no = 0){
-		$results = $this->db->select('p.*')
-							->from('pension p')
-							->join('pension_case pc','pc.appln_pk = p.apa_appln_pk')
+		$results = $this->db->select('p.*, COALESCE(p.legacy_id, p.id) AS pns_id', false)
+							->from('pension_activity p')
+							->join('pension_master pc','pc.appln_pk = p.apa_appln_pk')
+							->where('p.activity_type','PENSION_DATE')
 							->where('pc.application_no',$application_no)
 							->get()->result_array();
 		return $results;
 	}
 	public function get_spouce_details($application_no = 0){
-		$results = $this->db->select('ps.*')
-							->from('pensioner_spouse ps')
-							->join('pension_case pc','pc.appln_pk = ps.apf_appln_pk')
+		$results = $this->db->select('ps.*, COALESCE(ps.legacy_id, ps.id) AS ps_id', false)
+							->from('pension_activity ps')
+							->join('pension_master pc','pc.appln_pk = ps.apf_appln_pk')
+							->where('ps.activity_type','SPOUSE')
 							->where('pc.application_no',$application_no)
 							->get()->result_array();
 		return $results;
@@ -281,29 +294,30 @@ class Pension_model extends CI_Model {
 		}
 		$results = array();
 		if(is_numeric($application_no) || is_numeric($mobile) || $fname != ''){
-			$results = $this->db->select('pc.*,ppo.ppo_no')->from('pension_case pc')->join('pension_to_ppo ppo','pc.appln_pk = ppo.apa_appln_pk','left')->get()->result_array();
+			$results = $this->db->select('pc.*,ppo.ppo_no')->from('pension_master pc')->join('pension_activity ppo',"ppo.activity_type = 'PPO_LINK' AND pc.appln_pk = ppo.apa_appln_pk",'left')->get()->result_array();
 		}
 		return $results;
 	}
 	
 	public function get_pension_case_return($case_id = 0){
 		$results = array();
-		if(is_numeric($case_id)){
-			$results = $this->db->select('*')->from('pension_case_return_reason')->where('apr_appln_pk',$case_id)->get()->result_array();
+		if(is_numeric($case_id) && (int)$case_id > 0){
+			$results = $this->db->select('*, COALESCE(legacy_id, id) AS p_r_r_id', false)->from('pension_activity')->where('activity_type','RETURN_REASON')->where('apr_appln_pk',$case_id)->get()->result_array();
 		}
 		return $results;
 	}
 	public function get_pension_case_dispatched($case_id = 0){
 		$results = array();
-		if(is_numeric($case_id)){
-			$results = $this->db->select('*')->from('pension_case_dispatch')->where('inout_appln_pk',$case_id)->get()->result_array();
+		if(is_numeric($case_id) && (int)$case_id > 0){
+			$results = $this->db->select('*, COALESCE(legacy_id, id) AS p_d_id', false)->from('pension_activity')->where('activity_type','DISPATCH')->where('inout_appln_pk',$case_id)->get()->result_array();
 		}
 		return $results;
 	}
 	public function employee_trainings($limit_to = 0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_training')
+		$this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+				 ->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
 				 ->order_by('training_from','desc');
 		
 		if($get['search'] != ''){
@@ -321,15 +335,17 @@ class Pension_model extends CI_Model {
 	}
 		public function get_transfer_master($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_transfer_master')
+		$this->db->select('*, COALESCE(legacy_id, id) AS transf_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
 				 ->where('transf_group','PENSION')
 //				 ->where('wing',$wing)
-				 ->order_by('transf_id','desc');
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
-//				$this->db->like('fin_year',$get['search']);
-//				$this->db->or_like('tr_nm',$get['search']);
+				$this->db->like('transf_order_no',$get['search']);
+				$this->db->or_like('transf_year',$get['search']);
+				$this->db->or_like('description',$get['search']);
 			$this->db->group_end();
 		}
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -340,10 +356,11 @@ class Pension_model extends CI_Model {
 	}
 	public function get_employee_transfer_records($limit_to = 0, $t_id = ''){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_transfer_details')
+		$this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 				 ->where('order_group','PENSION')
-				 ->order_by('sec_tnsf_id','desc');
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('trans_ord_id',$get['search']);
@@ -359,16 +376,17 @@ class Pension_model extends CI_Model {
 	}
 	public function get_admin_section_allotted($limit_to = 0, $office = 'AGAE', $id = ''){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('e.*,a.*')
-				 ->from('section_allotment_details e')
-				 ->join('section_allotment_to_emp a','a.empid_inch_bo = e.empid','right')
+		$this->db->select('e.*,a.*, COALESCE(a.legacy_id, a.id) AS sallot_id', false)
+				 ->from('sections_and_transfers e')
+				 ->join('sections_and_transfers a',"a.sec_kind = 'ALLOTMENT_EMP' AND a.empid_inch_bo = e.empid",'right')
+				 ->where('e.sec_kind','ALLOTMENT_DETAIL')
 				 ->where('e.present_group','PENSION')
 				 ->where('e.status','Active')
-				 ->order_by('a.sallot_id','desc');
+				 ->order_by('a.id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('e.empid',$get['search']);
-				$this->db->or_like('e.empname',$get['search']);
+				$this->db->or_like('e.emp_name',$get['search']);
 			$this->db->group_end();
 		}
 		$total_records = $this->db->count_all_results('', FALSE);
@@ -378,15 +396,21 @@ class Pension_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function pension_appli_add($update=array()){
-		if(empty($update)){return 0;} 
-		$this->db->insert('pension_payment',$update);
-		return $this->db->insert_id();
+		if(empty($update)){return 0;}
+		$update['activity_type'] = 'PAYMENT';
+		$this->db->insert('pension_activity',$update);
+		$insId = (int)$this->db->insert_id();
+		if ($insId > 0) {
+			$this->db->where('id', $insId)->update('pension_activity', ['legacy_id' => $insId]);
+		}
+		return $insId;
 	}
 	public function get_pension_payment_records($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('pension_payment')
-				 ->order_by('appl_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS appl_id', false)
+				 ->from('pension_activity')
+				 ->where('activity_type','PAYMENT')
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('full_name',$get['search']);
@@ -401,8 +425,9 @@ class Pension_model extends CI_Model {
 	}
 	public function get_payment_records_download(){
 		$post = $this->input->post(array('date_from','date_to','report_type','tr_nm'), TRUE);
-		$res = $this->db->select('pp.*')
-						->from('pension_payment pp');
+		$res = $this->db->select('pp.*, COALESCE(pp.legacy_id, pp.id) AS appl_id', false)
+						->from('pension_activity pp')
+						->where('pp.activity_type','PAYMENT');
 						
 		if($post['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($post['date_from']));

@@ -5,7 +5,7 @@
 			<div class="">
 				<label class="control-label"><b>View GPF Account Statement</b></label>
 			</div>
-			<form method="post" action="<?php echo ADMIN_BASE_URL ?>gpf/view_ac_slip"  target="_blank">
+			<form method="post" action="<?php echo ADMIN_BASE_URL ?>gpf/view_ac_slip"  target="_blank" rel="noopener noreferrer">
 			  <div class="control-form">
 				<label class="control-label">Series</label>
 				<div class="controls">
@@ -55,7 +55,7 @@
 			<div class="">
 				<label class="control-label"><b>View Final Payment Authority</b></label>
 			</div>
-			<form method="post" action="<?php echo ADMIN_BASE_URL ?>gpf/view_fpa_pdf"  target="_blank">
+			<form method="post" action="<?php echo ADMIN_BASE_URL ?>gpf/view_fpa_pdf"  target="_blank" rel="noopener noreferrer">
 			  <div class="control-form">
 				<label class="control-label">Series</label>
 				<div class="controls">
@@ -101,7 +101,6 @@
              </form>
 		</div>
 	</div>
-</div>
     <div class="block">
 
     </div>

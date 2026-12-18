@@ -40,7 +40,7 @@ class Pao extends MY_Controller {
 		$response = $this->wing_model->get_pao_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pao/gpf_statement';
+		$config['base_url'] = ADMIN_BASE_URL.'pao/gpf_statement';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -75,9 +75,12 @@ class Pao extends MY_Controller {
 		$error = '';
 		if($this->input->post()){
 			
-			$emp_concerned =  $this->input->post('emp_concerned');
-				foreach($emp_concerned as $empid=>$mobile){
-					$update['ord_empid']=$empid;
+			$ord_empid = '';
+			$emp_concerned = $this->input->post('emp_concerned');
+			if (is_array($emp_concerned)) {
+				foreach ($emp_concerned as $empid => $mobile) {
+					$ord_empid = $empid;
+				}
 			}
 			
 			$this->form_validation->set_rules('title', 'Title', 'required');

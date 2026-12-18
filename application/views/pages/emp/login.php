@@ -22,17 +22,17 @@
 			<div class="msg_cont">
 				<div class="success">
 					<?php if(isset($success) && !empty($success)){
-							echo '<div class="msg alert alert-success">'.$success.'</div>';
+							echo '<div class="msg alert alert-success">'.html_escape($success).'</div>';
 						  }else if($this->session->flashdata('success')){
-							echo '<div class="msg alert alert-success">'.$this->session->flashdata('success').'</div>';
+							echo '<div class="msg alert alert-success">'.html_escape($this->session->flashdata('success')).'</div>';
 						  }
 					 ?>
 				</div>
 				<div class="err">
 					<?php if(isset($error) && !empty($error)){
-							echo '<div class="msg alert alert-danger">'.$error.'</div>';
+							echo '<div class="msg alert alert-danger">'.html_escape($error).'</div>';
 						  }else if($this->session->flashdata('error')){
-							echo '<div class="msg alert alert-danger">'.$this->session->flashdata('error').'</div>';
+							echo '<div class="msg alert alert-danger">'.html_escape($this->session->flashdata('error')).'</div>';
 						  }
 					 ?>
 				</div>
@@ -40,7 +40,7 @@
 			<div class="login-box">
 				<div class="portal-auth-header-band portal-band--blue">
 					<div class="band-left">
-						<div class="band-icon"><i class="fa fa-id-card"></i></div>
+						<div class="band-icon"><i class="fa fa-user"></i></div>
 						<div>
 							<h2><?php echo $this->lang->line('emp_ess_title') ?: 'A &amp; E Employee Self-Service (ESS)'; ?></h2>
 							<p><?php echo $this->lang->line('emp_ess_subtitle') ?: 'Principal Accountant General (A&amp;E), West Bengal &bull; Secure Staff Portal'; ?></p>
@@ -54,7 +54,7 @@
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">
 							<div class="heading">
-								<i class="fa fa-id-card"></i> <?php echo $this->lang->line('employee'); ?> <?php echo $this->lang->line('login'); ?>
+								<i class="fa fa-user"></i> <?php echo $this->lang->line('employee'); ?> <?php echo $this->lang->line('login'); ?>
 							</div>
 							<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 							<form id="login_form" method="post" onsubmit="return check_validation()">
@@ -67,7 +67,10 @@
 								<div class="form-group row">
 									<label for="password" class="col-sm-4 control-label"><?php echo $this->lang->line('password'); ?>: <span class="required_star">*</span></label>
 									<div class="col-sm-8">
-										<input id="password" type="password" name="password" autocomplete="off" class="form-control" placeholder="******" required>
+										<div class="password-toggle-group">
+											<input id="password" type="password" name="password" autocomplete="off" class="form-control" placeholder="******" required>
+											<button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('password', this)" title="Show/Hide Password" aria-label="Toggle password visibility"><i class="fa fa-eye" aria-hidden="true"></i></button>
+										</div>
 									</div>
 								</div>
 								<div class="form-group row">
@@ -129,7 +132,6 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 function check_validation(){
 	var error = false;

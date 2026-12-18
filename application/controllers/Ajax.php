@@ -5,29 +5,108 @@ class Ajax extends MY_Controller {
 	function __construct(){
 		parent::__construct();
 	}
-	public function change_theam($theam){
-		if($theam == 'black'){
-			$this->session->set_userdata('site_theme','black');
-		}else{
-			$this->session->set_userdata('site_theme','blue');
+	public function change_theam($theam = ''){
+		if (!$this->_require_post_method()) {
+			return;
 		}
+		$val = $this->input->post('theam', true);
+		if ($val !== null && $val !== '') {
+			$theam = $val;
+		}
+		if ($theam == 'black') {
+			$this->session->set_userdata('site_theme', 'black');
+		} else {
+			$this->session->set_userdata('site_theme', 'blue');
+		}
+		return $this->output
+			->set_content_type('application/json')
+			->set_output(json_encode(array(
+				'success' => true,
+				'site_theme' => $this->session->userdata('site_theme'),
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash(),
+			)));
+	}
+	private function _parse_font_step($raw) {
+		if ($raw === 'increase' || $raw === 'increse') {
+			return 1;
+		}
+		if ($raw === 'decrease' || $raw === 'decrese') {
+			return -1;
+		}
+		if (is_numeric($raw)) {
+			return max(-3, min(3, (int) $raw));
+		}
+		return 0;
 	}
 	public function increase_font(){
-		$this->session->set_userdata('set_font','increase');
+		if (!$this->_require_post_method()) {
+			return;
+		}
+		$postedStep = $this->input->post('step', true);
+		$current = $this->_parse_font_step($this->session->userdata('set_font'));
+		$next = ($postedStep !== null && $postedStep !== '' && is_numeric($postedStep))
+			? max(-3, min(3, (int) $postedStep))
+			: min(3, $current + 1);
+		if ($next === 0) {
+			$this->session->unset_userdata('set_font');
+		} else {
+			$this->session->set_userdata('set_font', (string) $next);
+		}
+		return $this->output
+			->set_content_type('application/json')
+			->set_output(json_encode(array(
+				'success' => true,
+				'font_step' => $next,
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash(),
+			)));
 	}
 	public function decrese_font(){
-		$this->session->set_userdata('set_font','decrese');
+		if (!$this->_require_post_method()) {
+			return;
+		}
+		$postedStep = $this->input->post('step', true);
+		$current = $this->_parse_font_step($this->session->userdata('set_font'));
+		$next = ($postedStep !== null && $postedStep !== '' && is_numeric($postedStep))
+			? max(-3, min(3, (int) $postedStep))
+			: max(-3, $current - 1);
+		if ($next === 0) {
+			$this->session->unset_userdata('set_font');
+		} else {
+			$this->session->set_userdata('set_font', (string) $next);
+		}
+		return $this->output
+			->set_content_type('application/json')
+			->set_output(json_encode(array(
+				'success' => true,
+				'font_step' => $next,
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash(),
+			)));
 	}
 	public function default_font(){
+		if (!$this->_require_post_method()) {
+			return;
+		}
 		$this->session->unset_userdata('set_font');
+		return $this->output
+			->set_content_type('application/json')
+			->set_output(json_encode(array(
+				'success' => true,
+				'font_step' => 0,
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash(),
+			)));
 	}
 	public function regenerate_captcha(){
+		$this->output->set_content_type('application/json');
 		$captcha = get_captcha();
 		$res = array(
 					'success'	=> true,
 					'image'		=> 'captcha/'.$captcha['filename']
 				);
-		echo json_encode($res);
+		return $this->output->set_output(json_encode($res));
 	}
 	public function resend_otp(){
 		$this->output->set_content_type('application/json');
@@ -78,8 +157,7 @@ class Ajax extends MY_Controller {
 			'csrf_name' => $this->security->get_csrf_token_name(),
 			'csrf_hash' => $this->security->get_csrf_hash()
 		);
-		echo json_encode($arr);
-		exit;
+		return $this->output->set_output(json_encode($arr));
 	}
 
 	/**
@@ -109,8 +187,21 @@ class Ajax extends MY_Controller {
 			$userId = $this->session->userdata('pension_auth');
 		}
 
+		$adminWing = '';
+		if ($userType === 'ADMIN') {
+			$adminData = $this->session->userdata('admin_details');
+			$adminWing = isset($adminData['admin_type_name']) ? (string)$adminData['admin_type_name'] : '';
+		}
+		$dismissed = $this->session->userdata('dismissed_notifications');
+		if (!is_array($dismissed)) {
+			$dismissed = array();
+		}
+
 		$notificationService = new NotificationService();
-		$data = $notificationService->getNotifications($userType, $userId);
+		$data = $notificationService->getNotifications($userType, $userId, array(
+			'admin_wing' => $adminWing,
+			'dismissed'  => $dismissed,
+		));
 		echo json_encode([
 			'success'   => true,
 			'data'      => $data,
@@ -120,15 +211,15 @@ class Ajax extends MY_Controller {
 	}
 
 	/**
-	 * Mark an employee message notification as read
+	 * Mark a portal notification (employee message, admin feedback, subscriber, or pensioner) as read
 	 */
 	public function mark_notification_read() {
 		$this->output->set_content_type('application/json');
-		if ($this->input->method() !== 'post') {
-			return $this->output->set_status_header(405)
-				->set_output(json_encode(['success' => false, 'message' => 'Method not allowed']));
+		if (!$this->_require_post_method()) {
+			return;
 		}
 		$msgId = (int)$this->input->post('msg_id');
+		$notifId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$this->input->post('notification_id', true));
 
 		if ($this->session->userdata('emp_data') && $msgId > 0) {
 			$empData = $this->session->userdata('emp_data');
@@ -142,7 +233,35 @@ class Ajax extends MY_Controller {
 			]);
 			return;
 		}
-		echo json_encode(['success' => false, 'message' => 'Unauthorized or invalid message ID']);
+		$isAuthed = $this->session->userdata('emp_data')
+			|| $this->session->userdata('admin_logged_in')
+			|| $this->session->userdata('subscribers_data')
+			|| $this->session->userdata('subs_login')
+			|| ($this->session->userdata('pension_otp_verified') === TRUE && $this->session->userdata('pension_auth'));
+
+		if ($isAuthed && $notifId !== '') {
+			$dismissed = $this->session->userdata('dismissed_notifications');
+			if (!is_array($dismissed)) {
+				$dismissed = array();
+			}
+			if (!in_array($notifId, $dismissed, true)) {
+				$dismissed[] = $notifId;
+				$dismissed = array_slice($dismissed, -100);
+				$this->session->set_userdata('dismissed_notifications', $dismissed);
+			}
+			echo json_encode([
+				'success'   => true,
+				'csrf_name' => $this->security->get_csrf_token_name(),
+				'csrf_hash' => $this->security->get_csrf_hash()
+			]);
+			return;
+		}
+		echo json_encode([
+			'success'   => false,
+			'message'   => 'Unauthorized or invalid notification ID',
+			'csrf_name' => $this->security->get_csrf_token_name(),
+			'csrf_hash' => $this->security->get_csrf_hash()
+		]);
 	}
 
 	/**
@@ -150,10 +269,36 @@ class Ajax extends MY_Controller {
 	 */
 	public function query_assistant() {
 		$this->output->set_content_type('application/json');
-		$rawQuery = (string)($this->input->post('query') !== null ? $this->input->post('query') : $this->input->get('query'));
+		$this->_require_post_method();
+		$this->load->library('rate_limiter');
+		$rateKey = $this->rate_limiter->key('query_assistant', session_id() ?: null);
+		if (!$this->rate_limiter->is_allowed($rateKey, 30)) {
+			$retrySec = max(60, $this->rate_limiter->get_lockout_seconds($rateKey));
+			return $this->output->set_status_header(429)
+				->set_output(json_encode([
+					'success'   => false,
+					'reply'     => 'Too many AI assistant requests in a short window. Please retry after ' . ceil($retrySec / 60) . ' minute(s).',
+					'csrf_name' => $this->security->get_csrf_token_name(),
+					'csrf_hash' => $this->security->get_csrf_hash(),
+				], JSON_UNESCAPED_UNICODE));
+		}
+		$this->rate_limiter->hit($rateKey, 15);
+
+		$rawQuery = (string)$this->input->post('query');
 		$query = trim($rawQuery);
 		if ($query === '') {
 			$query = 'MAIN_MENU';
+		}
+
+		$history = [];
+		$rawHistory = $this->input->post('history', FALSE);
+		if (is_string($rawHistory) && $rawHistory !== '') {
+			$decodedHistory = json_decode($rawHistory, true);
+			if (is_array($decodedHistory)) {
+				$history = $decodedHistory;
+			}
+		} elseif (is_array($rawHistory)) {
+			$history = $rawHistory;
 		}
 
 		$userType = 'GUEST';
@@ -166,7 +311,7 @@ class Ajax extends MY_Controller {
 		}
 
 		$assistantService = new QueryAssistantService();
-		$response = $assistantService->processQuery($query, $userType);
+		$response = $assistantService->processQuery($query, $userType, $history);
 
 		// Record query interaction in immutable audit log
 		$empData = $this->session->userdata('emp_data');
@@ -257,6 +402,11 @@ class Ajax extends MY_Controller {
 			$userType = 'PENSIONER';
 		}
 
+		if (!class_exists('PiiRedactor')) {
+			require_once APPPATH . 'services/PiiRedactor.php';
+		}
+		$redactedFeedbackQuery = PiiRedactor::redact($query);
+
 		$auditService = new AuditLogService();
 		$auditService->log(
 			$userId,
@@ -266,7 +416,7 @@ class Ajax extends MY_Controller {
 			null,
 			[
 				'helpful' => $helpful === 1 ? 'YES' : 'NO',
-				'query' => substr($query, 0, 150),
+				'query' => substr($redactedFeedbackQuery['text'], 0, 150),
 				'source' => substr($source, 0, 100),
 				'ip' => $this->input->ip_address(),
 				'timestamp' => date('Y-m-d H:i:s')

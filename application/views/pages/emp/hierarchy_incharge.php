@@ -51,7 +51,7 @@ width: 50%";
 													<td>
 														<span>
 															<?php if($row['picture']!==''){ ?>
-																<span><img width="80" height="80" src="https://agwb.cag.gov.in/files/agae/picture/<?php echo $row['picture']?>" alt=""></span>
+																<span><img width="80" height="80" src="<?php echo html_escape(sanjog_employee_avatar_url($row['picture'] ?? '', $row['gender'] ?? 'MALE')); ?>" onerror="<?php echo sanjog_employee_avatar_onerror($row['gender'] ?? 'MALE'); ?>" alt="Employee Photo"></span>
 																<?php }else{ 
 																		if($row['gender']=='MALE'){ ?>
 																			<span><img width="80" height="80" src="<?php echo SITE_BASE_URL?>assets/images/dummy-profile-pic-male.jpg" alt=""></span>
@@ -83,7 +83,6 @@ width: 50%";
 		</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 function myBO() {
   window.location.href = '<?php echo SITE_BASE_URL ?>emp/hierarchy/';

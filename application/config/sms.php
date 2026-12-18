@@ -4,14 +4,14 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 /**
  * SANJOG 2.0 - NIC SMS Gateway & Sandes API Configuration
  * Telecom Commercial Communications Customer Preference Regulations (TCCCPR) DLT Compliant
- * Gateway: https://smsgw.sms.gov.in/
+ * Gateway: https://api1.sms.gov.in/
  */
 
 $config['sms_enabled']        = getenv('NIC_SMS_ENABLED') === 'true';
-$config['sms_url']            = getenv('NIC_SMS_URL') ?: 'https://smsgw.sms.gov.in/failsafe/HttpLink';
+$config['sms_url']            = getenv('NIC_SMS_URL') ?: 'https://api1.sms.gov.in/failsafe/MLink';
 $config['sms_username']       = getenv('NIC_SMS_USERNAME') ?: '';
 $config['sms_pin']            = getenv('NIC_SMS_PIN') ?: '';
-$config['sms_sender_id']      = getenv('NIC_SMS_SENDER_ID') ?: 'AGWBNG';
+$config['sms_sender_id']      = getenv('NIC_SMS_SENDER_ID') ?: 'AGAEWB';
 $config['sms_dlt_entity_id']  = getenv('NIC_SMS_DLT_ENTITY_ID') ?: '';
 
 // Registered DLT Approved Templates & Format Strings

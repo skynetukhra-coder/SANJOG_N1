@@ -49,7 +49,7 @@ $mb_no = isset($profile['mb_no']) ? $profile['mb_no'] : '';
 							</div>
 						<div class="col-sm-12">
 							<div class="top-box">
-							<label class="name" align=center>Investment Information</span></label>
+							<label class="name" align="center">Investment Information</label>
 								<div class="row">
 									<div id="other_exam_name" class="row" style="display:none;">
 										<div class="col-md-8 col-sm-6">
@@ -170,7 +170,8 @@ $mb_no = isset($profile['mb_no']) ? $profile['mb_no'] : '';
 												<input id="dept_date" name="dept_date" type="text" value= "<?php echo  date("d-m-Y");?>" class="form-control " readonly>
 											</div>
 										</div>
-								   </div>	
+								   </div>
+								</div>
 							</div>
 							
 							<div class="col-sm-12">
@@ -202,6 +203,7 @@ $mb_no = isset($profile['mb_no']) ? $profile['mb_no'] : '';
 										</div>
 									</div>
 								</div>
+							</div>
 							</div>
 						</div>
 						</div>	

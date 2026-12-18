@@ -15,7 +15,7 @@ body {
 
 
 /** Login Page **/
-a:hover, a:focus, a:active{outline:none}
+a:focus-visible{outline:2.5px solid #2563eb; outline-offset:2px}
 .header{
 	background-color: #ffffff;
 	height:70px;

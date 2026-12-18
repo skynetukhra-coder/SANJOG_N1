@@ -1,41 +1,51 @@
 <style>
 .input-label{line-height:40px;}
 </style>
-<div class="col-md-2 col-sm-2">
-	<div class="left-panel">
-  <?php //$this->load->view('layout/left_panel');?>
-   </div>
-</div>
-<div class="col-md-9 col-sm-8">
+<div class="row">
+<div class="col-xs-12">
 	<div class="right-panel">
-			<div class="breadcrumb"><?php echo $this->lang->line('feedback'); ?> </div>
+			<div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+				<a href="<?php echo base_url()?>"><i class="fa fa-home" aria-hidden="true"></i> <?php echo $this->lang->line('home') ?: 'Home'; ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator" aria-hidden="true"></i>
+				<span class="breadcrumb-active"><?php echo $this->lang->line('feedback'); ?> &amp; Survey</span>
+			</div>
 			<div class="msg_cont">
 				<div class="success">
 					<?php if(isset($success) && !empty($success)){
-						echo '<div class="msg">'.$success.'</div>';
+						echo '<div class="msg alert alert-success">'.$success.'</div>';
 					  }else if($this->session->flashdata('success')){
-					  	echo '<div class="msg">'.$this->session->flashdata('success').'</div>';
+					  	echo '<div class="msg alert alert-success">'.$this->session->flashdata('success').'</div>';
 					  }
 				 ?>
 				</div>
 				<div class="err">
 					<?php if(isset($error) && !empty($error)){
-						echo '<div class="msg">'.$error.'</div>';
+						echo '<div class="msg alert alert-danger">'.$error.'</div>';
 					  }else if($this->session->flashdata('error')){
-					  	echo '<div class="msg">'.$this->session->flashdata('error').'</div>';
+					  	echo '<div class="msg alert alert-danger">'.$this->session->flashdata('error').'</div>';
 					  }
 				 ?>
 				</div>
 			</div>
 			<div class="login-box">
+				<div class="portal-auth-header-band portal-band--blue">
+					<div class="band-left">
+						<div class="band-icon"><i class="fa fa-star" aria-hidden="true"></i></div>
+						<div>
+							<h2><?php echo $this->lang->line('feedback_title'); ?></h2>
+							<p>Citizen Satisfaction Survey &amp; Service Quality Rating &bull; IA&amp;AD West Bengal</p>
+						</div>
+					</div>
+					<div class="band-right hidden-xs">
+						<span class="band-badge"><i class="fa fa-shield" aria-hidden="true"></i> Public Survey</span>
+					</div>
+				</div>
 				<div class="row">
 					<div class="col-sm-12">
-						<div class="login">
-							<div class="heading"><?php echo $this->lang->line('feedback_title'); ?></div>
-							<div class="error" style="color:red; margin-bottom:5px;">
-								
-							</div>
-							<form onsubmit="return check_validation_feed()" method="post">
+						<div class="login-inner-card">
+							<div class="heading"><i class="fa fa-star" aria-hidden="true"></i> <?php echo $this->lang->line('feedback_title'); ?></div>
+							<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
+							<form id="feedback_form" onsubmit="return check_validation_feed()" method="post">
 								<div class="form-group row">
 									<div class="col-sm-4">
 										<label for="name" class="input-label"><?php echo $this->lang->line('name'); ?>  <span class="required_star">*</span>:</label>
@@ -70,9 +80,9 @@
 										<label class="select-label"><?php echo $this->lang->line('office'); ?></label>
 									</div>
 									<div class="col-sm-8">
-                                        <label class="radio-inline"><input type="radio" name="office" <?php echo $this->input->post('visit_for') == 'Pr. AG (A&amp;E)' ? 'checked': '' ?> value="Pr. AG (A&amp;E)" ><?php echo $this->lang->line('agae'); ?></label>
-                                        <label class="radio-inline"><input type="radio" name="office" <?php echo $this->input->post('visit_for') == 'Pr. AG (G&amp;SSA)' ? 'checked': '' ?> value="Pr. AG (G&amp;SSA)" ><?php echo $this->lang->line('pr_ag_ssa'); ?></label>
-                                        <label class="radio-inline"><input type="radio" name="office"  <?php echo $this->input->post('visit_for') == 'AG (E&amp;RSA)' ? 'checked': '' ?> value="AG (E&amp;RSA)" ><?php echo $this->lang->line('age_rsa'); ?></label>
+                                        <label class="radio-inline"><input type="radio" name="office" <?php echo $this->input->post('office') == 'Pr. AG (A&E)' ? 'checked': '' ?> value="Pr. AG (A&amp;E)" ><?php echo $this->lang->line('agae'); ?></label>
+                                        <label class="radio-inline"><input type="radio" name="office" <?php echo $this->input->post('office') == 'Pr. AG (G&SSA)' ? 'checked': '' ?> value="Pr. AG (G&amp;SSA)" ><?php echo $this->lang->line('pr_ag_ssa'); ?></label>
+                                        <label class="radio-inline"><input type="radio" name="office"  <?php echo $this->input->post('office') == 'AG (E&RSA)' ? 'checked': '' ?> value="AG (E&amp;RSA)" ><?php echo $this->lang->line('age_rsa'); ?></label>
 										<br />
 										<span id="office_err" class="error"></span>
 									</div>
@@ -85,7 +95,7 @@
 									<div class="col-sm-8">
 									  	<div class='rating-widget'>
                                               <div class='rating-stars'>
-                                                <ul id='stars' class="stars">
+                                                <ul id='stars-survey' class="stars">
                                                   <li class='star' title='Poor' data-value='1'>
                                                     <i class='fa fa-star fa-fw'></i>
                                                   </li>
@@ -113,7 +123,7 @@
 										<label for="feed" class="textbox-label"><?php echo $this->lang->line('comments_suggestion_to_improve'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
-										<textarea  id="feed" type="text" name="feed" class="form-control" maxlength="100" placeholder="<?php echo $this->lang->line('limit_100_words'); ?>" ><?php echo set_value('feed')?></textarea>
+										<textarea  id="feed" name="feed" class="form-control" maxlength="500" placeholder="<?php echo $this->lang->line('comments_suggestion_to_improve'); ?> (max 500 characters)" ><?php echo set_value('feed')?></textarea>
 										<span id="feed_err" class="error"></span>
 									</div>
 								</div>
@@ -121,8 +131,11 @@
 									<div class="col-sm-4">
 										<label class="input-label"><?php echo $this->lang->line('write_image_code'); ?>  <span class="required_star">*</span>:</label>
 									</div>
-									<div class="col-sm-8"> <?php echo $cap['image'];?>
-										<button type="button" style="width:40px;height:40px" onclick="reload_captcha()" title="Re-Generate"><i class="fa fa-refresh" style="font-size:20px" aria-hidden="true"></i></button>
+									<div class="col-sm-8">
+										<div class="captcha-control-wrap">
+											<div class="captcha-img-holder"><?php echo $cap['image'];?></div>
+											<button type="button" class="btn btn-default btn-refresh-captcha captcha-reload-btn" onclick="reload_captcha()" title="Re-Generate" aria-label="Re-Generate Captcha"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+										</div>
 									</div>
 								</div>
 								<div class="form-group row">
@@ -151,6 +164,7 @@
 				</div>
 			</div>
 		</div>
+	</div>
 </div>
 <script>
 function check_validation_feed(){
@@ -186,17 +200,16 @@ function check_validation_feed(){
 		$('#c_image_err').text('');
 	}
 	if(!error){
-		$('#feedback_form').submit();
 		return true;
 	}
 	return false;
 }
 </script>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
-
-$(document).ready(function(){
+window.addEventListener('DOMContentLoaded', function() {
+if (typeof jQuery === 'undefined') return;
+jQuery(document).ready(function($){
   
   /* 1. Visualizing things on Hover - See next part for action on click */
   $('.stars li').on('mouseover', function(){
@@ -235,10 +248,5 @@ $(document).ready(function(){
   
   
 });
-
-
-function responseMessage(msg) {
-  $('.success-box').fadeIn(200);  
-  $('.success-box div.text-message').html("<span>" + msg + "</span>");
-}
+});
 </script>

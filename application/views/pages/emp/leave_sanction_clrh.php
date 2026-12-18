@@ -298,7 +298,6 @@ $leave_status = isset($leaves['leave_status']) ? $leaves['leave_status'] : '';
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $('input.checkbx').on('change',function(){
 	$('input.checkbx').not(this).prop('checked', false);

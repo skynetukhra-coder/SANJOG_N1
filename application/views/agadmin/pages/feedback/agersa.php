@@ -29,14 +29,14 @@
 							<td>
 								<?php echo '<b>Office:</b> '.$row['office'];?>
 							 </td>
-							<td><?php echo $row['details'] ?></td>
+							<td><?php echo html_escape((string)($row['details'] ?? "")); ?></td>
 							<td>
 								<?php 
 									echo '<img src="'.base_url().'assets/images/'.intval($row['overall_service_rating']).'.png"/>';
 								?>
 							</td>
 							<td>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['feed_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['feed_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 				<?php
@@ -57,10 +57,11 @@
 <script type="text/javascript">
 function updateFeedback(id){
 	var visit_for = $('input[name=visit_for]:checked').val();
-	$('#visit_for_'+id).html(visit_for);
-	$("#myModal").modal("toggle");
-	$.post('<?php echo base_url()?>admin/feedback/update/'+id,{'visit_for':visit_for,'<?php echo $csrf['name'];?>':'<?php echo $csrf['hash'];?>'},function(data){
-		var obj = $.parseJSON(data);
+	var token = window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : '<?php echo $csrf['hash'];?>';
+	$.post('<?php echo base_url()?>admin/feedback/agersa_update/'+id,{'visit_for':visit_for,'<?php echo $csrf['name'];?>':token},function(data){
+		var obj = (typeof data === 'string') ? $.parseJSON(data) : data;
+		$('#visit_for_'+id).text(visit_for);
+		$("#myModal").modal("toggle");
 		alert(obj.msg);
 	});
 	

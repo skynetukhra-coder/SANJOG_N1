@@ -1,47 +1,48 @@
 <div class="row">
-	<style>
-	label{margin-top:10px;}
-	.button_div{max-width:300px;text-align:center; margin:25px auto;}
-	</style>
-<!-- <div class="col-md-9 col-sm-8 col-md-push-3 col-sm-push-4">		-->
-	<div align= "center" >
+	<div class="col-md-3 col-sm-4">
+		<div class="left-panel">
+			<?php $this->load->view('layout/emp_left_panel', isset($header) ? $header : array()); ?>
+		</div>
+	</div>
+	<div class="col-md-9 col-sm-8">
 		<div class="right-panel">
-<!--			<div class="breadcrumb" align= "left"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('sanjog'); ?> </div>	-->
-			<div class="login-box">
-<!--			
-				<div class="row light-green-bg" style="font-size:24px; font-weight:bold; font-family:arial;letter-spacing:2.5px;">
-					<span>SANJOG</span><span>&nbsp&nbsp::&nbsp&nbsp संयोग </span>&nbsp&nbsp::&nbsp&nbsp<span>সংযোগ</span>
+			<div class="breadcrumb">
+				<a href="<?php echo base_url(); ?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo;
+				<a href="<?php echo SITE_BASE_URL; ?>emp/dashboard">Employee Portal</a> &raquo;
+				Digital Library (eDastavez)
+			</div>
+			<?php echo sanjog_portal_backbar(base_url('emp/dashboard'), 'Employee Dashboard', 'Digital Library (eDastavez)'); ?>
+			<h1 class="title">Digital Library &amp; Archives (eDastavez)</h1>
+			<div class="page-details">
+				<div class="alert alert-info" role="status">
+					<i class="fa fa-book" aria-hidden="true"></i>
+					<strong>Inauguration of Digital Library (eDastavez):</strong> Access digitized historical records, CAG West Bengal archives, and the internal e-Dastavez intranet repository.
 				</div>
--->
-				<div class="row">
-						<div class="login">
-							<p>&nbsp;</p>
-							<div style="color: white; font-weight:bold; font-size: 28px; text-align: center;  background-color: #1E6A72; ">INAUGURATION OF DIGITAL LIBRARY (eDastavez)</div>
-
-							<p>&nbsp;</p>
-							<div>
-							<div style="width: 50%; float: left"><img alt="" src="https://agwb.cag.gov.in/assets/images/book.gif" style="height:350px; width:90%" />&nbsp;</div>
-							<div style="width: 50%; float: right"><img alt="" src="https://agwb.cag.gov.in/assets/images/flower.gif" style="height:350px; width:90%" />&nbsp;</div>
+				<div class="row" style="margin-top:20px;">
+					<div class="col-md-6 col-sm-12" style="margin-bottom:20px;">
+						<div class="panel panel-primary">
+							<div class="panel-heading"><strong><i class="fa fa-archive" aria-hidden="true"></i>&nbsp; Official Web Archives</strong></div>
+							<div class="panel-body">
+								<p>Browse historical notifications, legacy circulars, and archived publications of O/o Pr. AG (A&amp;E), West Bengal.</p>
+								<a href="https://cag.gov.in/ae/west-bengal/en/page-ae-west-bengal-archives" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+									<i class="fa fa-external-link" aria-hidden="true"></i> Open CAG Archives
+								</a>
 							</div>
-							<p>&nbsp;</p>
-
-							<div style="width: 60%; float: right">
-							<div style="text-align: center;"><a href = "https://cag.gov.in/ae/west-bengal/en/page-ae-west-bengal-archives"><button style="align:center; background-color:#008cba; color:white; font-size:16px; text-align:center">ARCHIVE</button></div>
-							</div>
-
-							<div style="width: 50%; float: center">
-							<div style="text-align: center;"><a href = "http://10.53.233.63"><button style="align:center; background-color:#008cba; font-weight:bold; color:white; font-size:16px; text-align:center">eDASTAVEZ</button></div>
-							</div>				
 						</div>
+					</div>
+					<div class="col-md-6 col-sm-12" style="margin-bottom:20px;">
+						<div class="panel panel-success">
+							<div class="panel-heading"><strong><i class="fa fa-database" aria-hidden="true"></i>&nbsp; eDastavez Digital Repository</strong></div>
+							<div class="panel-body">
+								<p>Connect to the internal eDastavez document repository (available on official office LAN / NIC VPN).</p>
+								<a href="http://10.53.233.63" target="_blank" rel="noopener noreferrer" class="btn btn-success">
+									<i class="fa fa-desktop" aria-hidden="true"></i> Launch eDastavez Intranet
+								</a>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>
 	</div>
-<!--	
-	<div class="col-md-3 col-sm-4 col-md-pull-9 col-sm-pull-8">
-		<div class="left-panel">
-			<?php //$this->load->view('layout/left_panel');?>
-		</div>
-	</div>
--->
 </div>

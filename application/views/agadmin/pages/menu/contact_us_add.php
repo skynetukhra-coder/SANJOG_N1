@@ -52,7 +52,7 @@ $sort = isset($row['sort']) ? $row['sort'] : 1;
 								}
 					if(!empty($results)){
 						foreach($results as $row){?>
-							<option value="<?php echo $row['menu_id'] ?>" <?php echo $row['menu_id'] == $parent_menu_id ? 'selected' :'' ?> ><?php echo $row['menu_name'] ?></option>
+							<option value="<?php echo html_escape((string)($row['menu_id'] ?? "")); ?>" <?php echo $row['menu_id'] == $parent_menu_id ? 'selected' :'' ?> ><?php echo html_escape((string)($row['menu_name'] ?? "")); ?></option>
 							<?php
 							if(isset($sub[$row['menu_id']])){
 								// Has sub menu

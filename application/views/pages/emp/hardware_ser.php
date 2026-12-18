@@ -69,7 +69,7 @@
 										</div>
 										<div class="col-sm-4">
 										 <label class="name-label">vendor :</label>
-											<select  id="vendor" name="vendor" class="form-control" onchange = "SelectVnd()">
+											<select  id="vendor" name="vendor" class="form-control" onchange="if (this.form) this.form.submit();">
 												<option value="">--- Select Vendor ---</option>
 												<?php
 													if(isset($vendors)){
@@ -82,7 +82,7 @@
 											</select>
 										</div>
 										<div class="col-sm-2"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>
-										<div class="col-sm-2"><input type="button" onclick = "PrintGo('<?php $this->input->get('vendor', true) ?>')" class="submit-btn btn-success" value="Print" style = "padding-left: 0px"/></div>
+										<div class="col-sm-2"><input type="button" onclick = "PrintGo('<?php echo html_escape((string)$this->input->get('vendor', true)); ?>')" class="submit-btn btn-success" value="Print" style = "padding-left: 0px"/></div>
 									</div>
 								</div>
 						</form>
@@ -140,7 +140,6 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});

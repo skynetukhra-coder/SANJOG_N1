@@ -21,12 +21,18 @@ class PiiRedactor {
         $totalCount = 0;
 
         $patterns = [
-            'PAN'        => '/\b[A-Z]{5}[0-9]{4}[A-Z]\b/i',
-            'AADHAAR'    => '/\b[2-9][0-9]{3}[\s-]?[0-9]{4}[\s-]?[0-9]{4}\b/',
-            'EMAIL'      => '/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/',
-            'MOBILE'     => '/(?:\+?91[\s\-]?)?\b[6-9][0-9]{9}\b/',
-            'GPF_ACCT'   => '/\b[A-Z]{2,6}\s*[\/\-]\s*\d{4,8}\b/i',
-            'PPO_APP_NO' => '/\b(?:PPO|GPO|CPO|APP(?:LN)?)[\s\-\/:]*[A-Z0-9\-\/]{4,18}\b/i',
+            'PAN'         => '/\b[A-Z]{5}[0-9]{4}[A-Z]\b/i',
+            'AADHAAR'     => '/\b[2-9][0-9]{3}[\s\-]?[0-9]{4}[\s\-]?[0-9]{4}\b/',
+            'EMAIL'       => '/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/',
+            'MOBILE'      => '/(?:\+?91[\s\-]?)?\b[6-9][0-9]{9}\b/',
+            'IFSC'        => '/\b[A-Z]{4}0[A-Z0-9]{6}\b/i',
+            'BANK_ACCT'   => '/\b(?:bank\s+)?(?:a\/c|acct|account)\s*(?:no\.?|number|#|:)?\s*\d{9,18}\b/i',
+            'DOB'         => '/\b(?:dob|date\s+of\s+birth)\s*[:\-]?\s*\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}\b/i',
+            'PIN_CODE'    => '/\b(?:pin(?:\s*code)?|postal)\s*[:\-]?\s*[1-8][0-9]{5}\b/i',
+            'PERSON_NAME' => '/\b(?:[Ss]hri|[Ss]mt|[Kk]umari|[Mm]r|[Mm]rs|[Mm]s|[Dd]r|[Ss]\/[Oo]|[Dd]\/[Oo]|[Ww]\/[Oo])\.?\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}/',
+            'GPF_ACCT'    => '/\b(?!ROPA|AGAE|WBS|CCS|DCRB|FY|AY)(?:[A-Za-z]{2,6}\s*[\/\-]\s*(?!(?:19|20)\d{2}\b)\d{4,8}|[A-Z]{2,5}\s+(?!(?:19|20)\d{2}\b)\d{4,8})\b/',
+            'PPO_APP_NO'  => '/\b(?:PPO|GPO|CPO|APPLN|APP(?:\s*(?:NO|NUMBER|ID)))\s*[:#\-\/]?\s*(?=[A-Z0-9\-\/]*\d)[A-Z0-9\-\/]{4,18}\b/i',
+            'NUMERIC_ID'  => '/(?<!\d)\b[0-5]\d{9}\b(?!\d)/',
         ];
 
         $sanitized = $text;

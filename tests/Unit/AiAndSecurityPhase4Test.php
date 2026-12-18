@@ -137,4 +137,17 @@ final class AiAndSecurityPhase4Test extends SanjogTestCaseBase {
         $this->assertStringContainsString('otpauth://totp/', $uri);
         $this->assertStringContainsString('secret=' . $secret, $uri);
     }
+
+    public function testPiiRedactorPreservesInstitutionalTermsWithoutFalsePositives(): void {
+        $safeText = 'Appropriation Accounts ROPA-2019 application approved for pension rules and PPO copy guidance.';
+        $res = PiiRedactor::redact($safeText);
+        $this->assertSame(0, $res['redacted_count']);
+        $this->assertSame($safeText, $res['text']);
+
+        $sensitive = PiiRedactor::redact('Status for Mr. Rajesh Kumar GPF EDN 12345 ref 1234567890');
+        $this->assertSame(3, $sensitive['redacted_count']);
+        $this->assertStringNotContainsString('Rajesh Kumar', $sensitive['text']);
+        $this->assertStringNotContainsString('EDN 12345', $sensitive['text']);
+        $this->assertStringNotContainsString('1234567890', $sensitive['text']);
+    }
 }

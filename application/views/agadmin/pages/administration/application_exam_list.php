@@ -1,4 +1,4 @@
-<iv class="row-fluid">
+<div class="row-fluid">
     <div class="span12" id="filter-content">
         <div class="block">
             <div class="block-content">
@@ -91,16 +91,16 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-									<td><?php echo $row['applied_on'] ?></td>
-									<td><?php echo $row['emp_id'] ?></td>
-                                    <td><?php echo $row['full_name'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-									<td><?php echo $row['mobile'] ?>, <?php echo $row['phone_office'] ?></td>
-									<td><?php echo $row['exm_nm'] ?> -<?php echo $row['exm_month'] ?>, <?php echo $row['exm_year'] ?></td>
-									<td><?php echo $row['recom_autho'] ?></td>
-									<td><?php echo $row['recom_autho_remark'] ?></td>
-									<td><?php echo $row['application_status'] ?></td>
-									<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['appl_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;
+									<td><?php echo html_escape((string)($row['applied_on'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_id'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['full_name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['mobile'] ?? "")); ?>, <?php echo html_escape((string)($row['phone_office'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['exm_nm'] ?? "")); ?> -<?php echo html_escape((string)($row['exm_month'] ?? "")); ?>, <?php echo html_escape((string)($row['exm_year'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['recom_autho'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['recom_autho_remark'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['application_status'] ?? "")); ?></td>
+									<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['appl_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['appl_id'] ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>
                                 </tr>
                                 <?php

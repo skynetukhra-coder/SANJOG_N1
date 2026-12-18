@@ -4,7 +4,6 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Gssa extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('page_model');
 		$this->load->model('wing_model');
 		if($this->session->userdata('language_id')){

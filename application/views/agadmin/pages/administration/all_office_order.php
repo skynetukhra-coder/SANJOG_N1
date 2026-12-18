@@ -51,9 +51,9 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo date('d-m-Y',strtotime($row['order_dt'])) ?></td>
-								<td><?php echo $row['wing'] ?></td>
-								<td><?php echo $row['title'] ?></td>
-								<td><?php echo $row['details'] ?></td>
+								<td><?php echo html_escape((string)($row['wing'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['title'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['details'] ?? "")); ?></td>
 								
 								<td>
 								<?php
@@ -66,26 +66,26 @@
 									}
 								?>
 								</td>
-								<td><?php echo $row['status'] ?></td>
+								<td><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
 								<td>
 									<?php if (empty($row['i_flag'])){ ?>
 										<span><button id ="updt" class="btn-mini btn-success" 
-										onclick="goFlag('<?php echo $row['order_id'] ?>')" ><i 
+										onclick="goFlag('<?php echo html_escape((string)($row['order_id'] ?? "")); ?>')" ><i 
 										class="icon-pencil icon-white"></i>&nbsp;ON&nbsp;</button></span>
 										
 									<?php } 
 									else { ?>
 										<img width="20" height="20" title="Less than 5 days" src="<?php echo base_url()?>assets/images/star_icon.png" alt="">
 										<span><button id ="close" class="btn-mini btn-warning" 
-										onclick="offFlag('<?php echo $row['order_id'] ?>')" ><i 
+										onclick="offFlag('<?php echo html_escape((string)($row['order_id'] ?? "")); ?>')" ><i 
 										class="icon-pencil icon-white"></i>&nbsp;OFF&nbsp;</button></span>
 									<?php } ?>
 										
 								<?php ?>
 								</td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['order_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['order_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['order_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['order_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>
 							<?php
@@ -111,21 +111,19 @@ function goEdit(id,type){
 }
 function goDelete(id){
 	if(id != undefined){
-		var conf = confirm('Do you want to delete?');
-		if(conf){
+		window.sanjogConfirm('Do you want to delete this order?', function() {
 			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>administration/document_order_delete/' + encodeURIComponent(id));
-		}
-		
+		});
 	}
 }
 function goFlag(id,type){
 	if(id != undefined){
-		window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/all_office_order_flag/'+id;
+		window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>administration/all_office_order_flag/'+encodeURIComponent(id));
 	}
 }
 function offFlag(id,type){
 	if(id != undefined){
-		window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/all_office_order_flagoff/'+id;
+		window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>administration/all_office_order_flagoff/'+encodeURIComponent(id));
 	}
 }
 </script>

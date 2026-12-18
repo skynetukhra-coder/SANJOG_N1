@@ -214,7 +214,6 @@ $payment_ref_dt = isset($records['payment_ref_dt']) ? $records['payment_ref_dt']
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 function show_hide_submit(){
 	if($('#i_agree').is(':checked')){

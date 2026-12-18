@@ -1,8 +1,12 @@
 <div class="row">
 	<div class="col-xs-12">
 		<div class="right-panel">
-			<div class="breadcrumb">
-				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('department'); ?> &raquo; <?php echo $this->lang->line('login'); ?> 
+			<div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+				<a href="<?php echo base_url()?>"><i class="fa fa-home" aria-hidden="true"></i> <?php echo $this->lang->line('home') ?: 'Home'; ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator" aria-hidden="true"></i>
+				<a href="<?php echo base_url()?>"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator" aria-hidden="true"></i>
+				<span class="breadcrumb-active"><?php echo $this->lang->line('department_login') ?: 'Department Login'; ?></span>
 			</div>
 			<div class="msg_cont">
 				<div class="success">
@@ -23,6 +27,18 @@
 				</div>
 			</div>
 			<div class="login-box">
+				<div class="portal-auth-header-band portal-band--blue">
+					<div class="band-left">
+						<div class="band-icon"><i class="fa fa-building" aria-hidden="true"></i></div>
+						<div>
+							<h2>State Government Department Portal</h2>
+							<p>AC/DC Bills, Grant-in-Aid, Monthly Accounts &amp; Departmental Reconciliation</p>
+						</div>
+					</div>
+					<div class="band-right hidden-xs">
+						<span class="band-badge"><i class="fa fa-shield" aria-hidden="true"></i> Department Gateway</span>
+					</div>
+				</div>
 				<div class="row">
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">

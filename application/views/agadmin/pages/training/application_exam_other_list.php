@@ -1,4 +1,4 @@
-<iv class="row-fluid">
+<div class="row-fluid">
     <div class="span12" id="filter-content">
         <div class="block">
             <div class="block-content">
@@ -88,17 +88,17 @@
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
 									<td><?php echo get_datepicker_date($row['appli_date']) ?></td>
-									<td><?php echo $row['empid'] ?></td>
-                                    <td><?php echo $row['name'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-									<td><?php echo $row['exam_name'] ?></td>
+									<td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['exam_name'] ?? "")); ?></td>
 									<td><?php
 										 if(trim($row['attachment']) != ''){
 											echo '<a href="'.base_url().'files/agae/results/'.$row['attachment'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
 									}?></td>
-									<td><?php echo $row['reccomendation'] ?></td>
-									<td><?php echo $row['appli_status'] ?></td>
-									<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['exam_odr_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;
+									<td><?php echo html_escape((string)($row['reccomendation'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['appli_status'] ?? "")); ?></td>
+									<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['exam_odr_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['exam_odr_id'] ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>
                                 </tr>
                                 <?php

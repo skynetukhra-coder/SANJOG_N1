@@ -30,23 +30,22 @@
 				</div>
 			</div>
 			<div class="login-box">
+				<?php echo ehrms_archive_banner('Foreign Visits & Passport NOC'); ?>
 					<div class="new-cont medium whats-new">
-						<ul class="nav nav-tabs " style="background-color: ">
-							<li class="active"><a data-toggle="tab" href="#tab1" onclick="myVisit()" >Add Past Visit Records</a></li>
-							<li><a data-toggle="tab" href="#tab1" onclick="myFamily()" >Add Family Records</a></li>
-							<li ><a data-toggle="tab" href="#tab" onclick="AppForm()" >Application Form</a></li>
+						<ul class="nav nav-tabs">
+							<li class="active"><a data-toggle="tab" href="#tab1" onclick="myVisit()">Foreign Visit Archive</a></li>
+							<li><a data-toggle="tab" href="#tab1" onclick="myFamily()">Family Records (Archive)</a></li>
+							<li><a data-toggle="tab" href="#tab" onclick="AppForm()">Passport NOC (Archive)</a></li>
 						</ul>
 					</div>
-				<div class = "col-sm-12">&nbsp;</div>
-				<div class = "col-sm-12">
-					<div class="col-md-10 col-sm-12" align= "left">
-						<h4><strong><?php echo $this->lang->line('my_gp'); ?> My Foreign Visit Records</strong></h4>
+				<div class="row" style="margin:14px 0 8px 0; align-items:center;">
+					<div class="col-md-8 col-sm-12">
+						<h4 style="margin:0;"><strong>My Foreign Visit Records (Read-Only Archive)</strong></h4>
 					</div>
-					<div class="col-md-2 col-sm-12" align= "right">
-						<button type="button" class="btn-success btn-xm" onclick="goAdd()"> Add Record </button>
+					<div class="col-md-4 col-sm-12 text-right">
+						<a href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fa fa-external-link"></i> Apply on e-HRMS 2.0</a>
 					</div>
 				</div>
-				<div class = "col-sm-12">&nbsp;</div>
 				<hr />
 					<table class="table1" border="1" style="width:100%">
 						<thead>
@@ -57,7 +56,7 @@
 								<th style="text-align:center">Purpose</th>
 								<th style="text-align:center">Expenditure</th>
 								<th style="text-align:center">Source</th>
-								<th style="text-align:center">Action</th>
+								<th style="text-align:center">Record</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -67,20 +66,19 @@
 									foreach($visits as $visit){?>
 										<tr>
 											<td><?php echo $sl++ ?></td>
-											<td><?php echo $visit['emp_name'] ?></td>
-											<td><?php echo get_datepicker_date($visit['visit_fm']) ?> To <?php echo get_datepicker_date($visit['visit_to']) ?></td>
-											<td><?php echo $visit['visit_purpose'] ?></td>
-											<td><?php echo $visit['est_expnd'] ?></td>
-											<td><?php echo $visit['source_fnd'] ?></td>
+											<td><?php echo html_escape($visit['emp_name']) ?></td>
+											<td><?php echo html_escape(get_datepicker_date($visit['visit_fm'])) ?> To <?php echo html_escape(get_datepicker_date($visit['visit_to'])) ?></td>
+											<td><?php echo html_escape($visit['visit_purpose']) ?></td>
+											<td><?php echo html_escape($visit['est_expnd']) ?></td>
+											<td><?php echo html_escape($visit['source_fnd']) ?></td>
 											<td>
-											<button id ="edit" class="btn-mini btn-primary" 
-											onclick="goEdit('<?php echo $visit['visit_id'] ?>')" style="display:inline-block; padding:2px; margin:2px; width:auto"><i 
-												class="icon-pencil icon-white"></i> Edit</button>
+											<button type="button" class="btn btn-info btn-xs" 
+											onclick="goEdit('<?php echo (int)$visit['visit_id'] ?>')"><i class="fa fa-eye" aria-hidden="true"></i> View Record</button>
 											</td>
 										</tr>
 								<?php	}
 								}else{
-									echo '<tr><td colspan="7">No documents found!</td></tr>';
+									echo '<tr><td colspan="7">No archived foreign visit records found!</td></tr>';
 								}
 							?>
 						</tbody>
@@ -90,7 +88,6 @@
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});

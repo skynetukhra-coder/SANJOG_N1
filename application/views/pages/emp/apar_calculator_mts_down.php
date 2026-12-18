@@ -133,7 +133,7 @@
 							</tr>
 						</tbody>
 					</table>
-					<div align = "center" >&nbsp;<div>
+					<div align = "center" >&nbsp;</div>
 					<div align = "center" >
 						<button class="btn-success btn-lg" onclick="window.location.reload();" >RESET</button>
 						&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
@@ -143,7 +143,6 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 
 function FieldsReadOnly(){

@@ -86,7 +86,7 @@ class Members extends MY_Controller {
 	function member_check($str){
 		$id = $this->uri->segment(4);
 		if($id){ // edit
-			$res = $this->db->get_where('admin',array('admin_username'=>$str,'admin_id !='=>$id));
+			$res = $this->db->where('record_type','ADMIN')->where('admin_username',$str)->where('COALESCE(legacy_id, id) !=', (int)$id, false)->get('admin_users');
 			if($res->num_rows() > 0){
 			 	$this->form_validation->set_message('member_check', $str.' already exists! use another.');
           		return FALSE;
@@ -94,7 +94,7 @@ class Members extends MY_Controller {
 				return true;
 			}
 		}else{
-			$res = $this->db->get_where('admin',array('admin_username'=>$str));
+			$res = $this->db->get_where('admin_users',array('record_type'=>'ADMIN','admin_username'=>$str));
 			if($res->num_rows() > 0){
 			 	$this->form_validation->set_message('member_check', $str.' already exists! use another.');
           		return FALSE;
@@ -107,7 +107,7 @@ class Members extends MY_Controller {
 	function member_email_check($str){
 		$id = $this->uri->segment(4);
 		if($id){ // edit
-			$res = $this->db->get_where('admin',array('admin_email'=>$str,'admin_id !='=>$id));
+			$res = $this->db->where('record_type','ADMIN')->where('admin_email',$str)->where('COALESCE(legacy_id, id) !=', (int)$id, false)->get('admin_users');
 			if($res->num_rows() > 0){
 			 	$this->form_validation->set_message('member_email_check', $str.' already exists! use another.');
           		return FALSE;
@@ -115,7 +115,7 @@ class Members extends MY_Controller {
 				return true;
 			}
 		}else{
-			$res = $this->db->get_where('admin',array('admin_email'=>$str));
+			$res = $this->db->get_where('admin_users',array('record_type'=>'ADMIN','admin_email'=>$str));
 			if($res->num_rows() > 0){
 			 	$this->form_validation->set_message('member_email_check', $str.' already exists! use another.');
           		return FALSE;

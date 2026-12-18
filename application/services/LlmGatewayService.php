@@ -77,7 +77,7 @@ class LlmGatewayService {
      * @param int                               $languageId 1=English, 2=Hindi, 3=Bengali
      * @return array{ok:bool, html:string, provider:string, redacted_count:int, reason?:string}
      */
-    public function synthesize(string $userQuery, array $ragDocs, int $languageId = 1): array {
+    public function synthesize(string $userQuery, array $ragDocs, int $languageId = 1, array $history = []): array {
         $scrubbedQuery = PiiRedactor::redact($userQuery);
         if (!$this->isRemoteConfigured()) {
             return [
@@ -101,21 +101,34 @@ class LlmGatewayService {
             ]);
         }
 
+        $sanitizedHistory = [];
+        foreach (array_slice($history, -6) as $turn) {
+            if (!is_array($turn)) continue;
+            $role = strtolower((string)($turn['role'] ?? 'user'));
+            if (!in_array($role, ['user', 'assistant'], true)) continue;
+            $rawContent = trim((string)($turn['content'] ?? ''));
+            if ($rawContent === '') continue;
+            $scrubTurn = PiiRedactor::redact(mb_substr($rawContent, 0, 500, 'UTF-8'));
+            $totalRedacted += $scrubTurn['redacted_count'];
+            $sanitizedHistory[] = ['role' => $role, 'content' => $scrubTurn['text']];
+        }
+
         $langName = $languageId === 2 ? 'Hindi' : ($languageId === 3 ? 'Bengali' : 'English');
         $contextBlock = RagSearchService::buildContextPrompt($sanitizedDocs);
-        $systemPrompt = "You are the official AI Help Desk Assistant for the Office of the Principal Accountant General (A&E), West Bengal (CAG of India). "
-            . "Answer strictly and concisely in {$langName} using ONLY the verified SANJOG Portal Sources provided below. "
-            . "Cite matching source numbers like [1], [2]. Never invent circular numbers, dates, monetary figures, or rules not present in the sources. "
-            . "If the provided sources do not answer the question, state clearly that the record is not available and direct the user to agaewestbengal@cag.gov.in.";
+        $systemPrompt = "You are SANJOG AI, the official institutional Help Desk Assistant for the Office of the Principal Accountant General (A&E), West Bengal (Comptroller and Auditor General of India / IA&AD). "
+            . "Respond strictly in formal, polite, authoritative Government of India institutional {$langName} using ONLY the verified SANJOG Portal Sources provided below. "
+            . "Structure answers clearly with a concise executive answer followed by verified rules, steps, or contacts, citing matching source numbers like [1], [2]. "
+            . "Do not invent circular numbers, dates, monetary ceilings, officer names, or rules not present in the sources, and never use generic chatbot filler or robotic menu prompts. "
+            . "If the provided sources do not answer the question, state clearly that the record is not available in the portal corpus and direct the user to agaewestbengal@cag.gov.in (or edppen-agae-wb@nic.in / edpfnd-agae-wb@nic.in for Pension / GPF).";
 
         $userPrompt = "Verified Sources:\n{$contextBlock}\n\nCitizen/Staff Question:\n{$scrubbedQuery['text']}";
 
         $provider = (string)$this->config['provider'];
         try {
             if ($provider === 'openai_compatible') {
-                $rawText = $this->callOpenAiCompatible($systemPrompt, $userPrompt);
+                $rawText = $this->callOpenAiCompatible($systemPrompt, $userPrompt, $sanitizedHistory);
             } elseif ($provider === 'aws_bedrock') {
-                $rawText = $this->callAwsBedrockConverse($systemPrompt, $userPrompt);
+                $rawText = $this->callAwsBedrockConverse($systemPrompt, $userPrompt, $sanitizedHistory);
             } else {
                 return [
                     'ok'             => false,
@@ -157,20 +170,23 @@ class LlmGatewayService {
     /**
      * Call OpenAI-compatible API (AWS EC2 vLLM / Ollama / TGI / Bedrock Access Gateway).
      */
-    protected function callOpenAiCompatible(string $systemPrompt, string $userPrompt): string {
+    protected function callOpenAiCompatible(string $systemPrompt, string $userPrompt, array $history = []): string {
         $endpoint = rtrim((string)$this->config['endpoint'], '/');
         if (!preg_match('#/(?:chat/completions|completions)$#i', $endpoint)) {
             $endpoint .= '/v1/chat/completions';
         }
 
+        $messages = [['role' => 'system', 'content' => $systemPrompt]];
+        foreach ($history as $turn) {
+            $messages[] = ['role' => $turn['role'], 'content' => $turn['content']];
+        }
+        $messages[] = ['role' => 'user', 'content' => $userPrompt];
+
         $payload = json_encode([
             'model'       => (string)$this->config['model'],
             'temperature' => (float)$this->config['temperature'],
             'max_tokens'  => (int)$this->config['max_tokens'],
-            'messages'    => [
-                ['role' => 'system', 'content' => $systemPrompt],
-                ['role' => 'user', 'content' => $userPrompt],
-            ],
+            'messages'    => $messages,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $headers = ['Content-Type: application/json'];
@@ -193,7 +209,7 @@ class LlmGatewayService {
     /**
      * Call AWS Bedrock Runtime Converse API directly using pure-PHP SigV4 signing (or Bearer key).
      */
-    protected function callAwsBedrockConverse(string $systemPrompt, string $userPrompt): string {
+    protected function callAwsBedrockConverse(string $systemPrompt, string $userPrompt, array $history = []): string {
         $region = (string)$this->config['aws_region'];
         $modelId = (string)$this->config['model'];
         $host = "bedrock-runtime.{$region}.amazonaws.com";
@@ -202,14 +218,21 @@ class LlmGatewayService {
             ? rtrim((string)$this->config['endpoint'], '/') . $path
             : "https://{$host}{$path}";
 
+        $bedrockMsgs = [];
+        foreach ($history as $turn) {
+            $bedrockMsgs[] = [
+                'role'    => $turn['role'],
+                'content' => [['text' => $turn['content']]],
+            ];
+        }
+        $bedrockMsgs[] = [
+            'role'    => 'user',
+            'content' => [['text' => $userPrompt]],
+        ];
+
         $payload = (string)json_encode([
             'system' => [['text' => $systemPrompt]],
-            'messages' => [
-                [
-                    'role'    => 'user',
-                    'content' => [['text' => $userPrompt]],
-                ],
-            ],
+            'messages' => $bedrockMsgs,
             'inferenceConfig' => [
                 'maxTokens'   => (int)$this->config['max_tokens'],
                 'temperature' => (float)$this->config['temperature'],
@@ -272,10 +295,10 @@ class LlmGatewayService {
         $dateStamp = gmdate('Ymd', $ts);
         $payloadHash = hash('sha256', $payload);
 
-        // AWS requires canonical URI path segments encoded properly
+        // AWS requires canonical URI path segments double-encoded for non-S3 services (e.g. Bedrock model IDs with ':')
         $segments = explode('/', $canonicalUri);
         $encodedSegments = array_map(static function ($seg) {
-            return rawurlencode(rawurldecode($seg));
+            return rawurlencode(rawurlencode(rawurldecode($seg)));
         }, $segments);
         $canonicalUriNorm = implode('/', $encodedSegments);
 

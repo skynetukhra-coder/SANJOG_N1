@@ -182,11 +182,11 @@ class Gpf extends MY_Controller {
 				$series = isset($record['series']) ? $record['series'] : 0;
 				$ac_code = isset($record['ac_code']) ? $record['ac_code'] : 0;
 				// check records exists
-				$res = $this->db->get_where('subscriber_master',array('series'=>$series,'ac_code'=>$ac_code));
+				$res = $this->db->get_where('gpf_subscribers',array('series'=>$series,'ac_code'=>$ac_code));
 				if($res->num_rows() > 0){
-					$this->db->where('series',$series)->where('ac_code',$ac_code)->update('subscriber_master',$record);
+					$this->db->where('series',$series)->where('ac_code',$ac_code)->update('gpf_subscribers',$record);
 				}else{
-					$this->db->insert('subscriber_master',$record);
+					$this->db->insert('gpf_subscribers',$record);
 				}
 				
 			}
@@ -351,13 +351,23 @@ class Gpf extends MY_Controller {
 			foreach($upload as $record){
 				$series = isset($record['series']) ? $record['series'] : 0;
 				$ac_code = isset($record['ac_code']) ? $record['ac_code'] : 0;
-				$fyear = isset($record['fyear']) ? $record['fyear'] : 0;
-				// check records exists
-				$res = $this->db->get_where('gpf_ledger',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
-				if($res->num_rows() > 0){
-					$this->db->where('series',$series)->where('ac_code',$ac_code)->where('fyear',$fyear)->delete('gpf_ledger');
-				}
-				$this->db->insert('gpf_ledger',$record);
+				$year = isset($record['year']) ? $record['year'] : (isset($record['fyear']) ? $record['fyear'] : 0);
+				// map legacy gpf_ledger fields into gpf_transactions (record_kind='LEDGER')
+				$mapped = array(
+					'record_kind' => 'LEDGER',
+					'ledger_year' => $year,
+					'series'      => $series,
+					'ac_code'     => $ac_code,
+					'month'       => $record['month'] ?? null,
+					'sub_year'    => $record['sub_year'] ?? null,
+					'sub_mon'     => $record['sub_mon'] ?? null,
+					'sub'         => $record['subscription'] ?? ($record['sub'] ?? null),
+					'ref'         => $record['refund'] ?? ($record['ref'] ?? null),
+					'oth'         => $record['other'] ?? ($record['oth'] ?? null),
+					'dr'          => $record['debit'] ?? ($record['dr'] ?? null),
+				);
+				$this->db->where('record_kind','LEDGER')->where('series',$series)->where('ac_code',$ac_code)->where('ledger_year',$year)->delete('gpf_transactions');
+				$this->db->insert('gpf_transactions',$mapped);
 			}
 			$db_error = $this->db->error();
 			if(!empty($db_error) && $db_error['code'] != 0 && trim($db_error['message']) != ''){
@@ -485,11 +495,12 @@ class Gpf extends MY_Controller {
 				$gpf_ac_no = isset($record['gpf_ac_no']) ? $record['gpf_ac_no'] : 0;
 				$f_year = isset($record['f_year']) ? $record['f_year'] : 0;
 				// check records exists
-				$res = $this->db->get_where('gpf_case_status',array('gpf_ac_no'=>$gpf_ac_no,'f_year'=>$f_year));
+				$res = $this->db->get_where('gpf_cases_and_refs',array('record_type'=>'CASE_STATUS','gpf_ac_no'=>$gpf_ac_no,'f_year'=>$f_year));
 				if($res->num_rows() > 0){
-					$this->db->where('gpf_ac_no',$gpf_ac_no)->where('f_year',$f_year)->update('gpf_case_status',$record);
+					$this->db->where('record_type','CASE_STATUS')->where('gpf_ac_no',$gpf_ac_no)->where('f_year',$f_year)->update('gpf_cases_and_refs',$record);
 				}else{
-					$this->db->insert('gpf_case_status',$record);
+					$record['record_type'] = 'CASE_STATUS';
+					$this->db->insert('gpf_cases_and_refs',$record);
 				}
 				
 			}
@@ -617,14 +628,7 @@ class Gpf extends MY_Controller {
 				$series = isset($record['series']) ? $record['series'] : 0;
 				$ac_code = isset($record['ac_code']) ? $record['ac_code'] : 0;
 				$fyear = isset($record['fyear']) ? $record['fyear'] : 0;
-				// check records exists
-				$res = $this->db->get_where('gpf',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
-				if($res->num_rows() > 0){
-					$this->db->where('series',$series)->where('ac_code',$ac_code)->where('fyear',$fyear)->update('gpf',$record);
-				}else{
-					$this->db->insert('gpf',$record);
-				}
-				
+				$this->_upsertAnnualLedger($series, $ac_code, $fyear, $record);
 			}
 			$db_error = $this->db->error();
 			if(!empty($db_error) && $db_error['code'] != 0 && trim($db_error['message']) != ''){
@@ -686,14 +690,51 @@ class Gpf extends MY_Controller {
 		return $dt ? $dt->format('Y-m-d') : null;
 	}
 
+	private function _upsertAnnualLedger($series, $acCode, $fyearRaw, array $fields) {
+		$fyearStr = trim((string)$fyearRaw);
+		$fyearDate = $fyearStr !== '' ? date('Y-m-d', strtotime($fyearStr)) : null;
+		$fyearDt = $fyearDate !== null ? ($fyearDate . ' 00:00:00') : null;
+		$q = $this->db->select('id')->from('gpf_annual_ledger')->where('series', $series)->where('ac_code', $acCode);
+		if ($fyearDate !== null) {
+			$q->where('fyear_date', $fyearDate);
+		}
+		$existing = $q->limit(1)->get()->row_array();
+		$fields['series'] = $series;
+		$fields['ac_code'] = $acCode;
+		if ($fyearDate !== null) {
+			$fields['fyear_date'] = $fyearDate;
+			if (!isset($fields['fyear'])) {
+				$fields['fyear'] = $fyearDt;
+			}
+		}
+		if ($existing) {
+			$this->db->where('id', (int)$existing['id'])->update('gpf_annual_ledger', $fields);
+		} else {
+			$this->db->insert('gpf_annual_ledger', $fields);
+		}
+	}
+
+	private function _create_temp_staging_table($temp_table, array $columns) {
+		$safeName = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$temp_table);
+		$prefixed = $this->db->dbprefix($safeName);
+		$this->db->query("DROP TEMPORARY TABLE IF EXISTS `{$prefixed}`");
+		$colDefs = array();
+		foreach ($columns as $c) {
+			$safeCol = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$c);
+			$colDefs[] = "`{$safeCol}` TEXT NULL";
+		}
+		$this->db->query("CREATE TEMPORARY TABLE `{$prefixed}` (" . implode(', ', $colDefs) . ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+		return $prefixed;
+	}
+
 	private function _stage_csv_to_temp($file_name, $temp_table, array $columns, array $date_cols = array(), $delimiter = ',') {
-		$this->db->truncate($temp_table);
+		$this->_create_temp_staging_table($temp_table, $columns);
 		$inserted = 0;
 		if (($handle = fopen($file_name, 'r')) !== false) {
-			fgetcsv($handle, 0, $delimiter);
+			fgetcsv($handle, 0, $delimiter, '"', '\\');
 			$batch = array();
 			$colCount = count($columns);
-			while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
+			while (($row = fgetcsv($handle, 0, $delimiter, '"', '\\')) !== false) {
 				if (count($row) < $colCount) {
 					continue;
 				}
@@ -732,14 +773,13 @@ class Gpf extends MY_Controller {
 			$cols = array('fyear','series','ac_code','try','sub_name','int_rate','basic_pay','nomination','ddo_name','dob');
 			$total_inserted = $this->_stage_csv_to_temp($file_name, 'gpf_tmp', $cols, array('fyear','dob'));
 			$this->db->trans_start();
-			$rows = $this->db->select('fyear,series,ac_code')->distinct()->get('gpf_tmp')->result();
+			$rows = $this->db->get('gpf_tmp')->result_array();
 			foreach ($rows as $row) {
-				$this->db->delete('gpf', array('series'=>$row->series,'ac_code'=>$row->ac_code,'fyear'=>$row->fyear));
+				$this->_upsertAnnualLedger($row['series'], $row['ac_code'], $row['fyear'], $row);
 			}
-			$tmpTbl = $this->db->dbprefix('gpf_tmp');
-			$mainTbl = $this->db->dbprefix('gpf');
-			$this->db->query("INSERT INTO `{$mainTbl}` (fyear,series,ac_code,try,sub_name,int_rate,basic_pay,nomination,ddo_name,dob) SELECT fyear,series,ac_code,try,sub_name,int_rate,basic_pay,nomination,ddo_name,dob FROM `{$tmpTbl}`");
 			$this->db->trans_complete();
+			$tmpTbl = $this->db->dbprefix('gpf_tmp');
+			$this->db->query("DROP TEMPORARY TABLE IF EXISTS `{$tmpTbl}`");
 			$diff = round(microtime(true) - $start);
 			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records in '.floor($diff / 60).' mintues and '.($diff % 60).' seconds';
 			$is_success = true;
@@ -856,14 +896,13 @@ class Gpf extends MY_Controller {
 				$series = isset($record['series']) ? $record['series'] : 0;
 				$ac_code = isset($record['ac_code']) ? $record['ac_code'] : 0;
 				$fyear = isset($record['fyear']) ? $record['fyear'] : 0;
-                //$month = isset($record['month'])? $record['month'] : 0;
-				// check records exists
 				$flag = str_replace(' ','_',($series.$ac_code.$fyear));
 				if(!in_array($flag,$updated)){
 					$updated[]=$flag;
-					$res = $this->db->delete('gpf_transaction',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
+					$this->db->delete('gpf_transactions',array('record_kind'=>'TXN','series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
 				}
-				$this->db->insert('gpf_transaction',$record);
+				$record['record_kind'] = 'TXN';
+				$this->db->insert('gpf_transactions',$record);
 			}
 			$db_error = $this->db->error();
 			if(!empty($db_error) && $db_error['code'] != 0 && trim($db_error['message']) != ''){
@@ -944,12 +983,13 @@ class Gpf extends MY_Controller {
 			$this->db->trans_start();
 			$rows = $this->db->select('fyear,series,ac_code,month')->distinct()->get('gpf_transaction_tmp')->result();
 			foreach ($rows as $row) {
-				$this->db->delete('gpf_transaction', array('series'=>$row->series,'ac_code'=>$row->ac_code,'fyear'=>$row->fyear,'month'=>$row->month));
+				$this->db->delete('gpf_transactions', array('record_kind'=>'TXN','series'=>$row->series,'ac_code'=>$row->ac_code,'fyear'=>$row->fyear,'month'=>$row->month));
 			}
 			$tmpTbl = $this->db->dbprefix('gpf_transaction_tmp');
-			$mainTbl = $this->db->dbprefix('gpf_transaction');
-			$this->db->query("INSERT INTO `{$mainTbl}` (fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat) SELECT fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat FROM `{$tmpTbl}`");
+			$mainTbl = $this->db->dbprefix('gpf_transactions');
+			$this->db->query("INSERT INTO `{$mainTbl}` (record_kind,fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat) SELECT 'TXN',fyear,series,ac_code,month,sub_year,sub,usub,ref,oth,oth_cat,dr,dr_cat FROM `{$tmpTbl}`");
 			$this->db->trans_complete();
+			$this->db->query("DROP TEMPORARY TABLE IF EXISTS `{$tmpTbl}`");
 			$diff = round(microtime(true) - $start);
 			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records in '.floor($diff / 60).' mintues and '.($diff % 60).' seconds';
 			$is_success = true;
@@ -1080,14 +1120,7 @@ class Gpf extends MY_Controller {
 				$series = isset($record['series']) ? $record['series'] : 0;
 				$ac_code = isset($record['ac_code']) ? $record['ac_code'] : 0;
 				$fyear = isset($record['fyear']) ? $record['fyear'] : 0;
-				// check records exists
-				$res = $this->db->get_where('gpf_summary',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
-				if($res->num_rows() > 0){
-					$this->db->where('series',$series)->where('ac_code',$ac_code)->where('fyear',$fyear)->update('gpf_summary',$record);
-				}else{
-					$this->db->insert('gpf_summary',$record);
-				}
-				
+				$this->_upsertAnnualLedger($series, $ac_code, $fyear, $record);
 			}
 			$db_error = $this->db->error();
 			if(!empty($db_error) && $db_error['code'] != 0 && trim($db_error['message']) != ''){
@@ -1153,14 +1186,13 @@ class Gpf extends MY_Controller {
 			$cols = array('fyear','series','ac_code','ob','obua','deposits','uadeposit','debit','interest','cb','cbua','cb_in_word','obua_in_word');
 			$total_inserted = $this->_stage_csv_to_temp($file_name, 'gpf_summary_tmp', $cols, array('fyear'));
 			$this->db->trans_start();
-			$rows = $this->db->select('fyear,series,ac_code')->distinct()->get('gpf_summary_tmp')->result();
+			$rows = $this->db->get('gpf_summary_tmp')->result_array();
 			foreach ($rows as $row) {
-				$this->db->delete('gpf_summary', array('series'=>$row->series,'ac_code'=>$row->ac_code,'fyear'=>$row->fyear));
+				$this->_upsertAnnualLedger($row['series'], $row['ac_code'], $row['fyear'], $row);
 			}
-			$tmpTbl = $this->db->dbprefix('gpf_summary_tmp');
-			$mainTbl = $this->db->dbprefix('gpf_summary');
-			$this->db->query("INSERT INTO `{$mainTbl}` (fyear,series,ac_code,ob,obua,deposits,uadeposit,debit,interest,cb,cbua,cb_in_word,obua_in_word) SELECT fyear,series,ac_code,ob,obua,deposits,uadeposit,debit,interest,cb,cbua,cb_in_word,obua_in_word FROM `{$tmpTbl}`");
 			$this->db->trans_complete();
+			$tmpTbl = $this->db->dbprefix('gpf_summary_tmp');
+			$this->db->query("DROP TEMPORARY TABLE IF EXISTS `{$tmpTbl}`");
 			$diff = round(microtime(true) - $start);
 			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records in '.floor($diff / 60).' mintues and '.($diff % 60).' seconds';
 			$is_success = true;
@@ -1276,12 +1308,7 @@ class Gpf extends MY_Controller {
 				$series = isset($record['series']) ? $record['series'] : 0;
 				$ac_code = isset($record['ac_code']) ? $record['ac_code'] : 0;
 				$fyear = isset($record['fyear']) ? $record['fyear'] : 0;
-				// check records exists
-				$res = $this->db->get_where('gpf_missing_credits',array('series'=>$series,'ac_code'=>$ac_code,'fyear'=>$fyear));
-				if($res->num_rows() > 0){
-					$this->db->where('series',$series)->where('ac_code',$ac_code)->where('fyear',$fyear)->delete('gpf_missing_credits');
-				}
-				$this->db->insert('gpf_missing_credits',$record);
+				$this->_upsertAnnualLedger($series, $ac_code, $fyear, array('missing_months' => $record['month'] ?? null));
 			}
 			$db_error = $this->db->error();
 			if(!empty($db_error) && $db_error['code'] != 0 && trim($db_error['message']) != ''){
@@ -1348,14 +1375,13 @@ class Gpf extends MY_Controller {
 			$cols = array('fyear','series','ac_code','month');
 			$total_inserted = $this->_stage_csv_to_temp($file_name, 'gpf_missing_credits_tmp', $cols, array('fyear'));
 			$this->db->trans_start();
-			$rows = $this->db->select('fyear,series,ac_code')->distinct()->get('gpf_missing_credits_tmp')->result();
+			$rows = $this->db->get('gpf_missing_credits_tmp')->result_array();
 			foreach ($rows as $row) {
-				$this->db->delete('gpf_missing_credits', array('series'=>$row->series,'ac_code'=>$row->ac_code,'fyear'=>$row->fyear));
+				$this->_upsertAnnualLedger($row['series'], $row['ac_code'], $row['fyear'], array('missing_months' => $row['month'] ?? null));
 			}
-			$tmpTbl = $this->db->dbprefix('gpf_missing_credits_tmp');
-			$mainTbl = $this->db->dbprefix('gpf_missing_credits');
-			$this->db->query("INSERT INTO `{$mainTbl}` (fyear,series,ac_code,month) SELECT fyear,series,ac_code,month FROM `{$tmpTbl}`");
 			$this->db->trans_complete();
+			$tmpTbl = $this->db->dbprefix('gpf_missing_credits_tmp');
+			$this->db->query("DROP TEMPORARY TABLE IF EXISTS `{$tmpTbl}`");
 			$diff = round(microtime(true) - $start);
 			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records in '.floor($diff / 60).' mintues and '.($diff % 60).' seconds';
 			$is_success = true;
@@ -1469,11 +1495,12 @@ class Gpf extends MY_Controller {
 			foreach($upload as $record){
 				$series = isset($record['series']) ? $record['series'] : 0;
 				// check records exists
-				$res = $this->db->get_where('gpf_section',array('series'=>$series));
+				$res = $this->db->get_where('gpf_cases_and_refs',array('record_type'=>'SECTION_IMG','series'=>$series));
 				if($res->num_rows() > 0){
-					$this->db->where('series',$series)->update('gpf_section',$record);
+					$this->db->where('record_type','SECTION_IMG')->where('series',$series)->update('gpf_cases_and_refs',$record);
 				}else{
-					$this->db->insert('gpf_section',$record);
+					$record['record_type'] = 'SECTION_IMG';
+					$this->db->insert('gpf_cases_and_refs',$record);
 				}
 				
 			}
@@ -1629,19 +1656,13 @@ class Gpf extends MY_Controller {
 //			}else{
 //				$this->db->insert_batch('gpf_tax_nontax',$upload);
 //			}
-			$updated = array();
 			foreach($upload as $record){				
 				$fyear = isset($record['fyear']) ? $record['fyear'] : 0;
 				$series = isset($record['series']) ? $record['series'] : 0;
-				$accode = isset($record['accode']) ? $record['accode'] : 0;
-                //$month = isset($record['month'])? $record['month'] : 0;
-				// check records exists
-				$flag = str_replace(' ','_',($series.$accode.$fyear));
-				if(!in_array($flag,$updated)){
-					$updated[]=$flag;
-					$res = $this->db->delete('gpf_tax_nontax',array('fyear'=>$fyear,'series'=>$series,'accode'=>$accode));
-				}
-				$this->db->insert('gpf_tax_nontax',$record);
+				$accode = isset($record['accode']) ? $record['accode'] : (isset($record['ac_code']) ? $record['ac_code'] : 0);
+				if (isset($record['month'])) { $record['tax_month'] = $record['month']; unset($record['month']); }
+				unset($record['accode']);
+				$this->_upsertAnnualLedger($series, $accode, $fyear, $record);
 			}
 			$db_error = $this->db->error();
 			if(!empty($db_error) && $db_error['code'] != 0 && trim($db_error['message']) != ''){
@@ -1757,11 +1778,12 @@ class Gpf extends MY_Controller {
 			foreach($upload as $record){
 				$intrst_from = isset($record['intrst_from']) ? $record['intrst_from'] : 0;
 				// check records exists
-				$res = $this->db->get_where('rate_of_interest',array('intrst_from'=>$intrst_from));
+				$res = $this->db->get_where('gpf_cases_and_refs',array('record_type'=>'ROI','intrst_from'=>$intrst_from));
 				if($res->num_rows() > 0){
-					$this->db->where('intrst_from',$intrst_from)->update('rate_of_interest',$record);
+					$this->db->where('record_type','ROI')->where('intrst_from',$intrst_from)->update('gpf_cases_and_refs',$record);
 				}else{
-					$this->db->insert('rate_of_interest',$record);
+					$record['record_type'] = 'ROI';
+					$this->db->insert('gpf_cases_and_refs',$record);
 				}
 				
 			}
@@ -1913,11 +1935,12 @@ class Gpf extends MY_Controller {
 			foreach($upload as $record){
 				$ddo_cd = isset($record['ddo_cd']) ? $record['ddo_cd'] : 0;
 				// check records exists
-				$res = $this->db->get_where('ddo_master',array('ddo_cd'=>$ddo_cd));
+				$res = $this->db->get_where('stakeholder_masters',array('entity_type'=>'DDO','ddo_cd'=>$ddo_cd));
 				if($res->num_rows() > 0){
-					$this->db->where('ddo_cd',$ddo_cd)->update('ddo_master',$record);
+					$this->db->where('entity_type','DDO')->where('ddo_cd',$ddo_cd)->update('stakeholder_masters',$record);
 				}else{
-					$this->db->insert('ddo_master',$record);
+					$record['entity_type'] = 'DDO';
+					$this->db->insert('stakeholder_masters',$record);
 				}
 				
 			}
@@ -2080,7 +2103,7 @@ class Gpf extends MY_Controller {
 //				$this->db->insert_batch('ddo_master',$upload);
 //			}
 			foreach($upload as $record){
-				$cond = array();
+				$cond = array('record_type' => 'FP_AUTHORITY');
 				$cond['authority_no'] = isset($record['authority_no']) ? $record['authority_no'] : '';
 				if($record['nominee_name'] != ''){
 					$cond['nominee_name'] = $record['nominee_name'];
@@ -2089,11 +2112,12 @@ class Gpf extends MY_Controller {
 					$cond['nominee_guardian_name'] = $record['nominee_guardian_name'];
 				}
 				// check records exists
-				$res = $this->db->get_where('gpf_fp_authority',$cond);
+				$res = $this->db->get_where('gpf_cases_and_refs',$cond);
+				$record['record_type'] = 'FP_AUTHORITY';
 				if($res->num_rows() > 0){
-					$this->db->where($cond)->update('gpf_fp_authority',$record);
+					$this->db->where($cond)->update('gpf_cases_and_refs',$record);
 				}else{
-					$this->db->insert('gpf_fp_authority',$record);
+					$this->db->insert('gpf_cases_and_refs',$record);
 				}
 			}
 			$db_error = $this->db->error();
@@ -2135,14 +2159,14 @@ class Gpf extends MY_Controller {
 			$inserted = 0;
 			$this->db->trans_start();
 			if (($handle = fopen($file_name, 'r')) !== false) {
-				fgetcsv($handle);
+				fgetcsv($handle, 0, ',', '"', '\\');
 				$batch = array();
 				$colCount = count($cols);
-				while (($row = fgetcsv($handle)) !== false) {
+				while (($row = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
 					if (count($row) < $colCount) {
 						continue;
 					}
-					$rec = array();
+					$rec = array('record_type' => 'FP_AUTHORITY');
 					for ($i = 0; $i < $colCount; $i++) {
 						$c = $cols[$i];
 						$v = trim((string) $row[$i]);
@@ -2151,12 +2175,12 @@ class Gpf extends MY_Controller {
 					$batch[] = $rec;
 					$inserted++;
 					if (count($batch) >= 300) {
-						$this->db->insert_batch('gpf_fp_authority', $batch);
+						$this->db->insert_batch('gpf_cases_and_refs', $batch);
 						$batch = array();
 					}
 				}
 				if (!empty($batch)) {
-					$this->db->insert_batch('gpf_fp_authority', $batch);
+					$this->db->insert_batch('gpf_cases_and_refs', $batch);
 				}
 				fclose($handle);
 			}
@@ -2184,7 +2208,7 @@ class Gpf extends MY_Controller {
 		$response = $this->wing_model->get_gpf_circular_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/gpf/circular_office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/circular_office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2333,6 +2357,7 @@ class Gpf extends MY_Controller {
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['item_type'] = 'CIRCULAR';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -2340,10 +2365,10 @@ class Gpf extends MY_Controller {
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('circular_office_order',$bulk);
+					$this->db->insert_batch('notices_bulletins_faq',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('circular_office_order',$upload);
+				$this->db->insert_batch('notices_bulletins_faq',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -2380,7 +2405,7 @@ class Gpf extends MY_Controller {
 		$response = $this->wing_model->get_fund_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/gpf/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2569,7 +2594,7 @@ class Gpf extends MY_Controller {
 		$response = $this->emp_model->get_employees_issued_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/gpf/order_employee';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/order_employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2588,7 +2613,7 @@ class Gpf extends MY_Controller {
 		$response = $this->wing_model->get_fund_all_circular($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/gpf/document_order';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/document_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2703,7 +2728,7 @@ class Gpf extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/gpf/feedback';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/feedback';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2815,7 +2840,7 @@ class Gpf extends MY_Controller {
 		$response = $this->emp_model->get_epabx_extension_list_fund($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/gpf/epabx_list';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/epabx_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2862,7 +2887,7 @@ class Gpf extends MY_Controller {
 		$response = $this->gpf_model->get_all_ddo_documents($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/gpf/ddo_document';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/ddo_document';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2900,10 +2925,48 @@ class Gpf extends MY_Controller {
 		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
-			$this->db->where('ddo_rec_id',$id)->delete('ddo_files');
+			if($this->db->table_exists('accounts_reports_files')){
+				$this->db->where('doc_kind','DDO_FILE')->where('COALESCE(legacy_id, id) =', (int)$id, false)->delete('accounts_reports_files');
+			}
 			$this->session->set_flashdata('success','Successfully deleted.');
 		}
 		redirect(ADMIN_BASE_URL.'gpf/ddo_document');
+	}
+
+	public function ddo_document_download(){
+		$this->_require_post_method();
+		$this->load->model('gpf_model');
+		if(!$this->db->table_exists('accounts_reports_files')){
+			$this->session->set_flashdata('error','DDO document records are not available in this archive.');
+			redirect(ADMIN_BASE_URL.'gpf/ddo_document');
+		}
+		$drec_type = trim((string)$this->input->post('drec_type', true));
+		$ddo_cd = trim((string)$this->input->post('ddo_cd', true));
+		$date_from = trim((string)$this->input->post('date_from', true));
+		$date_to = trim((string)$this->input->post('date_to', true));
+		$this->db->select('*, COALESCE(legacy_id, id) AS ddo_rec_id', false)->from('accounts_reports_files')->where('doc_kind','DDO_FILE')->order_by('id', 'desc');
+		if($drec_type !== ''){ $this->db->where('drec_type', $drec_type); }
+		if($ddo_cd !== ''){ $this->db->where('ddo_cd', $ddo_cd); }
+		if($date_from !== ''){ $this->db->where('create_dt >=', date('Y-m-d', strtotime($date_from)) . ' 00:00:00'); }
+		if($date_to !== ''){ $this->db->where('create_dt <=', date('Y-m-d', strtotime($date_to)) . ' 23:59:59'); }
+		$rows = $this->db->get()->result_array();
+		$excel_data = array();
+		if(!empty($rows)){
+			$excel_data[] = array_map('strtoupper', array_keys($rows[0]));
+			foreach($rows as $row){ $excel_data[] = array_values($row); }
+		} else {
+			$excel_data[] = array('INFO');
+			$excel_data[] = array('No DDO document records matched the filter.');
+		}
+		$this->load->library('excel');
+		$this->excel->setActiveSheetIndex(0);
+		$this->excel->getActiveSheet()->setTitle('DDO Documents');
+		$this->excel->getActiveSheet()->fromArray(sanitize_excel_rows($excel_data));
+		header('Content-Type: application/vnd.ms-excel');
+		header('Content-Disposition: attachment;filename="DDO_Documents_'.time().'.xls"');
+		header('Cache-Control: max-age=0');
+		$objWriter = PHPExcel_IOFactory::createWriter($this->excel, 'Excel5');
+		$objWriter->save('php://output');
 	}
 	
 	public function signature_master(){
@@ -2917,7 +2980,7 @@ class Gpf extends MY_Controller {
 		$response = $this->gpf_model->get_all_bos_signatures($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/gpf/signature_master';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/signature_master';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2934,7 +2997,7 @@ class Gpf extends MY_Controller {
 			$sec_off_id= $this->input->post('sec_off_id',true);
 		}else{
 			$sec_off_id= $data['max_id']+1;		
-			$this->db->insert('gpf_series_signature',array('sec_off_id'=>$sec_off_id,'desig_code'=>'BO','officer_desig'=>'Branch Officer'));
+			$this->db->insert('gpf_cases_and_refs',array('record_type'=>'SERIES_SIGN','legacy_id'=>$sec_off_id,'desig_code'=>'BO','officer_desig'=>'Branch Officer'));
 		}
 		
 		$id = $sec_off_id;
@@ -3080,7 +3143,7 @@ class Gpf extends MY_Controller {
 		$response = $this->gpf_model->employee_trainings($page_no);
 		$data['results'] = $response['results'];
 				
-		$config['base_url'] = base_url().'/admin/gpf/training';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/training';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3099,7 +3162,7 @@ class Gpf extends MY_Controller {
 		$response = $this->gpf_model->get_transfer_master($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/gpf/section_transfer';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/section_transfer';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3123,7 +3186,11 @@ class Gpf extends MY_Controller {
 			$ins_id= $this->input->post('trans_ord_id',true);
 		}else{
 			$ins_id= date('Y').date('m').$data['max_id']+1;		
-			$this->db->insert('section_transfer_master',array('transf_order_id'=>$ins_id));
+			$this->db->insert('sections_and_transfers',array('sec_kind'=>'TRANSFER_MASTER','transf_order_id'=>$ins_id));
+			$insTransId = (int)$this->db->insert_id();
+			if ($insTransId > 0) {
+				$this->db->where('id', $insTransId)->update('sections_and_transfers', array('legacy_id' => $insTransId));
+			}
 		}
 		
 		$data['employees'] = $this->emp_model->get_all_employee_list();
@@ -3293,7 +3360,7 @@ class Gpf extends MY_Controller {
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->gpf_model->get_employee_transfer_records($page_no,$t_id);
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/gpf/section_transfer_record';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/section_transfer_record';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3395,7 +3462,7 @@ class Gpf extends MY_Controller {
 		$response = $this->gpf_model->get_admin_section_allotted($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/gpf/section_allotment';
+		$config['base_url'] = ADMIN_BASE_URL.'gpf/section_allotment';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3527,13 +3594,13 @@ class Gpf extends MY_Controller {
 				echo json_encode($res);
 				exit();
 			}
-			$this->db->truncate('missingcr_tmp');
+			$this->_create_temp_staging_table('missingcr_tmp', array('series', 'accno', 'misscrdr', 'misscdmnth', 'crdr_flag'));
 			$rows_inserted = 0;
 			$crdr_flag = '';
 			if (($handle = fopen($file_name, 'r')) !== false) {
-				$header = fgetcsv($handle); // skip header line
+				$header = fgetcsv($handle, 0, ',', '"', '\\'); // skip header line
 				$batch = array();
-				while (($csv_row = fgetcsv($handle)) !== false) {
+				while (($csv_row = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
 					if (count($csv_row) < 5) {
 						continue;
 					}
@@ -3557,22 +3624,24 @@ class Gpf extends MY_Controller {
 				fclose($handle);
 			}
 			$this->db->trans_start();
+			$tmp_table = $this->db->dbprefix('missingcr_tmp');
+			$main_table = $this->db->dbprefix('gpf_missing_credits_all');
 			if ($crdr_flag === 'N') {
-				$tmp_table = $this->db->dbprefix('missingcr_tmp');
-				$main_table = $this->db->dbprefix('missingcr');
-				$this->db->query("INSERT IGNORE INTO `{$main_table}` (series, accno, misscrdr, misscdmnth, crdr_flag) SELECT series, accno, misscrdr, misscdmnth, crdr_flag FROM `{$tmp_table}`");
+				$this->db->query("INSERT INTO `{$main_table}` (record_kind, series, accno, misscrdr, misscdmnth, crdr_flag) SELECT 'ENTRY', series, accno, misscrdr, misscdmnth, crdr_flag FROM `{$tmp_table}`");
 			} else {
 				$querY = $this->db->select('series, accno, misscdmnth, crdr_flag')
 								  ->where('crdr_flag', 'Y')
 								  ->get('missingcr_tmp');
 				foreach ($querY->result() as $row) {
-					$this->db->where('series', $row->series)
+					$this->db->where('record_kind', 'ENTRY')
+							 ->where('series', $row->series)
 							 ->where('accno', $row->accno)
 							 ->where('misscdmnth', $row->misscdmnth)
-							 ->update('missingcr', array('crdr_flag' => 'Y'));
+							 ->update('gpf_missing_credits_all', array('crdr_flag' => 'Y'));
 				}
 			}
 			$this->db->trans_complete();
+			$this->db->query("DROP TEMPORARY TABLE IF EXISTS `{$tmp_table}`");
 			$message = 'Successfully Inserted <b>'.$rows_inserted.'</b> records...';
 			$is_success = true;
 			@unlink($file_name);
@@ -3686,7 +3755,7 @@ class Gpf extends MY_Controller {
 		$ip = $this->input->ip_address();
 		$clear_dt = date('Y-m-d');
 
-		$this->db->where('id', $id)->update('missingcr_reply', array(
+		$this->db->where('record_kind', 'REPLY')->where('(legacy_id = ' . (int)$id . ' OR (legacy_id IS NULL AND id = ' . (int)$id . '))', null, false)->update('gpf_missing_credits_all', array(
 			'reply_sts'  => $sts,
 			'rply_rem'   => $remarks,
 			'userid'     => $usr,
@@ -3696,7 +3765,7 @@ class Gpf extends MY_Controller {
 
 		$crdr_flag = ($sts === 'C') ? 'Y' : (($sts === 'I') ? 'I' : 'N');
 		if ($mid > 0) {
-			$this->db->where('id', $mid)->update('missingcr', array(
+			$this->db->where('record_kind', 'ENTRY')->where('(legacy_id = ' . (int)$mid . ' OR (legacy_id IS NULL AND id = ' . (int)$mid . '))', null, false)->update('gpf_missing_credits_all', array(
 				'crdr_flag' => $crdr_flag,
 				'remarks'   => $remarks
 			));
@@ -3780,9 +3849,10 @@ class Gpf extends MY_Controller {
 			$total_inserted = $this->_stage_csv_to_temp($file_name, 'mjrhead_tmp', array('mjrhd','mjrhddesc'));
 			$this->db->trans_start();
 			$tmpTbl = $this->db->dbprefix('mjrhead_tmp');
-			$mainTbl = $this->db->dbprefix('mjrhead');
-			$this->db->query("INSERT IGNORE INTO `{$mainTbl}` (mjrhd,mjrhddesc) SELECT mjrhd,mjrhddesc FROM `{$tmpTbl}`");
+			$mainTbl = $this->db->dbprefix('gpf_cases_and_refs');
+			$this->db->query("INSERT IGNORE INTO `{$mainTbl}` (record_type,mjrhd,mjrhddesc) SELECT 'MAJOR_HEAD',mjrhd,mjrhddesc FROM `{$tmpTbl}`");
 			$this->db->trans_complete();
+			$this->db->query("DROP TEMPORARY TABLE IF EXISTS `{$tmpTbl}`");
 			$message = 'Successfully Inserted <b>'.$total_inserted.'</b> records...';
 			$is_success = true;
 			@unlink($file_name);
@@ -3809,7 +3879,11 @@ class Gpf extends MY_Controller {
 		$this->load->library('m_pdf');
 		$ac_code = $this->input->post('ac_code',true);
 		$series = $this->input->post('series',true);
-		$year = date('Y-m-d',strtotime($this->input->post('fyear',true)));
+		$yearTs = strtotime((string)$this->input->post('fyear',true));
+		if (!$yearTs) {
+			show_error('Invalid financial year supplied.', 400);
+		}
+		$year = date('Y-m-d', $yearTs);
 
 		$data['f_year'] = date('d/m/Y',strtotime($year));
 		$data['part_1'] = $this->gpf_model->get_subscribers_part_1($ac_code,$series,$year);	
@@ -3848,7 +3922,11 @@ class Gpf extends MY_Controller {
 		$this->load->library('m_pdf');
 		$ac_code = $this->input->post('ac_code',true);
 		$series = $this->input->post('series',true);
-		$year = date('Y-m-d',strtotime($this->input->post('fyear',true)));
+		$yearTs = strtotime((string)$this->input->post('fyear',true));
+		if (!$yearTs) {
+			show_error('Invalid financial year supplied.', 400);
+		}
+		$year = date('Y-m-d', $yearTs);
 
 		$data['f_year'] = date('d/m/Y',strtotime($year));
 		$data['part_1'] = $this->gpf_model->get_subscribers_part_1($ac_code,$series,$year);	
@@ -3861,12 +3939,13 @@ class Gpf extends MY_Controller {
 
 		$pdfFilePath ="ac_statement_".$series."_".$ac_code.'_'.str_replace('-','_',$year).'_'.time().".pdf";
 		$pdf = $this->m_pdf->generate();	
+		$pdfOwnerPass = getenv('GPF_PDF_OWNER_PASSWORD') ?: bin2hex(random_bytes(8));
 		if($year == date('Y-m-d',strtotime('2021-03-31'))){
 			$html = $this->load->view('agadmin/pages/gpf/account_statement_pdf_newQR',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
 			$pdf->SetWatermarkText('THIS IS FOR INFORMATION ONLY');
 			$pdf->watermark_font = 'DejaVuSansCondensed';
 //			$pdf->showWatermarkText = true;
-			$pdf->SetProtection(array('print'), '', 'Itsc2020');
+			$pdf->SetProtection(array('print'), '', $pdfOwnerPass);
 			$pdf->WriteHTML($html,0);
 //			$pdf->Output($pdfFilePath, "D");
 			$pdf->Output();
@@ -3876,7 +3955,7 @@ class Gpf extends MY_Controller {
 				$pdf->SetWatermarkText('THIS IS FOR INFORMATION ONLY');
 				$pdf->watermark_font = 'DejaVuSansCondensed';
 //				$pdf->showWatermarkText = true;
-				$pdf->SetProtection(array('print'), '', 'Itsc2020');
+				$pdf->SetProtection(array('print'), '', $pdfOwnerPass);
 				$pdf->WriteHTML($html,0);
 	//			$pdf->Output($pdfFilePath, "D");
 				$pdf->Output();
@@ -3885,7 +3964,7 @@ class Gpf extends MY_Controller {
 				$pdf->SetWatermarkText('THIS IS FOR INFORMATION ONLY');
 				$pdf->watermark_font = 'DejaVuSansCondensed';
 				$pdf->showWatermarkText = true;
-				$pdf->SetProtection(array('print'), '', 'Itsc2020');			
+				$pdf->SetProtection(array('print'), '', $pdfOwnerPass);			
 				$pdf->WriteHTML($html,0);
 	//			$pdf->Output($pdfFilePath, "D");
 				$pdf->Output();
@@ -3908,7 +3987,6 @@ class Gpf extends MY_Controller {
 		$data['nominees'] = $this->gpf_model->get_final_payment_nominee($data['fpa1']['authority_no'],$data['fpa1']['series'],$data['fpa1']['ac_code']);
 		$html = $this->load->view('agadmin/pages/gpf/final_payment_authority_pdf',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
 		$pdfFilePath ="fp_authority".$series.$ac_code.".pdf";
-		echo $pdfFilePath;
 		$pdf = $this->m_pdf->generate();
 		$pdf->SetWatermarkText('THIS IS FOR INFORMATION ONLY');
 		$pdf->watermark_font = 'DejaVuSansCondensed';

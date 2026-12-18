@@ -33,7 +33,7 @@ class Praggssa extends MY_Controller {
 		$response = $this->wing_model->get_office_order($page_no,$this->office);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/praggssa/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'praggssa/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -135,7 +135,7 @@ class Praggssa extends MY_Controller {
 		$response = $this->emp_model->get_admin_employee($page_no,$this->office);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/praggssa/employee';
+		$config['base_url'] = ADMIN_BASE_URL.'praggssa/employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -254,12 +254,12 @@ class Praggssa extends MY_Controller {
 			foreach($upload as $record){
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				// check records exists
-				$res = $this->db->get_where('employee_master',array('empid'=>$empid,'office_code'=>$this->office));
+				$res = $this->db->get_where('employee_profiles',array('empid'=>$empid,'office_code'=>$this->office));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->update('employee_master',$record);
+					$this->db->where('empid',$empid)->where('office_code',$this->office)->update('employee_profiles',$record);
 				}else{
 					$record['office_code'] = $this->office;
-					$this->db->insert('employee_master',$record);
+					$this->db->insert('employee_profiles',$record);
 				}
 				
 			}
@@ -433,11 +433,11 @@ class Praggssa extends MY_Controller {
 			foreach($upload as $record){
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				// check records exists
-				$res = $this->db->get_where('employee_details',array('empid'=>$empid));
+				$res = $this->db->get_where('employee_profiles',array('empid'=>$empid));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->update('employee_details',$record);
+					$this->db->where('empid',$empid)->update('employee_profiles',$record);
 				}else{
-					$this->db->insert('employee_details',$record);
+					$this->db->insert('employee_profiles',$record);
 				}
 				
 			}
@@ -473,7 +473,7 @@ class Praggssa extends MY_Controller {
 		$response = $this->wing_model->get_admin_circular_office_order($page_no,$this->office);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/praggssa/circular_office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'praggssa/circular_office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -566,7 +566,7 @@ class Praggssa extends MY_Controller {
 		$response = $this->wing_model->get_admin_tender_notice($page_no,$this->office);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/praggssa/tender_notice';
+		$config['base_url'] = ADMIN_BASE_URL.'praggssa/tender_notice';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);

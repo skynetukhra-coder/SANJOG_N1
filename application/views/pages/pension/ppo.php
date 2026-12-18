@@ -105,4 +105,3 @@ if(isset($dispatched[0]['inout_out_type']) && strtolower($dispatched[0]['inout_o
 	<div style="clear:both;"></div>
 </div>
 <div style="clear:both;"></div>
-</div>

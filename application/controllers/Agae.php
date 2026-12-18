@@ -1,16 +1,15 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Agae extends CI_Controller {
+class Agae extends MY_Controller {
 	function __construct(){
 		parent::__construct();
-		$this->lang->load('main','english');
 		$this->load->model('page_model');
 		$this->load->model('wing_model');
 		if($this->session->userdata('language_id')){
 			$this->language_id = $this->session->userdata('language_id');
 		}else{
-			$this->language_id = 1;
+			$this->language_id = !empty($this->language_id) ? $this->language_id : 1;
 		}
 		
 	}
@@ -22,7 +21,7 @@ class Agae extends CI_Controller {
 		if(trim($page_url) == 'final-payment'){
 			$page_url = 'final-paymnent';
 		}
-		if(trim($page_url) == 'accounts-departmental-files' || trim($page_url) == 'treasury-inspection'){
+		if(trim($page_url) == 'accounts-departmental-files'){
 			if(!$this->session->userdata('admin_details')){
 				show_404();
 			}

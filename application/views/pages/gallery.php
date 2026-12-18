@@ -2,7 +2,7 @@
 	<div class="col-md-9 col-sm-8 col-md-push-3 col-sm-push-4">
 		<div class="right-panel">
 			<div class="breadcrumb">
-				<?php echo $this->lang->line('pic_vdo_glry'); ?> &raquo; <?php echo $this->lang->line('photo_glry'); ?></div>
+				<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('home') ?: 'Home'; ?></a> &raquo; <?php echo $this->lang->line('pic_vdo_glry'); ?> &raquo; <?php echo $this->lang->line('photo_glry'); ?></div>
 			<div>
 				<h1 class="title"><?php echo $this->lang->line('photo_glry'); ?></h1>
 				<div class="gallery">
@@ -19,8 +19,8 @@
 									foreach($gallery_agae as $file){?>
 										<div class="col-sm-6">
 											<div class="pic">
-                                              <img alt="" src="<?php echo base_url().'galleryIMG/medium/'.$file['image'] ?>" style="width:100%; height:100%;"/>
-                                              <div class="pic-title"><?php echo $file['title'] ?></div>
+                                              <img alt="<?php echo html_escape($file['title']) ?>" src="<?php echo base_url().'galleryIMG/medium/'.rawurlencode((string)$file['image']) ?>" style="width:100%; height:100%;"/>
+                                              <div class="pic-title"><?php echo html_escape($file['title']) ?></div>
                                             </div>
 										</div>
 											  
@@ -35,8 +35,8 @@
 									foreach($gallery_aggssa as $file){?>
 										<div class="col-sm-6">
 											<div class="pic">
-                                               <img alt="" src="<?php echo base_url().'galleryIMG/medium/'.$file['image'] ?>" style="width:100%; height:100%;"/>
-                                              <div class="pic-title"><?php echo $file['title'] ?></div>
+                                               <img alt="<?php echo html_escape($file['title']) ?>" src="<?php echo base_url().'galleryIMG/medium/'.rawurlencode((string)$file['image']) ?>" style="width:100%; height:100%;"/>
+                                              <div class="pic-title"><?php echo html_escape($file['title']) ?></div>
                                             </div>
 										</div>
 											  
@@ -51,8 +51,8 @@
 									foreach($gallery_agersa as $file){?>
 										<div class="col-sm-6">
 											<div class="pic">
-                                              <img alt="" src="<?php echo base_url().'galleryIMG/medium/'.$file['image'] ?>" style="width:100%; height:100%;"/>
-                                              <div class="pic-title"><?php echo $file['title'] ?></div>
+                                              <img alt="<?php echo html_escape($file['title']) ?>" src="<?php echo base_url().'galleryIMG/medium/'.rawurlencode((string)$file['image']) ?>" style="width:100%; height:100%;"/>
+                                              <div class="pic-title"><?php echo html_escape($file['title']) ?></div>
                                             </div>
 										</div>
 											  

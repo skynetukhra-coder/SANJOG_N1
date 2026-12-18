@@ -44,14 +44,14 @@
 						foreach($results as $row){?>
 						 <tr>
 							<td><?php echo $sl++?></td>
-							<td><?php echo $row['page_name']?></td>
+							<td><?php echo html_escape((string)($row['page_name'] ?? "")); ?></td>
 							<td><?php 
 								echo !empty($row['page_url']) ? '<a href="'.base_url().'content/'.$row['page_url'].'" target="_blank" rel="noopener noreferrer">'.base_url().'content/'.$row['page_url'].'</a>' : '';
 								?></td>
-							<td><?php echo $row['status']?></td>
+							<td><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
 							<td>
-								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['page_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['page_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['page_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['page_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 				<?php

@@ -31,14 +31,19 @@ class Home extends MY_Controller {
 	public function on_this_site(){
 		$data['about_us'] = $this->page_model->getPageByURL($this->language_id,'about-us');
 		$data['blocks'] = $this->page_model->getAllBlocks($this->language_id);
+		$data['whats_new'] = $this->common_model->get_whats_new_display('AGAE');
+		$data['gssa_whats_new'] = $this->common_model->get_whats_new_display('AGGSSA');
+		$data['esra_whats_new'] = $this->common_model->get_whats_new_display('AGERSA');
+		$data['language_id'] = $this->language_id;
 		$this->load->view('layout/header');
 		$this->load->view('pages/home',$data);
 		$this->load->view('layout/footer');
 	}
 	public function gpf_form(){
-		
+		redirect(AGAE_BASE_URL . 'page/list-of-forms');
 	}
 	public function test(){
+		$data = array();
 		$this->load->library('m_pdf');
 		$html = $this->load->view('pages/test',$data, true); //load the pdf_output.php by passing our data and get all data in $html varriable.
 		$pdfFilePath ="gpf_form".time().".pdf";

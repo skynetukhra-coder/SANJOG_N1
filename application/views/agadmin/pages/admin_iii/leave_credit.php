@@ -91,17 +91,17 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
 <!--								<td><?php //echo $row['name'] ?></td>
 									<td><?php //echo $row['desig'] ?></td>
--->                                 <td><?php echo $row['leave_cr_year'] ?></td>
-                                    <td><?php echo $row['leave_type'] ?></td>
+-->                                 <td><?php echo html_escape((string)($row['leave_cr_year'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_type'] ?? "")); ?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['cr_from_date']))?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['cr_to_date']))?></td>
-                                    <td><?php echo $row['no_days']?></td>
+                                    <td><?php echo html_escape((string)($row['no_days'] ?? "")); ?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['credit_date']))?></td>
                                     <td><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['leavcr_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['leavcr_id'] ?? "")); ?>')"><i
                                                 class="icon-pencil icon-white"></i> Edit</button></td>
                                 </tr>
                                 <?php

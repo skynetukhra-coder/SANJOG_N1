@@ -96,17 +96,17 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['feed_id'] ?></td>
-									<td><?php echo $row['name'] ?></td>
-									<td><?php echo $row['mobile'] ?><br><?php echo $row['email'] ?></td>
-									<td><?php echo $row['visit_for'] ?></td>
-									<td><?php echo $row['gpf_no'] ?></td>
-                                    <td><?php echo $row['office'] ?></td>
-									<td><?php echo $row['details'] ?></td>
+                                    <td><?php echo html_escape($row['feed_id'] ?? '') ?></td>
+									<td><?php echo html_escape($row['name'] ?? '') ?></td>
+									<td><?php echo html_escape($row['mobile'] ?? '') ?><br><?php echo html_escape($row['email'] ?? '') ?></td>
+									<td><?php echo html_escape($row['visit_for'] ?? '') ?></td>
+									<td><?php echo html_escape($row['gpf_no'] ?? '') ?></td>
+                                    <td><?php echo html_escape($row['office'] ?? '') ?></td>
+									<td><?php echo html_escape($row['details'] ?? '') ?></td>
 									<td><?php echo date('d-m-Y',strtotime($row['feed_date']))?></td>
-                                    <td><?php echo $row['status'] ?></td>
+                                    <td><?php echo html_escape($row['status'] ?? '') ?></td>
                                     <td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['feed_id'] ?>')"><i class="icon-pencil icon-white"></i>Update</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape($row['feed_id'] ?? '') ?>')"><i class="icon-pencil icon-white"></i>Update</button>
 									<?php 
 									$date1=date_create(date('Y-m-d',strtotime($row['feed_date'])));
 									$date2=date_create(date('Y-m-d',strtotime($row['due_date'])));

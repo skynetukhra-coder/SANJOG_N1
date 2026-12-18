@@ -134,25 +134,25 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo get_datepicker_date($row['upload_dt']) ?></td>
-								<td><?php echo $row['tr_cd'] ?></td>
-								<td><?php echo $row['yr_ta'] ?></td>
-								<td><?php echo $row['tr_mn'] ?></td>
-								<td><?php echo $row['mjh_cd'] ?>-<?php echo $row['smjh_cd'] ?>-<?php echo $row['mih_cd'] ?>-<?php echo $row['sbh_cd'] ?>-<?php echo $row['dtlh_cd'] ?>-<?php echo $row['sdtlh_cd'] ?>-<?php echo $row['cv_cd'] ?></td>
-								<td><?php echo $row['lop_cac'] ?></td>
-								<td><?php echo $row['tv_tc_no'] ?></td>
-								<td><?php echo $row['amt_ded_add'] ?></td>
-								<td><?php echo $row['lop_cac_amt'] ?></td>
-								<td><?php echo $row['actual_amt'] ?></td>
-								<td><?php echo $row['mjh_cd_new'] ?>-<?php echo $row['smjh_cd_new'] ?>-<?php echo $row['mih_cd_new'] ?>-<?php echo $row['sbh_cd_new'] ?>-<?php echo $row['dtlh_cd_new'] ?>-<?php echo $row['sdtlh_cd_new'] ?>-<?php echo $row['cv_cd_new'] ?></td>
-								<td><?php echo $row['try_lop_cac'] ?></td>
-								<td><?php echo $row['try_tv_tc_no'] ?></td>
-								<td><?php echo $row['try_amt_ded_add'] ?></td>
-								<td><?php echo $row['try_lop_cac_amt'] ?></td>
-								<td><?php echo $row['try_actual_amt'] ?></td>
-								<td><?php echo $row['try_official_name'] ?></td>
-								<td><?php echo $row['try_official_desig'] ?></td>
-								<td><?php echo $row['try_official_contact'] ?></td>
-								<td><?php echo $row['incorp_month'] ?>, <?php echo $row['incorp_year'] ?></td>
+								<td><?php echo html_escape((string)($row['tr_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['yr_ta'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_mn'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['mjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['smjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['mih_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sbh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['dtlh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sdtlh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['cv_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['lop_cac'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tv_tc_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['amt_ded_add'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['lop_cac_amt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['actual_amt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['mjh_cd_new'] ?? "")); ?>-<?php echo html_escape((string)($row['smjh_cd_new'] ?? "")); ?>-<?php echo html_escape((string)($row['mih_cd_new'] ?? "")); ?>-<?php echo html_escape((string)($row['sbh_cd_new'] ?? "")); ?>-<?php echo html_escape((string)($row['dtlh_cd_new'] ?? "")); ?>-<?php echo html_escape((string)($row['sdtlh_cd_new'] ?? "")); ?>-<?php echo html_escape((string)($row['cv_cd_new'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_lop_cac'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_tv_tc_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_amt_ded_add'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_lop_cac_amt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_actual_amt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_official_name'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_official_desig'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_official_contact'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['incorp_month'] ?? "")); ?>, <?php echo html_escape((string)($row['incorp_year'] ?? "")); ?></td>
 								
 <!--								<td>
 								<?php
@@ -163,8 +163,8 @@
 								</td>
 -->
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['cs_record_id'] ?>')">Update</button>
-<!--								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['cs_record_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>		-->
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['cs_record_id'] ?? "")); ?>')">Update</button>
+<!--								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['cs_record_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>		-->
 								</td>
 							</tr>
 							<?php

@@ -340,7 +340,6 @@ $remk = isset($records['remk']) ? $records['remk'] : '';
 </div>
 -->
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 // Get the modal
 var modal = document.getElementById("myModal");

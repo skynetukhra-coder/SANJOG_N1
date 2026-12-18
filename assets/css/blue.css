@@ -1,18 +1,18 @@
 @charset "utf-8";
-/* SANJOG 2.0 Modern Color Harmony System */
+/* SANJOG 2.0 Sovereign Navy & Civic Slate-Teal Harmony */
 
-.quick-link { background: #FFFFFF; }
-.gray-bg    { background: #1E293B; }
-.saffron-bg { background: #F59E0B; }
-.blue-dark-bg { background: #0A2540; }
-.green-bg   { background: #059669; }
-footer      { background: #0A2540; }
-.light      { background: #1E3A8A; }
-.medium     { background: #0A2540; }
-.dark       { background: #06182A; }
-.charcoal   { background: #0A2540; }
-.light-green-bg { background: #ECFDF5; }
-.pink-bg    { background: #FEE2E2; }
-.light-pink-bg  { background: #FEF3C7; }
-.yellow-bg  { background: #FDE68A; }
-.light-yellow-bg { background: #FEF9C3; }
+.quick-link      { background: #FFFFFF; }
+.gray-bg         { background: #1e293b; }
+.saffron-bg      { background: #b45309; }
+.blue-dark-bg    { background: #0a1f3c; }
+.green-bg        { background: #0f766e; }
+footer           { background: #0a1f3c; }
+.light           { background: #164070; }
+.medium          { background: #0a1f3c; }
+.dark            { background: #061428; }
+.charcoal        { background: #0f294a; }
+.light-green-bg  { background: #f0fdfa; }
+.pink-bg         { background: #fee2e2; }
+.light-pink-bg   { background: #fef3c7; }
+.yellow-bg       { background: #fde68a; }
+.light-yellow-bg { background: #fef9c3; }

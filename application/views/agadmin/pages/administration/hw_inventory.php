@@ -100,18 +100,18 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td>Type: <?php echo $row['type'] ?><br>Sub-type: <?php echo $row['sub_type'] ?></br></td>
-									<td>Categaroy: <?php echo $row['categaroy'] ?><br>Make: <?php echo $row['make'] ?></br></td>
-                                    <td><?php echo $row['unique_id_no'] ?><br>Online ID: <?php echo $row['id'] ?></br></td>
-									<td><?php echo $row['hw_number']?></td>
+                                    <td>Type: <?php echo html_escape((string)($row['type'] ?? "")); ?><br>Sub-type: <?php echo html_escape((string)($row['sub_type'] ?? "")); ?></br></td>
+									<td>Categaroy: <?php echo html_escape((string)($row['categaroy'] ?? "")); ?><br>Make: <?php echo html_escape((string)($row['make'] ?? "")); ?></br></td>
+                                    <td><?php echo html_escape((string)($row['unique_id_no'] ?? "")); ?><br>Online ID: <?php echo html_escape((string)($row['id'] ?? "")); ?></br></td>
+									<td><?php echo html_escape((string)($row['hw_number'] ?? "")); ?></td>
 									<td><?php echo get_datepicker_date($row['date_of_purchase'])?></td>
-                                    <td>processor: <?php echo $row['processor'] ?><br>RAM: <?php echo $row['ram'] ?><br>HDD: <?php echo $row['hdd'] ?></br></td>
-									<td><?php echo $row['working']?></td>
-									<td><?php echo $row['amc']?></td>
+                                    <td>processor: <?php echo html_escape((string)($row['processor'] ?? "")); ?><br>RAM: <?php echo html_escape((string)($row['ram'] ?? "")); ?><br>HDD: <?php echo html_escape((string)($row['hdd'] ?? "")); ?></br></td>
+									<td><?php echo html_escape((string)($row['working'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['amc'] ?? "")); ?></td>
                                     <td><?php echo get_datepicker_date($row['date_of_issue'])?></td>
-                                    <td>Group: <?php echo $row['purpose'] ?><br>Type: <?php echo $row['sec_store'] ?><br>Section: <?php echo $row['placed'] ?></br></td>
-									<td>Office CD:<?php echo $row['office_code'] ?><br><?php echo $row['additional_info'] ?></br></td>
-									<td>Remark: <?php echo $row['remk'] ?><br>Last Update: <?php echo get_datepicker_date($row['update_dt'])?></br></td>
+                                    <td>Group: <?php echo html_escape((string)($row['purpose'] ?? "")); ?><br>Type: <?php echo html_escape((string)($row['sec_store'] ?? "")); ?><br>Section: <?php echo html_escape((string)($row['placed'] ?? "")); ?></br></td>
+									<td>Office CD:<?php echo html_escape((string)($row['office_code'] ?? "")); ?><br><?php echo html_escape((string)($row['additional_info'] ?? "")); ?></br></td>
+									<td>Remark: <?php echo html_escape((string)($row['remk'] ?? "")); ?><br>Last Update: <?php echo get_datepicker_date($row['update_dt'])?></br></td>
 									<td><button class="btn btn-mini btn-primary"
                                             onclick="goEdit('<?php //echo $row['hwitem_id'] ?>')"><i
                                             class="icon-pencil icon-white"></i>Update</button></td>
@@ -144,12 +144,12 @@ function goEdit(id, type) {
 }
 function goClPrint(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/leave_application_clrh_print/' + id;
+        window.location.href = '<?php echo ADMIN_BASE_URL ?>admin_iii/leave_application_clrh_print/' + id;
     }
 }
 function goElPrint(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/leave_application_print/' + id;
+        window.location.href = '<?php echo ADMIN_BASE_URL ?>admin_iii/leave_application_print/' + id;
     }
 }
 </script>

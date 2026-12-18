@@ -113,7 +113,6 @@
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});
@@ -135,6 +134,6 @@ function TryRept(id, type) {
    window.location.href = '<?php echo SITE_BASE_URL ?>emp/treasury_ir/';
 }
 function myFunction() {
-  window.location.href = '<?php echo SITE_BASE_URL ?>emp/notice_board/';
+  window.location.href = '<?php echo SITE_BASE_URL ?>emp/dashboard';
 }
 </script>

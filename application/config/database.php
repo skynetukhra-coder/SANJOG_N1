@@ -73,14 +73,25 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 $active_group = 'default';
 $query_builder = TRUE;
 
-$dbHost = getenv('DB_HOST') ?: (getenv('DB_HOSTNAME') ?: 'localhost');
-$dbUser = getenv('DB_USER') ?: (getenv('DB_USERNAME') ?: '');
-$dbPass = getenv('DB_PASS');
+$sanjogEnv = static function ($key, $default = false) {
+	if (isset($_ENV[$key])) {
+		return $_ENV[$key];
+	}
+	if (isset($_SERVER[$key])) {
+		return $_SERVER[$key];
+	}
+	$v = getenv($key);
+	return ($v !== false) ? $v : $default;
+};
+
+$dbHost = $sanjogEnv('DB_HOST') ?: ($sanjogEnv('DB_HOSTNAME') ?: 'localhost');
+$dbUser = $sanjogEnv('DB_USER') ?: ($sanjogEnv('DB_USERNAME') ?: '');
+$dbPass = $sanjogEnv('DB_PASS', false);
 if ($dbPass === false) {
-	$dbPass = getenv('DB_PASSWORD');
+	$dbPass = $sanjogEnv('DB_PASSWORD', false);
 }
-$dbName = getenv('DB_NAME') ?: (getenv('DB_DATABASE') ?: '');
-$dbPrefix = getenv('DB_PREFIX') !== false ? getenv('DB_PREFIX') : 'agb_';
+$dbName = $sanjogEnv('DB_NAME') ?: ($sanjogEnv('DB_DATABASE') ?: '');
+$dbPrefix = $sanjogEnv('DB_PREFIX', 'agb_');
 
 if (defined('ENVIRONMENT') && ENVIRONMENT === 'production' && ($dbUser === '' || $dbPass === false || $dbPass === '' || $dbName === '')) {
 	header('HTTP/1.1 503 Service Unavailable', TRUE, 503);

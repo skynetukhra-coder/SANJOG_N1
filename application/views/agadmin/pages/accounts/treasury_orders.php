@@ -49,9 +49,9 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo get_datepicker_date($row['order_date']) ?></td>
-								<td><?php echo $row['order_type'] ?></td>
-								<td><?php echo $row['title'] ?></td>
-								<td><?php echo $row['details'] ?></td>
+								<td><?php echo html_escape((string)($row['order_type'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['title'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['details'] ?? "")); ?></td>
 								<td>
 									<?php 
 										if(trim($row['attachment']) != '')	{
@@ -63,8 +63,8 @@
 									?>
 								</td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['file_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['file_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['file_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['file_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>
 							<?php

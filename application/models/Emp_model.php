@@ -13,7 +13,7 @@ class Emp_model extends CI_Model {
 //		$date = date('Y-m-d H:i:s');
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig,e.mbno,e.gpf_ac_no,e.office_id,e.section')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')
 							 ->where('office_code',$office)
 				 			 ->where('date(dor) >= ',$date)
@@ -27,13 +27,13 @@ class Emp_model extends CI_Model {
 	public function get_all_employee_empids($office = 'AGAE'){
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig,e.mbno,e.office_id,e.section')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')
 							 ->where('office_code',$office)
 				 			 ->where('date(dor) >= ',$date)
 							 ->where('status','Active')
 							 ->where('da_cadare','0')
-							 ->order_by('e.empid','ásc')
+							 ->order_by('e.empid','asc')
 							 ->get()
 							 ->result_array();
 		return $results;
@@ -41,7 +41,7 @@ class Emp_model extends CI_Model {
 	public function get_sectional_employee($section=''){
 		$date = date('Y-m-d');
 		$res = $this->db->select('e.empid,e.empname,e.desig')
-						->from('employee_master e')
+						->from('employee_profiles e')
 						->where('office_code','AGAE')
 				 		->where('date(dor) >= ',$date)
 						->where('section',$section)
@@ -54,7 +54,7 @@ class Emp_model extends CI_Model {
 	public function get_all_da_cadare_list($office = 'AGAE'){
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig,e.mbno,e.office_id')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')
 							 ->where('office_code',$office)
 				 			 ->where('date(dor) >= ',$date)
@@ -68,7 +68,7 @@ class Emp_model extends CI_Model {
 	public function get_all_employee_list_training($office = 'AGAE'){
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig,e.mbno,e.office_id,e.section')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')
 							 ->where('office_code',$office)
 				 			 ->where('date(dor) >= ',$date)
@@ -82,7 +82,7 @@ class Emp_model extends CI_Model {
 	public function get_authority_list($office = 'AGAE',$desig=''){
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')						 
 							 ->where('office_code',$office)
 							 ->where('date(dor) >= ',$date)
@@ -96,7 +96,7 @@ class Emp_model extends CI_Model {
 	public function get_recomm_list($office = 'AGAE',$desig=''){
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')						 
 							 ->where('office_code',$office)
 							 ->where('date(dor) >= ',$date)
@@ -115,7 +115,7 @@ class Emp_model extends CI_Model {
 	public function get_branch_officer_list($office = 'AGAE',$desig='SR. ACCOUNTS OFFICER'){
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')						 
 							 ->where('office_code',$office)
 							 ->where('date(dor) >= ',$date)
@@ -130,7 +130,7 @@ class Emp_model extends CI_Model {
 	public function get_aao_bo_list($office = 'AGAE'){
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')						 
 							 ->where('e.office_code',$office)
 							 ->where('date(dor) >= ',$date)
@@ -152,7 +152,7 @@ class Emp_model extends CI_Model {
 	public function get_bo_dag_list($office = 'AGAE'){
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')						 
 							 ->where('e.office_code',$office)
 							 ->where('date(dor) >= ',$date)
@@ -169,7 +169,7 @@ class Emp_model extends CI_Model {
 	public function get_aao_officer_list($office = 'AGAE'){
 		$date = date('Y-m-d');
 		$results =  $this->db->select('e.empid,e.empname,e.desig')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')						 
 							 ->where('office_code',$office)
 							 ->where('date(dor) >= ',$date)
@@ -185,7 +185,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_all_exam_name_list(){
 		$res = $this->db->select ('exam_name')
-						->from('employee_application_examlist')
+						->from('employee_exams')
+				 ->where('exam_kind','EXAM_MASTER')
 						->where('off_on','On')
 						->order_by('exam_name','asc')
 						->group_by('exam_name')
@@ -195,8 +196,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_family_member($empid = '',$first_second_child=''){
-		$results =  $this->db->select('*')
-							 ->from('employee_family e')
+		$results =  $this->db->select('*, COALESCE(e.legacy_id, e.id) AS family_member_id', false)
+							 ->from('employee_dependents e')
+				 ->where('e.dep_kind','FAMILY')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')						 
 							 ->where('empid',$empid)
 							 ->where('first_second_child',$first_second_child)
@@ -207,10 +209,10 @@ class Emp_model extends CI_Model {
 	}
 	public function get_employees_issued_office_order($limit_to=0, $office = 'AGAE'){
 		$get = $this->input->get(array('search'), TRUE);
-		$results =  $this->db->select('e.empid,e.empname,e.desig,ote.eord_id, ote.emp_order_id, od.details, od.order_dt')
-							 ->from('employee_master e')
-							 ->join('office_order_to_employee ote','ote.empid = e.empid')
-							 ->join('office_order od','od.order_id = ote.emp_order_id')							 
+		$results =  $this->db->select('e.empid,e.empname,e.desig,COALESCE(ote.legacy_id, ote.id) AS eord_id, ote.emp_order_id, od.details, od.order_dt', false)
+							 ->from('employee_profiles e')
+							 ->join('notices_bulletins_faq ote',"ote.item_type = 'ORDER_EMP_LINK' AND (ote.empid = e.empid)")
+							 ->join('notices_bulletins_faq od',"od.item_type = 'OFFICE_ORDER' AND (COALESCE(od.legacy_id, od.id) = ote.emp_order_id)")							 
 							 ->where('e.office_code',$office)
 							 ->order_by('ote.emp_order_id','desc');
 		if($get['search'] != ''){
@@ -229,9 +231,9 @@ class Emp_model extends CI_Model {
 	public function get_dacadare_employees_issued_office_order($limit_to=0, $office = 'AGAE',$da_cadare = '1'){
 //		$order_id ='10';
 		$get = $this->input->get(array('search'), TRUE);
-		$results =  $this->db->select('e.empid,e.da_cadare,e.empname,e.desig,ote.eord_id, ote.emp_order_id')
-							 ->from('employee_master e')
-							 ->join('office_order_to_employee ote','ote.empid = e.empid')						 
+		$results =  $this->db->select('e.empid,e.da_cadare,e.empname,e.desig,COALESCE(ote.legacy_id, ote.id) AS eord_id, ote.emp_order_id', false)
+							 ->from('employee_profiles e')
+							 ->join('notices_bulletins_faq ote',"ote.item_type = 'ORDER_EMP_LINK' AND (ote.empid = e.empid)")						 
 							 ->where('e.office_code',$office)
 							 ->where('e.da_cadare',$da_cadare)
 //							 ->where('ote.emp_order_id',$order_id)
@@ -272,8 +274,8 @@ class Emp_model extends CI_Model {
 		}		
 */	
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 				 ->where('da_cadare',$da_cadare)
 //				 ->where('date(last_login) >= ',$LoginFromDate)
@@ -300,8 +302,8 @@ class Emp_model extends CI_Model {
 		$LoginToDate = date('Y-m-d', strtotime($date. ' + 1 days'));
 		$da_cadare = '0';
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 				 ->where('da_cadare',$da_cadare)
 				 ->where('date(last_login) >= ',$LoginFromDate)
@@ -335,8 +337,8 @@ class Emp_model extends CI_Model {
 		$LoginToDate = date('Y-m-d', strtotime($date. ' + 1 days'));
 		$da_cadare = '0';
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 				 ->where('da_cadare',$da_cadare)
 				 ->where('date(last_login) >= ',$LoginFromDate)
@@ -371,7 +373,7 @@ class Emp_model extends CI_Model {
 		$da_cadare = '0';
 		$get = $this->input->get(array('search'), TRUE);
 		$results = $this->db->select('count(*) emp_usr')
-				 ->from('employee_master')
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 				 ->where('da_cadare',$da_cadare)
 				 ->where('date(last_login) >= ',$LoginFromDate)
@@ -383,10 +385,10 @@ class Emp_model extends CI_Model {
 	}
 	public function get_admin_employee($limit_to=0,$office = 'AGAE'){
 		$get = $this->input->get(array('search','desig','section'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
-				 ->order_by('e_id','desc');
+				 ->order_by('COALESCE(legacy_e_id, id)','desc', false);
 		if($get['desig'] != ''){
 			$this->db->group_start();
 			$this->db->or_like('desig',$get['desig']);
@@ -416,11 +418,11 @@ class Emp_model extends CI_Model {
 	}
 	public function get_admin_da_cadare($limit_to=0,$office = 'AGAE'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('da_cadare','1')
 				 ->where('office_code',$office)
-				 ->order_by('e_id','desc');
+				 ->order_by('COALESCE(legacy_e_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('empid',$get['search']);
@@ -443,7 +445,7 @@ class Emp_model extends CI_Model {
 		$update = array();
 		$update['last_login'] = date('Y-m-d H:i:s');	
 		if(!empty($update)){
-			$this->db->where('empid',$emp_id)->update('employee_master',$update);
+			$this->db->where('empid',$emp_id)->update('employee_profiles',$update);
 			return true;
 		}
 		return false;
@@ -473,7 +475,7 @@ class Emp_model extends CI_Model {
 		$update['remark'] = (($employee['remark'] ?? '') !== '') ? $employee['remark'] : 'I Agree';
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('office_code',$office)->where('empid',$id)->update('employee_master',$update);
+			$this->db->where('office_code',$office)->where('empid',$id)->update('employee_profiles',$update);
 		}
 	
 		$updateDetails = array();
@@ -494,7 +496,7 @@ class Emp_model extends CI_Model {
 		}
 
 		if(!empty($updateDetails) && $id != ''){
-			$this->db->where('empid',$id)->update('employee_details',$updateDetails);
+			$this->db->where('empid',$id)->update('employee_profiles',$updateDetails);
 		}
 		return true;
 	}
@@ -510,7 +512,7 @@ class Emp_model extends CI_Model {
 		if($employee['basic_pay'] != ''){$update['basic_pay'] = $employee['basic_pay'];}
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('empid',$id)->update('employee_master',$update);
+			$this->db->where('empid',$id)->update('employee_profiles',$update);
 		}
 		
 		$details  = $this->input->post(array('empid','offic_id','net_qservice','emp_pen','pen_resiry','cvp','cvp_bill_no','cvp_bill_mth','cvp_bill_yr','crg','crg_bill_no','crg_bill_mth','crg_bill_yr',
@@ -556,7 +558,7 @@ class Emp_model extends CI_Model {
 		if($details['pautho'] != ''){$update['pautho'] = $details['pautho'];}
 		if($details['pautho_dt'] != ''){$update['pautho_dt'] = date('Y-m-d',strtotime($details['pautho_dt']));}	
 		if(!empty($update) && $id != ''){
-			$this->db->where('empid',$id)->update('employee_details',$update);
+			$this->db->where('empid',$id)->update('employee_profiles',$update);
 		}
 	}
 	
@@ -569,7 +571,7 @@ class Emp_model extends CI_Model {
 		if($details['family_memb'] != ''){$update['family_memb'] = $details['family_memb'];}
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('empid',$id)->update('employee_details',$update);
+			$this->db->where('empid',$id)->update('employee_profiles',$update);
 		}
 	}
 	public function update_employee_section($id=0,$emp_section = '', $emp_branch = '', $staff_type=''){
@@ -610,7 +612,7 @@ class Emp_model extends CI_Model {
 		if($employee['status'] != ''){$update['status'] = $employee['status'];}	
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('empid',$id)->where('office_code','AGAE')->update('employee_master',$update);
+			$this->db->where('empid',$id)->where('office_code','AGAE')->update('employee_profiles',$update);
 		}
 		// details
 		$update = array();
@@ -632,7 +634,7 @@ class Emp_model extends CI_Model {
 		}
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('empid',$id)->update('employee_details',$update);
+			$this->db->where('empid',$id)->update('employee_profiles',$update);
 		}
 	}
 	
@@ -645,8 +647,8 @@ class Emp_model extends CI_Model {
 		if ($emp_id === '' || $dob === '' || $mobile === '') {
 			return array('success'=>false,'msg'=>'Wrong Credentials!');
 		}
-		$res = $this->db->select('*')
-						->from('employee_master')
+		$res = $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+						->from('employee_profiles')
 						->where('empid',$emp_id)
 						->where('date(dob)',$dob)
 						->where('office_code',$office)
@@ -679,8 +681,8 @@ class Emp_model extends CI_Model {
 		if ($emp_id === '' || $dob === '' || $mobile === '') {
 			return array('success'=>false,'msg'=>'Sorry! No records found.');
 		}
-		$res = $this->db->select('*')
-						->from('employee_master')
+		$res = $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+						->from('employee_profiles')
 						->where('empid',$emp_id)
 						->where('date(dob)',$dob)
 						->where('office_code',$office)
@@ -708,13 +710,13 @@ class Emp_model extends CI_Model {
 		if ($office !== '') {
 			$this->db->where('office_code', $office);
 		}
-		$this->db->update('employee_master',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
+		$this->db->update('employee_profiles',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
 	}
 
 	public function employee_agae_login($emp_id = '',$pass='',$office='AGAE',$da_cadare='0',$status='Active'){
 		$date = date('Y-m-d');
-		$res = $this->db->select('*')
-						->from('employee_master')
+		$res = $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+						->from('employee_profiles')
 						->where('empid',$emp_id)
 						->where('office_code',$office)
 						->where('da_cadare',$da_cadare)
@@ -732,7 +734,7 @@ class Emp_model extends CI_Model {
 			}
 			if ($res['password'] === md5($pass) || hash_equals($res['password'], md5($pass))) {
 				$new_hash = password_hash($pass, PASSWORD_DEFAULT);
-				$this->db->where('empid',$emp_id)->update('employee_master', array('password' => $new_hash));
+				$this->db->where('empid',$emp_id)->update('employee_profiles', array('password' => $new_hash));
 				$res['password'] = $new_hash;
 				return $res;
 			}
@@ -741,8 +743,8 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_dacadare_login($emp_id = '',$pass='',$office='AGAE',$da_cadare='1',$status='Active'){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('*')
-						->from('employee_master')
+		$res = $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+						->from('employee_profiles')
 						->where('empid',$emp_id)
 						->where('office_code',$office)
 						->where('da_cadare',$da_cadare)
@@ -756,7 +758,7 @@ class Emp_model extends CI_Model {
 			}
 			if ($res['password'] === md5($pass) || hash_equals($res['password'], md5($pass))) {
 				$new_hash = password_hash($pass, PASSWORD_DEFAULT);
-				$this->db->where('empid',$emp_id)->update('employee_master', array('password' => $new_hash));
+				$this->db->where('empid',$emp_id)->update('employee_profiles', array('password' => $new_hash));
 				$res['password'] = $new_hash;
 				return $res;
 			}
@@ -765,8 +767,8 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_gssa_login($emp_id = '',$pass='',$office='AGGSSA',$da_cadare='0',$status='Active'){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('*')
-						->from('employee_master')
+		$res = $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+						->from('employee_profiles')
 						->where('empid',$emp_id)
 						->where('office_code',$office)
 						->where('da_cadare',$da_cadare)
@@ -780,7 +782,7 @@ class Emp_model extends CI_Model {
 			}
 			if ($res['password'] === md5($pass) || hash_equals($res['password'], md5($pass))) {
 				$new_hash = password_hash($pass, PASSWORD_DEFAULT);
-				$this->db->where('empid',$emp_id)->update('employee_master', array('password' => $new_hash));
+				$this->db->where('empid',$emp_id)->update('employee_profiles', array('password' => $new_hash));
 				$res['password'] = $new_hash;
 				return $res;
 			}
@@ -789,8 +791,8 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_ersa_login($emp_id = '',$pass='',$office='AGERSA',$da_cadare='0',$status='Active'){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('*')
-						->from('employee_master')
+		$res = $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+						->from('employee_profiles')
 						->where('empid',$emp_id)
 						->where('office_code',$office)
 						->where('da_cadare',$da_cadare)
@@ -804,7 +806,7 @@ class Emp_model extends CI_Model {
 			}
 			if ($res['password'] === md5($pass) || hash_equals($res['password'], md5($pass))) {
 				$new_hash = password_hash($pass, PASSWORD_DEFAULT);
-				$this->db->where('empid',$emp_id)->update('employee_master', array('password' => $new_hash));
+				$this->db->where('empid',$emp_id)->update('employee_profiles', array('password' => $new_hash));
 				$res['password'] = $new_hash;
 				return $res;
 			}
@@ -812,16 +814,16 @@ class Emp_model extends CI_Model {
 		return array();
 	}
 	public function get_employee_master_pan($e_id = ''){
-		$res = $this->db->select('*')
-						->from('employee_master e')
-						->where('e.e_id',$e_id)
+		$res = $this->db->select('*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id', false)
+						->from('employee_profiles e')
+						->where('COALESCE(e.legacy_e_id, e.id) =', (int)$e_id, false)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_employee_detail_pan($offic_id = ''){
-		$res = $this->db->select('*')
-						->from('employee_details d')
+		$res = $this->db->select('*, COALESCE(d.legacy_e_id, d.id) AS e_id, COALESCE(d.legacy_ed_id, d.id) AS e_d_id', false)
+						->from('employee_profiles d')
 						->where('d.offic_id',$offic_id)
 						->get()
 						->row_array();
@@ -829,9 +831,8 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function employee_details($empid = '',$office='AGAE'){
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('e.empid',$empid)
 						->where('e.office_code',$office)
 						->get()
@@ -839,9 +840,8 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_employee_details($empid = '',$office='AGAE'){
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('e.empid',$empid)
 						->where('e.office_code',$office)
 						->get()
@@ -849,16 +849,18 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function family_member_details($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_family')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS family_member_id', false)
+						->from('employee_dependents')
+				 ->where('dep_kind','FAMILY')
 						->where('empid',$empid)
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function family_wives_details($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_family')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS family_member_id', false)
+						->from('employee_dependents')
+				 ->where('dep_kind','FAMILY')
 						->where('empid',$empid)
 						->group_start()
 						->where('family_relation','Wife')
@@ -869,8 +871,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function family_wife_detail($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_family')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS family_member_id', false)
+						->from('employee_dependents')
+				 ->where('dep_kind','FAMILY')
 						->where('empid',$empid)
 						->group_start()
 						->where('family_relation','Wife')
@@ -882,8 +885,9 @@ class Emp_model extends CI_Model {
 	}
 	public function family_member_minor_details($empid = ''){
 		$date = date('Y-m-d', strtotime('-18 years'));
-		$res = $this->db->select('*')
-						->from('employee_family')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS family_member_id', false)
+						->from('employee_dependents')
+				 ->where('dep_kind','FAMILY')
 						->where('empid',$empid)
 						->where('date(member_dob) >= ',$date)
 						->get()
@@ -891,8 +895,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	} 
 	public function consu_item_details(){
-		$res = $this->db->select('*')
-						->from('emd_bg_consu')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS itm_id', false)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ITEM')
 						->where('item_cat','CONSUMABLES')
 						->order_by('item_desc','asc')
 						->get()
@@ -900,8 +905,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	} 
 	public function family_member_details_edu_allowance($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_family')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS family_member_id', false)
+						->from('employee_dependents')
+				 ->where('dep_kind','FAMILY')
 						->where('empid',$empid)
 						->where('first_second_child <>','NA')
 						->get()
@@ -909,17 +915,18 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function family_member_update($empid = '', $id = 0){
-		$res = $this->db->select('*')
-						->from('employee_family')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS family_member_id', false)
+						->from('employee_dependents')
+				 ->where('dep_kind','FAMILY')
 						->where('empid',$empid)
-						->where('family_member_id',$id)
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	} 
 	public function employee_section_details($empid = '',$office='AGAE'){
-		$res = $this->db->select('e.*')
-						->from('employee_master e')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id', false)
+						->from('employee_profiles e')
 						->where('e.empid',$empid)
 						->where('e.office_code',$office)
 						->get()
@@ -927,9 +934,8 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function employee_heirarchy_details($empid = '',$office='AGAE'){
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('e.empid',$empid)
 						->where('e.office_code',$office)
 						->order_by('empname','asc')
@@ -938,13 +944,14 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function employee_sec_incharge_detail($section_desc = '',$office='AGAE'){
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('e.staff_type','Incharge')
 						->where('e.office_code',$office)
+						->group_start()
 						->where('e.section',$section_desc)
 						->or_where('e.section_addn',$section_desc)
+						->group_end()
 						->order_by('empname','asc')
 						->get()
 						->result_array();
@@ -952,9 +959,8 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_sec_incharge_details($sect_idx = '',$office='AGAE'){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('date(dor) >= ',$date)
 						->where('deputation_status','No')
 						->where('status','Active')
@@ -968,16 +974,17 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_sec_incharge_bo_search($staff_type = '',$section = '',$office='AGAE'){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('date(e.dor) >= ',$date)
 						->where('e.deputation_status','No')
 						->where('e.status','Active')
 						->where('e.staff_type',$staff_type)
 						->where('e.office_code',$office)
+						->group_start()
 						->where('e.section',$section)
 						->or_where('e.section_addn',$section)
+						->group_end()
 						->order_by('empname','asc')
 						->get()
 						->result_array();
@@ -985,9 +992,8 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_sec_staff_details($sect_idx = '',$office='AGAE'){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('date(e.dor) >= ',$date)
 						->where('e.deputation_status','No')
 						->where('e.status','Active')
@@ -1002,9 +1008,8 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_bo_staff_details($branch_indx = '',$office='AGAE'){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('date(e.dor) >= ',$date)
 						->where('status','Active')
 						->where('e.branch_indx',$branch_indx)
@@ -1019,9 +1024,8 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function employee_bo_staff_details_by_sec_index($empid_bo = '',$office='AGAE'){
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('e.empid',$empid_bo)
 						->where('e.staff_type =','BO')
 						->where('e.office_code',$office)
@@ -1032,9 +1036,8 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function employee_bo_incharges_details($branch_indx = '',$office='AGAE'){
-		$res = $this->db->select('e.*,ed.*,e.empid')
-						->from('employee_master e')
-						->join('employee_details ed','e.empid = ed.empid','left')
+		$res = $this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id, COALESCE(e.legacy_ed_id, e.id) AS e_d_id, e.empid', false)
+						->from('employee_profiles e')
 						->where('e.branch_indx',$branch_indx)
 						->where('e.staff_type','Incharge')
 						->where('e.office_code',$office)
@@ -1046,7 +1049,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_all_section_list(){ // all sections and branches
 		$res = $this->db->select ('section')
-						->from('section_master')
+						->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
 						->order_by('section','asc')
 						->get()
 						->result_array();
@@ -1054,8 +1058,9 @@ class Emp_model extends CI_Model {
 	}
 		
 	public function get_all_sections(){  // all sections only
-		$res = $this->db->select ('*')
-						->from('section_master')
+		$res = $this->db->select ('*, COALESCE(legacy_id, id) AS section_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
 						->where('sec_br_type','section')
 						->order_by('section','asc')
 //						->group_by('section')
@@ -1064,8 +1069,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_all_branches(){  // all branches only
-		$res = $this->db->select ('*')
-						->from('section_master')
+		$res = $this->db->select ('*, COALESCE(legacy_id, id) AS section_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
 						->where('sec_br_type','branch')
 						->order_by('section','asc')
 //						->group_by('section')
@@ -1074,8 +1080,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_bos_all_sections($bo_index = ''){
-		$res = $this->db->select ('*')
-						->from('section_master')
+		$res = $this->db->select ('*, COALESCE(legacy_id, id) AS section_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
 						->where('sec_br_type','section')
 						->where('bo_index',$bo_index)
 						->order_by('section','asc')
@@ -1099,17 +1106,19 @@ class Emp_model extends CI_Model {
 	}
 */	
 	public function get_all_branch_allotment_to_bo($empid = ''){
-		$res = $this->db->select ('*')
-						->from('section_branch_allotment')
+		$res = $this->db->select ('*, COALESCE(legacy_id, id) AS sallot_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','BRANCH_ALLOTMENT')
 						->where('empid_bo',$empid)
-						->order_by('sallot_id','desc')
+						->order_by('COALESCE(legacy_id, id)','desc', false)
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_branch_officer_link_section($branch_indx = ''){
-		$res = $this->db->select ('*')
-						->from('section_master')
+		$res = $this->db->select ('*, COALESCE(legacy_id, id) AS section_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
 						->where('sec_br_type','section')
 						->where('link_bo_index',$branch_indx)
 						->order_by('section','asc')
@@ -1118,21 +1127,23 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_dacadare_employee_office_orders($empid = ''){
-		$res = $this->db->select('*')
-						->from('office_order oo')
-						->join('office_order_to_employee e','e.emp_order_id = oo.order_id')
+		$res = $this->db->select('oo.*, COALESCE(oo.legacy_id, oo.id) AS order_id, MAX(COALESCE(e.legacy_id, e.id)) AS eord_id', false)
+						->from('notices_bulletins_faq oo')
+				 ->where('oo.item_type','OFFICE_ORDER')
+						->join('notices_bulletins_faq e',"e.item_type = 'ORDER_EMP_LINK' AND (e.emp_order_id = COALESCE(oo.legacy_id, oo.id))")
 						->where('e.empid',$empid)
 						->like('oo.title','Office Order')
 						->order_by('oo.order_dt','desc')
-						->group_by('oo.order_id')
+						->group_by('oo.id')
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_employee_all_leaves($empid = ''){
 //		$get = $this->input->get(array('empid'), TRUE);
-		$res = $this->db->select('ld.*')
-						->from('employee_leave_debit ld')
+		$res = $this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 						->where('ld.empid',$empid)
 						->order_by('ld.leave_from','desc')
 						->get()
@@ -1144,8 +1155,9 @@ class Emp_model extends CI_Model {
 		$get_type = $this->input->get(array('leave_type'), TRUE);
 		$get_year = $this->input->get(array('leave_dr_year'), TRUE);
 		
-		$this->db->select('lh.*')
-				 ->from('employee_leave_debit lh');
+		$this->db->select('lh.*, COALESCE(lh.legacy_id, lh.id) AS leav_id', false)
+				 ->from('employee_leaves lh')
+				 ->where('lh.leave_kind','DEBIT');
 	
 		if($get['empid'] != ''){
 			$this->db->where('lh.empid',$get['empid']);
@@ -1167,8 +1179,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_employee_clrh_history($empid = '',$leave_type='',$leave_dr_year= ''){
-		$res = $this->db->select('ld.*')
-						->from('employee_leave_debit ld')						
+		$res = $this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')						
 						->where('ld.empid',$empid)
 						->where('ld.leave_type',$leave_type)
 						->where('ld.leave_dr_year',$leave_dr_year)
@@ -1181,8 +1194,9 @@ class Emp_model extends CI_Model {
 	public function get_employee_leave_history_all ($limit_to = 0){
 		$get = $this->input->get(array('search'), TRUE);
 		$get_type = $this->input->get(array('leave_type'), TRUE);
-		$this->db->select('lh.*')
-				 ->from('employee_leave_debit lh');
+		$this->db->select('lh.*, COALESCE(lh.legacy_id, lh.id) AS leav_id', false)
+				 ->from('employee_leaves lh')
+				 ->where('lh.leave_kind','DEBIT');
 	
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -1203,8 +1217,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_employee_leave_history($empid = '',$leave_type=''){
-		$res = $this->db->select('ld.*')
-						->from('employee_leave_debit ld')						
+		$res = $this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')						
 						->where('ld.empid',$empid)
 						->where('ld.leave_type',$leave_type)
 						->order_by('leave_from','desc')
@@ -1223,23 +1238,25 @@ class Emp_model extends CI_Model {
 	}
 
 	public function get_employee_apar_booklet($empid = ''){
-		$res = $this->db->select('*')
-						->from('office_order oo')
-						->join('office_order_to_employee e','e.emp_order_id = oo.order_id')
+		$res = $this->db->select('*, COALESCE(oo.legacy_id, oo.id) AS order_id, COALESCE(e.legacy_id, e.id) AS eord_id', false)
+						->from('notices_bulletins_faq oo')
+				 ->where('oo.item_type','OFFICE_ORDER')
+						->join('notices_bulletins_faq e',"e.item_type = 'ORDER_EMP_LINK' AND (e.emp_order_id = COALESCE(oo.legacy_id, oo.id))")
 						->where('e.empid',$empid)
 						->group_start()
 						->like('oo.title','APAR Booklet')
 						->or_like('oo.details','apr booklet')
 						->group_end()
-						->order_by('order_id','desc')
+						->order_by('COALESCE(oo.legacy_id, oo.id)','desc', false)
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_employee_service_book($empid = ''){
-		$res = $this->db->select('oo.*')
-						->from('office_order oo')
-						->join('office_order_to_employee e','e.emp_order_id = oo.order_id')
+		$res = $this->db->select('oo.*, COALESCE(oo.legacy_id, oo.id) AS order_id', false)
+						->from('notices_bulletins_faq oo')
+				 ->where('oo.item_type','OFFICE_ORDER')
+						->join('notices_bulletins_faq e',"e.item_type = 'ORDER_EMP_LINK' AND (e.emp_order_id = COALESCE(oo.legacy_id, oo.id))")
 						->where('e.empid',$empid)
 						->group_start()
 						->like('oo.title','service book')
@@ -1251,9 +1268,10 @@ class Emp_model extends CI_Model {
 	}
 
 	public function get_employee_gpf_statement($empid = ''){
-		$res = $this->db->select('*')
-						->from('office_order oo')
-						->join('office_order_to_employee e','e.emp_order_id = oo.order_id')
+		$res = $this->db->select('*, COALESCE(oo.legacy_id, oo.id) AS order_id, COALESCE(e.legacy_id, e.id) AS eord_id', false)
+						->from('notices_bulletins_faq oo')
+				 ->where('oo.item_type','OFFICE_ORDER')
+						->join('notices_bulletins_faq e',"e.item_type = 'ORDER_EMP_LINK' AND (e.emp_order_id = COALESCE(oo.legacy_id, oo.id))")
 						->where('e.empid',$empid)
 						->group_start()
 						->like('oo.title','gpf statement')
@@ -1266,8 +1284,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_employee_transfer_order ($limit_to = 0,$empid = ''){
 		
-		$this->db->select('*')
-				 ->from('section_transfer_details')
+		$this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 				 ->where('emp_id',$empid);
 	
 		$this->db->order_by('update_dt','desc');
@@ -1282,11 +1301,12 @@ class Emp_model extends CI_Model {
 	
 	
 	public function get_employee_form_sixteen($empid = ''){
-		$res = $this->db->select('*')
-						->from('office_order oo')
-						->join('office_order_to_employee e','e.emp_order_id = oo.order_id')
+		$res = $this->db->select('*, COALESCE(oo.legacy_id, oo.id) AS order_id, COALESCE(e.legacy_id, e.id) AS eord_id', false)
+						->from('notices_bulletins_faq oo')
+				 ->where('oo.item_type','OFFICE_ORDER')
+						->join('notices_bulletins_faq e',"e.item_type = 'ORDER_EMP_LINK' AND (e.emp_order_id = COALESCE(oo.legacy_id, oo.id))")
 						->where('e.empid',$empid)
-						->order_by('order_id','desc')
+						->order_by('COALESCE(oo.legacy_id, oo.id)','desc', false)
 						->group_start()
 						->like('oo.title','Form-16')
 						->or_like('oo.details','Form-16')
@@ -1297,8 +1317,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_employee_notice_board(){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('*')
-						->from('employee_notice_board')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS notice_id', false)
+						->from('notices_bulletins_faq')
+				 ->where('item_type','EMP_NOTICE_BOARD')
 						->where('display','yes')
 						->where('flash !=','yes')
 						->where('flash !=','word')
@@ -1310,8 +1331,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_employee_notice_board_flash(){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('*')
-						->from('employee_notice_board')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS notice_id', false)
+						->from('notices_bulletins_faq')
+				 ->where('item_type','EMP_NOTICE_BOARD')
 						->where('display','yes')
 						->where('flash','yes')
 						->where('date(expiry_dt) >= ',$date)
@@ -1322,8 +1344,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_employee_notice_board_flash_word(){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select('*')
-						->from('employee_notice_board')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS notice_id', false)
+						->from('notices_bulletins_faq')
+				 ->where('item_type','EMP_NOTICE_BOARD')
 						->where('display','yes')
 						->where('flash','word')
 						->where('date(expiry_dt) >= ',$date)
@@ -1335,8 +1358,9 @@ class Emp_model extends CI_Model {
 	public function get_employee_notice_board_achievement($limit_to=0,$office = 'AGAE'){
 		
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_notice_board')
+		$this->db->select('*, COALESCE(legacy_id, id) AS notice_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','EMP_NOTICE_BOARD')
 				 ->where('display','yes')
 				 ->where('flash','acheivement')
 				 ->order_by('expiry_dt','desc');
@@ -1350,8 +1374,9 @@ class Emp_model extends CI_Model {
 	public function get_employee_notice_board_digitization($limit_to=0,$office = 'AGAE'){
 		
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_notice_board')
+		$this->db->select('*, COALESCE(legacy_id, id) AS notice_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','EMP_NOTICE_BOARD')
 				 ->where('display','yes')
 				 ->where('flash','performance')
 				 ->order_by('expiry_dt','desc');
@@ -1364,16 +1389,17 @@ class Emp_model extends CI_Model {
 	}
 	public function get_all_form_sixteen($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('office_order')
+		$this->db->select('*, COALESCE(legacy_id, id) AS order_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','OFFICE_ORDER')
 				 ->where('office',$office)
 				 ->where('title','Form-16')
 				 ->where('wing',$wing)
-				 ->order_by('order_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('ord_empid',$get['search']);
-				$this->db->or_like('order_id',$get['search']);
+				$this->db->or_like('COALESCE(legacy_id, id)',$get['search']);
 				$this->db->or_like('title',$get['search']);
 				$this->db->or_like('attachment',$get['search']);
 			$this->db->group_end();
@@ -1387,29 +1413,30 @@ class Emp_model extends CI_Model {
 	
 	public function get_employee_office_orders($limit_to = 0, $empid = '' ){
 		$get = $this->input->get(array('date_from', 'date_to', 'wing', 'details'), TRUE);
-		$this->db->select('*')
-						->from('office_order ot')
-						->join('office_order_to_employee e','e.emp_order_id = ot.order_id')
+		$this->db->select('ot.*, COALESCE(ot.legacy_id, ot.id) AS order_id, MAX(COALESCE(e.legacy_id, e.id)) AS eord_id', false)
+						->from('notices_bulletins_faq ot')
+				 ->where('ot.item_type','OFFICE_ORDER')
+						->join('notices_bulletins_faq e',"e.item_type = 'ORDER_EMP_LINK' AND (e.emp_order_id = COALESCE(ot.legacy_id, ot.id))")
 						->where('e.empid',$empid)
 						->where('ot.title','Office Order');
 						
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
-			$this->db->where('date(order_dt) >= ',$f_date);
+			$this->db->where('date(ot.order_dt) >= ',$f_date);
 		}
 		if($get['date_to'] != ''){
 			$t_date = date('Y-m-d',strtotime($get['date_to']));
-			$this->db->where('date(order_dt) <= ',$t_date);
+			$this->db->where('date(ot.order_dt) <= ',$t_date);
 		}
 		if($get['wing'] != ''){
-			$this->db->where('wing',$get['wing']);
+			$this->db->where('ot.wing',$get['wing']);
 		}
 		if($get['details'] != ''){
-			$this->db->like('details',$get['details']);
+			$this->db->like('ot.details',$get['details']);
 		}
 		
-		$this->db->order_by('ot.order_id','desc')
-				 ->group_by('e.emp_order_id');
+		$this->db->order_by('COALESCE(ot.legacy_id, ot.id)','desc', false)
+				 ->group_by('ot.id');
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -1421,8 +1448,9 @@ class Emp_model extends CI_Model {
 
 	public function get_employee_circular($limit_to = 0,$office='AGAE'){
 		$get = $this->input->get(array('date_from', 'date_to', 'wing', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('office_order')
+		$this->db->select('*, COALESCE(legacy_id, id) AS order_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','OFFICE_ORDER')
 				 ->where('office',$office)
 				 ->where('status','Active')
 				 ->where('title','All Circular')
@@ -1452,8 +1480,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_dacadre_employee_circular($limit_to = 0,$office='AGAE', $wing='da_cadre'){
 		$get = $this->input->get(array('date_from', 'date_to', 'wing', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('office_order')
+		$this->db->select('*, COALESCE(legacy_id, id) AS order_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','OFFICE_ORDER')
 				 ->where('office',$office)
 				 ->where('wing',$wing)
 				 ->where('title','All Circular');
@@ -1482,8 +1511,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_gradation_list($limit_to = 0,$office='AGAE'){
 		$get = $this->input->get(array('date_from', 'date_to', 'wing', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('office_order')
+		$this->db->select('*, COALESCE(legacy_id, id) AS order_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','OFFICE_ORDER')
 				 ->where('office',$office)
 				 ->where('title','Gradation List');
 		if($get['date_from'] != ''){
@@ -1511,8 +1541,9 @@ class Emp_model extends CI_Model {
 
 	public function get_epabx_extension_list($limit_to=0 ,$office='AGAE'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('epabx_extension')
+		$this->db->select('*, COALESCE(legacy_id, id) AS exten_id', false)
+				 ->from('cms_content_nav')
+				 ->where('item_kind','EPABX')
 				 ->where('office_code',$office)
 				 ->order_by('group_nm','asc')
 				 ->order_by('section','asc');
@@ -1533,8 +1564,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_application_exam_list($limit_to = 0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_application')
+		$this->db->select('*, COALESCE(legacy_id, id) AS appl_id', false)
+				 ->from('employee_exams')
+				 ->where('exam_kind','DEPT_EXAM')
 				 ->where ('application_status <>','Cancelled')
 //				 ->order_by('emp_id','desc');
 				 ->order_by('applied_on','desc');
@@ -1555,8 +1587,9 @@ class Emp_model extends CI_Model {
 	} 
 	public function get_application_exam_other_list($limit_to = 0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_exam_other')
+		$this->db->select('*, COALESCE(legacy_id, id) AS exam_odr_id', false)
+				 ->from('employee_exams')
+				 ->where('exam_kind','OTHER_EXAM')
 				 ->where ('appli_status !=','Cancelled')
 				 ->order_by('appli_date','desc');
 		if($get['search'] != ''){
@@ -1576,8 +1609,9 @@ class Emp_model extends CI_Model {
 	} 
 	public function get_all_exam_list($limit_to = 0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_application_examlist')
+		$this->db->select('*, COALESCE(legacy_id, id) AS exam_nm_id', false)
+				 ->from('employee_exams')
+				 ->where('exam_kind','EXAM_MASTER')
 				 ->where('off_on','No')
 				 ->order_by('exam_name','asc');
 		if($get['search'] != ''){
@@ -1592,20 +1626,22 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	} 
 	public function getExamNameByID($id){
-		return $this->db->select('exam_name')->from('employee_application_examlist')->where('exam_nm_id',$id)->get()->row_array();
+		return $this->db->select('exam_name')->from('employee_exams')
+				 ->where('exam_kind','EXAM_MASTER')->where('COALESCE(legacy_id, id) =', (int)($id), false)->get()->row_array();
 	}
 	public function addNewExamName($update){
-		$this->db->insert('employee_application_examlist',$update);
+		$this->db->insert('employee_exams',array_merge($update, array('exam_kind'=>'EXAM_MASTER')));
 		return $this->db->insert_id();
 	}
 	public function updateExamName($id,$update){
-		$this->db->where('exam_nm_id',$id)->update('employee_application_examlist',$update);
+		$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('exam_kind','EXAM_MASTER')->update('employee_exams',$update);
 		return $this->db->insert_id();
 	}
 	public function get_all_invited_exam_list($limit_to = 0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_application_examlist')
+		$this->db->select('*, COALESCE(legacy_id, id) AS exam_nm_id', false)
+				 ->from('employee_exams')
+				 ->where('exam_kind','EXAM_MASTER')
 				 ->where('off_on','Yes')
 				 ->order_by('exam_name','asc');
 		if($get['search'] != ''){
@@ -1622,8 +1658,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_invite_exam_name_list(){
 		$f_date = date('Y-m-d');
-		$res = $this->db->select ('exam_name, exam_month, exam_year, exam_end_dt')
-						->from('employee_application_examlist')
+		$res = $this->db->select ('exam_name, MAX(exam_month) AS exam_month, MAX(exam_year) AS exam_year, MAX(exam_end_dt) AS exam_end_dt')
+						->from('employee_exams')
+				 ->where('exam_kind','EXAM_MASTER')
 						->where ('off_on','Yes')
 						->where('date(exam_start_dt) <= ',$f_date)
 						->where('date(exam_end_dt) >= ',$f_date)
@@ -1636,8 +1673,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_exam_apply_closing_dt($exm_nm_new){
 		$f_date = date('Y-m-d');
-		$res = $this->db->select ('exam_end_dt')
-						->from('employee_application_examlist')
+		$res = $this->db->select ('MAX(exam_end_dt) AS exam_end_dt')
+						->from('employee_exams')
+				 ->where('exam_kind','EXAM_MASTER')
 						->where ('exam_name',$exm_nm_new)
 						->where ('off_on','Yes')
 						->where('date(exam_start_dt) <= ',$f_date)
@@ -1650,8 +1688,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_epabx_extension_list_admin($limit_to=0 ,$office='AGAE', $group_nm = 'ADMINISTRATION'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('epabx_extension')
+		$this->db->select('*, COALESCE(legacy_id, id) AS exten_id', false)
+				 ->from('cms_content_nav')
+				 ->where('item_kind','EPABX')
 				 ->where('office_code',$office)
 				 ->where('group_nm',$group_nm)
 				 ->order_by('section','asc');
@@ -1670,8 +1709,9 @@ class Emp_model extends CI_Model {
 	}	
 	public function get_epabx_extension_list_accounts($limit_to=0 ,$office='AGAE', $group_nm = 'ACCOUNTS'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('epabx_extension')
+		$this->db->select('*, COALESCE(legacy_id, id) AS exten_id', false)
+				 ->from('cms_content_nav')
+				 ->where('item_kind','EPABX')
 				 ->where('office_code',$office)
 				 ->where('group_nm',$group_nm)
 				 ->order_by('section','asc');
@@ -1690,8 +1730,9 @@ class Emp_model extends CI_Model {
 	}	
 	public function get_epabx_extension_list_fund($limit_to=0 ,$office='AGAE', $group_nm = 'FUND'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('epabx_extension')
+		$this->db->select('*, COALESCE(legacy_id, id) AS exten_id', false)
+				 ->from('cms_content_nav')
+				 ->where('item_kind','EPABX')
 				 ->where('office_code',$office)
 				 ->where('group_nm',$group_nm)
 				 ->order_by('section','asc');
@@ -1710,8 +1751,9 @@ class Emp_model extends CI_Model {
 	}	
 	public function get_epabx_extension_list_pension($limit_to=0 ,$office='AGAE', $group_nm = 'PENSION'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('epabx_extension')
+		$this->db->select('*, COALESCE(legacy_id, id) AS exten_id', false)
+				 ->from('cms_content_nav')
+				 ->where('item_kind','EPABX')
 				 ->where('office_code',$office)
 				 ->where('group_nm',$group_nm)
 				 ->order_by('section','asc');
@@ -1731,8 +1773,8 @@ class Emp_model extends CI_Model {
 	public function get_employee_search_result($limit_to=0 ,$office='AGAE'){
 		$date = date('Y-m-d H:i:s');
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 //				 ->where('date(dor) >= ',$date)
 //				 ->where('status','Active')
@@ -1759,7 +1801,7 @@ class Emp_model extends CI_Model {
 		$date = date('Y-m-d H:i:s');
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('e.empid,e.picture,e.gender,e.empname,e.desig,e.mbno,e.nicmail')
-				 ->from('employee_master e')
+				 ->from('employee_profiles e')
 //				 ->join('section_allotment_to_emp es','e.empid = es.empid_inch_bo','right')
 				 ->where('e.office_code',$office)
 				 ->where('date(e.dor) >= ',$date)
@@ -1781,9 +1823,10 @@ class Emp_model extends CI_Model {
 	}	
 	public function get_employee_charge_by_section($section_desc = ''){
 		$date = date('Y-m-d H:i:s');
-		$res = $this->db->select ('s.*,e.empid,e.empname,e.picture,e.gender,e.desig,e.mbno,e.nicmail,e.status,e.dor')
-						->from('section_allotment_to_emp s')
-						->join('employee_master e','e.empid = s.empid_inch_bo','left')						
+		$res = $this->db->select ('s.*,e.empid,e.empname,e.picture,e.gender,e.desig,e.mbno,e.nicmail,e.status,e.dor, COALESCE(s.legacy_id, s.id) AS sallot_id', false)
+						->from('sections_and_transfers s')
+				 ->where('s.sec_kind','ALLOTMENT_EMP')
+						->join('employee_profiles e','e.empid = s.empid_inch_bo','left')						
 						->where('s.section_desc', $section_desc)
 						->where('e.status','Active')
 						->where('date(e.dor) >= ',$date)
@@ -1795,8 +1838,8 @@ class Emp_model extends CI_Model {
 		$date= Date('Y-m-d');
 		$dateApp = date('Y-m-d', strtotime($date. ' - 6 months'));
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 				 ->where('date(doj_off) >= ',$dateApp)
 				 ->where('status','Active')
@@ -1814,8 +1857,8 @@ class Emp_model extends CI_Model {
 		$date= Date('Y-m-d');
 		$datePro = date('Y-m-d', strtotime($date. ' - 3 months'));
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 				 ->where('date(promotion_dt) >= ',$datePro)
 				 ->where('status','Active')
@@ -1833,8 +1876,8 @@ class Emp_model extends CI_Model {
 		$date= Date('Y-m-d');
 		$datePro = date('Y-m-d', strtotime($date. ' - 1 months'));
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 				 ->where('date(trans_order_dt) >= ',$datePro)
 				 ->where('status','Active')
@@ -1851,8 +1894,8 @@ class Emp_model extends CI_Model {
 	public function get_employee_birthday_list($limit_to=0 ,$office='AGAE'){
 		$dateMD= Date('m-d');		
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 				 ->where('substr(dob,-5) =',$dateMD)
 //				 ->like('date_format(date(dob),"m-d")', '01-01')
@@ -1868,22 +1911,23 @@ class Emp_model extends CI_Model {
 	}
 	public function check_BirthDaySMS($office='AGAE'){
 		$dateSMS = Date('Y-m-d');
-		$res = $this->db->select('*')
-					 ->from('bsms_tracker')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS bsms_id', false)
+					 ->from('emd_ops_vendors')
+				 ->where('ops_kind','BSMS_TRACKER')
 					 ->like('date(sent_dt)',$dateSMS)
-					 ->order_by('bsms_id','asc')
+					 ->order_by('COALESCE(legacy_id, id)','asc', false)
 					 ->get()
 					 ->row_array();
 		return $res;
 	}
 	public function add_bsms_tracker($post){
-		$this->db->insert('bsms_tracker',$post);
+		$this->db->insert('emd_ops_vendors',array_merge($post, array('ops_kind'=>'BSMS_TRACKER')));
 		return true;
 	}
 	public function SendBirthDaySMS($office='AGAE'){
 		$dateMD= Date('m-d');
 		$res = $this->db->select('empname,mbno')
-					 ->from('employee_master')
+					 ->from('employee_profiles')
 					 ->where('office_code',$office)
 					 ->where('substr(dob,-5) =',$dateMD)
 					 ->where('status','Active')
@@ -1897,8 +1941,8 @@ class Emp_model extends CI_Model {
 		$d = new DateTime(); 
 		$dateR = $d->format('Y-m-t' );
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_master')
+		$this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				 ->from('employee_profiles')
 				 ->where('office_code',$office)
 				 ->where('date(dor) = ',$dateR)
 				 ->where('status','Active')
@@ -1915,8 +1959,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_epabx_extension($limit_to = 0,$office='AGAE'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('epabx_extension');
+		$this->db->select('*, COALESCE(legacy_id, id) AS exten_id', false)
+				 ->from('cms_content_nav')
+				 ->where('item_kind','EPABX');
 	
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -1936,64 +1981,71 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_application_exam_list_edit($id = '',$office='AGAE'){
-		$res = $this->db->select('*')
-						->from('employee_application')
-						->where('appl_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS appl_id', false)
+						->from('employee_exams')
+				 ->where('exam_kind','DEPT_EXAM')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 //						->where('office_code',$office)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_application_exam_other_list_edit($id = '',$office='AGAE'){
-		$res = $this->db->select('*')
-						->from('employee_exam_other')
-						->where('exam_odr_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS exam_odr_id', false)
+						->from('employee_exams')
+				 ->where('exam_kind','OTHER_EXAM')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 //						->where('office_code',$office)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_application_exam_invite_update($id = '',$office='AGAE'){
-		$res = $this->db->select('*')
-						->from('employee_application_examlist')
-						->where('exam_nm_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS exam_nm_id', false)
+						->from('employee_exams')
+				 ->where('exam_kind','EXAM_MASTER')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	}
 	
 	public function get_application_exam_other_update($id){
-		$res = $this->db->select('*')
-						->from('employee_exam_other')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS exam_odr_id', false)
+						->from('employee_exams')
+				 ->where('exam_kind','OTHER_EXAM')
 						->where('appl_flag','P')
-						->where('exam_odr_id',$id)
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	} 
 	public function get_application_exam_other_process($id){
-		$res = $this->db->select('*')
-						->from('employee_exam_other')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS exam_odr_id', false)
+						->from('employee_exams')
+				 ->where('exam_kind','OTHER_EXAM')
 						->where('appl_flag','R')
-						->where('exam_odr_id',$id)
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	} 
 	public function get_bill_reimbursement_update($id){
-		$res = $this->db->select('*')
-						->from('employee_bills')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS bill_id', false)
+						->from('employee_bills_property')
+				 ->where('claim_kind','EMP_BILL')
 //						->where('empid',$empid)
-						->where('bill_id',$id)
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	} 
 	public function fetch_leave_application_on_mc($id){
-		$res = $this->db->select('*')
-						->from('employee_leave_debit')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS leav_id', false)
+						->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
 						->where('mc_varified','Pending')
-						->where('leav_id',$id)
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
@@ -2001,8 +2053,9 @@ class Emp_model extends CI_Model {
 	public function get_bill_reimbursement_download($date_from,$date_to){
 		$f_date = date('Y-m-d',strtotime($date_from));
 		$t_date = date('Y-m-d',strtotime($date_to));
-		$res = $this->db->select('*')
-						->from('employee_bills')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS bill_id', false)
+						->from('employee_bills_property')
+				 ->where('claim_kind','EMP_BILL')
 						->where('date(dag_dt) >= ',$f_date)
 						->where('date(dag_dt) <= ',$t_date)
 //						->where('appli_status','Sanctioned')
@@ -2011,9 +2064,10 @@ class Emp_model extends CI_Model {
 		return $res;
 	} 
 	public function epabx_extension_list_edit($empid = '',$office='AGAE'){
-		$res = $this->db->select('*')
-						->from('epabx_extension')
-						->where('exten_id',$empid)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS exten_id', false)
+						->from('cms_content_nav')
+				 ->where('item_kind','EPABX')
+						->where('COALESCE(legacy_id, id) =', (int)($empid), false)
 						->where('office_code',$office)
 						->get()
 						->row_array();
@@ -2028,7 +2082,7 @@ class Emp_model extends CI_Model {
 		if($extension['extension_no'] != ''){$update['extension_no'] = $extension['extension_no'];}
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('exten_id',$id)->update('epabx_extension',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('item_kind','EPABX')->update('cms_content_nav',$update);
 		}
 	}
 	
@@ -2053,7 +2107,7 @@ class Emp_model extends CI_Model {
 		}
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('appl_id',$id)->update('employee_application',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('exam_kind','DEPT_EXAM')->update('employee_exams',$update);
 		}
 	}
 	public function update_application_exam_other_status($id=0,$office = 'AGAE'){
@@ -2061,7 +2115,7 @@ class Emp_model extends CI_Model {
 		$update = array();
 		if($application['appli_status'] != ''){$update['appli_status'] = $application['appli_status'];}
 		if(!empty($update) && $id != ''){
-			$this->db->where('exam_odr_id',$id)->update('employee_exam_other',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('exam_kind','OTHER_EXAM')->update('employee_exams',$update);
 		}
 	}
 	public function update_exam_invite_status($id=0,$office = 'AGAE'){
@@ -2084,14 +2138,15 @@ class Emp_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('exam_nm_id',$id)->update('employee_application_examlist',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('exam_kind','EXAM_MASTER')->update('employee_exams',$update);
 		}
 	}
 	
 	public function get_kms_document($limit_to = 0,$office='AGAE'){
 		$get = $this->input->get(array('date_from', 'date_to', 'wing', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('office_order')
+		$this->db->select('*, COALESCE(legacy_id, id) AS order_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','OFFICE_ORDER')
 				 ->where('office',$office)
 				 ->where('title','Book and Manual');
 		if($get['date_from'] != ''){
@@ -2119,8 +2174,9 @@ class Emp_model extends CI_Model {
 
 	public function get_administrative_order($limit_to = 0,$office='AGAE'){
 		$get = $this->input->get(array('date_from', 'date_to', 'wing', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('office_order')
+		$this->db->select('*, COALESCE(legacy_id, id) AS order_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','OFFICE_ORDER')
 				 ->where('office',$office)
 				 ->where('title','Administrative Order');
 		if($get['date_from'] != ''){
@@ -2148,8 +2204,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_training_material($limit_to = 0,$office='AGAE'){
 		$get = $this->input->get(array('date_from', 'date_to', 'wing', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('office_order')
+		$this->db->select('*, COALESCE(legacy_id, id) AS order_id', false)
+				 ->from('notices_bulletins_faq')
+				 ->where('item_type','OFFICE_ORDER')
 				 ->where('office',$office)
 				 ->where('title','Training Material');
 		if($get['date_from'] != ''){
@@ -2197,14 +2254,15 @@ class Emp_model extends CI_Model {
 		$post['training_from'] = !empty($post['training_from']) ? date('Y-m-d',strtotime($post['training_from'])) : '';
 		$post['training_to'] = !empty($post['training_to']) ? date('Y-m-d',strtotime($post['training_to'])) : '';
 		$post['application_status'] = 'Submitted';
-		$this->db->insert('employee_application',$post);
+		$this->db->insert('employee_exams',array_merge($post, array('exam_kind'=>'DEPT_EXAM')));
 		return true;
 	}
 	
 	public function get_employee_application($emp_id = 0,$office = 'AGAE'){
-		$res = $this->db->select('ea.*')
-						->from('employee_application ea')
-						->join('employee_master e','ea.emp_id = e.empid')
+		$res = $this->db->select('ea.*, COALESCE(ea.legacy_id, ea.id) AS appl_id', false)
+						->from('employee_exams ea')
+				 ->where('ea.exam_kind','DEPT_EXAM')
+						->join('employee_profiles e','ea.emp_id = e.empid')
 						->where('ea.emp_id',$emp_id)
 						->where('e.office_code',$office)
 						->order_by('applied_on','desc')
@@ -2213,8 +2271,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_employee_application_submitted($emp_id = 0, $exm_nm_new = '',$exm_month_new = '', $exm_year_new = ''){
-		$res = $this->db->select('ea.*')
-						->from('employee_application ea')
+		$res = $this->db->select('ea.*, COALESCE(ea.legacy_id, ea.id) AS appl_id', false)
+						->from('employee_exams ea')
+				 ->where('ea.exam_kind','DEPT_EXAM')
 //						->join('employee_master e','ea.emp_id = e.empid')
 						->where('ea.emp_id',$emp_id)
 						->where('ea.exm_nm',$exm_nm_new)
@@ -2226,8 +2285,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_application_exam_info($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_application ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS appl_id', false)
+						->from('employee_exams ld')
+				 ->where('ld.exam_kind','DEPT_EXAM')
 						->where('ld.emp_id',$empid)
 						->order_by('applied_on','desc')
 						->get()
@@ -2235,8 +2295,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_application_exam_other_info($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_exam_other ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS exam_odr_id', false)
+						->from('employee_exams ld')
+				 ->where('ld.exam_kind','OTHER_EXAM')
 						->where('ld.empid',$empid)
 						->order_by('appli_date','desc')
 						->get()
@@ -2244,8 +2305,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_application_pending_recommendaton($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_application ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS appl_id', false)
+						->from('employee_exams ld')
+				 ->where('ld.exam_kind','DEPT_EXAM')
 						->where('ld.current_loc',$empid)
 						->order_by('applied_on','asc')
 						->get()
@@ -2254,7 +2316,8 @@ class Emp_model extends CI_Model {
 	}	
 	public function get_application_pending_recommendaton_count($empid = ''){	
 		$results = $this->db->select('count(*) appli_tot')
-				 ->from('employee_application ld')
+				 ->from('employee_exams ld')
+				 ->where('ld.exam_kind','DEPT_EXAM')
 				 ->where('ld.current_loc',$empid)
 			     ->get()
 				 ->result_array();
@@ -2262,7 +2325,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_application_nondept_recommendaton_count($empid = ''){	
 		$results = $this->db->select('count(*) nondr_tot')
-				 ->from('employee_exam_other ld')
+				 ->from('employee_exams ld')
+				 ->where('ld.exam_kind','OTHER_EXAM')
 				 ->where('ld.currently_with',$empid)
 				 ->where('ld.appl_flag','P')
 			     ->get()
@@ -2271,7 +2335,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_application_nondept_process_count($empid = ''){	
 		$results = $this->db->select('count(*) nondp_tot')
-				 ->from('employee_exam_other ld')
+				 ->from('employee_exams ld')
+				 ->where('ld.exam_kind','OTHER_EXAM')
 				 ->where('ld.currently_with',$empid)
 				 ->where('ld.appl_flag','R')
 				 ->where('ld.appli_status','Under Process')
@@ -2281,7 +2346,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_application_passport_recommendaton_count($empid = ''){	
 		$results = $this->db->select('count(*) ppr_tot')
-				 ->from('employee_passport ld')
+				 ->from('employee_travel_passport ld')
+				 ->where('ld.travel_kind','PASSPORT_NOC')
 				 ->where('ld.currently_with',$empid)
 				 ->group_start()
 				 ->like('ld.appl_flag','S')
@@ -2293,7 +2359,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_application_passport_process_count($empid = ''){	
 		$results = $this->db->select('count(*) ppp_tot')
-				 ->from('employee_passport ld')
+				 ->from('employee_travel_passport ld')
+				 ->where('ld.travel_kind','PASSPORT_NOC')
 				 ->where('ld.appl_flag','A')
 				 ->where('ld.currently_with',$empid)
 			     ->get()
@@ -2314,8 +2381,9 @@ class Emp_model extends CI_Model {
 */
 	public function get_application_pending_permission_all( $limit_to = 0){
 		$get = $this->input->get(array('search', 'appli_status'), TRUE);
-		$this->db->select('*')
-			->from('employee_exam_other ld')
+		$this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS exam_odr_id', false)
+			->from('employee_exams ld')
+				 ->where('ld.exam_kind','OTHER_EXAM')
 			->where('ld.appl_flag','R')
 			->order_by('ld.appli_date','desc');
 		if($get['search'] != ''){
@@ -2336,8 +2404,9 @@ class Emp_model extends CI_Model {
 	}
 
 	public function get_leave_on_mc_all(){
-		$res = $this->db->select('*')
-						->from('employee_leave_debit ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 						->where('ld.mc_varified','Pending')
 						->where('ld.mc_yes_no','Yes')
 						->order_by('application_dt','asc')
@@ -2346,8 +2415,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_application_other_pending_recommendaton($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_exam_other ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS exam_odr_id', false)
+						->from('employee_exams ld')
+				 ->where('ld.exam_kind','OTHER_EXAM')
 						->where('ld.currently_with',$empid)
 						->where('ld.appli_status !=','Permitted')
 						->where('ld.appl_flag','P')
@@ -2357,8 +2427,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_application_pending_permission($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_exam_other ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS exam_odr_id', false)
+						->from('employee_exams ld')
+				 ->where('ld.exam_kind','OTHER_EXAM')
 						->where('ld.currently_with',$empid)
 						->where('ld.appli_status','Under Process')
 						->where('ld.appl_flag','R')
@@ -2369,24 +2440,27 @@ class Emp_model extends CI_Model {
 	}
 	public function get_application_pending_permission_count($empid = ''){	
 		$results = $this->db->select('count(*) appli_tot')
-				 ->from('employee_exam_other ld')
+				 ->from('employee_exams ld')
+				 ->where('ld.exam_kind','OTHER_EXAM')
 				 ->where('ld.currently_with',$empid)
 			     ->get()
 				 ->result_array();
 		return $results;
 	}
 	public function get_bill_details_all($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_bills ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS bill_id', false)
+						->from('employee_bills_property ld')
+				 ->where('ld.claim_kind','EMP_BILL')
 						->where('ld.appli_status !=','Paid')
-						->order_by('bill_id','asc')
+						->order_by('COALESCE(ld.legacy_id, ld.id)','asc', false)
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_transfer_release_records($empid = ''){
-		$res = $this->db->select('*')
-						->from('section_transfer_details')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 						->where('release_autho_pan',$empid)
 						->where('charge_type','Fresh')
 						->like('status','Initiated')
@@ -2397,7 +2471,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_release_pending_transfer_count($empid = ''){
 		$results = $this->db->select('count(*) relea_tot')
-				 ->from('section_transfer_details')
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 				 ->where('release_autho_pan',$empid)
 				 ->where('charge_type','Fresh')
 				 ->like('status','Initiated')
@@ -2407,12 +2482,15 @@ class Emp_model extends CI_Model {
 		return $results;
 	}
 	public function get_transfer_joining_records($empid = ''){
-		$res = $this->db->select('*')
-						->from('section_transfer_details')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+						->from('sections_and_transfers')
+						->where('sec_kind','TRANSFER_DETAIL')
 						->where('joing_autho_pan',$empid)
 						->where('charge_type','Fresh')
+						->group_start()
 						->like('status','Released')
 						->or_like('status','Joined')
+						->group_end()
 						->order_by('update_dt','asc')
 						->get()
 						->result_array();
@@ -2420,7 +2498,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_joining_pending_transfer_count($empid = ''){
 		$results = $this->db->select('count(*) join_trans')
-				 ->from('section_transfer_details')
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 				 ->where('joing_autho_pan',$empid)
 				 ->where('charge_type','Fresh')
 				 ->like('status','Released')
@@ -2437,8 +2516,8 @@ class Emp_model extends CI_Model {
 		$update['empid'] = $post['empid'];
 		
 		if(!empty($update) && $office_id != ''){
-			$this->db->where('office_id',$office_id)->update('employee_master',$update);
-			$this->db->where('offic_id',$office_id)->update('employee_details',$update);
+			$this->db->where('office_id',$office_id)->update('employee_profiles',$update);
+			$this->db->where('offic_id',$office_id)->update('employee_profiles',$update);
 		}
 	}
 	public function update_employee_application_recom($id=0){
@@ -2466,13 +2545,14 @@ class Emp_model extends CI_Model {
 		$update['recom_date'] = !empty($post['recom_date']) ? date('Y-m-d',strtotime($post['recom_date'])) : '';
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('appl_id',$id)->update('employee_application',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('exam_kind','DEPT_EXAM')->update('employee_exams',$update);
 		}
 	}
 	public function get_employee_application_recomn($id = 0){
-		$res = $this->db->select('*')
-						->from('employee_application')
-						->where('appl_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS appl_id', false)
+						->from('employee_exams')
+				 ->where('exam_kind','DEPT_EXAM')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->order_by('applied_on','desc')
 						->get()
 						->row_array();
@@ -2481,7 +2561,8 @@ class Emp_model extends CI_Model {
 	
 	public function get_all_employee_examinations_list(){
 		$res = $this->db->select('exm_nm')
-						->from('employee_application')
+						->from('employee_exams')
+				 ->where('exam_kind','DEPT_EXAM')
 						->order_by('exm_nm','desc')
 						->group_by('exm_nm')
 						->get()
@@ -2490,9 +2571,10 @@ class Emp_model extends CI_Model {
 	}	
 	public function get_all_employee_examinations($limit_to=0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_application')
-				 ->order_by('appl_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS appl_id', false)
+				 ->from('employee_exams')
+				 ->where('exam_kind','DEPT_EXAM')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('emp_id',$get['search']);
@@ -2509,9 +2591,10 @@ class Emp_model extends CI_Model {
 	}
 	public function all_asset_declarations($limit_to=0 ){
 		$get = $this->input->get(array('search','st_year'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_property_statement')
-				 ->order_by('pst_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS pst_id', false)
+				 ->from('employee_bills_property')
+				 ->where('claim_kind','PROPERTY_STMT')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['st_year'] != ''){
 			$this->db->group_start();
 				$this->db->where('pst_year',$get['st_year']);
@@ -2530,9 +2613,10 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function asset_declarations_ById($id = ''){
-		$res = $this->db->select('*')
-						->from('employee_property_statement')
-						->where('pst_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS pst_id', false)
+						->from('employee_bills_property')
+				 ->where('claim_kind','PROPERTY_STMT')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
@@ -2646,14 +2730,15 @@ class Emp_model extends CI_Model {
 		if(!empty($post['remark_2'])){$update['remark_2'] =  $post['remark_2'];}
 */
 		if(!empty($update) && $id != ''){
-			$this->db->where('pst_id',$id)->where('empid',$empid)->update('employee_property_statement',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('claim_kind','PROPERTY_STMT')->update('employee_bills_property',$update);
 		}
 	}
 	public function all_asset_declarations_total($limit_to=0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('empid, emp_name,emp_desig, mobile_no,pst_year, count(*) tot')
-				 ->from('employee_property_statement')
-				 ->order_by('pst_id','desc')
+		$this->db->select('empid, MAX(emp_name) AS emp_name, MAX(emp_desig) AS emp_desig, MAX(mobile_no) AS mobile_no, pst_year, count(*) tot')
+				 ->from('employee_bills_property')
+				 ->where('claim_kind','PROPERTY_STMT')
+				 ->order_by('MAX(COALESCE(legacy_id, id))','desc', false)
 //				 ->order_by('tot','asc')
 				 ->group_by('empid')
 				 ->group_by('pst_year');
@@ -2672,6 +2757,9 @@ class Emp_model extends CI_Model {
 	}	
 
 	public function get_all_loan_types(){
+		if (!$this->db->table_exists('employee_loan')) {
+			return array();
+		}
 		$res = $this->db->select ('loan_type')
 						->from('employee_loan')
 						->order_by('loan_type','desc')
@@ -2683,6 +2771,9 @@ class Emp_model extends CI_Model {
 	
 	
 	public function all_employees_loans($office = 'AGAE'){
+		if (!$this->db->table_exists('employee_loan')) {
+			return array();
+		}
 		$post = $this->input->post(array('date_from','date_to', 'loan_type'), TRUE);
 		$res = $this->db->select('ea.*')
 						->from('employee_loan ea');
@@ -2704,7 +2795,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_all_bill_types(){
 		$res = $this->db->select ('bill_type')
-						->from('employee_bills')
+						->from('employee_bills_property')
+				 ->where('claim_kind','EMP_BILL')
 						->order_by('bill_type','desc')
 						->group_by('bill_type')
 						->get()
@@ -2713,8 +2805,9 @@ class Emp_model extends CI_Model {
 	}
 	public function all_employees_bills($office = 'AGAE'){
 		$post = $this->input->post(array('date_from','date_to', 'bill_type'), TRUE);
-		$res = $this->db->select('ea.*')
-						->from('employee_bills ea');
+		$res = $this->db->select('ea.*, COALESCE(ea.legacy_id, ea.id) AS bill_id', false)
+						->from('employee_bills_property ea')
+				 ->where('ea.claim_kind','EMP_BILL');
 		if($post['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($post['date_from']));
 			$this->db->where('date(ea.applied_on) >= ',$f_date);
@@ -2732,6 +2825,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_all_encashment_types(){
+		if (!$this->db->table_exists('employee_leave_encashment')) {
+			return array();
+		}
 		$res = $this->db->select ('ltc_htc')
 						->from('employee_leave_encashment')
 						->order_by('ltc_htc','desc')
@@ -2741,6 +2837,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function all_employees_encashment($office = 'AGAE'){
+		if (!$this->db->table_exists('employee_leave_encashment')) {
+			return array();
+		}
 		$post = $this->input->post(array('date_from','date_to', 'ltc_htc'), TRUE);
 		$res = $this->db->select('ea.*')
 						->from('employee_leave_encashment ea');
@@ -2763,7 +2862,8 @@ class Emp_model extends CI_Model {
 	
 	public function get_all_leave_types(){
 		$res = $this->db->select ('leave_type')
-						->from('employee_leave_debit')
+						->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
 						->order_by('leave_type','asc')
 						->group_by('leave_type')
 						->get()
@@ -2772,7 +2872,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_all_training_ids(){
 		$res = $this->db->select ('trang_id')
-						->from('training_master')
+						->from('training_programs')
+				 ->where('prog_role','MASTER')
 						->order_by('trang_id','desc')
 //						->group_by('trang_id')
 						->get()
@@ -2781,7 +2882,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_all_training_types(){
 		$res = $this->db->select ('training_type')
-						->from('employee_training')
+						->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
 						->order_by('training_type','desc')
 						->group_by('training_type')
 						->get()
@@ -2790,8 +2892,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_all_transfer_ids(){
 		$res = $this->db->select ('transf_order_id')
-						->from('section_transfer_master')
-						->order_by('transf_id','desc')
+						->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
+						->order_by('COALESCE(legacy_id, id)','desc', false)
 //						->group_by('transf_id')
 						->get()
 						->result_array();
@@ -2800,8 +2903,9 @@ class Emp_model extends CI_Model {
 	
 	public function all_employees_leaves($office = 'AGAE'){
 		$post = $this->input->post(array('date_from','date_to', 'leave_type'), TRUE);
-		$res = $this->db->select('el.*')
-						->from('employee_leave_debit el');
+		$res = $this->db->select('el.*, COALESCE(el.legacy_id, el.id) AS leav_id', false)
+						->from('employee_leaves el')
+				 ->where('el.leave_kind','DEBIT');
 		if($post['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($post['date_from']));
 			$this->db->where('date(el.application_dt) >= ',$f_date);
@@ -2820,8 +2924,9 @@ class Emp_model extends CI_Model {
 	}
 	public function all_employees_trasfers($office = 'AGAE'){
 		$post = $this->input->post(array('date_from','date_to', 'order_group'), TRUE);
-		$res = $this->db->select('et.*')
-						->from('section_transfer_details et');
+		$res = $this->db->select('et.*, COALESCE(et.legacy_id, et.id) AS sec_tnsf_id', false)
+						->from('sections_and_transfers et')
+				 ->where('et.sec_kind','TRANSFER_DETAIL');
 		if($post['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($post['date_from']));
 			$this->db->where('date(et.trans_order_dt) >= ',$f_date);
@@ -2840,8 +2945,9 @@ class Emp_model extends CI_Model {
 	}
 	public function all_employees_trainings($office = 'AGAE'){
 		$post = $this->input->post(array('date_from','date_to', 'training_type'), TRUE);
-		$res = $this->db->select('et.*')
-						->from('employee_training et');
+		$res = $this->db->select('et.*, COALESCE(et.legacy_id, et.id) AS trg_detail_id', false)
+						->from('employee_training_records et')
+				 ->where('et.trg_role','PARTICIPANT');
 		if($post['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($post['date_from']));
 			$this->db->where('date(et.training_from) >= ',$f_date);
@@ -2860,8 +2966,9 @@ class Emp_model extends CI_Model {
 	}
 	public function all_employees_training_faculties($office = 'AGAE'){
 		$post = $this->input->post(array('date_from','date_to', 'training_type'), TRUE);
-		$res = $this->db->select('et.*')
-						->from('employee_training_faculty et');
+		$res = $this->db->select('et.*, COALESCE(et.legacy_id, et.id) AS trg_detail_id', false)
+						->from('employee_training_records et')
+				 ->where('et.trg_role','FACULTY');
 		if($post['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($post['date_from']));
 			$this->db->where('date(et.training_from) >= ',$f_date);
@@ -2908,7 +3015,7 @@ class Emp_model extends CI_Model {
 		$post['pre_trg_to'] = !empty($post['pre_trg_to']) ? date('Y-m-d',strtotime($post['pre_trg_to'])) : '';
 		$post['feedback_date'] = !empty($post['feedback_date']) ? date('Y-m-d',strtotime($post['feedback_date'])) : '';
 		
-		$this->db->insert('employee_training_feedback',$post);
+		$this->db->insert('employee_training_records',array_merge($post, array('trg_role'=>'FEEDBACK')));
 		return true;
 	}
 	public function emp_training_feedback_status_update($id=0, $empid = ''){
@@ -2917,13 +3024,14 @@ class Emp_model extends CI_Model {
 		$update['feedback_status'] = 'Submitted';
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('trg_detail_id',$id)->where('empid',$empid)->update('employee_training',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('trg_role','PARTICIPANT')->update('employee_training_records',$update);
 		}
 	}
 	public function get_training_feedback_download($office = 'AGAE'){
 		$post = $this->input->post(array('training_id'), TRUE);
-		$res = $this->db->select('et.*')
-						->from('employee_training_feedback et');
+		$res = $this->db->select('et.*, COALESCE(et.legacy_id, et.id) AS trg_feedback_id', false)
+						->from('employee_training_records et')
+				 ->where('et.trg_role','FEEDBACK');
 		
 		if($post['training_id'] != ''){
 			$this->db->where('et.training_id',$post['training_id']);
@@ -2967,15 +3075,16 @@ class Emp_model extends CI_Model {
 		$post['decl_date'] = !empty($post['decl_date']) ? date('Y-m-d',strtotime($post['decl_date'])) : '';
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		
-		$this->db->insert('employee_property_statement',$post);
+		$this->db->insert('employee_bills_property',array_merge($post, array('claim_kind'=>'PROPERTY_STMT')));
 		return true;
 	}
 	
 	public function all_employees_application($office = 'AGAE'){
 		$post = $this->input->post(array('date_from','date_to', 'exam_name'), TRUE);
-		$res = $this->db->select('ea.*')
-						->from('employee_application ea')
-						->join('employee_master e','ea.emp_id = e.empid')
+		$res = $this->db->select('ea.*, COALESCE(ea.legacy_id, ea.id) AS appl_id', false)
+						->from('employee_exams ea')
+				 ->where('ea.exam_kind','DEPT_EXAM')
+						->join('employee_profiles e','ea.emp_id = e.empid')
 						->where('ea.application_status <>','Cancelled')
 						->where('e.office_code',$office);
 		if($post['date_from'] != ''){
@@ -2996,8 +3105,9 @@ class Emp_model extends CI_Model {
 	}
 	public function all_employees_application_non_dept(){
 		$post = $this->input->post(array('date_from','date_to', 'exam_appli_yr'), TRUE);
-		$res = $this->db->select('ea.*')
-						->from('employee_exam_other ea')
+		$res = $this->db->select('ea.*, COALESCE(ea.legacy_id, ea.id) AS exam_odr_id', false)
+						->from('employee_exams ea')
+				 ->where('ea.exam_kind','OTHER_EXAM')
 						->where('ea.appli_status =','Submitted');
 //						->where('e.office_code',$office);
 		if($post['date_from'] != ''){
@@ -3017,9 +3127,10 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function employees_application($empid = '', $office = 'AGAE'){
-		$res = $this->db->select('ea.*')
-						->from('employee_application ea')
-						->join('employee_master e','ea.emp_id = e.empid')
+		$res = $this->db->select('ea.*, COALESCE(ea.legacy_id, ea.id) AS appl_id', false)
+						->from('employee_exams ea')
+				 ->where('ea.exam_kind','DEPT_EXAM')
+						->join('employee_profiles e','ea.emp_id = e.empid')
 						->where('e.office_code',$office)
 						->order_by('ea.applied_on','desc')
 						->get()
@@ -3029,9 +3140,10 @@ class Emp_model extends CI_Model {
 		
 	//---------leave application
 	public function get_employee_leave_application($empid = 0,$office = 'AGAE'){
-		$res = $this->db->select('la.*')
-						->from('employee_leave_debit la')
-						->join('employee_master e','la.empid = e.empid')
+		$res = $this->db->select('la.*, COALESCE(la.legacy_id, la.id) AS leav_id', false)
+						->from('employee_leaves la')
+				 ->where('la.leave_kind','DEBIT')
+						->join('employee_profiles e','la.empid = e.empid')
 						->where('la.empid',$empid)
 						->where('e.office_code',$office)
 						->order_by('application_dt','desc')
@@ -3128,7 +3240,7 @@ class Emp_model extends CI_Model {
 //------------------	
 */
 		$post['leave_status'] = 'Submitted';
-		$this->db->insert('employee_leave_debit',$post);		
+		$this->db->insert('employee_leaves',array_merge($post, array('leave_kind'=>'DEBIT')));		
 		return $post['balance_leave'];
 	}
 	
@@ -3141,43 +3253,46 @@ class Emp_model extends CI_Model {
 		$post['leave_status'] = 'Deducted';
 		$post['joining_status'] = 'Not applicable';
 		$post['servicebk_record'] = 'Not applicable';
-		$this->db->insert('employee_leave_debit',$post);		
+		$this->db->insert('employee_leaves',array_merge($post, array('leave_kind'=>'DEBIT')));		
 		return $post['balance_leave'];
 	}
 	
 	public function emp_leave_current_balance($empid = '', $leave_type = '', $balance = 0){
-		$res = $this->db->select('bal.*')
-						->from('employee_current_leave_balance bal ')
+		$res = $this->db->select('bal.*, COALESCE(bal.legacy_id, bal.id) AS leavecb_id', false)
+						->from('employee_leaves bal')
+				 ->where('bal.leave_kind','CURRENT_BALANCE')
 						->where('bal.empid',$empid)
 						->where('bal.leave_type',$leave_type)
 						->get()
 						->row_array();
 		if(!empty($res)){
-			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_current_leave_balance',array('leave_cb'=>$balance));		
+			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',array('leave_cb'=>$balance));		
 		}else{
-			$this->db->insert('employee_current_leave_balance',array('empid'=>$empid,'leave_type'=>$leave_type,'leave_cb'=>$balance));
+			$this->db->insert('employee_leaves',array('leave_kind'=>'CURRENT_BALANCE','empid'=>$empid,'leave_type'=>$leave_type,'leave_cb'=>$balance));
 //echo $this->db->last_query();			
 		}
 		return true;
 	}
 	
 	public function emp_clrh_current_balance($empid = '', $leave_type = '', $leave_cr_year = '', $balance = 0){
-		$res = $this->db->select('bal.*')
-						->from('employee_leave_credit bal ')
+		$res = $this->db->select('bal.*, COALESCE(bal.legacy_id, bal.id) AS leavcr_id', false)
+						->from('employee_leaves bal')
+				 ->where('bal.leave_kind','CREDIT')
 						->where('bal.empid',$empid)
 						->where('bal.leave_type',$leave_type)
 						->where('bal.leave_cr_year',$leave_cr_year)
 						->get()->row_array();
 		if(!empty($res)){
-			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_cr_year',$leave_cr_year)->update('employee_leave_credit',array('leave_cb'=>$balance));			
+			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_cr_year',$leave_cr_year)->where('leave_kind','CREDIT')->update('employee_leaves',array('leave_cb'=>$balance));			
 		}
 		return true;
 	}
 
 
 	public function emp_leave_credit_balance($empid = '', $leave_type = '', $credit_balance = 0){
-		$res = $this->db->select('bal.*')
-						->from('employee_current_leave_balance bal ')
+		$res = $this->db->select('bal.*, COALESCE(bal.legacy_id, bal.id) AS leavecb_id', false)
+						->from('employee_leaves bal')
+				 ->where('bal.leave_kind','CURRENT_BALANCE')
 						->where('bal.empid',$empid)
 						->where('bal.leave_type',$leave_type)
 						->get()->row_array();
@@ -3193,16 +3308,17 @@ class Emp_model extends CI_Model {
 			}
 // inserting or updating 		
 		if(!empty($res)){
-			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_current_leave_balance',array('leave_cr'=>$credit_balance, 'leave_cb'=>$current_balance ));	
+			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',array('leave_cr'=>$credit_balance, 'leave_cb'=>$current_balance ));	
 		}else{
-			$this->db->insert('employee_current_leave_balance',array('empid'=>$empid,'leave_type'=>$leave_type,'leave_cr'=>$credit_balance,'leave_cb'=>$current_balance));		
+			$this->db->insert('employee_leaves',array('leave_kind'=>'CURRENT_BALANCE','empid'=>$empid,'leave_type'=>$leave_type,'leave_cr'=>$credit_balance,'leave_cb'=>$current_balance));		
 		}
 		return true;
 	}
 	
 	public function emp_leave_precredit_balance_update($empid = '', $leave_type = '', $cr_from_date = ''){
 		$res = $this->db->select('no_days')
-						->from('employee_leave_credit')
+						->from('employee_leaves')
+				 ->where('leave_kind','CREDIT')
 						->where('empid',$empid)
 						->where('leave_type',$leave_type)
 						->where('cr_from_date',$cr_from_date)
@@ -3215,7 +3331,8 @@ class Emp_model extends CI_Model {
 	}
 	public function emp_leave_precredit_balance_insert($empid = '', $leave_type = ''){
 		$res = $this->db->select('leave_cb')
-						->from('employee_current_leave_balance')
+						->from('employee_leaves')
+				 ->where('leave_kind','CURRENT_BALANCE')
 						->where('empid',$empid)
 						->where('leave_type',$leave_type)
 						->get()
@@ -3227,8 +3344,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function emp_leave_credit_balance_update($empid = '', $leave_type = '', $cr_from_date = '', $credit_balance = 0, $pre_credit = 0){
-		$res = $this->db->select('bal.*')
-						->from('employee_current_leave_balance bal ')
+		$res = $this->db->select('bal.*, COALESCE(bal.legacy_id, bal.id) AS leavecb_id', false)
+						->from('employee_leaves bal')
+				 ->where('bal.leave_kind','CURRENT_BALANCE')
 						->where('bal.empid',$empid)
 						->where('bal.leave_type',$leave_type)
 						->get()->row_array();
@@ -3247,19 +3365,20 @@ class Emp_model extends CI_Model {
 			}
 
 		if(!empty($res)){
-			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_current_leave_balance',array('leave_cb'=>$current_balance ));
+			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',array('leave_cb'=>$current_balance ));
 			// before credit last balance is kept in the "leave_cb" field of "employee_leave_credit" table
-			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('cr_from_date',$cr_from_date)->update('employee_leave_credit',array('leave_cb'=>$leave_last_balance));
+			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('cr_from_date',$cr_from_date)->where('leave_kind','CREDIT')->update('employee_leaves',array('leave_cb'=>$leave_last_balance));
 		}else{
-			$this->db->insert('employee_current_leave_balance',array('empid'=>$empid,'leave_type'=>$leave_type,'leave_cr'=>$credit_balance,'leave_cb'=>$current_balance));		
+			$this->db->insert('employee_leaves',array('leave_kind'=>'CURRENT_BALANCE','empid'=>$empid,'leave_type'=>$leave_type,'leave_cr'=>$credit_balance,'leave_cb'=>$current_balance));		
 		}
 		return true;
 	}	
 
 	
 	public function emp_leave_upload_balance($empid = 0, $leave_type = '', $up_balance = 0){
-		$res = $this->db->select('bal.*')
-						->from('employee_current_leave_balance bal ')
+		$res = $this->db->select('bal.*, COALESCE(bal.legacy_id, bal.id) AS leavecb_id', false)
+						->from('employee_leaves bal')
+				 ->where('bal.leave_kind','CURRENT_BALANCE')
 						->where('bal.empid',$empid)
 						->where('bal.leave_type',$leave_type)
 						->get()->row_array();
@@ -3271,17 +3390,18 @@ class Emp_model extends CI_Model {
 		}
 		
 		if(!empty($res)){
-			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_current_leave_balance',array('leave_cb'=>$up_balance));	
+			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',array('leave_cb'=>$up_balance));	
 		}else{
-			$this->db->insert('employee_current_leave_balance',array('empid'=>$empid,'leave_type'=>$leave_type,'leave_cb'=>$up_balance));		
+			$this->db->insert('employee_leaves',array('leave_kind'=>'CURRENT_BALANCE','empid'=>$empid,'leave_type'=>$leave_type,'leave_cb'=>$up_balance));		
 		}
 		return true;
 	}
 	public function fetch_employee_leave_application_leave_type($empid = 0,$id = ''){
-		$res = $this->db->select('la.*')
-						->from('employee_leave_debit la')
+		$res = $this->db->select('la.*, COALESCE(la.legacy_id, la.id) AS leav_id', false)
+						->from('employee_leaves la')
+				 ->where('la.leave_kind','DEBIT')
 						->where('la.empid',$empid)
-						->where('la.leav_id',$id)
+						->where('COALESCE(la.legacy_id, la.id) =', (int)($id), false)
 						->order_by('application_dt','desc')
 						->get()
 						->row_array();
@@ -3291,10 +3411,11 @@ class Emp_model extends CI_Model {
 		return 0;
 	}
 	public function fetch_employee_leave_application_leave_year($empid = 0,$id = ''){
-		$res = $this->db->select('la.*')
-						->from('employee_leave_debit la')
+		$res = $this->db->select('la.*, COALESCE(la.legacy_id, la.id) AS leav_id', false)
+						->from('employee_leaves la')
+				 ->where('la.leave_kind','DEBIT')
 						->where('la.empid',$empid)
-						->where('la.leav_id',$id)
+						->where('COALESCE(la.legacy_id, la.id) =', (int)($id), false)
 						->order_by('application_dt','desc')
 						->get()
 						->row_array();
@@ -3305,30 +3426,33 @@ class Emp_model extends CI_Model {
 	}	
 	
 	public function fetch_employee_leave_application($empid = 0,$id = ''){
-		$res = $this->db->select('la.*')
-						->from('employee_leave_debit la')
+		$res = $this->db->select('la.*, COALESCE(la.legacy_id, la.id) AS leav_id', false)
+						->from('employee_leaves la')
+				 ->where('la.leave_kind','DEBIT')
 						->where('la.empid',$empid)
-						->where('la.leav_id',$id)
+						->where('COALESCE(la.legacy_id, la.id) =', (int)($id), false)
 						->order_by('application_dt','desc')
 						->get()
 						->row_array();
 		return $res;
 	}	
 	public function fetch_employee_clrh_sanction($empid = 0,$id = ''){
-		$res = $this->db->select('la.*')
-						->from('employee_leave_debit la')
+		$res = $this->db->select('la.*, COALESCE(la.legacy_id, la.id) AS leav_id', false)
+						->from('employee_leaves la')
+				 ->where('la.leave_kind','DEBIT')
 						->where('la.sanction_autho_pan',$empid)
-						->where('la.leav_id',$id)
+						->where('COALESCE(la.legacy_id, la.id) =', (int)($id), false)
 						->order_by('application_dt','desc')
 						->get()
 						->row_array();
 		return $res;
 	}	
 	public function fetch_employee_leave_application_reco($empid = 0,$id = ''){
-		$res = $this->db->select('la.*')
-						->from('employee_leave_debit la')
+		$res = $this->db->select('la.*, COALESCE(la.legacy_id, la.id) AS leav_id', false)
+						->from('employee_leaves la')
+				 ->where('la.leave_kind','DEBIT')
 						->where('la.recom_autho_pan',$empid)
-						->where('la.leav_id',$id)
+						->where('COALESCE(la.legacy_id, la.id) =', (int)($id), false)
 						->group_start()
 						->like('la.leave_status','Submitted')
 						->or_like('la.leave_status','Returned')
@@ -3339,10 +3463,11 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function fetch_employee_leave_application_check($empid = 0,$id = ''){
-		$res = $this->db->select('la.*')
-						->from('employee_leave_debit la')
+		$res = $this->db->select('la.*, COALESCE(la.legacy_id, la.id) AS leav_id', false)
+						->from('employee_leaves la')
+				 ->where('la.leave_kind','DEBIT')
 						->where('la.sect_check_pan',$empid)
-						->where('la.leav_id',$id)
+						->where('COALESCE(la.legacy_id, la.id) =', (int)($id), false)
 						->like('la.leave_status','Recommended')
 						->order_by('application_dt','desc')
 						->get()
@@ -3350,10 +3475,11 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function fetch_employee_leave_application_sanction($empid = 0,$id = ''){
-		$res = $this->db->select('la.*')
-						->from('employee_leave_debit la')
+		$res = $this->db->select('la.*, COALESCE(la.legacy_id, la.id) AS leav_id', false)
+						->from('employee_leaves la')
+				 ->where('la.leave_kind','DEBIT')
 						->where('la.sanction_autho_pan',$empid)
-						->where('la.leav_id',$id)
+						->where('COALESCE(la.legacy_id, la.id) =', (int)($id), false)
 						->where('la.leave_status =','Checked')
 						->order_by('application_dt','desc')
 						->get()
@@ -3361,10 +3487,11 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function fetch_employee_joining_application($empid = 0,$id = ''){
-		$res = $this->db->select('la.*')
-						->from('employee_leave_debit la')
+		$res = $this->db->select('la.*, COALESCE(la.legacy_id, la.id) AS leav_id', false)
+						->from('employee_leaves la')
+				 ->where('la.leave_kind','DEBIT')
 						->where('la.joining_autho_pan',$empid)
-						->where('la.leav_id',$id)
+						->where('COALESCE(la.legacy_id, la.id) =', (int)($id), false)
 						->order_by('application_dt','desc')
 						->get()
 						->row_array();
@@ -3383,7 +3510,7 @@ class Emp_model extends CI_Model {
 		$post['last_leave_joined_on'] = !empty($post['last_leave_joined_on']) ? date('Y-m-d',strtotime($post['last_leave_joined_on'])) : '';
 		$post['recom_date'] = !empty($post['recom_date']) ? date('Y-m-d',strtotime($post['recom_date'])) : '';
 		$post['approve_date'] = !empty($post['approve_date']) ? date('Y-m-d',strtotime($post['approve_date'])) : '';
-		$this->db->insert('employee_leave_debit',$post);
+		$this->db->insert('employee_leaves',array_merge($post, array('leave_kind'=>'DEBIT')));
 		return true;
 	}
 	
@@ -3391,9 +3518,12 @@ class Emp_model extends CI_Model {
 //----loan application
 	
 	public function get_employee_loan_application($empid = 0,$office = 'AGAE'){
+		if (!$this->db->table_exists('employee_loan')) {
+			return array();
+		}
 		$res = $this->db->select('la.*')
 						->from('employee_loan la')
-						->join('employee_master e','la.empid = e.empid')
+						->join('employee_profiles e','la.empid = e.empid')
 						->where('la.empid',$empid)
 						->where('e.office_code',$office)
 						->order_by('applied_on','desc')
@@ -3403,6 +3533,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function emp_loan_application($empid = 0){
+		if (!$this->db->table_exists('employee_loan')) {
+			return false;
+		}
 		$post =  $this->input->post(array('name','desig','emp_section','group_nm','office_nm','basic_pay','loan_type','interest_type','description','loan_amount','installment_no','interest','paid_loan_amount','loan_order_no','order_date','bill_no'), TRUE);
 		$post['empid'] = $empid;
 		$post['order_date'] = !empty($post['order_date']) ? date('Y-m-d',strtotime($post['order_date'])) : '';
@@ -3413,9 +3546,12 @@ class Emp_model extends CI_Model {
 	//----encashment application
 	
 	public function get_employee_encashment_application($empid = 0,$office = 'AGAE'){
+		if (!$this->db->table_exists('employee_leave_encashment')) {
+			return array();
+		}
 		$res = $this->db->select('le.*')
 						->from('employee_leave_encashment le')
-						->join('employee_master e','le.empid = e.empid')
+						->join('employee_profiles e','le.empid = e.empid')
 						->where('le.empid',$empid)
 						->where('e.office_code',$office)
 						->order_by('encash_order_date','desc')
@@ -3425,6 +3561,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function emp_encashment_application($empid = 0){
+		if (!$this->db->table_exists('employee_leave_encashment')) {
+			return false;
+		}
 		$post =  $this->input->post(array('name','desig','emp_section','group_nm','office_nm','basic_pay','description','ltc_htc','encashment_no','leave_type','from_date','to_date','leave_for','no_days_encash','el_credit','encash_order_no','encash_order_date','da_rate','bill_no','bill_date','status'), TRUE);
 		$post['empid'] = $empid;
 		$post['from_date'] = !empty($post['from_date']) ? date('Y-m-d',strtotime($post['from_date'])) : '';
@@ -3435,12 +3574,14 @@ class Emp_model extends CI_Model {
 		return true;
 	}
 	public function get_employee_all_messages($empid = 0){
-		$res = $this->db->select('e.empid, e.empname,e.picture,m.*')
-						->from('employee_master e')
-						->join('employee_messages m','m.sender_id = e.empid','m.receiver_id = e.empid','left')
-						->where('sender_id',$empid)
-						->or_where('receiver_id',$empid)
-						->order_by('msg_id','desc')
+		$res = $this->db->select('e.empid, e.empname,e.picture,m.*, COALESCE(m.legacy_id, m.id) AS msg_id', false)
+						->from('employee_profiles e')
+						->join('notices_bulletins_faq m',"m.item_type = 'EMP_MESSAGE' AND (m.sender_id = e.empid OR m.receiver_id = e.empid)",'left')
+						->group_start()
+						->where('m.sender_id',$empid)
+						->or_where('m.receiver_id',$empid)
+						->group_end()
+						->order_by('COALESCE(m.legacy_id, m.id)','desc', false)
 						->limit(8)
 						->get()
 						->result_array();
@@ -3449,7 +3590,7 @@ class Emp_model extends CI_Model {
 
 	public function emp_message_application($empid = '',$ename = '' ,$receiver_id = '', $received_by = '', $message = ''){
 		if(!empty($receiver_id)){
-			$this->db->insert('employee_messages',array('sender_id'=> $empid,'sent_by'=>$ename,'receiver_id'=>$receiver_id,'received_by'=>$received_by,'message'=>$message,'createdAt'=>date('Y-m-d H:i:s')));
+			$this->db->insert('notices_bulletins_faq',array('item_type'=>'EMP_MESSAGE','sender_id'=> $empid,'sent_by'=>$ename,'receiver_id'=>$receiver_id,'received_by'=>$received_by,'message'=>$message,'createdAt'=>date('Y-m-d H:i:s')));
 		}
 	}
 /*	
@@ -3465,26 +3606,29 @@ class Emp_model extends CI_Model {
 */
 	public function readMessageByID($id, $empid = ''){
 		$update['read_unread'] = 'Read';
-		$this->db->where('msg_id', $id);
+		$this->db->where('COALESCE(legacy_id, id) =', (int)$id, false);
 		if($empid !== ''){
 			$this->db->where('receiver_id', $empid);
 		}
-		$this->db->update('employee_messages', $update);
+		$this->db->where('item_type','EMP_MESSAGE')->update('notices_bulletins_faq', $update);
 	}
 	public function deleteMessageByID($id, $empid = ''){
-		$this->db->where('msg_id', $id);
+		$this->db->where('COALESCE(legacy_id, id) =', (int)$id, false);
 		if($empid !== ''){
 			$this->db->group_start()
 					 ->where('receiver_id', $empid)
 					 ->or_where('sender_id', $empid)
 					 ->group_end();
 		}
-		$this->db->delete('employee_messages');
+		$this->db->where('item_type','EMP_MESSAGE')->delete('notices_bulletins_faq');
 	}
 	
 //----test application
 	
 	public function get_test_application($empid = 0,$office = 'AGAE'){
+		if (!$this->db->table_exists('test_application')) {
+			return array();
+		}
 		$res = $this->db->select('ta.*')
 						->from('test_application ta')
 						->where('ta.empid',$empid)
@@ -3494,6 +3638,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function emp_test_application($empid = 0){
+		if (!$this->db->table_exists('test_application')) {
+			return false;
+		}
 		$post =  $this->input->post(array('name','desig_1','desig_2'), TRUE);
 		$post['empid'] = $empid;
 //		$post['date'] = !empty($post['date']) ? date('Y-m-d',strtotime($post['date'])) : '';
@@ -3505,9 +3652,10 @@ class Emp_model extends CI_Model {
 //----bill submit	
 	
 	public function get_employee_bill_submit($empid = 0,$office = 'AGAE'){
-		$res = $this->db->select('bl.*')
-						->from('employee_bills bl')
-						->join('employee_master e','bl.empid = e.empid')
+		$res = $this->db->select('bl.*, COALESCE(bl.legacy_id, bl.id) AS bill_id', false)
+						->from('employee_bills_property bl')
+				 ->where('bl.claim_kind','EMP_BILL')
+						->join('employee_profiles e','bl.empid = e.empid')
 						->where('bl.empid',$empid)
 						->where('e.office_code',$office)
 						->order_by('applied_on','desc')
@@ -3533,7 +3681,7 @@ class Emp_model extends CI_Model {
 		$post['payment_date'] = !empty($post['payment_date']) ? date('Y-m-d',strtotime($post['payment_date'])) : '';
 		$post['applied_on'] = date('Y-m-d');
 		$post['upload_dt'] = date('Y-m-d H:i:s');
-		$this->db->insert('employee_bills',$post);
+		$this->db->insert('employee_bills_property',array_merge($post, array('claim_kind'=>'EMP_BILL')));
 		return true;
 	}
 	
@@ -3541,9 +3689,10 @@ class Emp_model extends CI_Model {
 //-----Leave details
 	public function get_employee_leave_credited($limit_to=0){
 		$get = $this->input->get(array('search','leave_year','leave_search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_leave_credit')
-				 ->order_by('leavcr_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS leavcr_id', false)
+				 ->from('employee_leaves')
+				 ->where('leave_kind','CREDIT')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->where('empid',$get['search']);
@@ -3563,17 +3712,19 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function leave_credits($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_leave_credit')
-						 ->where('leavcr_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS leavcr_id', false)
+						 ->from('employee_leaves')
+				 ->where('leave_kind','CREDIT')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
 	public function leave_credits_for_status($id=0){
-		return  $this->db->select('cd.*')
-						 ->from('employee_leave_credit cd')
+		return  $this->db->select('cd.*, COALESCE(cd.legacy_id, cd.id) AS leavcr_id', false)
+						 ->from('employee_leaves cd')
+				 ->where('cd.leave_kind','CREDIT')
 //						 ->join('employee_leave_credit cd','cd.empid = e.empid','right')
-						 ->where('cd.leavcr_id',$id)
+						 ->where('COALESCE(cd.legacy_id, cd.id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
@@ -3589,7 +3740,7 @@ class Emp_model extends CI_Model {
 		$update['credit_date'] = $post['credit_date'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('leavcr_id',$id)->update('employee_leave_credit',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('leave_kind','CREDIT')->update('employee_leaves',$update);
 		}
 	}
 /*	
@@ -3615,8 +3766,9 @@ class Emp_model extends CI_Model {
 	}
 */
 	public function employee_leave_list($search_id = '', $leave_type = '', $leave_year = ''){
-		$res = $this->db->select('*')
-				 ->from('employee_leave_debit')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS leav_id', false)
+				 ->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
 				 ->where('empid',$search_id)
 				 ->where('leave_type',$leave_type)
 				 ->where('leave_dr_year',$leave_year)
@@ -3627,9 +3779,10 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_leave_debit_list($limit_to = 0){
 		$get = $this->input->get(array('search','leave_search','leave_year','leave_status'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_leave_debit')
-				 ->order_by('leav_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS leav_id', false)
+				 ->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('empid',$get['search']);
@@ -3657,9 +3810,9 @@ class Emp_model extends CI_Model {
 	} 
 	public function employee_leave_credit_list($limit_to = 0){
 		$get = $this->input->get(array('search','leave_search','leave_year'), TRUE);
-		$this->db->select('e.empid,e.empname,e.desig,cd.*')
-				 ->from('employee_master e')
-				 ->join('employee_leave_credit cd','cd.empid = e.empid','right')
+		$this->db->select('e.empid,e.empname,e.desig,cd.*, COALESCE(cd.legacy_id, cd.id) AS leavcr_id', false)
+				 ->from('employee_profiles e')
+				 ->join('employee_leaves cd',"cd.leave_kind = 'CREDIT' AND (cd.empid = e.empid)",'right')
 				 ->order_by('cd.leave_cr_year','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -3681,12 +3834,13 @@ class Emp_model extends CI_Model {
 	} 
 	public function employee_leave_debit_cancel_list($limit_to=0){
 		$get = $this->input->get(array('search','leave_search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_leave_debit')
+		$this->db->select('*, COALESCE(legacy_id, id) AS leav_id', false)
+				 ->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
 				 ->where('leave_status =','Cancelled')
 				 ->where('leave_type !=','Casual Leave')
 				 ->where('leave_type !=','Restricted Holiday')
-				 ->order_by('leav_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('empid',$get['search'])
@@ -3709,12 +3863,13 @@ class Emp_model extends CI_Model {
 	} 
 	public function employee_leave_encashment_list($limit_to=0){
 		$get = $this->input->get(array('search','leave_search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_leave_debit')
+		$this->db->select('*, COALESCE(legacy_id, id) AS leav_id', false)
+				 ->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
 				 ->where('ground =','Leave Encashment')
 				 ->where('leave_type !=','Casual Leave')
 				 ->where('leave_type !=','Restricted Holiday')
-				 ->order_by('leav_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('empid',$get['search'])
@@ -3736,9 +3891,10 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	} 
 	public function leave_debits($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_leave_debit')
-						 ->where('leav_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS leav_id', false)
+						 ->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
@@ -3846,10 +4002,11 @@ class Emp_model extends CI_Model {
 		}
 				
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->where('empid',$empid)->update('employee_leave_debit',$update);	
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('leave_kind','DEBIT')->update('employee_leaves',$update);	
 		}
 		
-		$res = $this->db->select('balance_leave')->from('employee_leave_debit')->where('leav_id',$id)->where('empid',$empid)->get()->row_array();
+		$res = $this->db->select('balance_leave')->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->get()->row_array();
 		if(!empty($res)){
 			return $res['balance_leave'];
 		}
@@ -3860,9 +4017,9 @@ class Emp_model extends CI_Model {
 		$update['leave_day_no'] = 0;
 		
 		if(!empty($id)){
-			$this->db->where('leav_id',$id)->where('empid',$empid)->update('employee_leave_debit',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('leave_kind','DEBIT')->update('employee_leaves',$update);
 			if($empid != '' && $leave_type != '' && $bal_restore > 0){
-				$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_current_leave_balance',array('leave_cb'=>$bal_restore));
+				$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',array('leave_cb'=>$bal_restore));
 //				$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_cr_year',$leave_cr_year)->update('employee_leave_credit',array('leave_cb'=>$bal_restore));
 			}
 		}			
@@ -3873,16 +4030,17 @@ class Emp_model extends CI_Model {
 		$update['leave_status'] = 'Held';
 		$update['leave_day_no'] = 0;
 		if(!empty($id)){
-			$this->db->where('leav_id',$id)->where('empid',$empid)->update('employee_leave_debit',$update);	
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('leave_kind','DEBIT')->update('employee_leaves',$update);	
 				if($empid != '' && $leave_type != '' && $leave_cr_year != '' && $bal_restore > 0){
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_current_leave_balance',array('leave_cb'=>$bal_restore));
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_cr_year',$leave_cr_year)->update('employee_leave_credit',array('leave_cb'=>$bal_restore));
+					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',array('leave_cb'=>$bal_restore));
+					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_cr_year',$leave_cr_year)->where('leave_kind','CREDIT')->update('employee_leaves',array('leave_cb'=>$bal_restore));
 				}
 		}			
 	return true;
 	}
 	public function leave_convertByID($id, $empid = ''){
-		$this->db->select('leave_type, empid')->from('employee_leave_debit')->where('leav_id', $id);
+		$this->db->select('leave_type, empid')->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')->where('COALESCE(legacy_id, id) =', (int)($id), false);
 		if($empid !== ''){
 			$this->db->where('empid', $empid);
 		}
@@ -3899,11 +4057,11 @@ class Emp_model extends CI_Model {
 			$update['leave_type'] = 'Casual Leave';
 		}
 		$update['leave_day_no'] = 0;
-		$this->db->where('leav_id', $id);
+		$this->db->where('COALESCE(legacy_id, id) =', (int)$id, false);
 		if($empid !== ''){
 			$this->db->where('empid', $empid);
 		}
-		return $this->db->update('employee_leave_debit', $update);
+		return $this->db->where('leave_kind','DEBIT')->update('employee_leaves', $update);
 	}
 	public function update_leave_application_recommendation($id=0,$empid = 0){
 		$post = $this->input->post(array('recommendation','recom_date','sect_check_name','sect_check_desig','sect_check_pan','leave_status'), TRUE);
@@ -3924,10 +4082,11 @@ class Emp_model extends CI_Model {
 		}
 				
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->where('empid',$empid)->update('employee_leave_debit',$update);	
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('leave_kind','DEBIT')->update('employee_leaves',$update);	
 		}
 		
-		$res = $this->db->select('balance_leave')->from('employee_leave_debit')->where('leav_id',$id)->where('empid',$empid)->get()->row_array();
+		$res = $this->db->select('balance_leave')->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->get()->row_array();
 		if(!empty($res)){
 			return $res['balance_leave'];
 		}
@@ -3957,9 +4116,10 @@ class Emp_model extends CI_Model {
 		}
 				
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->where('empid',$empid)->update('employee_leave_debit',$update);	
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('leave_kind','DEBIT')->update('employee_leaves',$update);	
 		}
-		$res = $this->db->select('balance_leave')->from('employee_leave_debit')->where('leav_id',$id)->where('empid',$empid)->get()->row_array();
+		$res = $this->db->select('balance_leave')->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->get()->row_array();
 		if(!empty($res)){
 			return $res['balance_leave'];
 		}
@@ -4003,11 +4163,12 @@ class Emp_model extends CI_Model {
 		}
 */				
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->where('empid',$empid)->update('employee_leave_debit',$update);	
-			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_current_leave_balance',$update1);	
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('leave_kind','DEBIT')->update('employee_leaves',$update);	
+			$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',$update1);	
 		}
 		
-		$res = $this->db->select('leave_cb')->from('employee_current_leave_balance')->where('leave_type',$leave_type)->where('empid',$empid)->get()->row_array();
+		$res = $this->db->select('leave_cb')->from('employee_leaves')
+				 ->where('leave_kind','CURRENT_BALANCE')->where('leave_type',$leave_type)->where('empid',$empid)->get()->row_array();
 		if(!empty($res)){
 			return $res['leave_cb'];
 		}
@@ -4020,7 +4181,7 @@ class Emp_model extends CI_Model {
 		$update['status'] = $post['status'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('leavcr_id',$id)->where('empid',$empid)->where('leave_type','Casual Leave')->update('employee_leave_credit',$update);	
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('leave_type','Casual Leave')->where('leave_kind','CREDIT')->update('employee_leaves',$update);	
 		}
 		
 		return 0;
@@ -4033,7 +4194,7 @@ class Emp_model extends CI_Model {
 		$update['servicebk_record_dt'] = !empty($post['servicebk_record_dt']) ? date('Y-m-d',strtotime($post['servicebk_record_dt'])) : '';
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->where('empid',$empid)->update('employee_leave_debit',$update);	
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('leave_kind','DEBIT')->update('employee_leaves',$update);	
 		}
 /*		
 		$res = $this->db->select('balance_leave')->from('employee_leave_debit')->where('leav_id',$id)->where('empid',$empid)->get()->row_array();
@@ -4110,7 +4271,7 @@ class Emp_model extends CI_Model {
 			}
 		}
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->where('empid',$empid)->update('employee_leave_debit',$update);	
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('leave_kind','DEBIT')->update('employee_leaves',$update);	
 		}
 		return 0;
 	}
@@ -4134,7 +4295,7 @@ class Emp_model extends CI_Model {
 //print_r($update);
 //exit;
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->update('employee_leave_debit',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('leave_kind','DEBIT')->update('employee_leaves',$update);
 		}
 	}
 	public function update_joining_sanction($id=0){
@@ -4146,15 +4307,16 @@ class Emp_model extends CI_Model {
 		$update['joining_status'] = $post['joining_status'];
 		$update['servicebk_record'] = 'Pending';
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->update('employee_leave_debit',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('leave_kind','DEBIT')->update('employee_leaves',$update);
 		}
 	}
 
     public function employee_leave_balance_list($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('e.*,lb.*')
-				 ->from('employee_leave_balance lb')
-				 ->join('employee_master e','e.empid = lb.empid')
+		$this->db->select('e.*,lb.*, COALESCE(lb.legacy_id, lb.id) AS leavb_id, COALESCE(e.legacy_e_id, e.id) AS e_id', false)
+				 ->from('employee_leaves lb')
+				 ->where('lb.leave_kind','BALANCE_LOG')
+				 ->join('employee_profiles e','e.empid = lb.empid')
 				 ->order_by('as_on','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -4171,10 +4333,11 @@ class Emp_model extends CI_Model {
 	public function employee_current_leave_balance_list($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('e.empid,e.empname,e.desig,lb.leave_type,lb.leave_cb')
-				 ->from('employee_current_leave_balance lb')
+				 ->from('employee_leaves lb')
+				 ->where('lb.leave_kind','CURRENT_BALANCE')
 				 ->where('leave_type !=','Casual Leave')
 				 ->where('leave_type !=','Restricted Holiday')
-				 ->join('employee_master e','e.empid = lb.empid')
+				 ->join('employee_profiles e','e.empid = lb.empid')
 				 ->order_by('e.empname','asc');
 		
 		if($get['search'] != ''){
@@ -4191,9 +4354,10 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_current_leave_balance_clrh($limit_to=0){
 		$get = $this->input->get(array('search','leave_search','leave_year'), TRUE);
-		$this->db->select('e.empid,e.empname,e.desig,lc.leavcr_id,lc.leave_cr_year,lc.leave_type,lc.leave_cb,lc.status ')
-				 ->from('employee_leave_credit lc')
-				 ->join('employee_master e','e.empid = lc.empid')
+		$this->db->select('e.empid,e.empname,e.desig,COALESCE(lc.legacy_id, lc.id) AS leavcr_id,lc.leave_cr_year,lc.leave_type,lc.leave_cb,lc.status ', false)
+				 ->from('employee_leaves lc')
+				 ->where('lc.leave_kind','CREDIT')
+				 ->join('employee_profiles e','e.empid = lc.empid')
 				 ->order_by('lc.leave_cr_year','desc')
 				 ->order_by('e.empname','asc');
 		
@@ -4216,9 +4380,10 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_current_leave_balance_other($limit_to=0){
 		$get = $this->input->get(array('search','leave_search','leave_year'), TRUE);
-		$this->db->select('e.empid,e.empname,e.desig,lc.leavecb_id,lc.leave_type,lc.leave_cb')
-				 ->from('employee_current_leave_balance lc')
-				 ->join('employee_master e','e.empid = lc.empid')
+		$this->db->select('e.empid,e.empname,e.desig,COALESCE(lc.legacy_id, lc.id) AS leavecb_id,lc.leave_type,lc.leave_cb', false)
+				 ->from('employee_leaves lc')
+				 ->where('lc.leave_kind','CURRENT_BALANCE')
+				 ->join('employee_profiles e','e.empid = lc.empid')
 				 ->where('leave_type !=','Casual Leave')
 				 ->where('leave_type !=','Restricted Holiday')
 				 ->order_by('e.empname','asc');
@@ -4238,23 +4403,26 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function employee_leave_balances($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_leave_balance')
-						 ->where('leavb_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS leavb_id', false)
+						 ->from('employee_leaves')
+				 ->where('leave_kind','BALANCE_LOG')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
 	public function employee_leave_clrh_balances($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_leave_credit')
-						 ->where('leavcr_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS leavcr_id', false)
+						 ->from('employee_leaves')
+				 ->where('leave_kind','CREDIT')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
 	public function employee_leave_other_balances($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_current_leave_balance')
-						 ->where('leavecb_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS leavecb_id', false)
+						 ->from('employee_leaves')
+				 ->where('leave_kind','CURRENT_BALANCE')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
@@ -4270,7 +4438,7 @@ class Emp_model extends CI_Model {
 		$update['leave_cb'] = $post['leave_cb'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('leavb_id',$id)->where('empid',$post['empid'])->where('leave_type',$post['leave_type'])->update('employee_leave_balance',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$post['empid'])->where('leave_type',$post['leave_type'])->where('leave_kind','BALANCE_LOG')->update('employee_leaves',$update);
 		}
 	}
 	public function update_employee_clrh_leave_balances($id=0){
@@ -4282,7 +4450,7 @@ class Emp_model extends CI_Model {
 		$update['leave_cb'] = $post['leave_cb'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('leavcr_id',$id)->where('empid',$post['empid'])->where('leave_type',$post['leave_type'])->where('leave_cr_year',$post['leave_cr_year'])->update('employee_leave_credit',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$post['empid'])->where('leave_type',$post['leave_type'])->where('leave_cr_year',$post['leave_cr_year'])->where('leave_kind','CREDIT')->update('employee_leaves',$update);
 		}
 	}
 	public function update_employee_other_leave_balances($id=0){
@@ -4293,7 +4461,7 @@ class Emp_model extends CI_Model {
 		$update['leave_cb'] = $post['leave_cb'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('leavecb_id',$id)->where('empid',$post['empid'])->where('leave_type',$post['leave_type'])->update('employee_current_leave_balance',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$post['empid'])->where('leave_type',$post['leave_type'])->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',$update);
 		}
 	}
 	public function update_employee_clrh_debit($id=0){
@@ -4344,7 +4512,7 @@ class Emp_model extends CI_Model {
 		}
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->update('employee_leave_debit',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('leave_kind','DEBIT')->update('employee_leaves',$update);
 		}
 	}
 
@@ -4360,16 +4528,16 @@ class Emp_model extends CI_Model {
 			$update['leave_status'] = 'Returned';
 			$update['leave_day_no'] = 0;
 				if($empid != '' && $leave_type != '' && $leave_cr_year != '' && $bal_restore > 0){
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_current_leave_balance',array('leave_cb'=>$bal_restore));
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_cr_year',$leave_cr_year)->update('employee_leave_credit',array('leave_cb'=>$bal_restore));
+					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',array('leave_cb'=>$bal_restore));
+					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_cr_year',$leave_cr_year)->where('leave_kind','CREDIT')->update('employee_leaves',array('leave_cb'=>$bal_restore));
 				}
 		}else{
 			if($post['leave_status'] == 'Cancelled'){
 				$update['leave_status'] = 'Cancelled';
 				$update['leave_day_no'] = 0;
 				if($empid != '' && $leave_type != '' && $leave_cr_year != '' && $bal_restore > 0){
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_current_leave_balance',array('leave_cb'=>$bal_restore));
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_cr_year',$leave_cr_year)->update('employee_leave_credit',array('leave_cb'=>$bal_restore));
+					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_kind','CURRENT_BALANCE')->update('employee_leaves',array('leave_cb'=>$bal_restore));
+					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('leave_cr_year',$leave_cr_year)->where('leave_kind','CREDIT')->update('employee_leaves',array('leave_cb'=>$bal_restore));
 				}
 			}else{
 				$update['sanction_desc'] = $post['sanction_desc'];
@@ -4385,14 +4553,15 @@ class Emp_model extends CI_Model {
 		
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->update('employee_leave_debit',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('leave_kind','DEBIT')->update('employee_leaves',$update);
 		}
 	}
 //--------for employee panel
 	public function get_leave_returned_count($empid = ''){	
 		$yr = date('Y');
 		$results = $this->db->select('count(*) retn_total')
-				 ->from('employee_leave_debit ld')
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->where('ld.empid',$empid)
 //				 ->where('ld.leave_dr_year !=',$yr)
 				 ->group_start()
@@ -4408,8 +4577,9 @@ class Emp_model extends CI_Model {
 		return $results;
 	}
 	public function get_employee_leave_debit_returned($empid = '' ){	
-		$results = $this->db->select('*')
-				 ->from('employee_leave_debit')
+		$results = $this->db->select('*, COALESCE(legacy_id, id) AS leav_id', false)
+				 ->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
 				 ->where('empid',$empid)
 				 ->group_start()
 				 ->where('leave_type', 'Casual Leave')
@@ -4425,8 +4595,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_employee_leave_debit($empid = '',$leave_type=''){
-		$res = $this->db->select('*')
-						->from('employee_leave_debit ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 						->where('ld.empid',$empid)
 						->where('ld.leave_type',$leave_type)
 						->order_by('leave_from','desc')
@@ -4436,8 +4607,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_employee_last_leave_debit($empid = ''){
-		$res = $this->db->select('leav_id')
-						->from('employee_leave_debit ld')
+		$res = $this->db->select('COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 						->where('ld.empid',$empid)
 						->where('ld.leave_type !=','Casual Leave')
 						->where('ld.leave_type !=','Restricted Holiday')
@@ -4456,8 +4628,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_employee_clrh_debit($empid = '',$leave_type='',$leave_dr_year=''){
 //		$leave_dr_year=Date('Y');
-		$res = $this->db->select('*')
-						->from('employee_leave_debit ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 						->where('ld.empid',$empid)
 						->where('ld.leave_type',$leave_type)
 						->where('ld.leave_dr_year',$leave_dr_year)
@@ -4469,15 +4642,16 @@ class Emp_model extends CI_Model {
 	
 	public function get_employee_leave_debit_improper($limit_to = 0, $empid = '' ){
 		
-		$this->db->select('*')
-						->from('employee_leave_debit')
+		$this->db->select('*, COALESCE(legacy_id, id) AS leav_id', false)
+						->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
 						->where('empid',$empid)
 						->where('recom_autho_pan','')
 						->where('sanction_autho_pan','')
 						->where('leave_status !=','Sanctioned');
 
-		$this->db->order_by('leav_id','desc')
-				 ->group_by('leav_id');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false)
+				 ->group_by('id');
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -4487,8 +4661,9 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_employee_clrh_rept($emp_id = '', $leave_type = '',$leave_dr_year = ''){
-		$res = $this->db->select('*')
-						->from('employee_leave_debit ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 						->where('ld.empid',$emp_id)
 						->where('ld.leave_type',$leave_type)
 						->where('ld.leave_dr_year',$leave_dr_year)
@@ -4498,8 +4673,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_employee_sectional_clrh($section = '', $leave_type = '',$leave_dr_year = ''){
-		$res = $this->db->select('*')
-						->from('employee_leave_debit ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 						->where('ld.section',$section)
 						->where('ld.leave_type',$leave_type)
 						->where('ld.leave_dr_year',$leave_dr_year)
@@ -4525,8 +4701,9 @@ class Emp_model extends CI_Model {
 */
 	public function get_leave_pending_clrh ($limit_to = 0,$empid = ''){
 		$get = $this->input->get(array('leave_type', 'leave_dr_year'), TRUE);
-		$this->db->select('ld.*')
-				 ->from('employee_leave_debit ld')
+		$this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->where('ld.sanction_autho_pan',$empid)
 				 ->where('ld.leave_status','Submitted')
 				 ->where('ld.leave_type !=','Earned Leave')
@@ -4557,7 +4734,8 @@ class Emp_model extends CI_Model {
 	public function get_leave_pending_clrh_count($empid = ''){	
 	
 		$results = $this->db->select('count(*) clhr_tot')
-				 ->from('employee_leave_debit ld')
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->where('ld.sanction_autho_pan',$empid)
 				 ->where('ld.leave_status','Submitted')
 				 ->where('ld.leave_type !=','Earned Leave')
@@ -4573,8 +4751,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_leave_pending_recommendaton($empid = '',$leave_type=''){
-		$res = $this->db->select('*')
-						->from('employee_leave_debit ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 						->where('ld.recom_autho_pan',$empid)
 						->where('ld.leave_type',$leave_type)
 						->like('ld.leave_status','Submitted')
@@ -4587,8 +4766,9 @@ class Emp_model extends CI_Model {
 
 	public function get_leave_pending_recommendaton_all ($limit_to = 0,$empid = ''){
 		$get = $this->input->get(array('leave_type'), TRUE);
-		$this->db->select('ld.*')
-				 ->from('employee_leave_debit ld')
+		$this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->where('ld.recom_autho_pan',$empid)
 				 ->group_start()
 				 ->like('ld.leave_status','Submitted')
@@ -4610,7 +4790,8 @@ class Emp_model extends CI_Model {
 	public function get_leave_pending_recommendaton_count($empid = ''){	
 	
 		$results = $this->db->select('count(*) reco_tot')
-				 ->from('employee_leave_debit ld')
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->where('ld.recom_autho_pan',$empid)
 				 ->where('ld.leave_status','Submitted')
 			     ->get()
@@ -4619,8 +4800,9 @@ class Emp_model extends CI_Model {
 	}
 
 	public function get_leave_pending_sanction($empid = '',$leave_type=''){
-		$res = $this->db->select('ld.*')
-						->from('employee_leave_debit ld')						
+		$res = $this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')						
 						->where('ld.sanction_autho_pan',$empid)
 						->where('ld.leave_type',$leave_type)
 						->like('ld.leave_status','Recommended')
@@ -4633,7 +4815,8 @@ class Emp_model extends CI_Model {
 	
 	public function get_leave_pending_sanction_count($empid = ''){	
 		$results = $this->db->select('count(*) sanc_tot')
-				 ->from('employee_leave_debit ld')
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->like('ld.leave_status','Recommended')
 				 ->where('ld.leave_type !=','Casual Leave')
 				 ->where('ld.leave_type !=','Restricted Holiday')
@@ -4644,7 +4827,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_leave_pending_check_count($empid = ''){	
 		$results = $this->db->select('count(*) check_tot')
-				 ->from('employee_leave_debit ld')
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->like('ld.leave_status','Recommended')
 				 ->where('ld.leave_type !=','Casual Leave')
 				 ->where('ld.leave_type !=','Restricted Holiday')
@@ -4655,7 +4839,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_message_count($empid = ''){	
 		$results = $this->db->select('count(*) mesg_tot')
-				->from('employee_messages')
+				->from('notices_bulletins_faq')
+				 ->where('item_type','EMP_MESSAGE')
 				->where('receiver_id',$empid)
 				->where('read_unread','unread')
 				->get()
@@ -4664,8 +4849,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_leave_pending_check_all ($limit_to = 0,$empid = ''){
 		$get = $this->input->get(array('leave_type'), TRUE);
-		$this->db->select('ld.*')
-				 ->from('employee_leave_debit ld')
+		$this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->where('ld.leave_type !=','Casual Leave')
 				 ->where('ld.leave_type !=','Restricted Holiday')
 				 ->where('ld.sect_check_pan',$empid)
@@ -4686,8 +4872,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_leave_pending_sanction_all ($limit_to = 0,$empid = ''){
 		$get = $this->input->get(array('leave_type'), TRUE);
-		$this->db->select('ld.*')
-				 ->from('employee_leave_debit ld')
+		$this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->like('ld.leave_status','Checked')
 				 ->where('ld.leave_type !=','Casual Leave')
 				 ->where('ld.leave_type !=','Restricted Holiday')
@@ -4708,8 +4895,9 @@ class Emp_model extends CI_Model {
 	public function leave_sanctioned_all_view ($limit_to = 0,$empid = ''){
 		$get = $this->input->get(array('search'), TRUE);
 		$get_type = $this->input->get(array('leave_type'), TRUE);;
-		$this->db->select('ld.*')
-				 ->from('employee_leave_debit ld')
+		$this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->like('ld.leave_status','Sanctioned')
 				 ->where('ld.sanction_autho_pan',$empid);
 		if($get['search'] != ''){
@@ -4731,8 +4919,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_leave_pending_joining($empid = '',$leave_type=''){
-		$res = $this->db->select('ld.*')
-						->from('employee_leave_debit ld')
+		$res = $this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+						->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 						->where('ld.joining_autho_pan',$empid)
 						->where('ld.leave_type',$leave_type)
 						->where('ld.leave_status','Sanctioned')
@@ -4747,7 +4936,8 @@ class Emp_model extends CI_Model {
 	public function get_application_pending_joining_report_count($empid = ''){	
 	
 		$results = $this->db->select('count(*) join_tot')
-				 ->from('employee_leave_debit ld')
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->where('ld.joining_autho_pan',$empid)
 				 ->where('ld.leave_status','Sanctioned')
 				 ->where('ld.joining_status','Submitted')
@@ -4757,8 +4947,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_leave_pending_joining_all ($limit_to = 0, $empid = ''){
 		$get = $this->input->get(array('leave_type'), TRUE);
-		$this->db->select('ld.*')
-				 ->from('employee_leave_debit ld')
+		$this->db->select('ld.*, COALESCE(ld.legacy_id, ld.id) AS leav_id', false)
+				 ->from('employee_leaves ld')
+				 ->where('ld.leave_kind','DEBIT')
 				 ->where('ld.joining_autho_pan',$empid)
 				 ->where('ld.leave_status','Sanctioned')
 				 ->where('ld.joining_status','Submitted');		 
@@ -4776,8 +4967,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_employee_leave_credit($empid = '',$leave_type=''){
-		$res = $this->db->select('lc.*')
-						->from('employee_leave_credit lc')
+		$res = $this->db->select('lc.*, COALESCE(lc.legacy_id, lc.id) AS leavcr_id', false)
+						->from('employee_leaves lc')
+				 ->where('lc.leave_kind','CREDIT')
 						->where('lc.empid',$empid)
 						->where('lc.leave_type',$leave_type)
 						->order_by('lc.cr_from_date','desc')
@@ -4788,7 +4980,8 @@ class Emp_model extends CI_Model {
 	
 	public function get_employee_el_last_credit($empid = '',$leave_type=''){
 		$res = $this->db->select('cr_to_date')
-						->from('employee_leave_credit')
+						->from('employee_leaves')
+				 ->where('leave_kind','CREDIT')
 						->where('empid',$empid)
 						->where('leave_type',$leave_type)
 						->get()
@@ -4797,7 +4990,7 @@ class Emp_model extends CI_Model {
 	}	
 		public function get_employee_dor($empid = ''){
 		$res = $this->db->select('dor')
-						->from('employee_master')
+						->from('employee_profiles')
 						->where('empid',$empid)
 						->get()
 						->row_array();
@@ -4809,8 +5002,10 @@ class Emp_model extends CI_Model {
 	
 	public function get_employee_exol_last_period($empid = '',$last_period_from = '', $last_period_to = ''){
 		$leave_type = 'Extra Ordinary Leave';
+		if (trim((string)$last_period_from) === '' || trim((string)$last_period_to) === '') return array();
 		$res = $this->db->select('leave_day_no')
-						->from('employee_leave_debit')
+						->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
 						->where('empid',$empid)
 						->where('leave_type',$leave_type)
 						->where('date(leave_from) >= ',$last_period_from)
@@ -4822,8 +5017,10 @@ class Emp_model extends CI_Model {
 	
 	public function get_employee_diesnon_last_period($empid = '', $last_period_from = '', $last_period_to =''){
 		$leave_type = 'Dies Non';
+		if (trim((string)$last_period_from) === '' || trim((string)$last_period_to) === '') return array();
 		$res = $this->db->select('leave_day_no')
-						->from('employee_leave_debit')
+						->from('employee_leaves')
+				 ->where('leave_kind','DEBIT')
 						->where('empid',$empid)
 						->where('leave_type',$leave_type)
 						->where('date(leave_from) >= ',$last_period_from)
@@ -4835,8 +5032,9 @@ class Emp_model extends CI_Model {
 
 	public function get_employee_clrh_credit($empid = '',$leave_type='',$leave_cr_year=''){
 //		$leave_cr_year= Date('Y');
-		$res = $this->db->select('lc.*')
-						->from('employee_leave_credit lc')
+		$res = $this->db->select('lc.*, COALESCE(lc.legacy_id, lc.id) AS leavcr_id', false)
+						->from('employee_leaves lc')
+				 ->where('lc.leave_kind','CREDIT')
 						->where('lc.empid',$empid)
 						->where('lc.leave_type',$leave_type)
 						->where('lc.leave_cr_year',$leave_cr_year)
@@ -4846,8 +5044,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_employee_leave_balance($empid = '', $leave_type=''){
-		return  $this->db->select('lb.*')
-						 ->from('employee_leave_balance lb')
+		return  $this->db->select('lb.*, COALESCE(lb.legacy_id, lb.id) AS leavb_id', false)
+						 ->from('employee_leaves lb')
+				 ->where('lb.leave_kind','BALANCE_LOG')
 						 ->where('lb.empid',$empid)
 						 ->where('lb.leave_type',$leave_type)
 						 ->order_by('as_on','desc')
@@ -4856,8 +5055,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_leave_current_balance($empid = '',$leave_type=''){
-		return  $this->db->select('lb.*')
-						 ->from('employee_current_leave_balance lb')
+		return  $this->db->select('lb.*, COALESCE(lb.legacy_id, lb.id) AS leavecb_id', false)
+						 ->from('employee_leaves lb')
+				 ->where('lb.leave_kind','CURRENT_BALANCE')
 						 ->where('lb.empid',$empid)
 						 ->where('lb.leave_type',$leave_type)
 //						 ->order_by('as_on','desc')
@@ -4865,8 +5065,9 @@ class Emp_model extends CI_Model {
 						 ->result_array();
 	}
 	public function get_clrh_closing_balance($empid = '', $leave_type = '', $leave_cr_year = ''){
-		return  $this->db->select('lc.*')
-						 ->from('employee_leave_credit lc')
+		return  $this->db->select('lc.*, COALESCE(lc.legacy_id, lc.id) AS leavcr_id', false)
+						 ->from('employee_leaves lc')
+				 ->where('lc.leave_kind','CREDIT')
 						 ->where('lc.empid',$empid)
 						 ->where('lc.leave_type',$leave_type)
 						 ->where('lc.leave_cr_year',$leave_cr_year)
@@ -4876,8 +5077,9 @@ class Emp_model extends CI_Model {
 						 ->result_array();
 	}
 	public function get_elhpl_closing_balance($empid = '',$leave_type=''){
-		return  $this->db->select('*')
-						 ->from('agb_employee_current_leave_balance')
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS leavecb_id', false)
+						 ->from('employee_leaves')
+				 ->where('leave_kind','CURRENT_BALANCE')
 						 ->where('empid',$empid)
 						 ->where('leave_type',$leave_type)
 						 ->get()
@@ -4885,8 +5087,9 @@ class Emp_model extends CI_Model {
 	}
 
 	public function get_yearwise_closing_clrh_balance($empid = '', $leave_type = '', $leave_cr_year = ''){
-		return  $this->db->select('lc.*')
-						 ->from('employee_leave_credit lc')
+		return  $this->db->select('lc.*, COALESCE(lc.legacy_id, lc.id) AS leavcr_id', false)
+						 ->from('employee_leaves lc')
+				 ->where('lc.leave_kind','CREDIT')
 						 ->where('lc.empid',$empid)
 						 ->where('lc.leave_type',$leave_type)
 						 ->where('lc.leave_cr_year',$leave_cr_year)
@@ -4896,6 +5099,9 @@ class Emp_model extends CI_Model {
 						 ->row_array();
 	}
 	public function get_employee_leave_encashment($empid = '',$status = '' ){
+		if (!$this->db->table_exists('employee_leave_encashment')) {
+			return array();
+		}
 		$res = $this->db->select('lc.*')
 						->from('employee_leave_encashment lc')
 						->where('lc.empid',$empid)
@@ -4906,8 +5112,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_employee_bill_detail($empid = '',$bill_type=''){
-		$res = $this->db->select('bd.*')
-						->from('employee_bills bd')
+		$res = $this->db->select('bd.*, COALESCE(bd.legacy_id, bd.id) AS bill_id', false)
+						->from('employee_bills_property bd')
+				 ->where('bd.claim_kind','EMP_BILL')
 						->where('bd.empid',$empid)
 						->where('bill_type',$bill_type)
 						->order_by('bill_date','desc')
@@ -4917,8 +5124,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function getTrainingPrgByID($id,$office='AGAE'){
-		return $this->db->select('*')
-				->from('training_master')
+		return $this->db->select('*, COALESCE(legacy_id, id) AS trg_id', false)
+				->from('training_programs')
+				 ->where('prog_role','MASTER')
 				->where('trang_id',$id)
 //				->where('office',$office)
 				->get()->
@@ -4927,7 +5135,8 @@ class Emp_model extends CI_Model {
 	
 	public function getTrainingPrgToEmployees($id){
 		$res =  $this->db->select('group_concat(empid) as emp_ids')
-		     ->from('training_to_employee')
+		     ->from('training_programs')
+				 ->where('prog_role','ASSIGN_EMP')
 			 ->where('training_id',$id)
 			 ->get()->row_array();
 		return !empty($res) ? explode(',',$res['emp_ids']) : array();
@@ -4935,8 +5144,9 @@ class Emp_model extends CI_Model {
 	
 		public function getTrainingPrgToFaculties($id){
 		$res =  $this->db->select('group_concat(empid) as emp_ids')
-		     ->from('training_to_faculty')
-			 ->where('trg_emp_id',$id)
+		     ->from('training_programs')
+				 ->where('prog_role','ASSIGN_FACULTY')
+			 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 			 ->get()->row_array();
 		return !empty($res) ? explode(',',$res['emp_ids']) : array();
 	}
@@ -4946,7 +5156,7 @@ class Emp_model extends CI_Model {
 			$email = '';
 			foreach($emp_concerned as $empid=>$mobile){
 				send_TSMS($mobile); // from helper
-				$this->db->insert('training_to_faculty',array('training_id'=>$id,'empid'=>$empid));
+				$this->db->insert('training_programs',array('prog_role'=>'ASSIGN_FACULTY','training_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}
@@ -4955,32 +5165,33 @@ class Emp_model extends CI_Model {
 			$email = '';
 			foreach($emp_concerned as $empid=>$mobile){
 				send_TSMS($mobile); // from helper
-				$this->db->insert('training_to_faculty',array('training_id'=>$id,'empid'=>$empid));
+				$this->db->insert('training_programs',array('prog_role'=>'ASSIGN_FACULTY','training_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}
 	public function update_training_to_employee($id,$emp_concerned){
 		if(is_array($emp_concerned)){
 			foreach($emp_concerned as $empid=>$mobile){
-				$this->db->where('training_id',$id)->where('empid',$empid)->delete('training_to_employee');
+				$this->db->where('training_id',$id)->where('empid',$empid)->where('prog_role','ASSIGN_EMP')->delete('training_programs');
 				send_TSMS($mobile); // from helper
-				$this->db->insert('training_to_employee',array('training_id'=>$id,'empid'=>$empid));
+				$this->db->insert('training_programs',array('prog_role'=>'ASSIGN_EMP','training_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}
 	public function update_training_to_faculties($id,$emp_concerned){
 		if(is_array($emp_concerned)){
 			foreach($emp_concerned as $empid=>$mobile){
-				$this->db->where('training_id',$id)->where('empid',$empid)->delete('training_to_faculty');
+				$this->db->where('training_id',$id)->where('empid',$empid)->where('prog_role','ASSIGN_FACULTY')->delete('training_programs');
 //				send_TSMS($mobile); // from helper
-				$this->db->insert('training_to_faculty',array('training_id'=>$id,'empid'=>$empid));
+				$this->db->insert('training_programs',array('prog_role'=>'ASSIGN_FACULTY','training_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}
 	public function emp_training_details_record($emp_concerned, $training_id = ''){
 	// sql 2	
-		$res2 = $this->db->select('*')
-						 ->from('training_master')
+		$res2 = $this->db->select('*, COALESCE(legacy_id, id) AS trg_id', false)
+						 ->from('training_programs')
+				 ->where('prog_role','MASTER')
 						 ->where('trang_id',$training_id)
 						 ->get()->row_array();
 		if(empty($res2)){
@@ -4991,8 +5202,8 @@ class Emp_model extends CI_Model {
 		foreach($emp_concerned as $empid=>$mobile){
 
 // sql 1	
-		$res1 = $this->db->select('*')
-						 ->from('employee_master')
+		$res1 = $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+						 ->from('employee_profiles')
 						 ->where('empid',$empid)
 						 ->get()
 						 ->row_array();
@@ -5001,8 +5212,9 @@ class Emp_model extends CI_Model {
 		}
 
 // sql 3	
-		$res3 = $this->db->select('*')
-						 ->from('signature_master')
+		$res3 = $this->db->select('*, COALESCE(legacy_id, id) AS sign_id', false)
+						 ->from('admin_users')
+				 ->where('record_type','SIGN_AUTHORITY')
 						 ->where('desig_code','dagadmn')
 						 ->get()->row_array();
 		if(empty($res3)){
@@ -5012,14 +5224,15 @@ class Emp_model extends CI_Model {
 //merge sql 1  sql 2 and $res3
 		$res = array_merge($res1,$res2,$res3);
 	
-		$res4 = $this->db->select('*')
-						 ->from('employee_training')
+		$res4 = $this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+						 ->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
 						 ->where('empid',$empid)
 						 ->where('training_id',$training_id)
 						 ->get()
 						 ->row_array();
 		if(empty($res4)){
-			$this->db->insert('employee_training',array('training_id'=>$training_id,'fin_year'=>$res['fin_year'],'training_mode'=>$res['training_mode'],'training_type'=>$res['training_type'],'training_order'=>$res['training_order'],
+			$this->db->insert('employee_training_records',array('trg_role'=>'PARTICIPANT','training_id'=>$training_id,'fin_year'=>$res['fin_year'],'training_mode'=>$res['training_mode'],'training_type'=>$res['training_type'],'training_order'=>$res['training_order'],
 				'order_date'=>$res['order_date'],'title'=>$res['title'],'description'=>$res['description'],'location'=>$res['location'],'training_from'=>$res['training_from'],'training_to'=>$res['training_to'],'trg_time'=>$res['trg_time'],
 				'training_days'=>$res['training_days'],'training_assign_dt'=>$res['training_assign_dt'],
 				'empid'=>$empid,'name'=>$res['empname'],'desig'=>$res['desig'],'group_nm'=>$res['group_name'],'emp_section'=>$res['section'],'office_nm'=>$res['office'], 'basic_pay'=>$res['basic_pay'],
@@ -5042,8 +5255,9 @@ class Emp_model extends CI_Model {
 	
 	public function emp_training_faculties_record($emp_concerned, $training_id = ''){
 		// sql 2	
-		$res2 = $this->db->select('*')
-						 ->from('training_master')
+		$res2 = $this->db->select('*, COALESCE(legacy_id, id) AS trg_id', false)
+						 ->from('training_programs')
+				 ->where('prog_role','MASTER')
 						 ->where('trang_id',$training_id)
 						 ->get()->row_array();
 		if(empty($res2)){
@@ -5054,8 +5268,8 @@ class Emp_model extends CI_Model {
 		foreach($emp_concerned as $empid=>$mobile){
 
 	// sql 1	
-		$res1 = $this->db->select('*')
-						 ->from('employee_master')->where('empid',$empid)
+		$res1 = $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+						 ->from('employee_profiles')->where('empid',$empid)
 						 ->get()
 						 ->row_array();
 		if(empty($res1)){
@@ -5063,8 +5277,9 @@ class Emp_model extends CI_Model {
 		}
 
 // sql 3	
-		$res3 = $this->db->select('*')
-						 ->from('signature_master')
+		$res3 = $this->db->select('*, COALESCE(legacy_id, id) AS sign_id', false)
+						 ->from('admin_users')
+				 ->where('record_type','SIGN_AUTHORITY')
 						 ->where('desig_code','dagadmn')
 						 ->get()->row_array();
 		if(empty($res2)){
@@ -5074,14 +5289,15 @@ class Emp_model extends CI_Model {
 //merge sql 1, sql 2 and sql 3		
 		$res = array_merge($res1,$res2,$res3);
 //insert into table	
-		$res4 = $this->db->select('*')
-						 ->from('employee_training_faculty')
+		$res4 = $this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+						 ->from('employee_training_records')
+				 ->where('trg_role','FACULTY')
 						 ->where('empid',$empid)
 						 ->where('training_id',$training_id)
 						 ->get()
 						 ->row_array();
 		if(empty($res4)){
-				$this->db->insert('employee_training_faculty',array('training_id'=>$training_id,'fin_year'=>$res['fin_year'],'training_mode'=>$res['training_mode'],'training_type'=>$res['training_type'],'training_order'=>$res['training_order'],
+				$this->db->insert('employee_training_records',array('trg_role'=>'FACULTY','training_id'=>$training_id,'fin_year'=>$res['fin_year'],'training_mode'=>$res['training_mode'],'training_type'=>$res['training_type'],'training_order'=>$res['training_order'],
 				'order_date'=>$res['order_date'],'title'=>$res['title'],'description'=>$res['description'],'location'=>$res['location'],'training_from'=>$res['training_from'],'training_to'=>$res['training_to'],'trg_time'=>$res['trg_time'],
 				'training_days'=>$res['training_days'],'training_assign_dt'=>$res['training_assign_dt'],
 				'empid'=>$empid,'name'=>$res['empname'],'desig'=>$res['desig'],'group_nm'=>$res['group_name'],'emp_section'=>$res['section'],'office_nm'=>$res['office'], 'basic_pay'=>$res['basic_pay'],'feedback_status'=>'Pending',
@@ -5095,11 +5311,12 @@ class Emp_model extends CI_Model {
 	
 	public function get_all_trainings($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('training_master')
+		$this->db->select('*, COALESCE(legacy_id, id) AS trg_id', false)
+				 ->from('training_programs')
+				 ->where('prog_role','MASTER')
 //				 ->where('office',$office)
 //				 ->where('wing',$wing)
-				 ->order_by('trg_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('title',$get['search']);
@@ -5113,19 +5330,21 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_employee_inspection_detail($empid = '', $try_insp_year = '' ){
-		$res = $this->db->select('*')
-				->from('employee_treasury_inspection ti')
+		$res = $this->db->select('*, COALESCE(ti.legacy_id, ti.id) AS insp_rec_id', false)
+				->from('employee_bills_property ti')
+				 ->where('ti.claim_kind','TRY_INSP_DUTY')
 				->where('ti.empid',$empid)
 				->where('ti.try_insp_year',$try_insp_year)
-				->order_by('ti.insp_rec_id','desc')
+				->order_by('COALESCE(ti.legacy_id, ti.id)','desc', false)
 				->get()
 				->result_array();
 		return $res;
 	}
 	
 	public function get_employee_training_detail($empid = '',$training_type=''){
-		$res = $this->db->select('*')
-				->from('employee_training td')
+		$res = $this->db->select('*, COALESCE(td.legacy_id, td.id) AS trg_detail_id', false)
+				->from('employee_training_records td')
+				 ->where('td.trg_role','PARTICIPANT')
 				->where('td.empid',$empid)
 				->where('td.training_type',$training_type)
 				->order_by('td.training_from','desc')
@@ -5134,8 +5353,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_employee_training_faculty_detail($empid = '',$training_type=''){
-		$res = $this->db->select('*')
-				->from('employee_training_faculty td')
+		$res = $this->db->select('*, COALESCE(td.legacy_id, td.id) AS trg_detail_id', false)
+				->from('employee_training_records td')
+				 ->where('td.trg_role','FACULTY')
 				->where('td.empid',$empid)
 				->where('td.training_type',$training_type)
 				->order_by('td.training_from','desc')
@@ -5145,8 +5365,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_employee_training_detail_all ($limit_to = 0,$empid = ''){
 		$get = $this->input->get(array('training_type'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_training td')
+		$this->db->select('*, COALESCE(td.legacy_id, td.id) AS trg_detail_id', false)
+				 ->from('employee_training_records td')
+				 ->where('td.trg_role','PARTICIPANT')
 				 ->where('td.empid',$empid);
 	
 		if($get['training_type'] != ''){
@@ -5162,8 +5383,9 @@ class Emp_model extends CI_Model {
 	}	
 	public function get_employee_property_decla_all ($limit_to = 0,$empid = ''){
 		$get = $this->input->get(array('decl_for','pst_year'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_property_statement')
+		$this->db->select('*, COALESCE(legacy_id, id) AS pst_id', false)
+				 ->from('employee_bills_property')
+				 ->where('claim_kind','PROPERTY_STMT')
 				 ->where('empid',$empid);
 	
 		if($get['decl_for'] != ''){
@@ -5182,38 +5404,43 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}	
 	public function get_property_st_print($id = 0){
-		return  $this->db->select('*')
-						 ->from('employee_property_statement')
-						 ->where('pst_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS pst_id', false)
+						 ->from('employee_bills_property')
+				 ->where('claim_kind','PROPERTY_STMT')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
 	public function get_training_detail($id = 0){
-		$res = $this->db->select('*')
-				->from('training_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS trg_id', false)
+				->from('training_programs')
+				 ->where('prog_role','MASTER')
 				->where('trang_id',$id)
 				->get()
 				->row_array();
 	}
 
 	public function get_training_order_print($id = 0){
-		return  $this->db->select('*')
-						 ->from('employee_training')
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+						 ->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
 						 ->where('training_id',$id)
 						 ->get()
 						 ->row_array();
 	}
 	public function get_faculty_order_print($id = 0){
-		return  $this->db->select('*')
-						 ->from('employee_training_faculty')
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+						 ->from('employee_training_records')
+				 ->where('trg_role','FACULTY')
 						 ->where('training_id',$id)
 						 ->get()
 						 ->row_array();
 	}
 	
 	public function get_trainees_list($id = 0){
-		$res = $this->db->select('*')
-				->from('employee_training')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+				->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
 				->where('training_id',$id)
 				->order_by('name','desc')
 				->get()
@@ -5221,8 +5448,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_faculties_list($id = 0){
-		$res = $this->db->select('*')
-				->from('employee_training_faculty')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+				->from('employee_training_records')
+				 ->where('trg_role','FACULTY')
 				->where('training_id',$id)
 				->order_by('name','desc')
 				->get()
@@ -5231,15 +5459,17 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_transfer_order_print($id = 0){
-		return  $this->db->select('*')
-						 ->from('section_transfer_details')
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+						 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 						 ->where('trans_ord_id',$id)
 						 ->get()
 						 ->row_array();
 	}
 	public function get_transferred_employee_list($id = 0){
-		$res = $this->db->select('*')
-				->from('section_transfer_details')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+				->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 				->where('trans_ord_id',$id)
 				->order_by('emp_name','desc')
 				->get()
@@ -5249,9 +5479,9 @@ class Emp_model extends CI_Model {
 	public function get_employees_issued_training_order($limit_to=0, $office = 'AGAE'){
 //		$training_id ='10';
 		$get = $this->input->get(array('search'), TRUE);
-		$results =  $this->db->select('e.empid,e.empname,e.desig,ote.trg_emp_id,ote.training_id')
-							 ->from('employee_master e')
-							 ->join('training_to_employee ote','ote.empid = e.empid')						 
+		$results =  $this->db->select('e.empid,e.empname,e.desig,COALESCE(ote.legacy_id, ote.id) AS trg_emp_id,ote.training_id', false)
+							 ->from('employee_profiles e')
+							 ->join('training_programs ote',"ote.prog_role = 'ASSIGN_EMP' AND (ote.empid = e.empid)")						 
 							 ->where('e.office_code',$office)
 //							 ->where('ote.training_id',$training_id)
 							 ->order_by('e.empname');
@@ -5267,14 +5497,18 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	} 
 	public function getEmployeeTrainingOrderByID($id = 0){
-		$res = $this->db->select('*')->from('training_to_employee')->where('trg_emp_id',$id)->get()->row_array();
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS trg_emp_id', false)->from('training_programs')
+				 ->where('prog_role','ASSIGN_EMP')->where('COALESCE(legacy_id, id) =', (int)($id), false)->get()->row_array();
 		return $res;
 	}
 	public function delete_employees_training_OrderByID($id = 0){
-		$this->db->where('trg_emp_id',$id)->delete('training_to_employee');
+		$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('prog_role','ASSIGN_EMP')->delete('training_programs');
 	}
 	
 	public function get_employee_loan_detail($empid = '',$loan_type=''){
+		if (!$this->db->table_exists('employee_loan')) {
+			return array();
+		}
 		$res = $this->db->select('*')
 						->from('employee_loan ln')
 						->where('ln.empid',$empid)
@@ -5285,6 +5519,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_employee_encashment_detail($empid = ''){
+		if (!$this->db->table_exists('employee_encashment')) {
+			return array();
+		}
 		$res = $this->db->select('*')
 						->from('employee_encashment le')
 						->where('le.empid',$empid)
@@ -5298,9 +5535,10 @@ class Emp_model extends CI_Model {
 
 	public function get_employee_bills($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_bills')
-				 ->order_by('bill_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS bill_id', false)
+				 ->from('employee_bills_property')
+				 ->where('claim_kind','EMP_BILL')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('empid',$get['search']);
@@ -5315,9 +5553,10 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function bill_details($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_bills')
-						 ->where('bill_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS bill_id', false)
+						 ->from('employee_bills_property')
+				 ->where('claim_kind','EMP_BILL')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
@@ -5339,8 +5578,8 @@ class Emp_model extends CI_Model {
 		$update['from_date'] = $post['from_date'];
 		$update['to_date'] = $post['to_date'];
 		$update['child_no'] = $post['child_no'];
-		$update['child_select'] = $post['child_select'];
-		$update['location'] = $post['location'];
+		$update['child_name'] = $post['child_select'];
+		$update['loc_inst_hosp'] = $post['location'];
 		$update['treatment_type'] = $post['treatment_type'];
 		$update['doctor'] = $post['doctor'];
 		$update['fit_unfit'] = $post['fit_unfit'];
@@ -5348,17 +5587,18 @@ class Emp_model extends CI_Model {
 		$update['amount_paid'] = $post['amount_paid'];
 		$update['payment_date'] = $post['payment_date'];
 		$update['advance_bill_no'] = $post['advance_bill_no'];
-		$update['status'] = $post['status'];
+		$update['appli_status'] = $post['status'];
 		if(!empty($update) && $id != ''){
-			$this->db->where('bill_id',$id)->update('employee_bills',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('claim_kind','EMP_BILL')->update('employee_bills_property',$update);
 		}
 	}
 //----faculty
 	
 	public function employee_training_faculty_records($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_training_faculty')
+		$this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+				 ->from('employee_training_records')
+				 ->where('trg_role','FACULTY')
 				 ->order_by('training_from','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -5375,8 +5615,9 @@ class Emp_model extends CI_Model {
 //----employee training details	
 	public function employee_trainings($limit_to = 0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_training')
+		$this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+				 ->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
 				 ->order_by('training_from','desc');
 		
 		if($get['search'] != ''){
@@ -5393,30 +5634,37 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_training_master_details($id=0){
-		return  $this->db->select('*')
-						 ->from('training_master')
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS trg_id', false)
+						 ->from('training_programs')
+				 ->where('prog_role','MASTER')
 						 ->where('trang_id',$id)
 						 ->get()
 						 ->row_array();
 	}
+	public function training_details($id=0){
+		return $this->employee_training_details($id);
+	}
 	public function employee_training_details($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_training')
-						 ->where('trg_detail_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+						 ->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
 	public function faculty_details($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_training_faculty')
-						 ->where('trg_detail_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+						 ->from('employee_training_records')
+				 ->where('trg_role','FACULTY')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
 	public function training_detail_feedback($id='',$empid=''){
-		return  $this->db->select('*')
-						 ->from('employee_training')
-						 ->where('trg_detail_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS trg_detail_id', false)
+						 ->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->where('empid',$empid)
 						 ->get()
 						 ->row_array();
@@ -5429,7 +5677,7 @@ class Emp_model extends CI_Model {
 		$post['training_assign_dt'] = !empty($post['training_assign_dt']) ? date('Y-m-d',strtotime($post['training_assign_dt'])) : '';
 		$post['order_date'] = !empty($post['order_date']) ? date('Y-m-d',strtotime($post['order_date'])) : '';
 		
-		$this->db->insert('training_master',$post);
+		$this->db->insert('training_programs',array_merge($post, array('prog_role'=>'MASTER')));
 		return true;
 	}
 	public function update_training_master_record($id=0){
@@ -5448,7 +5696,7 @@ class Emp_model extends CI_Model {
 		$update['order_date'] = !empty($post['order_date']) ? date('Y-m-d',strtotime($post['order_date'])) : '';
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('trang_id',$id)->update('training_master',$update);
+			$this->db->where('trang_id',$id)->where('prog_role','MASTER')->update('training_programs',$update);
 		}
 	}
 	public function update_employee_training($id=0){
@@ -5475,7 +5723,7 @@ class Emp_model extends CI_Model {
 		$update['advance_bill_no'] = $post['advance_bill_no'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('trg_detail_id',$id)->update('employee_training',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('trg_role','PARTICIPANT')->update('employee_training_records',$update);
 		}
 	}
 	public function update_employee_faculty_record($id=0){
@@ -5493,18 +5741,23 @@ class Emp_model extends CI_Model {
 		$update['adv_bill_amt'] = $post['adv_bill_amt'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('trg_detail_id',$id)->update('employee_training_faculty',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('trg_role','FACULTY')->update('employee_training_records',$update);
 		}
 	}
 	
 	public function deleteTrainingOrderByID($id = 0){
-		$this->db->where('trg_detail_id',$id)->delete('');
+		if(!empty($id)){
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('trg_role','PARTICIPANT')->delete('employee_training_records');
+		}
 	}
 	
 
 //-----employee loan details	
 	
 	public function employee_loan($limit_to=0){
+		if (!$this->db->table_exists('employee_loan')) {
+			return array('total' => 0, 'results' => array());
+		}
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('*')
 				 ->from('employee_loan')
@@ -5522,6 +5775,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function loan_details($id=0){
+		if (!$this->db->table_exists('employee_loan')) {
+			return array();
+		}
 		return  $this->db->select('*')
 						 ->from('employee_loan')
 						 ->where('loan_id',$id)
@@ -5529,6 +5785,9 @@ class Emp_model extends CI_Model {
 						 ->row_array();
 	}
 	public function update_loan_details($id=0){
+		if (!$this->db->table_exists('employee_loan')) {
+			return;
+		}
 		$post = $this->input->post(array('empid','name','desig','emp_section','group_nm','office_nm','basic_pay','loan_type','interest_type','description','loan_order_no','order_date','loan_amount','installment_no','interest','paid_loan_amount','bill_no'), TRUE);
 		$update = array();
 		$update['empid'] = $post['empid'];
@@ -5557,6 +5816,9 @@ class Emp_model extends CI_Model {
 //-----employee encashment details	
 	
 	public function employee_encashment($limit_to=0){
+		if (!$this->db->table_exists('employee_leave_encashment')) {
+			return array('total' => 0, 'results' => array());
+		}
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('*')
 				 ->from('employee_leave_encashment')
@@ -5574,6 +5836,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function encashment_details($id=0){
+		if (!$this->db->table_exists('employee_leave_encashment')) {
+			return array();
+		}
 		return  $this->db->select('*')
 						 ->from('employee_leave_encashment')
 						 ->where('encash_id',$id)
@@ -5581,6 +5846,9 @@ class Emp_model extends CI_Model {
 						 ->row_array();
 	}
 	public function update_encashment_details($id=0){
+		if (!$this->db->table_exists('employee_leave_encashment')) {
+			return;
+		}
 		$post = $this->input->post(array('empid','name','desig','emp_section','group_nm','office_nm','basic_pay','description','encashment_no','from_date','to_date','no_days_encash','da_rate','encash_amount','income_tax_amount','encash_order_no','encash_order_date','bill_no','income_tax_status','status'), TRUE);
 		$update = array();
 		$update['empid'] = $post['empid'];
@@ -5608,9 +5876,12 @@ class Emp_model extends CI_Model {
 		}
 	}
 		public function get_incometax_info($empid = 0,$office = 'AGAE'){
+		if (!$this->db->table_exists('income_tax')) {
+			return array();
+		}
 		$res = $this->db->select('it.*')
 						->from('income_tax it')
-						->join('employee_master e','it.empid = e.empid')
+						->join('employee_profiles e','it.empid = e.empid')
 						->where('it.empid',$empid)
 						->where('e.office_code',$office)
 						->order_by('upload_dt','desc')
@@ -5620,6 +5891,9 @@ class Emp_model extends CI_Model {
 	}
 			
 	public function emp_incometax_information($empid = 0){
+		if (!$this->db->table_exists('income_tax')) {
+			return false;
+		}
 		$post =  $this->input->post(array('name','desig','office_nm','applied_on'), TRUE);
 		$post['empid'] = $empid;
 		
@@ -5628,6 +5902,9 @@ class Emp_model extends CI_Model {
 		return true;
 	}
 	public function get_income_tax_particulars($limit_to=0){
+		if (!$this->db->table_exists('income_tax')) {
+			return array('total' => 0, 'results' => array());
+		}
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('*')
 				 ->from('income_tax')
@@ -5648,8 +5925,9 @@ class Emp_model extends CI_Model {
 //  family
 	public function get_employee_family_member($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_family')
+		$this->db->select('*, COALESCE(legacy_id, id) AS family_member_id', false)
+				 ->from('employee_dependents')
+				 ->where('dep_kind','FAMILY')
 				 ->order_by('member_name','asc');
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -5665,9 +5943,10 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function family_member($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_family')
-						 ->where('family_member_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS family_member_id', false)
+						 ->from('employee_dependents')
+				 ->where('dep_kind','FAMILY')
+						 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						 ->get()
 						 ->row_array();
 	}
@@ -5684,7 +5963,7 @@ class Emp_model extends CI_Model {
 		$update['ph_percentage'] = $post['ph_percentage'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('family_member_id',$id)->update('employee_family',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('dep_kind','FAMILY')->update('employee_dependents',$update);
 		}
 	}
 	
@@ -5692,8 +5971,8 @@ class Emp_model extends CI_Model {
 		$post = $this->input->post(array('date_from','date_to','da_cadare'), TRUE);
 		
 //		$res = $this->db->select('em.*')
-		$res = $this->db->select('em.e_id,em.empname,em.desig,em.group_name,em.section,em.nicmail,em.mbno')
-						->from('employee_master em')
+		$res = $this->db->select('COALESCE(em.legacy_e_id, em.id) AS e_id,em.empname,em.desig,em.group_name,em.section,em.nicmail,em.mbno', false)
+						->from('employee_profiles em')
 						->where('em.office_code',$office_code)
 						->where('em.status',$status);
 		if($post['date_from'] != ''){
@@ -5715,8 +5994,9 @@ class Emp_model extends CI_Model {
 	
 	public function get_asset_declarations_download(){
 		$post = $this->input->post(array('pst_year'), TRUE);
-		$res = $this->db->select('*')
-						->from('employee_property_statement');	
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS pst_id', false)
+						->from('employee_bills_property')
+				 ->where('claim_kind','PROPERTY_STMT');	
 		if($post['pst_year'] != ''){
 			$this->db->where('pst_year',$post['pst_year']);
 		}
@@ -5728,13 +6008,14 @@ class Emp_model extends CI_Model {
 
 	public function get_all_signature_records($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('signature_master')
-				 ->order_by('sign_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS sign_id', false)
+				 ->from('admin_users')
+				 ->where('record_type','SIGN_AUTHORITY')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
-				$this->db->like('officer_desig',$get['officer_desig']);
-				$this->db->or_like('officer_name',$get['officer_name']);
+				$this->db->like('officer_desig',$get['search']);
+				$this->db->or_like('officer_name',$get['search']);
 			$this->db->group_end();
 		}
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -5745,28 +6026,30 @@ class Emp_model extends CI_Model {
 	}
 
 	public function getSignatureTagByID($id = 0){
-		$res = $this->db->select('*')->from('signature_master')->where('sign_id',$id)->get()->row_array();
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS sign_id', false)->from('admin_users')
+				 ->where('record_type','SIGN_AUTHORITY')->where('COALESCE(legacy_id, id) =', (int)($id), false)->get()->row_array();
 		return $res;
 	}
 	public function addSignatureTag($update_array=array()){
 		if(empty($update_array)){return 0;} 
-		$this->db->insert('signature_master',$update_array);
+		$this->db->insert('admin_users',array_merge($update_array, array('record_type'=>'SIGN_AUTHORITY')));
 		return $this->db->insert_id();
 	}
 	public function updateSignatureTag($id = 0, $update_array=array()){
 		if(empty($update_array)){return $id;} 
-		$this->db->where('sign_id',$id)->update('signature_master',$update_array);
+		$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('record_type','SIGN_AUTHORITY')->update('admin_users',$update_array);
 		return $id;
 	}
 	public function deleteExamResultsByID($id = 0){
-		$this->db->where('sign_id',$id)->delete('signature_master');
+		$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('record_type','SIGN_AUTHORITY')->delete('admin_users');
 	}
 	public function deleteSignatureTag($id = 0){
-		$this->db->where('sign_id',$id)->delete('signature_master');
+		$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('record_type','SIGN_AUTHORITY')->delete('admin_users');
 	}
 	public function get_last_signature_id(){
-		$res = $this->db->select ('max(sign_id) max_id')
-						->from('signature_master')
+		$res = $this->db->select ('max(COALESCE(legacy_id, id)) max_id', false)
+						->from('admin_users')
+				 ->where('record_type','SIGN_AUTHORITY')
 						->get()
 						->row_array();
 		return $res;
@@ -5774,22 +6057,23 @@ class Emp_model extends CI_Model {
 	
 	public function get_treasury_office_inspection_report($limit_to = 0){
 		$post = $this->input->get(array('dmonth','dyear','details'), TRUE);
-		$this->db->select('*')
-						->from('treasury_orders ot')
-						->join('treasury_orders_to_try e','e.tfiles_id = ot.file_id')
-						->where('order_type','Inspection Report');
+		$this->db->select('ot.*, COALESCE(ot.legacy_id, ot.id) AS file_id, MAX(COALESCE(e.legacy_id, e.id)) AS tord_id', false)
+						->from('accounts_reports_files ot')
+				 ->where('ot.doc_kind','TRY_ORDER')
+						->join('accounts_reports_files e',"e.doc_kind = 'TRY_ORDER_LINK' AND (e.tfiles_id = COALESCE(ot.legacy_id, ot.id))")
+						->where('ot.order_type','Inspection Report');
 		if($post['dmonth'] != ''){
-			$this->db->where('dmonth',$post['dmonth']);
+			$this->db->where('ot.dmonth',$post['dmonth']);
 		}
 		if($post['dyear'] != ''){
-			$this->db->where('dyear',$post['dyear']);
+			$this->db->where('ot.dyear',$post['dyear']);
 		}
 		if($post['details'] != ''){
-			$this->db->like('details',$post['details']);
+			$this->db->like('ot.details',$post['details']);
 		}
-		$this->db->order_by('dyear','desc')
-				 ->order_by('dmonth','desc')
-				 ->group_by('ot.file_id');
+		$this->db->order_by('ot.dyear','desc')
+				 ->order_by('ot.dmonth','desc')
+				 ->group_by('ot.id');
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -5800,8 +6084,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_employee_pty_statement_submitted($emp_id = 0, $pst_year = '',$pst_as_on = '', $decl_for = ''){
-		$res = $this->db->select('*')
-						->from('employee_property_statement')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS pst_id', false)
+						->from('employee_bills_property')
+				 ->where('claim_kind','PROPERTY_STMT')
 						->where('empid',$emp_id)
 						->where('pst_year',$pst_year)
 //						->where('pst_as_on',$pst_as_on)
@@ -5814,12 +6099,13 @@ class Emp_model extends CI_Model {
 	
 	public function get_notice_display(){
 		$get = $this->input->get(array('search'), TRUE);
-		$results =  $this->db->select('*')
-							 ->from('employee_notice_board')
+		$results =  $this->db->select('*, COALESCE(legacy_id, id) AS notice_id', false)
+							 ->from('notices_bulletins_faq')
+				 ->where('item_type','EMP_NOTICE_BOARD')
 							 ->where('flash !=','yes')
 							 ->where('flash !=','word')
 							 ->order_by('expiry_dt','desc')
-							 ->order_by('display','yes');
+							 ->where('display','yes');
 							 	
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -5833,12 +6119,15 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_flash_notice_display(){
-		$results =  $this->db->select('*')
-							 ->from('employee_notice_board')
+		$results =  $this->db->select('*, COALESCE(legacy_id, id) AS notice_id', false)
+							 ->from('notices_bulletins_faq')
+							 ->where('item_type','EMP_NOTICE_BOARD')
+							 ->group_start()
 							 ->where('flash','yes')
 							 ->or_where('flash','word')
+							 ->group_end()
 							 ->order_by('expiry_dt','desc')
-							  ->order_by('display','yes');
+							  ->where('display','yes');
 							
 		$results =  $this->db->get()
 							 ->result_array();
@@ -5846,30 +6135,32 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_employee_notice_by_id($id){
-		$results =  $this->db->select('*')
-							 ->from('employee_notice_board')
-							 ->where('notice_id',$id);
+		$results =  $this->db->select('*, COALESCE(legacy_id, id) AS notice_id', false)
+							 ->from('notices_bulletins_faq')
+				 ->where('item_type','EMP_NOTICE_BOARD')
+							 ->where('COALESCE(legacy_id, id) =', (int)($id), false);
 		$results =  $this->db->get()
 							 ->row_array();
 		return $results;
 	}
 	public function add_employee_notice($update_data = array()){
-		$res = $this->db->insert('employee_notice_board',$update_data);
+		$res = $this->db->insert('notices_bulletins_faq',array_merge($update_data, array('item_type'=>'EMP_NOTICE_BOARD')));
 		$id = $this->db->insert_id();
 		return $id;
 	}
 	public function update_employee_notice($id='', $update_data = array()){
-		$res = $this->db->where('notice_id',$id)->update('employee_notice_board',$update_data);
+		$res = $this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('item_type','EMP_NOTICE_BOARD')->update('notices_bulletins_faq',$update_data);
 		return $id;
 	}
 	public function delete_employee_notice($id=''){
-		$res = $this->db->where('notice_id',$id)->delete('employee_notice_board');
+		$res = $this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('item_type','EMP_NOTICE_BOARD')->delete('notices_bulletins_faq');
 		return $id;
 	}
 	
 	public function get_commutation_factor($age = ''){
 		$res = $this->db->select('age, factor')
-						->from('commutation_factors')
+						->from('gpf_cases_and_refs')
+				 ->where('record_type','COMMUTATION')
 						->where('age',$age)
 						->get()
 						->row_array();
@@ -5878,8 +6169,9 @@ class Emp_model extends CI_Model {
 
 	public function get_admin_all_sections($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_master')
+		$this->db->select('*, COALESCE(legacy_id, id) AS section_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
 				 ->where('sec_br_type','section')
 				 ->order_by('sec_index','asc');
 		if($get['search'] != ''){
@@ -5897,8 +6189,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_admin_all_branches($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_master')
+		$this->db->select('*, COALESCE(legacy_id, id) AS section_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
 				 ->where('sec_br_type','branch')
 				 ->order_by('sec_index','asc');
 		if($get['search'] != ''){
@@ -5916,8 +6209,8 @@ class Emp_model extends CI_Model {
 	public function get_admin_branch_officer_list($limit_to=0,$office = 'AGAE',$id = ''){
 		$date = date('Y-m-d H:i:s');
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('e.*')
-				 ->from('employee_master e')	
+		$this->db->select('e.*, COALESCE(e.legacy_e_id, e.id) AS e_id', false)
+				 ->from('employee_profiles e')	
 //				 ->where('ed.trans_ord_id',$id)
 				 ->where('e.office_code',$office)
 				 ->where('e.desig','SR. ACCOUNTS OFFICER')
@@ -5941,16 +6234,17 @@ class Emp_model extends CI_Model {
 	
 	public function get_admin_section_allotted($limit_to = 0, $office = 'AGAE', $id = ''){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('e.*,a.*')
-				 ->from('section_allotment_details e')
-				 ->join('section_allotment_to_emp a','a.empid_inch_bo = e.empid','right')
+		$this->db->select('e.*,a.*, COALESCE(e.legacy_id, e.id) AS sallt_id, COALESCE(a.legacy_id, a.id) AS sallot_id', false)
+				 ->from('sections_and_transfers e')
+				 ->where('e.sec_kind','ALLOTMENT_DETAIL')
+				 ->join('sections_and_transfers a',"a.sec_kind = 'ALLOTMENT_EMP' AND (a.empid_inch_bo = e.empid)",'right')
 				 ->where('e.present_group','ADMINISTRATION')
 				 ->where('e.status','Active')
-				 ->order_by('a.sallot_id','desc');
+				 ->order_by('COALESCE(a.legacy_id, a.id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('e.empid',$get['search']);
-				$this->db->or_like('e.empname',$get['search']);
+				$this->db->or_like('e.emp_name',$get['search']);
 			$this->db->group_end();
 		}
 		$total_records = $this->db->count_all_results('', FALSE);
@@ -5963,7 +6257,7 @@ class Emp_model extends CI_Model {
 	public function get_releasing_authorities($group = '',$office = 'AGAE'){
 		$date = date('Y-m-d H:i:s');
 		$results =  $this->db->select('e.empid,e.empname,e.desig,e.mbno,e.gpf_ac_no,e.office_id,e.section')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')
 							 ->where('group_name',$group)
 							  ->where('e.office_code',$office)
@@ -5981,7 +6275,7 @@ class Emp_model extends CI_Model {
 	public function get_joining_authorities($office = 'AGAE'){
 		$date = date('Y-m-d H:i:s');
 		$results =  $this->db->select('e.empid,e.empname,e.desig,e.mbno,e.gpf_ac_no,e.office_id,e.section,e.group_name')
-							 ->from('employee_master e')
+							 ->from('employee_profiles e')
 //							 ->join('employee_details ed','ed.empid = e.empid','left')
 							 ->where('office_code',$office)
 				 			 ->where('date(dor) >= ',$date)
@@ -5997,15 +6291,17 @@ class Emp_model extends CI_Model {
 	
 	public function get_transfer_master($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_transfer_master')
+		$this->db->select('*, COALESCE(legacy_id, id) AS transf_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
 				 ->where('transf_group','ADMINISTRATION')
 //				 ->where('wing',$wing)
-				 ->order_by('transf_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
-//				$this->db->like('fin_year',$get['search']);
-//				$this->db->or_like('tr_nm',$get['search']);
+				$this->db->like('transf_order_no',$get['search']);
+				$this->db->or_like('transf_year',$get['search']);
+				$this->db->or_like('description',$get['search']);
 			$this->db->group_end();
 		}
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -6017,10 +6313,11 @@ class Emp_model extends CI_Model {
 	
 	public function get_employee_transfer_records($limit_to = 0, $t_id = ''){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_transfer_details')
+		$this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 				 ->where('order_group','ADMINISTRATION')
-				 ->order_by('sec_tnsf_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('trans_ord_id',$get['search']);
@@ -6037,14 +6334,15 @@ class Emp_model extends CI_Model {
 	
 	public function get_employee_allotment_records($limit_to = 0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_allotment_details')
-				 ->order_by('sallt_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS sallt_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','ALLOTMENT_DETAIL')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('empid',$get['search']);
-				$this->db->or_like('empname',$get['search']);
+				$this->db->or_like('emp_name',$get['search']);
 				
 			$this->db->group_end();
 		}
@@ -6056,8 +6354,9 @@ class Emp_model extends CI_Model {
 	}
 
 	public function get_transferred_to_sections($emp_id = ''){
-		$res = $this->db->select ('*')
-						->from('section_allotment_to_emp')
+		$res = $this->db->select ('*, COALESCE(legacy_id, id) AS sallot_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','ALLOTMENT_EMP')
 						->where('empid_inch_bo',$emp_id)
 						->order_by('section_desc','asc')
 						->get()
@@ -6066,82 +6365,93 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_last_transfer_order_id(){
-		$res = $this->db->select ('upload_dt,max(transf_id) max_id')
-						->from('section_transfer_master')
+		$res = $this->db->select ('upload_dt,COALESCE(legacy_id, id) AS max_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
+						->order_by('COALESCE(legacy_id, id)','desc', false)
+						->limit(1)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_max_transfer_order_id(){
 		$res = $this->db->select ('max(transf_order_id) max_id')
-						->from('section_transfer_master')
+						->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_allotted_section_by_id($id){
-		return $this->db->select('e.empid,e.empname,e.desig,a.*')
-				 ->from('employee_master e')
-				 ->join('section_allotment_to_emp a','a.empid_inch_bo = e.empid','left')
-				 ->where('sallot_id',$id)
-				 ->order_by('a.sallot_id','desc')
+		return $this->db->select('e.empid,e.empname,e.desig,a.*, COALESCE(a.legacy_id, a.id) AS sallot_id', false)
+				 ->from('employee_profiles e')
+				 ->join('sections_and_transfers a',"a.sec_kind = 'ALLOTMENT_EMP' AND (a.empid_inch_bo = e.empid)",'left')
+				 ->where('COALESCE(a.legacy_id, a.id) =', (int)($id), false)
+				 ->order_by('COALESCE(a.legacy_id, a.id)','desc', false)
 				 ->get()
 				 ->row_array();
 	}
 	public function get_bo_index_by_sec_index($section){
 		$res1 = $this->db->select('sec_index,bo_index')
-				->from('section_master')
+				->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
 				->where('section',$section)
 				->get()
 				->row_array();
-		$res1['bo_index'];
+		if (empty($res1) || empty($res1['bo_index'])) return '';
 		$res = $this->db->select('empid_bo,branch_indx')
-				->from('section_branch_allotment')
+				->from('sections_and_transfers')
+				 ->where('sec_kind','BRANCH_ALLOTMENT')
 				->where('branch_indx',$res1['bo_index'])
 				->get()
 				->row_array();
-		return $res['empid_bo'];
+		return !empty($res['empid_bo']) ? $res['empid_bo'] : '';
 	}
 	public function get_admin_section_by_id($id){
-		return $this->db->select('*')
-				->from('section_master')
-				->where('section_id',$id)
+		return $this->db->select('*, COALESCE(legacy_id, id) AS section_id', false)
+				->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
+				->where('COALESCE(legacy_id, id) =', (int)($id), false)
 				->get()
 				->row_array();
 	}
 	public function get_admin_section_by_sec_index($id){
-		return $this->db->select('*')
-				->from('section_master')
+		return $this->db->select('*, COALESCE(legacy_id, id) AS section_id', false)
+				->from('sections_and_transfers')
+				 ->where('sec_kind','SECTION_MASTER')
 				->where('sec_index',$id)
 				->get()
 				->row_array();
 	}
 	public function get_transfer_master_by_id($id){
-		return $this->db->select('*')
-				->from('section_transfer_master')
+		return $this->db->select('*, COALESCE(legacy_id, id) AS transf_id', false)
+				->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
 				->where('transf_order_id',$id)
 				->get()
 				->row_array();
 	}
 	public function get_admin_transfer_details_by_id($id){
-		return $this->db->select('t.*, e.mbno')
-				->from('section_transfer_details t')
-				 ->join('employee_master e','e.empid = t.emp_id','left')
-				->where('t.sec_tnsf_id',$id)
+		return $this->db->select('t.*, e.mbno, COALESCE(t.legacy_id, t.id) AS sec_tnsf_id', false)
+				->from('sections_and_transfers t')
+				 ->where('t.sec_kind','TRANSFER_DETAIL')
+				 ->join('employee_profiles e','e.empid = t.emp_id','left')
+				->where('COALESCE(t.legacy_id, t.id) =', (int)($id), false)
 				->get()
 				->row_array();
 	}
 	public function get_admin_allotment_details_by_id($id){
-		return $this->db->select('*')
-				->from('section_allotment_details')
-				->where('sallt_id',$id)
+		return $this->db->select('*, COALESCE(legacy_id, id) AS sallt_id', false)
+				->from('sections_and_transfers')
+				 ->where('sec_kind','ALLOTMENT_DETAIL')
+				->where('COALESCE(legacy_id, id) =', (int)($id), false)
 				->get()
 				->row_array();
 	}
 	
 	public function getBranchOfficerEmployeeByID($id, $office = 'AGAE'){
-		return $this->db->select('*')
-				->from('employee_master')
+		return $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+				->from('employee_profiles')
 				->where('empid',$id)
 				->get()
 				->row_array();
@@ -6149,35 +6459,39 @@ class Emp_model extends CI_Model {
 	
 	public function getSectionToEmployees($id){
 		$res =  $this->db->select('group_concat(empid_inch_bo) as emp_ids')
-		     ->from('section_allotment_to_emp')
-			 ->where('sallot_id',$id)
+		     ->from('sections_and_transfers')
+				 ->where('sec_kind','ALLOTMENT_EMP')
+			 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 			 ->get()->row_array();
 		return !empty($res) ? explode(',',$res['emp_ids']) : array();
 	}
 	public function getSection_of_Employees($id){
 		$res =  $this->db->select('group_concat(sectn_indx) as sectn_indx')
-		     ->from('section_allotment_to_emp')
+		     ->from('sections_and_transfers')
+				 ->where('sec_kind','ALLOTMENT_EMP')
 			 ->where('empid_inch_bo',$id)
 			 ->get()->row_array();
 		return !empty($res) ? explode(',',$res['sectn_indx']) : array();
 	}
 	public function getBranch_BO_Employees($id){
 		$res =  $this->db->select('group_concat(branch_indx) as branch_indx')
-		     ->from('section_branch_allotment')
+		     ->from('sections_and_transfers')
+				 ->where('sec_kind','BRANCH_ALLOTMENT')
 			 ->where('empid_bo',$id)
 			 ->get()->row_array();
 		return !empty($res) ? explode(',',$res['branch_indx']) : array();
 	}
 	public function getSectionGroupOfEmployeeByID($id, $office = 'AGAE'){
 		return $this->db->select('empid,group_name,section')
-				->from('employee_master')
+				->from('employee_profiles')
 				->where('empid',$id)
 				->get()
 				->row_array();
 	}
 	public function getTransferOrderByID($id,$office='AGAE'){
-		return $this->db->select('*')
-				->from('section_transfer_master')
+		return $this->db->select('*, COALESCE(legacy_id, id) AS transf_id', false)
+				->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
 				->where('transf_order_id',$id)
 //				->where('office',$office)
 				->get()
@@ -6185,24 +6499,25 @@ class Emp_model extends CI_Model {
 	}
 	public function getTransferOrderToEmployees($id){
 		$res =  $this->db->select('group_concat(empid) as emp_ids')
-		     ->from('section_transfer_to_employee')
-			 ->where('trans_id',$id)
+		     ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_EMP')
+			 ->where('COALESCE(legacy_id, id) =', (int)($id), false)
 			 ->get()->row_array();
 		return !empty($res) ? explode(',',$res['emp_ids']) : array();
 	}
 	public function addSection($update_array=array()){
 		if(empty($update_array)){return 0;} 
-		$this->db->insert('section_master',$update_array);
+		$this->db->insert('sections_and_transfers',array_merge($update_array, array('sec_kind'=>'SECTION_MASTER')));
 		return $this->db->insert_id();
 	}
 	public function updateSection($id = 0, $update_array=array()){
 		if(empty($update_array)){return $id;} 
-		$this->db->where('section_id',$id)->update('section_master',$update_array);
+		$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('sec_kind','SECTION_MASTER')->update('sections_and_transfers',$update_array);
 		return $id;
 	}
 	public function updateSectionAllotmentCharge($id = 0, $update=array()){
 		if(empty($update)){return $id;} 
-		$this->db->where('sallot_id',$id)->update('section_allotment_to_emp',$update);
+		$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('sec_kind','ALLOTMENT_EMP')->update('sections_and_transfers',$update);
 		return $id;
 	}
 	public function add_transfer_order_to_employee($id,$emp_concerned){
@@ -6210,16 +6525,16 @@ class Emp_model extends CI_Model {
 			$email = '';
 			foreach($emp_concerned as $empid=>$mobile){
 //				send_OSMS($mobile); // from helper
-				$this->db->insert('section_transfer_to_employee',array('trans_order_id'=>$id,'empid'=>$empid));
+				$this->db->insert('sections_and_transfers',array('sec_kind'=>'TRANSFER_EMP','trans_order_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}
 	public function update_transfer_order_to_employee($id,$emp_concerned){
 		if(is_array($emp_concerned)){
 			foreach($emp_concerned as $empid=>$mobile){
-				$this->db->where('trans_order_id',$id)->where('empid',$empid)->delete('section_transfer_to_employee');
+				$this->db->where('trans_order_id',$id)->where('empid',$empid)->where('sec_kind','TRANSFER_EMP')->delete('sections_and_transfers');
 //				send_OSMS($mobile); // from helper
-				$this->db->insert('section_transfer_to_employee',array('trans_order_id'=>$id,'empid'=>$empid));
+				$this->db->insert('sections_and_transfers',array('sec_kind'=>'TRANSFER_EMP','trans_order_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}
@@ -6231,7 +6546,7 @@ class Emp_model extends CI_Model {
 			foreach($emp_section as $sec_index=>$section){
 				$update['bo_index'] = $bo_index;
 				if(!empty($sec_index)){
-					$this->db->where('sec_index',$sec_index)->update('section_master',$update);
+					$this->db->where('sec_index',$sec_index)->where('sec_kind','SECTION_MASTER')->update('sections_and_transfers',$update);
 				}
 			}
 		}
@@ -6241,40 +6556,40 @@ class Emp_model extends CI_Model {
 			foreach($emp_section as $sec_index=>$section){
 				$update['link_bo_index'] = $bo_index;
 				if(!empty($sec_index)){
-					$this->db->where('sec_index',$sec_index)->update('section_master',$update);
+					$this->db->where('sec_index',$sec_index)->where('sec_kind','SECTION_MASTER')->update('sections_and_transfers',$update);
 				}
 			}
 		}
 	}
 	public function add_section_to_employee($id,$emp_section){
-		$this->db->where('empid_inch_bo',$id)->delete('section_allotment_to_emp');
+		$this->db->where('empid_inch_bo',$id)->where('sec_kind','ALLOTMENT_EMP')->delete('sections_and_transfers');
 		if(is_array($emp_section)){
 			foreach($emp_section as $sec_index=>$section){
-				$this->db->insert('section_allotment_to_emp',array('empid_inch_bo'=>$id,'sectn_indx'=>$sec_index,'section_desc'=>$section));
+				$this->db->insert('sections_and_transfers',array('sec_kind'=>'ALLOTMENT_EMP','empid_inch_bo'=>$id,'sectn_indx'=>$sec_index,'section_desc'=>$section));
 			}
 		}
 	}
 	public function update_section_to_employee($id,$emp_section){
-		$this->db->where('empid_inch_bo',$id)->delete('section_allotment_to_emp');
+		$this->db->where('empid_inch_bo',$id)->where('sec_kind','ALLOTMENT_EMP')->delete('sections_and_transfers');
 		if(is_array($emp_section)){
 			foreach($emp_section as $sec_index=>$section){
-				$this->db->insert('section_allotment_to_emp',array('empid_inch_bo'=>$id,'sectn_indx'=>$sec_index,'section_desc'=>$section));
+				$this->db->insert('sections_and_transfers',array('sec_kind'=>'ALLOTMENT_EMP','empid_inch_bo'=>$id,'sectn_indx'=>$sec_index,'section_desc'=>$section));
 			}
 		}
 	}		
 	public function add_branch_to_incharge($id,$emp_branch){
-		$this->db->where('empid_bo',$id)->delete('section_branch_allotment'); 
+		$this->db->where('empid_bo',$id)->where('sec_kind','BRANCH_ALLOTMENT')->delete('sections_and_transfers'); 
 		if(is_array($emp_branch)){
 			foreach($emp_branch as $sec_index=>$section){
-				$this->db->insert('section_branch_allotment',array('empid_bo'=>$id,'branch_indx'=>$sec_index,'branch_desc'=>$section));
+				$this->db->insert('sections_and_transfers',array('sec_kind'=>'BRANCH_ALLOTMENT','empid_bo'=>$id,'branch_indx'=>$sec_index,'branch_desc'=>$section));
 			}
 		}
 	}
 	public function update_branch_to_incharge($id,$emp_branch){
-		$this->db->where('empid_bo',$id)->delete('section_branch_allotment');  
+		$this->db->where('empid_bo',$id)->where('sec_kind','BRANCH_ALLOTMENT')->delete('sections_and_transfers');  
 		if(is_array($emp_branch)){
 			foreach($emp_branch as $sec_index=>$section){
-				$this->db->insert('section_branch_allotment',array('empid_bo'=>$id,'branch_indx'=>$sec_index,'branch_desc'=>$section));
+				$this->db->insert('sections_and_transfers',array('sec_kind'=>'BRANCH_ALLOTMENT','empid_bo'=>$id,'branch_indx'=>$sec_index,'branch_desc'=>$section));
 			}
 		}
 	}		
@@ -6294,7 +6609,7 @@ class Emp_model extends CI_Model {
 		$update['order_file_link'] = $post['order_file_link'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('transf_order_id',$id)->update('section_transfer_master',$update);
+			$this->db->where('transf_order_id',$id)->where('sec_kind','TRANSFER_MASTER')->update('sections_and_transfers',$update);
 		}
 	}
 	public function update_transfer_order_record($id='', $emp_section='', $mobile = ''){
@@ -6341,7 +6656,7 @@ class Emp_model extends CI_Model {
 		
 		if(!empty($update) && $id != ''){
 			send_OSMS($mobile); // from helper
-			$this->db->where('sec_tnsf_id',$id)->update('section_transfer_details',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('sec_kind','TRANSFER_DETAIL')->update('sections_and_transfers',$update);
 		}
 	return true;
 	}
@@ -6372,7 +6687,7 @@ class Emp_model extends CI_Model {
 		}
 		$post['update_dt'] = date('Y-m-d H:i:s');
 		if(!empty($empid)){
-			$this->db->insert('section_allotment_details',$post);
+			$this->db->insert('sections_and_transfers',array_merge($post, array('sec_kind'=>'ALLOTMENT_DETAIL')));
 		}
 		
 		$update = array();
@@ -6409,15 +6724,16 @@ class Emp_model extends CI_Model {
 	
 	public function emp_section_charge_period_update( $id = '', $update = array() ){	
 		if(!empty($id)){
-			$this->db->where('sallt_id',$id)->update('section_allotment_details',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('sec_kind','ALLOTMENT_DETAIL')->update('sections_and_transfers',$update);
 		}			
 	return true;
 	}
 
 	public function emp_section_transfer_details_record( $id = '', $emp_concerned = '', $autho = ''){
 	// sql 2	
-		$res2 = $this->db->select('*')
-						 ->from('section_transfer_master')
+		$res2 = $this->db->select('*, COALESCE(legacy_id, id) AS transf_id', false)
+						 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
 						 ->where('transf_order_id',$id)
 						 ->get()->row_array();
 		if(empty($res2)){
@@ -6428,8 +6744,8 @@ class Emp_model extends CI_Model {
 		foreach($emp_concerned as $empid=>$mobile){
 
 	// sql 1	
-		$res1 = $this->db->select('*')
-						 ->from('employee_master')->where('empid',$empid)
+		$res1 = $this->db->select('*, COALESCE(legacy_e_id, id) AS e_id', false)
+						 ->from('employee_profiles')->where('empid',$empid)
 						 ->get()
 						 ->row_array();
 		if(empty($res1)){
@@ -6437,8 +6753,9 @@ class Emp_model extends CI_Model {
 		}
 
    // sql 3	
-		$res3 = $this->db->select('*')
-						 ->from('signature_master')
+		$res3 = $this->db->select('*, COALESCE(legacy_id, id) AS sign_id', false)
+						 ->from('admin_users')
+				 ->where('record_type','SIGN_AUTHORITY')
 						 ->where('desig_code',$autho)
 						 ->get()->row_array();
 		if(empty($res2)){
@@ -6448,14 +6765,15 @@ class Emp_model extends CI_Model {
 //merge sql 1  sql 2 and $res3
 		$res = array_merge($res1,$res2,$res3);
 //insert into table	
-		$res4 = $this->db->select('*')
-						 ->from('section_transfer_details')
+		$res4 = $this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+						 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 						 ->where('emp_id',$empid)
 						 ->where('trans_ord_id',$id)
 						 ->get()
 						 ->row_array();
 		if(empty($res4)){
-				$this->db->insert('section_transfer_details',array('trans_ord_id'=>$id,'trans_year'=>$res['transf_year'],'trans_month'=>$res['transf_month'],
+				$this->db->insert('sections_and_transfers',array('sec_kind'=>'TRANSFER_DETAIL','trans_ord_id'=>$id,'trans_year'=>$res['transf_year'],'trans_month'=>$res['transf_month'],
 				'order_group'=>$res['transf_group'],'trans_type'=>$res['transf_type'], 'trans_order_no'=>$res['transf_order_no'],'trans_order_dt'=>$res['transf_order_dt'],'description'=>$res['description'],
 				'emp_id'=>$empid,'emp_name'=>$res['empname'],'emp_desig'=>$res['desig'],'emp_pic'=>$res['picture'],'emp_gender'=>$res['gender'],
 				'autho_name'=>$res['officer_name'],'autho_desig'=>$res['officer_desig'],'sign_tag'=>$res['sign_tag'],'status'=>'Initiated','upload_dt'=>date('Y-m-d H:i:s')));
@@ -6466,9 +6784,10 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function fetch_employee_transfer_release_record($id = '',$empid = ''){
-		$res = $this->db->select('*')
-						->from('section_transfer_details')
-						->where('sec_tnsf_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->where('release_autho_pan',$empid)	
 						->order_by('trans_order_dt','desc')
 						->get()
@@ -6476,9 +6795,10 @@ class Emp_model extends CI_Model {
 		return $res;
 	}	
 		public function fetch_employee_transfer_join_record($id = '',$empid = ''){
-		$res = $this->db->select('*')
-						->from('section_transfer_details')
-						->where('sec_tnsf_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->where('joing_autho_pan',$empid)	
 						->order_by('trans_order_dt','desc')
 						->get()
@@ -6500,7 +6820,7 @@ class Emp_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('sec_tnsf_id',$id)->update('section_transfer_details',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('sec_kind','TRANSFER_DETAIL')->update('sections_and_transfers',$update);
 		}
 	}
 	
@@ -6518,13 +6838,14 @@ class Emp_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('sec_tnsf_id',$id)->update('section_transfer_details',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('sec_kind','TRANSFER_DETAIL')->update('sections_and_transfers',$update);
 		}
 	}
 	
 	public function get_last_transfer_allotment_id($empid = ''){
-		$res = $this->db->select ('max(sallt_id) max_id')
-						->from('section_allotment_details')
+		$res = $this->db->select ('max(COALESCE(legacy_id, id)) max_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','ALLOTMENT_DETAIL')
 						->where('empid', $empid)
 						->get()
 						->row_array();
@@ -6532,8 +6853,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_last_transfer_allotment_details($allot_id = ''){
 		$res = $this->db->select ('empid_sec,present_group,sectn_indx,section_desc,empid,branch_indx,branch_desc,staff_type')
-						->from('section_allotment_details')
-						->where('sallt_id', $allot_id)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','ALLOTMENT_DETAIL')
+						->where('COALESCE(legacy_id, id) =', (int)($allot_id), false)
 						->get()
 						->row_array();
 		return $res;
@@ -6541,7 +6863,7 @@ class Emp_model extends CI_Model {
 	
 	public function get_emp_master_section_update( $empid = '', $update=array() ){		
 		if(!empty($empid) && !empty($update)){
-			$this->db->where('empid',$empid)->update('employee_master',$update);
+			$this->db->where('empid',$empid)->update('employee_profiles',$update);
 		}
 					
 	return true;
@@ -6549,14 +6871,14 @@ class Emp_model extends CI_Model {
 	
 	public function get_allotment_details_release_update( $empid = '', $update =array() ){
 		if(!empty($empid)){
-			$this->db->where('empid',$empid)->where('status','Active')->update('section_allotment_details',$update);
+			$this->db->where('empid',$empid)->where('status','Active')->where('sec_kind','ALLOTMENT_DETAIL')->update('sections_and_transfers',$update);
 		}				
 	return true;
 	}
 	
 	public function get_allotment_details_joining_update( $allot_id = '', $updat_allot =array() ){	
 		if(!empty($allot_id)){
-			$this->db->where('sallt_id',$allot_id)->update('section_allotment_details',$updat_allot);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($allot_id), false)->where('sec_kind','ALLOTMENT_DETAIL')->update('sections_and_transfers',$updat_allot);
 		}			
 	return true;
 	}
@@ -6564,21 +6886,23 @@ class Emp_model extends CI_Model {
 		$update = array();
 		$update['charge_type'] = 'Primary';
 		if(!empty($sectn_indx)){
-			$this->db->where('empid_inch_bo',$empid)->where('sectn_indx',$sectn_indx)->update('section_allotment_to_emp',$update);
+			$this->db->where('empid_inch_bo',$empid)->where('sectn_indx',$sectn_indx)->where('sec_kind','ALLOTMENT_EMP')->update('sections_and_transfers',$update);
 		}			
 	return true;
 	}
 	public function get_branch_allotment_record($branch_indx = ''){
-		$res = $this->db->select ('*')
-						->from('section_branch_allotment')
+		$res = $this->db->select ('*, COALESCE(legacy_id, id) AS sallot_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','BRANCH_ALLOTMENT')
 						->where('branch_indx', $branch_indx)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_section_allotment_record($sectn_indx = ''){
-		$res = $this->db->select ('*')
-						->from('section_allotment_to_emp')
+		$res = $this->db->select ('*, COALESCE(legacy_id, id) AS sallot_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','ALLOTMENT_EMP')
 						->where('sectn_indx', $sectn_indx)
 						->get()
 						->row_array();
@@ -6590,7 +6914,7 @@ class Emp_model extends CI_Model {
 		$post['member_dob'] = !empty($post['member_dob']) ? date('Y-m-d',strtotime($post['member_dob'])) : '';
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		
-		$this->db->insert('employee_family',$post);
+		$this->db->insert('employee_dependents',array_merge($post, array('dep_kind'=>'FAMILY')));
 		return true;
 	}
 	public function update_existig_family_member($id=0, $empid='' ){
@@ -6612,35 +6936,38 @@ class Emp_model extends CI_Model {
 		$update['ph_percentage'] = $post['ph_percentage'];
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('empid',$empid)->where('family_member_id',$id)->update('employee_family',$update);
+			$this->db->where('empid',$empid)->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('dep_kind','FAMILY')->update('employee_dependents',$update);
 		}
 	}
 	public function get_employee_exam_application_other_count($empid = ''){
 		$yr = date('Y');
 		$results = $this->db->select('count(*) exam_ct')
-				 ->from('employee_exam_other')
+				 ->from('employee_exams')
+				 ->where('exam_kind','OTHER_EXAM')
 				 ->where('empid',$empid)
 				 ->where('emp_type', 'Permanent')
 				 ->where('exam_appli_yr', $yr)
-				 ->order_by('exam_odr_id','desc')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false)
 			     ->get()
 				 ->row_array();
 		return $results;
 	}
 	public function get_employee_bill_count($empid = ''){
 		$results = $this->db->select('count(*) exam_ct')
-				 ->from('employee_bills')
+				 ->from('employee_bills_property')
+				 ->where('claim_kind','EMP_BILL')
 				 ->where('empid',$empid)
-				 ->order_by('bill_id','desc')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false)
 			     ->get()
 				 ->row_array();
 		return $results;
 	}
 	public function get_employee_exam_application_other($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_exam_other')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS exam_odr_id', false)
+						->from('employee_exams')
+				 ->where('exam_kind','OTHER_EXAM')
 						->where('empid',$empid)
-						->order_by('exam_odr_id','desc')
+						->order_by('COALESCE(legacy_id, id)','desc', false)
 						->get()
 						->row_array();
 		return $res;
@@ -6674,7 +7001,7 @@ class Emp_model extends CI_Model {
 		$post['appli_date'] = date('Y-m-d');
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		
-		$this->db->insert('employee_exam_other',$post);
+		$this->db->insert('employee_exams',array_merge($post, array('exam_kind'=>'OTHER_EXAM')));
 		return true;
 	}
 	public function update_exam_application_other($id = ''){
@@ -6749,7 +7076,7 @@ class Emp_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('exam_odr_id',$id)->where('empid',$empid)->update('employee_exam_other',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('empid',$empid)->where('exam_kind','OTHER_EXAM')->update('employee_exams',$update);
 		}
 	}
 	public function save_exam_application_other($id = ''){
@@ -6818,7 +7145,7 @@ class Emp_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('exam_odr_id',$id)->update('employee_exam_other',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('exam_kind','OTHER_EXAM')->update('employee_exams',$update);
 		}
 	}
 	public function update_employee_bill_process($id = ''){
@@ -6865,14 +7192,15 @@ class Emp_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('bill_id',$id)->update('employee_bills',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('claim_kind','EMP_BILL')->update('employee_bills_property',$update);
 		}
 	}
 	
 	public function get_empployee_exam_other_count(){	
 		$yr = date('Y');
 		$res = $this->db->select('count(*) exam_tot')
-				 ->from('employee_exam_other')
+				 ->from('employee_exams')
+				 ->where('exam_kind','OTHER_EXAM')
 				 ->where('exam_appli_yr',$yr)
 			     ->get()
 				 ->row_array();
@@ -6880,32 +7208,36 @@ class Emp_model extends CI_Model {
 	}
 	public function get_emdbg_consu_slno(){	
 		$res = $this->db->select('item_id')
-			     ->from('emd_bg_consu')
-				 ->order_by('itm_id','desc')
+			     ->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ITEM')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false)
 				 ->get()
 				 ->row_array();
 		return $res;
 	}
 	public function get_emdbg_budget_slno(){	
 		$res = $this->db->select('sl_no')
-			     ->from('emd_bg_budget')
-				 ->order_by('ballot_id','desc')
+			     ->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false)
 				 ->get()
 				 ->row_array();
 		return $res;
 	}
 	public function get_emdbg_stk_slno(){	
 		$res = $this->db->select('recd_id')
-			     ->from('emd_bg_consu_stock')
-				 ->order_by('stk_id','desc')
+			     ->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_STOCK')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false)
 				 ->get()
 				 ->row_array();
 		return $res;
 	}
 	public function get_emdbg_issue_slno(){	
 		$res = $this->db->select('red_id')
-			     ->from('emd_bg_consu_issue')
-				 ->order_by('iss_id','desc')
+			     ->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ISSUE')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false)
 				 ->get()
 				 ->row_array();
 		return $res;
@@ -6913,7 +7245,8 @@ class Emp_model extends CI_Model {
 	public function get_empployee_bill_count(){	
 		$yr = date('Y');
 		$res = $this->db->select('count(*) bill_tot')
-				 ->from('employee_bills')
+				 ->from('employee_bills_property')
+				 ->where('claim_kind','EMP_BILL')
 				 ->where('bill_year',$yr)
 			     ->get()
 				 ->row_array();
@@ -6930,16 +7263,17 @@ class Emp_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('leav_id',$id)->update('employee_leave_debit',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('leave_kind','DEBIT')->update('employee_leaves',$update);
 		}
 	}
 	
 	public function get_admin_charge_records($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_charge_master')
+		$this->db->select('*, COALESCE(legacy_id, id) AS chrg_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','CHARGE_MASTER')
 				 ->where('group_nm','ADMINISTRATION')
-				 ->order_by('chrg_id','asc');
+				 ->order_by('COALESCE(legacy_id, id)','asc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('section_nm',$get['search']);
@@ -6952,45 +7286,47 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function getChargeDescByID($id = 0){
-		$res = $this->db->select('*')->from('section_charge_master')->where('chrg_id',$id)->get()->row_array();
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS chrg_id', false)->from('sections_and_transfers')
+				 ->where('sec_kind','CHARGE_MASTER')->where('COALESCE(legacy_id, id) =', (int)($id), false)->get()->row_array();
 		return $res;
 	}
 	public function addChargeToMaster($update_array=array()){
 		if(empty($update_array)){return 0;} 
-		$this->db->insert('section_charge_master',$update_array);
+		$this->db->insert('sections_and_transfers',array_merge($update_array, array('sec_kind'=>'CHARGE_MASTER')));
 		return $this->db->insert_id();
 	}
 	public function updateChargeToMaster($id = 0, $update_array=array()){
 		if(empty($update_array)){return $id;} 
-		$this->db->where('chrg_id',$id)->update('section_charge_master',$update_array);
+		$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('sec_kind','CHARGE_MASTER')->update('sections_and_transfers',$update_array);
 		return $id;
 	}
 	public function deleteChargeMaster($id = 0){
 		if(empty($id)){return false;}
-		return $this->db->where('chrg_id', $id)->delete('section_charge_master');
+		return $this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('sec_kind','CHARGE_MASTER')->delete('sections_and_transfers');
 	}
 	public function get_emp_section_index($empid = ''){
 		$res = $this->db->select ('sect_idx')
-						->from('employee_master')
+						->from('employee_profiles')
 						->where('empid',$empid)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_section_charge_list($sect_idx = ''){
-		$res = $this->db->select ('*')
-						->from('section_charge_master')
+		$res = $this->db->select ('*, COALESCE(legacy_id, id) AS chrg_id', false)
+						->from('sections_and_transfers')
+				 ->where('sec_kind','CHARGE_MASTER')
 						->where('sec_indx',$sect_idx)
-						->order_by('chrg_id','asc')
+						->order_by('COALESCE(legacy_id, id)','asc', false)
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function update_charge_details_to_employee($emp_id,$chrg_id){		
 		if(is_array($chrg_id)){
-			$this->db->where('empid',$emp_id)->delete('section_charge_to_employee');
+			$this->db->where('empid',$emp_id)->where('sec_kind','CHARGE_EMP')->delete('sections_and_transfers');
 			foreach($chrg_id as $chrg_id=>$sec_indx){
-				$this->db->insert('section_charge_to_employee',array('empid'=>$emp_id,'charge_id'=>$chrg_id,'sec_index'=>$sec_indx));
+				$this->db->insert('sections_and_transfers',array('sec_kind'=>'CHARGE_EMP','empid'=>$emp_id,'charge_id'=>$chrg_id,'sec_index'=>$sec_indx));
 			}
 		}
 	}
@@ -7002,13 +7338,14 @@ class Emp_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
 		if($id != ''){
-			$this->db->where('sec_tnsf_id',$id)->where('emp_id',$emp_id)->update('section_transfer_details',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('emp_id',$emp_id)->where('sec_kind','TRANSFER_DETAIL')->update('sections_and_transfers',$update);
 		}
 	}
 	public function get_employee_charge_details($empid = ''){
 		$res = $this->db->select('e.charge_id,m.charge_desc,')
-						->from('section_charge_master m')
-						->join('section_charge_to_employee e','e.charge_id = m.chrg_id','left')
+						->from('sections_and_transfers m')
+				 ->where('m.sec_kind','CHARGE_MASTER')
+						->join('sections_and_transfers e',"e.sec_kind = 'CHARGE_EMP' AND (e.charge_id = COALESCE(m.legacy_id, m.id))",'left')
 						->where('e.empid',$empid)
 						->order_by('charge_id','asc')
 						->get()
@@ -7045,7 +7382,7 @@ class Emp_model extends CI_Model {
 				$this->db->where('da_cadare','0');
 				$this->db->where('status','Active');
 				$this->db->limit(50);
-				$records = $this->db->get('employee_master')->result();
+				$records = $this->db->get('employee_profiles')->result();
 				foreach($records as $row ){
 					$response[] = array("value"=>$row->empid,"label"=>$row->empname);
 				}
@@ -7055,12 +7392,13 @@ class Emp_model extends CI_Model {
 	}
 		
 	public function box_employee_list($postData = '' ){
-		$results =  $this->db->select('e.empid,e.empname,')
-				->from('employee_master e')
+		$term = is_string($postData) ? $postData : '';
+		$results =  $this->db->select('e.empid,e.empname')
+				->from('employee_profiles e')
 				->where('e.office_code','AGAE')
 				->where('e.da_cadare','0')
 				->where('e.status','Active')
-				->like('e.empname',$postData);
+				->like('e.empname',$term);
 		$results = $this->db->order_by('e.empname','asc')
 				->get()
 				->result_array();
@@ -7074,14 +7412,15 @@ class Emp_model extends CI_Model {
 		$post['visit_to'] = !empty($post['visit_to']) ? date('Y-m-d',strtotime($post['visit_to'])) : '';
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		
-		$this->db->insert('employee_foreign_visit',$post);
+		$this->db->insert('employee_travel_passport',array_merge($post, array('travel_kind'=>'FOREIGN_VISIT')));
 		return true;
 	}
 	public function get_foreign_visit_record($empid = '', $id = 0){
-		$res = $this->db->select('*')
-						->from('employee_foreign_visit')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS visit_id', false)
+						->from('employee_travel_passport')
+				 ->where('travel_kind','FOREIGN_VISIT')
 						->where('empid',$empid)
-						->where('visit_id',$id)
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
@@ -7101,12 +7440,13 @@ class Emp_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d');
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('empid',$empid)->where('visit_id',$id)->update('employee_foreign_visit',$update);
+			$this->db->where('empid',$empid)->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('travel_kind','FOREIGN_VISIT')->update('employee_travel_passport',$update);
 		}
 	}
 	public function foreign_vigit_details($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_foreign_visit')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS visit_id', false)
+						->from('employee_travel_passport')
+				 ->where('travel_kind','FOREIGN_VISIT')
 						->where('empid',$empid)
 						->get()
 						->result_array();
@@ -7115,7 +7455,8 @@ class Emp_model extends CI_Model {
 	public function get_passport_appli_count(){	
 		$yr = date('Y');
 		$res = $this->db->select('count(*) pass_tot')
-				 ->from('employee_passport')
+				 ->from('employee_travel_passport')
+				 ->where('travel_kind','PASSPORT_NOC')
 				 ->where('pappli_yr',$yr)
 			     ->get()
 				 ->row_array();
@@ -7152,15 +7493,16 @@ class Emp_model extends CI_Model {
 		$post['appli_date'] = date('Y-m-d');
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		
-		$id = $this->db->insert('employee_passport',$post);
+		$id = $this->db->insert('employee_travel_passport',array_merge($post, array('travel_kind'=>'PASSPORT_NOC')));
 		return $this->db->insert_id();
 	}
 	
 	public function get_passport_application_ById($empid = '', $id = 0){
-		$res = $this->db->select('*')
-						->from('employee_passport')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS pappl_id', false)
+						->from('employee_travel_passport')
+				 ->where('travel_kind','PASSPORT_NOC')
 						->where('empid',$empid)
-						->where('pappl_id',$id)
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
@@ -7168,7 +7510,8 @@ class Emp_model extends CI_Model {
 	public function get_emp_passport_application_ByYr($empid = ''){
 		$yr = date('Y');
 		$res = $this->db->select('count(*) pass_appli_tot')
-				 ->from('employee_passport')
+				 ->from('employee_travel_passport')
+				 ->where('travel_kind','PASSPORT_NOC')
 				 ->where('empid',$empid)
 				 ->where('pappli_yr',$yr)
 				 ->group_start()
@@ -7182,7 +7525,8 @@ class Emp_model extends CI_Model {
 	public function get_emp_visa_application_ByYr($empid = ''){
 		$yr = date('Y');
 		$res = $this->db->select('count(*) visa_appli_tot')
-				 ->from('employee_passport')
+				 ->from('employee_travel_passport')
+				 ->where('travel_kind','PASSPORT_NOC')
 				 ->where('empid',$empid)
 				 ->where('pass_ren_visa','VISA')
 				 ->where('pappli_yr',$yr)
@@ -7247,29 +7591,31 @@ class Emp_model extends CI_Model {
 		$update['appli_date'] = date('Y-m-d');
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('empid',$empid)->where('pappl_id',$id)->update('employee_passport',$update);
+			$this->db->where('empid',$empid)->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('travel_kind','PASSPORT_NOC')->update('employee_travel_passport',$update);
 		}
 	}
 	
 	public function add_pp_minor_employee($id, $empid, $minor_name){
 		if(is_array($minor_name)){
 			foreach($minor_name as $minor_id=>$minor_name){
-				$res = $this->db->select('*')
-						 ->from('employee_family')
-						 ->where('family_member_id',$minor_id)
+				$res = $this->db->select('*, COALESCE(legacy_id, id) AS family_member_id', false)
+						 ->from('employee_dependents')
+				 ->where('dep_kind','FAMILY')
+						 ->where('COALESCE(legacy_id, id) =', (int)($minor_id), false)
 						 ->get()
 						 ->row_array();
 				if(empty($res)){
 					return array($res);
 				} 
-				$this->db->where('pp_appli_id',$id)->where('empid',$empid)->delete('employee_passport_minor');
-				$this->db->insert('employee_passport_minor',array('pp_appli_id'=>$id,'empid'=>$empid,'family_memb_id'=>$minor_id,'minor_name'=>$minor_name,'minor_dob'=>$res['member_dob'],'minor_pbrith'=>$res['member_bplace']));
+				$this->db->where('pp_appli_id',$id)->where('empid',$empid)->where('dep_kind','PASSPORT_MINOR')->delete('employee_dependents');
+				$this->db->insert('employee_dependents',array('dep_kind'=>'PASSPORT_MINOR','pp_appli_id'=>$id,'empid'=>$empid,'family_memb_id'=>$minor_id,'minor_name'=>$minor_name,'minor_dob'=>$res['member_dob'],'minor_pbrith'=>$res['member_bplace']));
 			}
 		}
 	}
 	public function get_application_passport_recom(){
-		$res = $this->db->select('*')
-						->from('employee_passport ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS pappl_id', false)
+						->from('employee_travel_passport ld')
+				 ->where('ld.travel_kind','PASSPORT_NOC')
 						->like('ld.appl_flag','S')
 						->order_by('appli_date','desc')
 						->get()
@@ -7277,18 +7623,22 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_application_passport_process_all(){
-		$res = $this->db->select('*')
-						->from('employee_passport ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS pappl_id', false)
+						->from('employee_travel_passport ld')
+						->where('ld.travel_kind','PASSPORT_NOC')
+						->group_start()
 						->like('ld.appl_flag','R')
 						->or_like('ld.appl_flag','A')
+						->group_end()
 						->order_by('appli_date','desc')
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_application_pending_pr($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_passport ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS pappl_id', false)
+						->from('employee_travel_passport ld')
+				 ->where('ld.travel_kind','PASSPORT_NOC')
 						->where('ld.currently_with',$empid)
 						->group_start()
 						->where('ld.appl_flag', 'S')
@@ -7301,8 +7651,9 @@ class Emp_model extends CI_Model {
 	}
 	
 	public function get_application_pending_pp($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_passport ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS pappl_id', false)
+						->from('employee_travel_passport ld')
+				 ->where('ld.travel_kind','PASSPORT_NOC')
 						->where('ld.currently_with',$empid)
 						->where('ld.appl_flag', 'R')
 						->order_by('appli_date','asc')
@@ -7311,8 +7662,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_application_pending_apro($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_passport ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS pappl_id', false)
+						->from('employee_travel_passport ld')
+				 ->where('ld.travel_kind','PASSPORT_NOC')
 						->where('ld.currently_with',$empid)
 						->where('ld.appl_flag', 'A')
 						->order_by('appli_date','asc')
@@ -7321,32 +7673,35 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_application_pp_update($id){
-		$res = $this->db->select('*')
-						->from('employee_passport')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS pappl_id', false)
+						->from('employee_travel_passport')
+				 ->where('travel_kind','PASSPORT_NOC')
 						->group_start()
 						->where('appl_flag','S')
 						->or_where('appl_flag', 'F')
 						->group_end()
-						->where('pappl_id',$id)
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	} 
 	public function get_application_pp_process($id){
-		$res = $this->db->select('*')
-						->from('employee_passport')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS pappl_id', false)
+						->from('employee_travel_passport')
+				 ->where('travel_kind','PASSPORT_NOC')
 						->group_start()
 						->where('appl_flag','A')
 						->or_where('appl_flag','R')
 						->group_end()
-						->where('pappl_id',$id)
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	} 
 	public function get_passport_application_info($empid = ''){
-		$res = $this->db->select('*')
-						->from('employee_passport ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS pappl_id', false)
+						->from('employee_travel_passport ld')
+				 ->where('ld.travel_kind','PASSPORT_NOC')
 						->where('ld.empid',$empid)
 						->order_by('appli_date','desc')
 						->get()
@@ -7354,8 +7709,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function get_passport_for_minors($id){
-		$res = $this->db->select('*')
-						->from('employee_passport_minor ld')
+		$res = $this->db->select('*, COALESCE(ld.legacy_id, ld.id) AS mpp_id', false)
+						->from('employee_dependents ld')
+				 ->where('ld.dep_kind','PASSPORT_MINOR')
 						->where('ld.pp_appli_id',$id)
 //						->where('ld.empid',$empid)
 						->order_by('minor_name','asc')
@@ -7433,14 +7789,15 @@ class Emp_model extends CI_Model {
 		
 		if(!empty($update) && $id != ''){
 			print_r($update);
-			$this->db->where('pappl_id',$id)->update('employee_passport',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('travel_kind','PASSPORT_NOC')->update('employee_travel_passport',$update);
 		}
 	}
 	
 	public function get_application_passport_list($limit_to = 0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_passport')
+		$this->db->select('*, COALESCE(legacy_id, id) AS pappl_id', false)
+				 ->from('employee_travel_passport')
+				 ->where('travel_kind','PASSPORT_NOC')
 				 ->where ('appli_status !=','Cancelled')
 				 ->order_by('appli_date','desc');
 		if($get['search'] != ''){
@@ -7457,9 +7814,10 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	} 
 	public function get_application_passport_list_edit($id = ''){
-		$res = $this->db->select('*')
-						->from('employee_passport')
-						->where('pappl_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS pappl_id', false)
+						->from('employee_travel_passport')
+				 ->where('travel_kind','PASSPORT_NOC')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
@@ -7483,20 +7841,22 @@ class Emp_model extends CI_Model {
 			$update['appl_flag'] = 'S';
 		}
 		if(!empty($update) && $id != ''){
-			$this->db->where('pappl_id',$id)->update('employee_passport',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('travel_kind','PASSPORT_NOC')->update('employee_travel_passport',$update);
 		}
 	} 
 	public function getApplicationPassportByID($id = 0 ){
-		$res = $this->db->select('*')->from('employee_passport')->where('pappl_id',$id)->get()->row_array();
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS pappl_id', false)->from('employee_travel_passport')
+				 ->where('travel_kind','PASSPORT_NOC')->where('COALESCE(legacy_id, id) =', (int)($id), false)->get()->row_array();
 		return $res;
 	}
 	public function deleteApplicationPassportByID($id = 0){
-		$this->db->where('pappl_id',$id)->delete('employee_passport');
+		$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('travel_kind','PASSPORT_NOC')->delete('employee_travel_passport');
 	}
 	public function all_passport_applications_download(){
 		$post = $this->input->post(array('date_from','date_to', 'pappli_yr'), TRUE);
-		$res = $this->db->select('pa.*')
-						->from('employee_passport pa')
+		$res = $this->db->select('pa.*, COALESCE(pa.legacy_id, pa.id) AS pappl_id', false)
+						->from('employee_travel_passport pa')
+				 ->where('pa.travel_kind','PASSPORT_NOC')
 						->where('pa.appli_status =','Submitted');
 //						->where('e.office_code',$office);
 		if($post['date_from'] != ''){
@@ -7516,8 +7876,9 @@ class Emp_model extends CI_Model {
 		return $res;
 	}
 	public function family_member_minor_passport($id = ''){
-		$res = $this->db->select('*')
-						->from('employee_passport_minor')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS mpp_id', false)
+						->from('employee_dependents')
+				 ->where('dep_kind','PASSPORT_MINOR')
 						->where('pp_appli_id',$id)
 						->get()
 						->result_array();
@@ -7525,8 +7886,9 @@ class Emp_model extends CI_Model {
 	}
 	public function foreing_visit_future_records($empid = ''){
 		$date = date('Y-m-d');
-		$res = $this->db->select('*')
-						->from('employee_foreign_visit')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS visit_id', false)
+						->from('employee_travel_passport')
+				 ->where('travel_kind','FOREIGN_VISIT')
 						->where('empid',$empid)
 						->where('date(visit_fm) >=',$date)
 						->get()
@@ -7536,8 +7898,9 @@ class Emp_model extends CI_Model {
 	public function foreing_visit_fouryr_records($empid = ''){
 		$date = date('Y-m-d', strtotime('-4 years'));
 		$date1 = date('Y-m-d');
-		$res = $this->db->select('*')
-						->from('employee_foreign_visit')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS visit_id', false)
+						->from('employee_travel_passport')
+				 ->where('travel_kind','FOREIGN_VISIT')
 						->where('empid',$empid)
 						->where('date(visit_fm) >=',$date)
 						->where('date(visit_fm) <=',$date1)
@@ -7715,12 +8078,13 @@ class Emp_model extends CI_Model {
 	}
 	public function get_invoice_all($limit_to = 0 ){
 		$get = $this->input->get(array('date_from', 'date_to','budget_cat','fin_year','invsl_no', 'search'), TRUE);
-		$this->db->select('*')
-						->from('emd_bg_invoice_details')
+		$this->db->select('*, COALESCE(legacy_id, id) AS invoice_id', false)
+						->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 						->where('recd_type','OTH')
 //						->where('fin_yr','2013-2014')
 						->order_by('fin_yr','desc')
-						->order_by('invoice_id','desc');
+						->order_by('COALESCE(legacy_id, id)','desc', false);
 						
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
@@ -7740,9 +8104,11 @@ class Emp_model extends CI_Model {
 			$this->db->where('invsl_no',$get['invsl_no']);
 		}
 		if($get['search'] != ''){
-			$this->db->like('bill_amt',$get['search'])
+			$this->db->group_start()
+					 ->like('bill_amt',$get['search'])
 					 ->or_like('inv_no',$get['search'])
-					 ->or_like('status',$get['search']);
+					 ->or_like('status',$get['search'])
+					 ->group_end();
 		}
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -7754,10 +8120,11 @@ class Emp_model extends CI_Model {
 	}	
 	public function get_proc_reg($limit_to = 0 ){
 		$get = $this->input->get(array('date_from', 'date_to', 'vendor_nm','emd_bg_no', 'search'), TRUE);
-		$this->db->select('*')
-						->from('emd_bg_register ot')
+		$this->db->select('*, COALESCE(ot.legacy_id, ot.id) AS emdbg_rid', false)
+						->from('emd_finance_assets ot')
+				 ->where('ot.emd_kind','REGISTER')
 						->where('bill_type','OT')
-						->order_by('emdbg_rid','desc');
+						->order_by('COALESCE(ot.legacy_id, ot.id)','desc', false);
 						
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
@@ -7774,9 +8141,11 @@ class Emp_model extends CI_Model {
 			$this->db->like('emd_bg_no',$get['emd_bg_no']);
 		}
 		if($get['search'] != ''){
-			$this->db->like('dd_no',$get['search'])
+			$this->db->group_start()
+					 ->like('dd_no',$get['search'])
 					 ->or_like('bill_no',$get['search'])
-					 ->or_like('amount',$get['search']);
+					 ->or_like('amount',$get['search'])
+					 ->group_end();
 		}
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -7788,8 +8157,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_emdbg_all($limit_to = 0 ){
 		$get = $this->input->get(array('date_from', 'date_to', 'vendor_nm','emdbg_type','sl_no', 'search'), TRUE);
-		$this->db->select('*')
-						->from('emd_bg_details ot')
+		$this->db->select('*, COALESCE(ot.legacy_id, ot.id) AS emdbg_id', false)
+						->from('emd_finance_assets ot')
+				 ->where('ot.emd_kind','EMD_BG')
 						->order_by('entry_dt','desc');
 						
 		if($get['date_from'] != ''){
@@ -7810,9 +8180,11 @@ class Emp_model extends CI_Model {
 			$this->db->where('sl_no',$get['sl_no']);
 		}
 		if($get['search'] != ''){
-			$this->db->like('bank_nm',$get['search'])
+			$this->db->group_start()
+					 ->like('bank_nm',$get['search'])
 					 ->or_like('dd_cq_no',$get['search'])
-					 ->or_like('status',$get['search']);
+					 ->or_like('status',$get['search'])
+					 ->group_end();
 		}
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -7824,10 +8196,11 @@ class Emp_model extends CI_Model {
 	}
 	public function get_emdbg_consu($limit_to = 0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-						->from('emd_bg_consu')
+		$this->db->select('*, COALESCE(legacy_id, id) AS itm_id', false)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ITEM')
 						->where('item_for !=','SOFTWARE')
-						->order_by('itm_id','desc');
+						->order_by('COALESCE(legacy_id, id)','desc', false);
 						
 		if($get['search'] != ''){
 			$this->db->group_start()
@@ -7847,10 +8220,11 @@ class Emp_model extends CI_Model {
 	}
 	public function get_emdbg_soft($limit_to = 0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-						->from('emd_bg_consu')
+		$this->db->select('*, COALESCE(legacy_id, id) AS itm_id', false)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ITEM')
 						->where('item_for','SOFTWARE')
-						->order_by('itm_id','asc');
+						->order_by('COALESCE(legacy_id, id)','asc', false);
 						
 		if($get['search'] != ''){
 			$this->db->group_start()
@@ -7871,14 +8245,17 @@ class Emp_model extends CI_Model {
 	}
 	public function get_emdbg_stock($limit_to = 0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-						->from('emd_bg_consu_stock')
-						->order_by('stk_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS stk_id', false)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_STOCK')
+						->order_by('COALESCE(legacy_id, id)','desc', false);
 						
 		if($get['search'] != ''){
-			$this->db->like('po_no',$get['search'])
+			$this->db->group_start()
+					 ->like('po_no',$get['search'])
 					 ->or_like('item_desc',$get['search'])
-					 ->or_like('remk',$get['search']);
+					 ->or_like('remk',$get['search'])
+					 ->group_end();
 		}
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -7890,14 +8267,17 @@ class Emp_model extends CI_Model {
 	}
 	public function get_emdbg_issue($limit_to = 0 ){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-						->from('emd_bg_consu_issue')
-						->order_by('iss_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS iss_id', false)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ISSUE')
+						->order_by('COALESCE(legacy_id, id)','desc', false);
 						
 		if($get['search'] != ''){
-			$this->db->like('sec_nm',$get['search'])
+			$this->db->group_start()
+					 ->like('sec_nm',$get['search'])
 					 ->or_like('item_desc',$get['search'])
-					 ->or_like('remk',$get['search']);
+					 ->or_like('remk',$get['search'])
+					 ->group_end();
 		}
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -7909,8 +8289,9 @@ class Emp_model extends CI_Model {
 	}
 	public function get_emdbg_reg($limit_to = 0 ){
 		$get = $this->input->get(array('date_from', 'date_to', 'vendor_nm','emd_bg_no', 'search'), TRUE);
-		$this->db->select('*')
-						->from('emd_bg_register ot')
+		$this->db->select('*, COALESCE(ot.legacy_id, ot.id) AS emdbg_rid', false)
+						->from('emd_finance_assets ot')
+				 ->where('ot.emd_kind','REGISTER')
 						->order_by('bill_dt','desc');
 						
 		if($get['date_from'] != ''){
@@ -7928,9 +8309,11 @@ class Emp_model extends CI_Model {
 			$this->db->like('emd_bg_no',$get['emd_bg_no']);
 		}
 		if($get['search'] != ''){
-			$this->db->like('dd_no',$get['search'])
+			$this->db->group_start()
+					 ->like('dd_no',$get['search'])
 					 ->or_like('bill_no',$get['search'])
-					 ->or_like('amount',$get['search']);
+					 ->or_like('amount',$get['search'])
+					 ->group_end();
 		}
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -7942,10 +8325,11 @@ class Emp_model extends CI_Model {
 	}
 	public function get_emdbg_budget($limit_to = 0 ){
 		$get = $this->input->get(array('date_from', 'date_to', 'fin_year','budgt_catg','bsl_no', 'search'), TRUE);
-		$this->db->select('*')
-						->from('emd_bg_budget')
+		$this->db->select('*, COALESCE(legacy_id, id) AS ballot_id', false)
+						->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 						->order_by('fin_yr','desc')
-						->order_by('ballot_id','desc');
+						->order_by('COALESCE(legacy_id, id)','desc', false);
 						
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
@@ -7962,9 +8346,11 @@ class Emp_model extends CI_Model {
 			$this->db->like('budgt_catg',$get['budgt_catg']);
 		}
 		if($get['search'] != ''){
-			$this->db->like('budgt_amt',$get['search'])
+			$this->db->group_start()
+					 ->like('budgt_amt',$get['search'])
 					 ->or_like('allot_amt',$get['search'])
-					 ->or_like('budgt_catg',$get['search']);
+					 ->or_like('budgt_catg',$get['search'])
+					 ->group_end();
 		}
 		if($get['bsl_no'] != ''){
 			$this->db->where('bsl_no',$get['bsl_no']);
@@ -7983,28 +8369,29 @@ class Emp_model extends CI_Model {
 		$post['end_dt'] = !empty($post['end_dt']) ? date('Y-m-d',strtotime($post['end_dt'])) : '';
 		
 		if(!empty($post)){
-		$this->db->insert('fin_years',$post);
+		$this->db->insert('cms_content_nav',array_merge($post, array('item_kind'=>'FIN_YEAR')));
 		}
 		return true;
 	}
 	public function add_new_bank_br(){
 		$post =  $this->input->post(array('bank_name','branch_code','ifsc_code','address'), TRUE);
 		if(!empty($post)){
-		$this->db->insert('bank_list',$post);
+		$this->db->insert('stakeholder_masters',array_merge($post, array('entity_type'=>'BANK')));
 		}
 		return true;
 	}
 	public function add_new_vendor(){
 		$post =  $this->input->post(array('vendor_nm','amc','vendor_add','ven_email','ven_phno','rep_nm','mbno','rep_mail','repr_nm','ph_no','repr_mail'), TRUE);
 		if(!empty($post)){
-		$this->db->insert('vendor_list',$post);
+		$this->db->insert('emd_ops_vendors',array_merge($post, array('ops_kind'=>'VENDOR')));
 		}
 		return true;
 	}
 	
 	public function get_all_vendors(){
 		$res = $this->db->select('distinct vendor_nm',false)
-						->from('vendor_list')
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','VENDOR')
 						->order_by('vendor_nm','asc')
 						->get()
 						->result_array();
@@ -8012,15 +8399,17 @@ class Emp_model extends CI_Model {
 	}
 	public function get_all_finyears(){
 		$res = $this->db->select('distinct fin_year',false)
-						->from('fin_years')
+						->from('cms_content_nav')
+				 ->where('item_kind','FIN_YEAR')
 						->order_by('fin_year','desc')
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_bank_list(){
-		$res = $this->db->select('*')
-						->from('bank_list')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS bank_id', false)
+						->from('stakeholder_masters')
+				 ->where('entity_type','BANK')
 						->order_by('bank_name','asc')
 						->get()
 						->result_array();
@@ -8028,24 +8417,27 @@ class Emp_model extends CI_Model {
 	}
 	public function get_hw_location_list(){
 		$res = $this->db->select('distinct placed',false)
-						->from('emd_hw_inventory')
+						->from('emd_finance_assets')
+				 ->where('emd_kind','HW_INVENTORY')
 						->order_by('placed','asc')
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_emdbg_ById($id){
-		$res = $this->db->select('*')
-						->from('emd_bg_details')
-						->where('emdbg_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS emdbg_id', false)
+						->from('emd_finance_assets')
+				 ->where('emd_kind','EMD_BG')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	} 
 	public function get_invoice_ById($id){
-		$res = $this->db->select('*')
-						->from('emd_bg_invoice_details')
-						->where('invoice_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS invoice_id', false)
+						->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
@@ -8088,7 +8480,7 @@ class Emp_model extends CI_Model {
 		}
 
 		if(!empty($post)){
-			$this->db->insert('emd_bg_invoice_details',$post);
+			$this->db->insert('emd_finance_assets',array_merge($post, array('emd_kind'=>'INVOICE')));
 		}
 		return true;
 	}
@@ -8134,7 +8526,7 @@ class Emp_model extends CI_Model {
 		$update['user'] =  $empid ;
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('invoice_id',$id)->update('emd_bg_invoice_details',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('emd_kind','INVOICE')->update('emd_finance_assets',$update);
 		}
 	}
 	public function add_new_budget_allotment($empid = '', $bank_nm =''){
@@ -8160,7 +8552,7 @@ class Emp_model extends CI_Model {
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 
 		if(!empty($post)){
-			$this->db->insert('emd_bg_budget',$post);
+			$this->db->insert('emd_finance_assets',array_merge($post, array('emd_kind'=>'BUDGET')));
 		}
 		return true;
 	}
@@ -8188,7 +8580,7 @@ class Emp_model extends CI_Model {
 		$update['user'] =  $empid ;
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('ballot_id',$id)->where('bsl_no',$bsl_no)->update('emd_bg_budget',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('bsl_no',$bsl_no)->where('emd_kind','BUDGET')->update('emd_finance_assets',$update);
 		}
 	}
 	public function add_new_emdbg_detail($empid = '', $bank_nm =''){
@@ -8233,7 +8625,7 @@ class Emp_model extends CI_Model {
 		}
 
 		if(!empty($post)){
-		$this->db->insert('emd_bg_details',$post);
+		$this->db->insert('emd_finance_assets',array_merge($post, array('emd_kind'=>'EMD_BG')));
 		}
 		return true;
 	}
@@ -8256,7 +8648,7 @@ class Emp_model extends CI_Model {
 		$update['user'] =  $empid ;
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('emdbg_id',$id)->update('emd_bg_details',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('emd_kind','EMD_BG')->update('emd_finance_assets',$update);
 		}
 	}
 	
@@ -8273,7 +8665,7 @@ class Emp_model extends CI_Model {
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($post)){
-		$this->db->insert('emd_bg_register',$post);
+		$this->db->insert('emd_finance_assets',array_merge($post, array('emd_kind'=>'REGISTER')));
 		}
 		return true;
 	}
@@ -8286,7 +8678,7 @@ class Emp_model extends CI_Model {
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($post)){
-			$this->db->insert('emd_bg_consu',$post);
+			$this->db->insert('emd_ops_vendors',array_merge($post, array('ops_kind'=>'CONSU_ITEM')));
 		}
 		return true;
 	}
@@ -8298,115 +8690,122 @@ class Emp_model extends CI_Model {
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($post)){
-			$this->db->insert('emd_bg_consu',$post);
+			$this->db->insert('emd_ops_vendors',array_merge($post, array('ops_kind'=>'CONSU_ITEM')));
 		}
 		return true;
 	}
-	public function add_new_emdbg_stock($empid = '', $item_id = ''){
-		$post =  $this->input->post(array('recd_id','fin_yr','recpt_dt','po_no','po_dt','vend_nm','item_id','item_desc','stk_qty','ob_bal','cl_bal','remk'), TRUE);
+	public function add_new_emdbg_stock($empid = '', $items = ''){
+		if (!is_array($items) || empty($items)) {
+			return false;
+		}
+		$post = $this->input->post(array('recd_id','fin_yr','recpt_dt','po_no','po_dt','vend_nm','item_id','item_desc','stk_qty','ob_bal','cl_bal','remk'), TRUE);
 
-		foreach($item_id as $item_id=>$item_desc){
+		foreach($items as $code => $item_desc){
 			$res = $this->db->select('stk_bal')
-						 ->from('emd_bg_consu')
-						 ->where('item_id',$item_id)
+						 ->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ITEM')
+						 ->where('item_id',$code)
 						 ->get()
 						 ->row_array();
-				if(empty($res)){
-					return ($res);
-					
-				} 
-			
-			$post['ob_bal'] = $res['stk_bal'];
-			$post['cl_bal'] = $post['ob_bal'] + $post['stk_qty'];
-			$post['item_id'] = $item_id ;
-			$post['item_desc'] = $item_desc ;
-			$post['recpt_dt'] = !empty($post['recpt_dt']) ? date('Y-m-d',strtotime($post['recpt_dt'])) : '0000-00-00';
-			$post['po_dt'] = !empty($post['po_dt']) ? date('Y-m-d',strtotime($post['po_dt'])) : '';
-			$post['fin_yr'] = date('Y',strtotime($post['po_dt']));
-			$post['user'] = $empid ;
-			$post['upload_dt'] = date('Y-m-d H:i:s');
+			if(empty($res)){
+				continue;
+			}
 
-			if(!empty($post)){
-				$this->db->insert('emd_bg_consu_stock',$post);
+			$row = $post;
+			$row['ob_bal'] = (int)$res['stk_bal'];
+			$row['cl_bal'] = $row['ob_bal'] + (int)($post['stk_qty'] ?? 0);
+			$row['item_id'] = $code;
+			$row['item_desc'] = $item_desc;
+			$row['recpt_dt'] = !empty($post['recpt_dt']) ? date('Y-m-d',strtotime((string)$post['recpt_dt'])) : '0000-00-00';
+			$row['po_dt'] = !empty($post['po_dt']) ? date('Y-m-d',strtotime((string)$post['po_dt'])) : '';
+			$row['fin_yr'] = !empty($row['po_dt']) ? date('Y',strtotime($row['po_dt'])) : date('Y');
+			$row['user'] = $empid;
+			$row['upload_dt'] = date('Y-m-d H:i:s');
+
+			$this->db->insert('emd_ops_vendors',array_merge($row, array('ops_kind'=>'CONSU_STOCK')));
+			$update = array('stk_bal' => $row['cl_bal'], 'pur_dt' => date('Y-m-d'));
+			if($code != ''){
+				$this->db->where('item_id',$code)->where('ops_kind','CONSU_ITEM')->update('emd_ops_vendors',$update);
 			}
-			$update['stk_bal'] =  $post['cl_bal'];
-			$update['pur_dt'] = date('Y-m-d');
-			if(!empty($update) && $item_id != ''){
-				$this->db->where('itm_id',$item_id)->where('item_id',$item_id)->update('emd_bg_consu',$update);
-			}
-			return true;
 		}
+		return true;
 	}
-	public function add_new_emdbg_issue($empid = '', $item_id=''){
-		$post =  $this->input->post(array('red_id','fin_yr','iss_dt','sec_nm','item_id','item_desc','iss_qty','ob_bal','cl_bal','remk'), TRUE);
-		
-		foreach($item_id as $item_id=>$item_desc){
+	public function add_new_emdbg_issue($empid = '', $items=''){
+		if (!is_array($items) || empty($items)) {
+			return false;
+		}
+		$post = $this->input->post(array('red_id','fin_yr','iss_dt','sec_nm','item_id','item_desc','iss_qty','ob_bal','cl_bal','remk'), TRUE);
+
+		foreach($items as $code => $item_desc){
 			$res = $this->db->select('stk_bal')
-						 ->from('emd_bg_consu')
-						 ->where('item_id',$item_id)
+						 ->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ITEM')
+						 ->where('item_id',$code)
 						 ->get()
 						 ->row_array();
-				if(empty($res)){
-					return ($res);
-					
-				} 
-
-			$post['ob_bal'] = $res['stk_bal'];
-			$post['cl_bal'] = $post['ob_bal'] - $post['iss_qty'];
-			$post['item_id'] = $item_id ;
-			$post['item_desc'] = $item_desc ;
-			$post['fin_yr'] = date('Y',strtotime($post['iss_dt']));
-			$post['iss_dt'] = !empty($post['iss_dt']) ? date('Y-m-d',strtotime($post['iss_dt'])) : '0000-00-00';
-			$post['user'] = $empid ;
-			$post['upload_dt'] = date('Y-m-d H:i:s');	
-
-			if(!empty($post)){
-				$this->db->insert('emd_bg_consu_issue',$post);
+			if(empty($res)){
+				continue;
 			}
-			$update['stk_bal'] =  $post['cl_bal'];
-			$update['pur_dt'] = date('Y-m-d');
-			if(!empty($update) && $item_id != ''){
-				$this->db->where('itm_id',$item_id)->where('item_id',$item_id)->update('emd_bg_consu',$update);
+
+			$row = $post;
+			$row['ob_bal'] = (int)$res['stk_bal'];
+			$row['cl_bal'] = $row['ob_bal'] - (int)($post['iss_qty'] ?? 0);
+			$row['item_id'] = $code;
+			$row['item_desc'] = $item_desc;
+			$row['fin_yr'] = !empty($post['iss_dt']) ? date('Y',strtotime((string)$post['iss_dt'])) : date('Y');
+			$row['iss_dt'] = !empty($post['iss_dt']) ? date('Y-m-d',strtotime((string)$post['iss_dt'])) : '0000-00-00';
+			$row['user'] = $empid;
+			$row['upload_dt'] = date('Y-m-d H:i:s');
+
+			$this->db->insert('emd_ops_vendors',array_merge($row, array('ops_kind'=>'CONSU_ISSUE')));
+			$update = array('stk_bal' => $row['cl_bal'], 'pur_dt' => date('Y-m-d'));
+			if($code != ''){
+				$this->db->where('item_id',$code)->where('ops_kind','CONSU_ITEM')->update('emd_ops_vendors',$update);
 			}
-			return true;
 		}
+		return true;
 	}
 	public function get_emdbg_reg_ById($id){
-		$res = $this->db->select('*')
-						->from('emd_bg_register')
-						->where('emdbg_rid',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS emdbg_rid', false)
+						->from('emd_finance_assets')
+				 ->where('emd_kind','REGISTER')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_emdbg_consu_ById($id){
-		$res = $this->db->select('*')
-						->from('emd_bg_consu')
-						->where('itm_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS itm_id', false)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ITEM')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_emdbg_stock_ById($id){
-		$res = $this->db->select('*')
-						->from('emd_bg_consu_stock')
-						->where('stk_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS stk_id', false)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_STOCK')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_emdbg_issue_ById($id){
-		$res = $this->db->select('*')
-						->from('emd_bg_consu_issue')
-						->where('iss_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS iss_id', false)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','CONSU_ISSUE')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_emdbg_budget_ById($id){
-		$res = $this->db->select('*')
-						->from('emd_bg_budget')
-						->where('ballot_id',$id)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS ballot_id', false)
+						->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
@@ -8435,7 +8834,7 @@ class Emp_model extends CI_Model {
 		$update['user'] =  $empid ;
 
 		if(!empty($update) && $id != ''){
-			$this->db->where('emdbg_rid',$id)->where('emd_bg_no',$emdbgno)->update('emd_bg_register',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('emd_bg_no',$emdbgno)->where('emd_kind','REGISTER')->update('emd_finance_assets',$update);
 		}
 	}
 	public function update_emdbg_consu_detail($id = '', $empid = ''){
@@ -8462,7 +8861,7 @@ class Emp_model extends CI_Model {
 		$update['user'] =  $empid ;
 		$update['upload_dt'] = date('Y-m-d H:i:s');
 		if(!empty($update) && $id != ''){
-			$this->db->where('itm_id',$id)->where('item_id',$item_id)->update('emd_bg_consu',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('item_id',$item_id)->where('ops_kind','CONSU_ITEM')->update('emd_ops_vendors',$update);
 		}
 	}
 	public function update_emdbg_stock_detail($id = '', $empid = ''){
@@ -8483,7 +8882,7 @@ class Emp_model extends CI_Model {
 		$update['upload_dt'] = date('Y-m-d H:i:s');
 		if(!empty($update) && $id != ''){
 			print_r($update);
-			$this->db->where('stk_id',$id)->where('recd_id',$recd_id)->update('emd_bg_consu_stock',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('recd_id',$recd_id)->where('ops_kind','CONSU_STOCK')->update('emd_ops_vendors',$update);
 		}
 	}	
 	public function update_emdbg_issue_detail($id = '', $empid = ''){
@@ -8499,7 +8898,7 @@ class Emp_model extends CI_Model {
 		$update['user'] =  $empid ;
 		$update['upload_dt'] = date('Y-m-d H:i:s');
 		if(!empty($update) && $id != ''){
-			$this->db->where('iss_id',$id)->where('red_id',$red_id)->update('emd_bg_consu_issue',$update);
+			$this->db->where('COALESCE(legacy_id, id) =', (int)($id), false)->where('red_id',$red_id)->where('ops_kind','CONSU_ISSUE')->update('emd_ops_vendors',$update);
 		}
 	}	
 	
@@ -8508,12 +8907,13 @@ class Emp_model extends CI_Model {
 		
 		$vid= $get['vendor'];
 		$data['vendor'] = $this->emp_model->get_vendor_ById($vid);
-		$vendor = trim($data['vendor']['vendor_nm']);
+		$vendor = (!empty($data['vendor']) && isset($data['vendor']['vendor_nm'])) ? trim($data['vendor']['vendor_nm']) : '';
 		
-		$this->db->select('ci.*,cr.*')
-						->from('complaint_info ci')
-						->join('comp_inout_records cr','ci.comp_no = cr.compt_no','left')
-						->order_by('compt_no','desc');
+		$this->db->select('ci.*,cr.*, COALESCE(ci.legacy_id, ci.id) AS cmp_id, COALESCE(cr.legacy_id, cr.id) AS comp_id', false)
+						->from('emd_ops_vendors ci')
+				 ->where('ci.ops_kind','COMPLAINT')
+						->join('emd_ops_vendors cr',"cr.ops_kind = 'COMPLAINT_INOUT' AND (ci.comp_no = cr.compt_no)",'left')
+						->order_by('ci.comp_no','desc');
 					
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
@@ -8546,8 +8946,9 @@ class Emp_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_all_amc_vendors(){
-		$res = $this->db->select('vend_id, vendor_nm',false)
-						->from('vendor_list')
+		$res = $this->db->select('COALESCE(legacy_id, id) AS vend_id, vendor_nm',false)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','VENDOR')
 						->where('amc','Yes')
 						->order_by('vendor_nm','asc')
 						->get()
@@ -8556,16 +8957,18 @@ class Emp_model extends CI_Model {
 	}
 	public function get_vendor_ById($id){
 		$res = $this->db->select('vendor_nm')
-						->from('vendor_list')
-						->where('vend_id',$id)
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','VENDOR')
+						->where('COALESCE(legacy_id, id) =', (int)($id), false)
 						->get()
 						->row_array();
 		return $res;
 	} 
 	public function get_all_compno_list(){
 		$res = $this->db->select('comp_no')
-						->from('complaint_info')
-						->order_by('cmp_id','desc')
+						->from('emd_ops_vendors')
+				 ->where('ops_kind','COMPLAINT')
+						->order_by('COALESCE(legacy_id, id)','desc', false)
 						->order_by('amc_yr','desc')
 						->get()
 						->result_array();
@@ -8573,16 +8976,19 @@ class Emp_model extends CI_Model {
 	}
 	public function get_all_emdbgno_list(){
 		$res = $this->db->select('sl_no')
-						->from('emd_bg_details')
-						->order_by('emdbg_id','desc')
+						->from('emd_finance_assets')
+				 ->where('emd_kind','EMD_BG')
+						->order_by('COALESCE(legacy_id, id)','desc', false)
 						->get()
 						->result_array();
 		return $res;
 	}	
 	public function get_all_emdbg_invoiceno_list(){
-		$res = $this->db->select('distinct invsl_no', false)
-						->from('emd_bg_invoice_details')
-						->order_by('invoice_id','asc')
+		$res = $this->db->select('invsl_no')
+						->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
+						->group_by('invsl_no')
+						->order_by('MIN(COALESCE(legacy_id, id))','asc', false)
 						->get()
 						->result_array();
 		return $res;
@@ -8606,7 +9012,7 @@ class Emp_model extends CI_Model {
 		$post['entry_date'] = date('Y-m-d');
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		if(!empty($post)){
-		$this->db->insert('complaint_info',$post);
+		$this->db->insert('emd_ops_vendors',array_merge($post, array('ops_kind'=>'COMPLAINT')));
 		}
 		return true;
 	}
@@ -8617,20 +9023,22 @@ class Emp_model extends CI_Model {
 		$post['recpt_date'] = date('Y-m-d');
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		if(!empty($post)){
-		$this->db->insert('comp_inout_records',$post);
+		$this->db->insert('emd_ops_vendors',array_merge($post, array('ops_kind'=>'COMPLAINT_INOUT')));
 		}
 		return true;
 	}
 	public function get_compinfo_record($id=0){
-		return  $this->db->select('*')
-						 ->from('complaint_info')
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS cmp_id', false)
+						 ->from('emd_ops_vendors')
+				 ->where('ops_kind','COMPLAINT')
 						 ->where('comp_no',$id)
 						 ->get()
 						 ->row_array();
 	}
 	public function get_inout_record($id=0){
-		return  $this->db->select('*')
-						 ->from('comp_inout_records')
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS comp_id', false)
+						 ->from('emd_ops_vendors')
+				 ->where('ops_kind','COMPLAINT_INOUT')
 						 ->where('compt_no',$id)
 						 ->get()
 						 ->row_array();
@@ -8650,7 +9058,7 @@ class Emp_model extends CI_Model {
 		$update['user'] = $empid ;
 	
 		if(!empty($update) && $id != ''){
-			$this->db->where('comp_no',$id)->update('complaint_info',$update);
+			$this->db->where('comp_no',$id)->where('ops_kind','COMPLAINT')->update('emd_ops_vendors',$update);
 		}
 		
 		$inout  = $this->input->post(array('compt_no','out_date','vendor','vendor_rep_nm','recpt_date','status','standby_info','user'), TRUE);
@@ -8666,17 +9074,18 @@ class Emp_model extends CI_Model {
 		$update1['user'] = $empid ;
 
 		if(!empty($update1) && $id != ''){
-			$this->db->where('compt_no',$id)->update('comp_inout_records',$update1);
+			$this->db->where('compt_no',$id)->where('ops_kind','COMPLAINT_INOUT')->update('emd_ops_vendors',$update1);
 		}
 	}
 	
 	public function hardware_pending_pdf($vnd = ''){
-		$res=$this->db->select('ci.*,cr.*')
-				->from('complaint_info ci')
-				->join('comp_inout_records cr','ci.comp_no = cr.compt_no','left')
+		$res=$this->db->select('ci.*,cr.*, COALESCE(ci.legacy_id, ci.id) AS cmp_id, COALESCE(cr.legacy_id, cr.id) AS comp_id', false)
+				->from('emd_ops_vendors ci')
+				 ->where('ci.ops_kind','COMPLAINT')
+				->join('emd_ops_vendors cr',"cr.ops_kind = 'COMPLAINT_INOUT' AND (ci.comp_no = cr.compt_no)",'left')
 				->where('cr.status','pending')
 				->where('cr.vendor',$vnd)
-				->order_by('compt_no','desc')
+				->order_by('ci.comp_no','desc')
 				->get()
 				->result_array();
 		return $res;
@@ -8684,7 +9093,8 @@ class Emp_model extends CI_Model {
 
 	public function get_budget_report_alot_cons($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_cons_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->group_start()
 					->like('trans_type','CONSUMABLES')
@@ -8696,7 +9106,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_alot_amc($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_amc_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->like('budgt_catg','AMC')
 					->get()
@@ -8705,7 +9116,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_alot_hw($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_hw_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->like('budgt_catg','HARDWARE')
 					->get()
@@ -8714,7 +9126,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_alot_sw($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_sw_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->like('budgt_catg','SOFTWARE')
 					->get()
@@ -8723,7 +9136,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_alot_sms($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_sms_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->like('budgt_catg','SMS')
 					->get()
@@ -8732,7 +9146,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_alot_ict($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_ict_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->like('budgt_catg','ICT')
 					->get()
@@ -8741,7 +9156,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_alot_oios($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_oios_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->like('budgt_catg','OIOS')
 					->get()
@@ -8750,7 +9166,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_alot_furni($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_furni_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->like('budgt_catg','FURNITURE')
 					->get()
@@ -8759,7 +9176,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_alot_machiry($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_machi_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->like('budgt_catg','MACHINERY')
 					->get()
@@ -8768,7 +9186,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_alot_other($fin_yr = ''){
 		$res = $this->db->select('SUM(allot_amt) alot_oth_amt')
-					->from('emd_bg_budget')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','BUDGET')
 					->where('fin_yr',$fin_yr)
 					->like('budgt_catg','OTHER')
 					->get()
@@ -8778,7 +9197,8 @@ class Emp_model extends CI_Model {
 	
 	public function get_budget_report_cons($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) cons_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->group_start()
 					->like('budg_cat','CONSUMABLES')
@@ -8790,7 +9210,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_amc($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) amc_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->like('budg_cat','AMC')
 					->get()
@@ -8799,7 +9220,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_hw($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) hw_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->like('budg_cat','HARDWARE')
 					->get()
@@ -8808,7 +9230,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_sw($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) sw_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->like('budg_cat','SOFTWARE')
 					->get()
@@ -8817,7 +9240,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_sms($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) sms_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->like('budg_cat','SMS')
 					->get()
@@ -8826,7 +9250,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_ict($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) ict_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->like('budg_cat','ICT')
 					->get()
@@ -8835,7 +9260,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_oios($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) oios_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->like('budg_cat','OIOS')
 					->get()
@@ -8844,7 +9270,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_funi($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) furni_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->like('budg_cat','FURNITURE')
 					->get()
@@ -8853,7 +9280,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_machiry($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) machi_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->like('budg_cat','MACHINERY')
 					->get()
@@ -8862,7 +9290,8 @@ class Emp_model extends CI_Model {
 	}
 	public function get_budget_report_other($fin_yr = ''){
 		$res = $this->db->select('SUM(bill_amt) oth_amt')
-					->from('emd_bg_invoice_details')
+					->from('emd_finance_assets')
+				 ->where('emd_kind','INVOICE')
 					->where('fin_yr',$fin_yr)
 					->like('budg_cat','OTHER')
 					->get()
@@ -8871,8 +9300,9 @@ class Emp_model extends CI_Model {
 	}
 
 	public function get_emdbg_pending_return($vendor = ''){
-		$res=$this->db->select('*')
-				->from('emd_bg_details')
+		$res=$this->db->select('*, COALESCE(legacy_id, id) AS emdbg_id', false)
+				->from('emd_finance_assets')
+				 ->where('emd_kind','EMD_BG')
 				->where('vend_nm',$vendor)
 				->where('status','Deposited')
 				->order_by('entry_dt','desc')
@@ -8882,13 +9312,16 @@ class Emp_model extends CI_Model {
 	}
 	public function employee_hw_invtentory_list($limit_to = 0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('emd_hw_inventory')
-				 ->order_by('id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS hwitem_id, hw_code AS id', false)
+				 ->from('emd_finance_assets')
+				 ->where('emd_kind','HW_INVENTORY')
+				 ->order_by('hw_code','desc');
 		if($get['search'] != ''){
-				$this->db->like('hw_number',$get['search']);
-				$this->db->or_like('unique_id_no',$get['search']);
-				$this->db->or_like('id',$get['search']);
+				$this->db->group_start()
+						 ->like('hw_number',$get['search'])
+						 ->or_like('unique_id_no',$get['search'])
+						 ->or_like('hw_code',$get['search'])
+						 ->group_end();
 		}
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		$results = $this->db->limit(ADMIN_PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -8899,9 +9332,10 @@ class Emp_model extends CI_Model {
 	public function get_hw_inventory_records($limit_to = 0 ){
 		$get = $this->input->get(array('date_from','date_to','placed','type','search'), TRUE);
 	
-		$this->db->select('*')
-						->from('emd_hw_inventory')
-						->order_by('id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS hwitem_id, hw_code AS id', false)
+						->from('emd_finance_assets')
+						->where('emd_kind','HW_INVENTORY')
+						->order_by('hw_code','desc');
 					
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
@@ -8920,7 +9354,7 @@ class Emp_model extends CI_Model {
 		if($get['search'] != ''){
 			$this->db->group_start()
 					->like('hw_number',$get['search'])
-					->or_like('id',$get['search'])
+					->or_like('hw_code',$get['search'])
 					->group_end();
 		}
 		

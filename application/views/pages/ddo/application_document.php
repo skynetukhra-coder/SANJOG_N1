@@ -163,7 +163,7 @@ $ddo_official_contact = isset($profile['ddo_official_contact']) ? $profile['ddo_
 									<div class="col-md-10 col-sm-12">
 										<label class="control-label">Upload Document(.pdf) duly signed by DDO / HOD <i style="color:red">[Please upload single pdf]</i></label>
 										<input id="attachment" type="file" name="ddo_attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($ddo_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/department/'.$ddo_attachment.'" target="_blank" rel="noopener noreferrer">'.$ddo_attachment.'</a>';}?></span>
+										<button type="button" class="" onclick="browse()"><i class="fa fa-upload" aria-hidden="true"></i> Browse</button><span id="up_file_display"><?php if($ddo_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/department/'.$ddo_attachment.'" target="_blank" rel="noopener noreferrer">'.$ddo_attachment.'</a>';}?></span>
 									</div>
 								</div>
 							</div>

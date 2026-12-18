@@ -107,14 +107,14 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-									<td><?php echo $row['empid']?></td>
-									<td><?php echo $row['emp_name']?></td>
-									<td><?php echo $row['emp_desig']?></td>
-									<td><?php echo $row['pst_year'] ?></td>
-									<td><?php echo $row['decl_for'] ?></td>
+									<td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['pst_year'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['decl_for'] ?? "")); ?></td>
 									<td><?php echo get_datepicker_date($row['decl_date']) ?></td>
 									<td><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['pst_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['pst_id'] ?? "")); ?>')"><i
                                             class="icon-pencil icon-white"></i>Download</button></td>
                                 </tr>
                                 <?php

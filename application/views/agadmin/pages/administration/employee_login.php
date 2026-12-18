@@ -87,7 +87,7 @@
 									<td>
 										<span>
 											<?php if($row['picture']!==''){ ?>
-												<span><img width="70" height="70" src="https://agwb.cag.gov.in/files/agae/picture/<?php echo $row['picture']?>" alt=""></span>
+												<span><img width="70" height="70" src="<?php echo html_escape(sanjog_employee_avatar_url($row['picture'] ?? '', $row['gender'] ?? 'MALE')); ?>" onerror="<?php echo sanjog_employee_avatar_onerror($row['gender'] ?? 'MALE'); ?>" alt="Employee Photo"></span>
 												<?php }else{ 
 													if($row['gender']=='MALE'){ ?>
 														<span><img width="70" height="70" src="<?php echo SITE_BASE_URL?>assets/images/dummy-profile-pic-male.jpg" alt=""></span>
@@ -97,21 +97,21 @@
 												} ?>
 										</span>
 									</td>
-                                    <td><?php echo $row['empid'] ?> / <br><?php echo $row['office_id'] ?></br></td>
-                                    <td><?php echo $row['empname'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-									<td><?php echo $row['section'] ?></td>
-                                    <td><?php echo $row['mbno'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?> / <br><?php echo html_escape((string)($row['office_id'] ?? "")); ?></br></td>
+                                    <td><?php echo html_escape((string)($row['empname'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['section'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['mbno'] ?? "")); ?></td>
                                     <td><?php echo $row['nicmail'] .' <br>'.$row['email']?></td>
 									<td><?php echo get_datepicker_date($row['profile_updated'])?></td>
                                     <td><?php echo date('d-m-Y H:i:s',strtotime($row['last_login']))?></td>
-									<td><?php echo $row['remark'] ?></td>
-									<td><?php echo $row['status'] ?></td>
+									<td><?php echo html_escape((string)($row['remark'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
                                     <td><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['empid'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['empid'] ?? "")); ?>')"><i
                                                 class="icon-pencil icon-white"></i> Edit</button></td>
 												<td><button class="btn btn-mini btn-warning"
-                                            onclick="goPan('<?php echo $row['e_id'] ?>')"><i
+                                            onclick="goPan('<?php echo html_escape((string)($row['e_id'] ?? "")); ?>')"><i
                                                 class="icon-pencil icon-white"></i> PAN </button></td>
                                 </tr>
                                 <?php

@@ -119,23 +119,23 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-								<td><?php echo $row['fin_yr'] ?></td>
-								<td><?php echo $row['tr_mn'] ?></td>
-								<td><?php echo $row['grnt_cd'] ?></td>
-								<td><?php echo $row['tr_cd'] ?></td>
-								<td><?php echo $row['ddo'] ?></td>
-								<td><?php echo $row['mjh_cd'] ?>-<?php echo $row['smjh_cd'] ?>-<?php echo $row['mih_cd'] ?>-<?php echo $row['sbh_cd'] ?>-<?php echo $row['dtlh_cd'] ?>-<?php echo $row['sdtlh_cd'] ?></td>
-								<td><?php echo $row['tv_tc_no'] ?></td>
-								<td><?php echo $row['gia_amt'] ?></td>
-								<td><?php echo $row['bal_amt'] ?></td>
-								<td><?php echo $row['utilised_amt'] ?></td>
-								<td><?php echo $row['uc_ref_no'] ?></td>
-								<td><?php echo $row['uc_ref_date'] ?></td>
-								<td><?php echo $row['credit_to_bank'] ?></td>
-								<td><?php echo $row['dept_remark'] ?></td>
+								<td><?php echo html_escape((string)($row['fin_yr'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_mn'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['grnt_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['ddo'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['mjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['smjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['mih_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sbh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['dtlh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sdtlh_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tv_tc_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['gia_amt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['bal_amt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['utilised_amt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['uc_ref_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['uc_ref_date'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['credit_to_bank'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dept_remark'] ?? "")); ?></td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['recd_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['recd_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['recd_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['recd_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>
 							<?php
@@ -156,7 +156,7 @@
 <script type="text/javascript">
 function goEdit(id,type){
 	if(id != undefined){
-		window.location.href = '<?php echo ADMIN_BASE_URL ?>accounts/department_gia_edit/'+id;
+		window.location.href = '<?php echo ADMIN_BASE_URL ?>accounts/gia_update/'+id;
 	}
 }
 function goDelete(id){
@@ -171,47 +171,16 @@ function goDelete(id){
 function PgoEdit(id){
 	if(id == undefined){
 		alert('Wrong input!');
+		return;
 	}
-	type = $('#invst_category_'+id).html();
-	var html = '<div class="control-form">';
-	html += '<label class="control-label" style="font-weight:bold">Investment Category:</label>';
-	html += '<div class="controls">';
-	html += '<label><input type="radio" name="visit_for" '+ (type == 'General' ? 'checked' : '') +' value="General" style="margin: 0 5px;">General</label>';
-    html += '<label><input type="radio" name="visit_for" '+ (type == 'Administrative' ? 'checked' : '') +' value="Administrative" style="margin: 0 5px;">Administrative</label>';
-    html += '<label><input type="radio" name="visit_for" '+ (type == 'Provident Fund' ? 'checked' : '') +' value="Provident Fund" style="margin: 0 5px;">Provident Fund</label>';
-    html += '<label><input type="radio" name="visit_for" '+ (type == 'Pension' ? 'checked' : '') +' value="Pension" style="margin: 0 5px;">Pension</label>';
-    html += '<label><input type="radio" name="visit_for" '+ (type == 'Accounts' ? 'checked' : '') +' value="Accounts" style="margin: 0 5px;">Accounts</label>';
-	html += '</div>';
-	html += '<div class="controls">';
-	html += '<label class="control-label" style="font-weight:bold">Purpose :</label>';
-	html += '<label><input type="text" name="invst_category" value="" style="margin: 0 5px;"></label>';
-   	html += '</div>';
-	html += '<div class="controls">';
-	html += '<label class="control-label" style="font-weight:bold">Visit :</label>';
-	html += '<label><input type="text" name="visit_for"  value="" style="margin: 0 5px;"></label>';
-   	html += '</div>';
-	html += '<div class="controls">';
-	html += '<label class="control-label" style="font-weight:bold">OkPPPP :</label>';
-	html += '<label><input type="text" name="visit_for" value="" style="margin: 0 5px;"></label>';
-   	html += '</div>';
-	html += '<div class="controls">';
-	
-   	html += '</div>';
-	html += '<br/>';
-	html += '<div class="control-form">';
-	html += '<div class="controls">';
-	html += '<input type="submit" value="Update" onclick="updateRecord('+id+')" />';
-	html += '</div>';
-	html += '</div>';
-	$('#row_details').html(html);
-	$("#myModal").modal("toggle");
+	goEdit(id);
 }
 function updateRecord(id){
 	var invst_category = $('input[name=invst_category]').val();
-	$('#visit_for_'+id).html(invst_category);
-	$("#myModal").modal("toggle");
-	$.post('<?php echo base_url()?>admin/accounts/department_investment/'+id,{'invst_category':invst_category,'<?php echo $csrf['name'];?>':'<?php echo $csrf['hash'];?>'},function(data){
-		var obj = $.parseJSON(data);
+	var token = window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : '<?php echo $csrf['hash'];?>';
+	$.post('<?php echo base_url()?>admin/accounts/department_gia_update/'+id,{'invst_category':invst_category,'<?php echo $csrf['name'];?>':token},function(data){
+		var obj = (typeof data === 'string') ? $.parseJSON(data) : data;
+		$("#myModal").modal("toggle");
 		alert(obj.msg);
 	});
 }

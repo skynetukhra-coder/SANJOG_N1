@@ -60,17 +60,12 @@
 
 			<!-- Subscribers Management Panel with Live Search Filter -->
 			<div class="portal-card">
-				<div class="portal-card-header">
-					<h3 class="portal-card-title">
+				<div class="portal-card-header" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+					<h3 class="portal-card-title" style="margin:0;">
 						<i class="fa fa-users"></i>
 						Subscribers List (<?php echo count($subscribers); ?> Records)
 					</h3>
-					<div class="search-wrap" style="max-width: 280px; width: 100%;">
-						<div class="input-group input-group-sm">
-							<span class="input-group-addon" style="background: #ffffff; border-right: none; color: #64748b;"><i class="fa fa-search"></i></span>
-							<input type="text" id="subsLiveSearch" class="form-control" placeholder="Search by A/C or Name..." style="border-left: none;" onkeyup="filterSubscribersTable()">
-						</div>
-					</div>
+					<input type="text" id="subsLiveSearch" class="form-control input-sm" onkeyup="filterSubscribersTable()" placeholder="Filter by GPF A/c No. or Name..." aria-label="Filter subscribers" style="max-width:260px;" />
 				</div>
 				<div class="portal-card-body portal-card-body--flush">
 					<div class="table-responsive">
@@ -90,11 +85,11 @@
 										<tr>
 											<td style="text-align: center; font-weight: 600; color: #64748b;"><?php echo $sl++; ?></td>
 											<td>
-												<span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 12.5px; padding: 5px 10px; border: 1px solid #bfdbfe;">
+												<span class="badge portal-badge-code">
 													<?php echo htmlspecialchars($subs['series'].'/WB/'.$subs['ac_code']); ?>
 												</span>
 											</td>
-											<td style="font-weight: 600; color: #0f172a;">
+											<td style="font-weight: 600;">
 												<?php echo htmlspecialchars($subs['fst_nme']); ?>
 											</td>
 											<td style="text-align: center;">

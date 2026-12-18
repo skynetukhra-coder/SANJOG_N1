@@ -62,13 +62,13 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['category'] ?></td>
+							<td><?php echo html_escape((string)($row['category'] ?? "")); ?></td>
 							<td><?php echo ucfirst($row['wing']) ?></td>
-							<td><?php echo $row['question'] ?></td>
+							<td><?php echo html_escape((string)($row['question'] ?? "")); ?></td>
 							<td><?php echo date('d/m/Y',strtotime($row['update_date'])) ?></td>
 							<td>
-								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['faq_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['faq_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['faq_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['faq_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 				<?php

@@ -28,7 +28,8 @@ $joing_autho_pan = isset($row['joing_autho_pan']) ? $row['joing_autho_pan'] : ''
 			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('leave_for_sanction'); ?> </div>
 			
 			<div class="login-box">
-				<div class="application-formwrap">
+				<?php echo ehrms_archive_banner('Transfer Charge Allotment'); ?>
+				<div class="application-formwrap" data-ehrms-readonly="1">
 					<form method="post" >
 						<div class="row">
 							<div class="col-sm-12">
@@ -75,16 +76,6 @@ $joing_autho_pan = isset($row['joing_autho_pan']) ? $row['joing_autho_pan'] : ''
 				 <!--                  <input id="all-checked" type="checkbox" onclick="checkUncheckAll()" /> &nbsp; All		-->
 								  </div>
 								  <div class="filter" style="display: inline-block; margin: 0px 10px 0px 10px;">
-				<!--                
-									<select id="filter-groups" onchange="filterSectionsByGroupS(this.value)">
-									  <option value="all">Select Group</option>
-									  <?php
-										foreach($groups as $value){
-										  echo '<option value="'.$value.'">'.$value.'</option>';
-										}
-									  ?>
-									</select>
-				-->
 								  </div>
 								  <div class="filter" style="display: inline-block; margin: 0px 0px 0px 10px;">
 				<!--				<input id="selected-only3" type="checkbox" onclick="checkSelectedOnly3()" /> &nbsp; Selected Only		-->
@@ -153,10 +144,10 @@ $joing_autho_pan = isset($row['joing_autho_pan']) ? $row['joing_autho_pan'] : ''
 								<div class="btn-wrap">
 									<div class="row">
 										<div class="col-sm-6 col-xs-6">
-											<input type="button" class="btn btn-success" onclick="window.location.reload();" value="Reset" />
+											<a href="<?php echo base_url('emp/transfer_release'); ?>" class="btn btn-default">Back to Transfer Records</a>
 										</div>
-										<div class="col-sm-6 col-xs-6">
-											<input id="submit_btn" type="submit" class="btn btn-primary" value="Submit"  />
+										<div class="col-sm-6 col-xs-6 text-right">
+											<a href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i class="fa fa-external-link"></i> Open e-HRMS 2.0</a>
 										</div>
 									</div>
 								</div>
@@ -170,7 +161,6 @@ $joing_autho_pan = isset($row['joing_autho_pan']) ? $row['joing_autho_pan'] : ''
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});

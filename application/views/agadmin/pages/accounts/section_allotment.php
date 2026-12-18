@@ -54,14 +54,14 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-									<td><?php echo $row['empid_inch_bo'] ?></td>
-									<td><?php echo $row['emp_name'] ?></td>
-									<td><?php echo $row['emp_desig'] ?></td>
-									<td><?php echo $row['present_group'] ?></td>
-                                    <td><?php echo $row['section_desc'] ?> [<?php echo $row['sectn_indx'] ?>]</td>
-									<td><?php echo $row['charge_type'] ?></td>
+									<td><?php echo html_escape((string)($row['empid_inch_bo'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['present_group'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['section_desc'] ?? "")); ?> [<?php echo html_escape((string)($row['sectn_indx'] ?? "")); ?>]</td>
+									<td><?php echo html_escape((string)($row['charge_type'] ?? "")); ?></td>
                                     <td style = "width : 5%">
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['sallot_id'] ?>')"><!-- <i class="icon-pencil icon-white"> --></i>Update</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['sallot_id'] ?? "")); ?>')"><!-- <i class="icon-pencil icon-white"> --></i>Update</button>
 								</td>
                                 </tr>
                                 <?php

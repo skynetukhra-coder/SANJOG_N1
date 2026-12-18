@@ -48,7 +48,7 @@
                                 <div class="controls">
                                     <input type="file" name="file_name" id="file_name" <?php echo empty($row) ? 'required' : ''; ?> />
                                     <?php if(isset($row['file_name']) && !empty($row['file_name'])){ ?>
-                                        <span class="help-inline"><a href="<?php echo base_url().'files/'.$row['file_name']; ?>" target="_blank">View current file</a></span>
+                                        <span class="help-inline"><a href="<?php echo base_url().'files/'.$row['file_name']; ?>" target="_blank" rel="noopener noreferrer">View current file</a></span>
                                     <?php } ?>
                                 </div>
                             </div>
@@ -84,7 +84,7 @@
                                             <td><?php echo date('d-m-Y', strtotime($item['upload_dt'])); ?></td>
                                             <td>
                                                 <?php if(!empty($item['file_name'])){ ?>
-                                                    <a href="<?php echo base_url().'files/'.$item['file_name']; ?>" target="_blank" class="btn btn-mini btn-info"><i class="icon-download-alt icon-white"></i> View / Download</a>
+                                                    <a href="<?php echo base_url().'files/'.$item['file_name']; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-mini btn-info"><i class="icon-download-alt icon-white"></i> View / Download</a>
                                                 <?php } else { echo '-'; } ?>
                                             </td>
                                             <td>

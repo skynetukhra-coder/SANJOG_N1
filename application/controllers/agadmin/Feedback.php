@@ -91,9 +91,14 @@ class Feedback extends MY_Controller {
 		if($this->admin_type != "g&ssa" && $this->admin_type != "superadmin"){
 			show_404();
 		}
+		$this->_require_post_method();
+		if (empty($id)) {
+			echo json_encode(array('msg' => 'Invalid feedback ID', 'csrf_hash' => $this->security->get_csrf_hash()));
+			return;
+		}
 		$visit_for = $this->input->post('visit_for',true);
 		$this->db->where('feed_id',$id)->update('feedback',array('visit_for'=>$visit_for));
-		$res = array('msg'=>'Successfully updated');
+		$res = array('msg'=>'Successfully updated', 'csrf_hash' => $this->security->get_csrf_hash());
 		echo json_encode($res);
 	}
 	public function aggssa_delete(){
@@ -137,9 +142,14 @@ class Feedback extends MY_Controller {
 		if($this->admin_type != "e&rsa" && $this->admin_type != "superadmin"){
 			show_404();
 		}
+		$this->_require_post_method();
+		if (empty($id)) {
+			echo json_encode(array('msg' => 'Invalid feedback ID', 'csrf_hash' => $this->security->get_csrf_hash()));
+			return;
+		}
 		$visit_for = $this->input->post('visit_for',true);
 		$this->db->where('feed_id',$id)->update('feedback',array('visit_for'=>$visit_for));
-		$res = array('msg'=>'Successfully updated');
+		$res = array('msg'=>'Successfully updated', 'csrf_hash' => $this->security->get_csrf_hash());
 		echo json_encode($res);
 	}
 	public function agersa_delete(){

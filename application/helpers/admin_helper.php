@@ -4,7 +4,7 @@ if ( ! function_exists('get_gpf_subscribers_name')){
     function get_gpf_subscribers_name($series = '', $ac_code = '') {
 		$ci=& get_instance();
         $res = $ci->db->select('fst_nme,mid_nme,lst_nme')
-						->from('subscriber_master')
+						->from('gpf_subscribers')
 						->where('series',$series)
 						->where('ac_code',$ac_code)
 						->get()
@@ -19,7 +19,7 @@ if ( ! function_exists('get_gpf_subscribers_name')){
 if ( ! function_exists('is_employee_applied_form')){
     function is_employee_applied_form($emp_id = 0) {
 		$ci=& get_instance();
-        $res = $ci->db->get_where('employee_application',array('emp_id'=>$emp_id));
+        $res = $ci->db->get_where('employee_exams',array('exam_kind'=>'DEPT_EXAM','emp_id'=>$emp_id));
 		return $res->num_rows() > 0 ? true : false; 
     }   
 }
@@ -27,7 +27,7 @@ if ( ! function_exists('is_employee_applied_form')){
 if ( ! function_exists('getTreasuryTotalFile')){
     function getTreasuryTotalFile($tr_cd = 0) {
 		$ci=& get_instance();
-        $res = $ci->db->get_where('treasury_files',array('tr_cd'=>$tr_cd));
+        $res = $ci->db->get_where('accounts_reports_files',array('doc_kind'=>'TRY_ANNUAL_FILE','tr_cd'=>$tr_cd));
 		if($res->num_rows() == 0){
 			return 0;
 		}
@@ -51,7 +51,7 @@ if ( ! function_exists('getTreasuryTotalFile')){
 if ( ! function_exists('get_gpf_fp_authority_nominee')){
     function get_gpf_fp_authority_nominee($authority_no = 0) {
 		$ci=& get_instance();
-        $res = $ci->db->get_where('gpf_fp_authority',array('authority_no'=>$authority_no));
+        $res = $ci->db->get_where('gpf_cases_and_refs',array('record_type'=>'FP_AUTHORITY','authority_no'=>$authority_no));
 		if($res->num_rows() == 0){
 			return '';
 		}
@@ -59,7 +59,7 @@ if ( ! function_exists('get_gpf_fp_authority_nominee')){
 		$result = $res->result_array();
 		$nomi = array();
 		foreach($result as $row){
-			$nomi[] = $row['nominee_name'].' ('.$row['nominee_guardian_name'].')';
+			$nomi[] = html_escape($row['nominee_name'] ?? '') . ' (' . html_escape($row['nominee_guardian_name'] ?? '') . ')';
 		}
 		return implode('<br/>',$nomi);
     }   

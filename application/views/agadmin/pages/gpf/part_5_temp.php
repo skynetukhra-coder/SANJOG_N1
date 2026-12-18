@@ -24,9 +24,9 @@
 						foreach($results as $row){?>
 						 <tr>
 							<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['series']?></td>
-							<td><?php echo $row['img']?></td>
-							<td><?php echo $row['path']?></td>
+							<td><?php echo html_escape((string)($row['series'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['img'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['path'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

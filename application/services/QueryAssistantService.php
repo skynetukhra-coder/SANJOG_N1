@@ -1,19 +1,20 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+require_once __DIR__ . '/AiNluEngine.php';
+require_once __DIR__ . '/AiKnowledgeResponder.php';
+
 /**
- * SANJOG 2.0 Dedicated AI Support Assistant Service
- * 
- * Strict Grounding & Anti-Hallucination:
- * - Operates solely on authorized AG (A&E) West Bengal project data, WBS (DCRB) 1971 rules,
- *   WB GPF guidelines, WBSR leave frameworks, official directories, and the agb_faq database.
- * - Supports structured multi-tier menu navigation:
- *   Level 1: Primary Area of Concern (Pension, GPF, Accounts, Administration)
- *   Level 2: Sub-options and official services for the selected concern
- *   Level 3: Authoritative, verified answers with continuous back-navigation & deep action links.
- * - Precision Question Matching: Employs exact phrase matching, domain-specific intent classifiers,
- *   and weighted token similarity across the 95+ official database FAQs to eliminate false matches.
- * - If an inquiry falls outside authorized project info, politely directs to official support emails.
+ * SANJOG 2.0 Enterprise AI Help Desk & Query Assistant Service
+ *
+ * Architecture:
+ * 1. AiNluEngine: Domain spell correction, Hinglish/Banglish semantic expansion,
+ *    critical 2-letter IA&AD acronym preservation, and multi-turn context tracking.
+ * 2. AiKnowledgeResponder: Grounded institutional advisories backed by live MySQL
+ *    records, WBS (DCRB) Rules 1971, WB GPF Rules, CCS Leave Rules, and e-HRMS 2.0.
+ * 3. Confidence-Scored Intent Matrix + Composite Query Synthesis (multi-part answers).
+ * 4. High-Precision Database FAQ Matcher across 89+ trilingual official FAQs.
+ * 5. Grounded RAG Search + Local Advisory Synthesis (or pluggable AWS/OpenAI LLM).
  */
 class QueryAssistantService {
 
@@ -21,30 +22,8 @@ class QueryAssistantService {
     protected static $faqCache = [];
     protected static $gpfRateCache = null;
 
-    /**
-     * Fetch latest notified GPF interest rate from rate_of_interest table (fallback 7.1%).
-     *
-     * @return string
-     */
-    protected function getCurrentGpfRate() {
-        if (self::$gpfRateCache !== null) {
-            return self::$gpfRateCache;
-        }
-        $rate = '7.1';
-        if (isset($this->CI->db)) {
-            $row = $this->CI->db->select('intrst_rate')
-                ->from('rate_of_interest')
-                ->order_by('int_id', 'DESC')
-                ->limit(1)
-                ->get()
-                ->row_array();
-            if ($row && !empty($row['intrst_rate']) && is_numeric($row['intrst_rate'])) {
-                $rate = rtrim(rtrim(number_format((float)$row['intrst_rate'], 2, '.', ''), '0'), '.');
-            }
-        }
-        self::$gpfRateCache = $rate;
-        return $rate;
-    }
+    /** @var AiNluEngine */
+    protected $nlu;
 
     public function __construct() {
         if (function_exists('get_instance')) {
@@ -53,742 +32,685 @@ class QueryAssistantService {
                 $this->CI->load->database();
             }
         }
+        $this->nlu = new AiNluEngine();
     }
 
     /**
-     * Process an incoming user prompt with strict grounding and menu-wise navigation logic.
+     * Fetch latest notified GPF interest rate from rate_of_interest table (fallback 7.1).
      *
-     * @param string $query User question or intent or menu action
-     * @param string $userType 'GUEST', 'EMPLOYEE', 'PENSIONER', 'SUBSCRIBER'
-     * @return array
+     * @return string
      */
-    public function processQuery($query, $userType = 'GUEST') {
-        // Strip 4-byte UTF-8 characters (e.g. emojis) to protect legacy utf8mb3 database collation
-        $safeQuery = preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', (string)$query);
-        $raw = trim($safeQuery);
-        $q = strtolower($raw);
+    protected function getCurrentGpfRate() {
+        if (self::$gpfRateCache !== null) {
+            return self::$gpfRateCache;
+        }
+        if (!class_exists('CacheService')) {
+            require_once __DIR__ . '/CacheService.php';
+        }
+        $cache = new CacheService();
+        $rate = $cache->remember('gpf_current_rate', 600, function () {
+            $fallback = '7.1';
+            if (isset($this->CI->db)) {
+                $row = $this->CI->db->select('intrst_rate')
+                    ->from('gpf_cases_and_refs')
+                    ->where('record_type', 'ROI')
+                    ->order_by('COALESCE(legacy_id, id)', 'DESC', false)
+                    ->limit(1)
+                    ->get()
+                    ->row_array();
+                if ($row && !empty($row['intrst_rate']) && is_numeric($row['intrst_rate'])) {
+                    return rtrim(rtrim(number_format((float)$row['intrst_rate'], 2, '.', ''), '0'), '.');
+                }
+            }
+            return $fallback;
+        });
+        self::$gpfRateCache = (string)$rate;
+        return self::$gpfRateCache;
+    }
 
-        // Security check: Raw HTML tags or script injection payloads
-        if (preg_match('/<[^>]*>/', (string)$query) || preg_match('/(?:javascript:|onerror\s*=|onload\s*=|alert\s*\()/i', (string)$query)) {
-            return $this->getFallbackResponse();
+    /**
+     * Word/phrase boundary matcher (Unicode-safe).
+     */
+    protected function hasWord(string $text, array $terms): bool {
+        return $this->nlu->hasAny($text, $terms);
+    }
+
+    /**
+     * Detect user query script/session language (1=English, 2=Hindi, 3=Bengali).
+     */
+    protected function detectQueryLanguage(string $text = '', ?int $explicitLang = null): int {
+        if ($explicitLang !== null && in_array($explicitLang, [1, 2, 3], true)) {
+            return $explicitLang;
+        }
+        if ($text !== '') {
+            if (preg_match('/[\x{0900}-\x{097F}]/u', $text)) {
+                return 2;
+            }
+            if (preg_match('/[\x{0980}-\x{09FF}]/u', $text)) {
+                return 3;
+            }
+        }
+        if (isset($this->CI->session) && $this->CI->session->userdata('language_id')) {
+            $lid = (int)$this->CI->session->userdata('language_id');
+            if (in_array($lid, [1, 2, 3], true)) {
+                return $lid;
+            }
+        }
+        return 1;
+    }
+
+    /**
+     * Identify small-talk or clearly off-topic external subjects cleanly.
+     */
+    protected function getOutOfScopeResponse(string $q, int $langId = 1): ?array {
+        $smallTalk = [
+            'how are you', 'how r u', 'who are you', 'what is your name', 'your name',
+            'thank you', 'thanks', 'thx', 'ok', 'okay', 'bye', 'goodbye', 'good bye',
+            'nice', 'great', 'cool', 'good job', 'awesome',
+            'नमस्ते', 'नमस्कार', 'धन्यवाद', 'शुक्रिया', 'आप कौन हैं', 'तुम कौन हो', 'ठीक है',
+            'নমস্কার', 'ধন্যবাদ', 'কেমন আছেন', 'আপনি কে', 'হ্যালো', 'ঠিক আছে'
+        ];
+        $trimmedTalk = (string)preg_replace('/^[\s\?!\.,।]+|[\s\?!\.,।]+$/u', '', $q);
+        if (in_array($trimmedTalk, $smallTalk, true)) {
+            if ($langId === 2) {
+                return [
+                    'reply' => "मैं <strong>संयोग 2.0 आधिकारिक एआई सहायक</strong> हूँ (प्रधान महालेखाकार (लेखा एवं हकदारी), पश्चिम बंगाल कार्यालय)।<br/><br/>"
+                        . "आप मुझसे <strong>पेंशन और पीपीओ स्थिति, जीपीएफ नियम व ब्याज दर, राज्य लेखा एवं वीएलसी, कर्मचारी पोर्टल, फॉर्म-16, आरटीआई, अधिकारी निर्देशिका या ई-एचआरएमएस 2.0</strong> के बारे में पूछ सकते हैं।",
+                    'type' => 'answer',
+                    'wing' => null,
+                    'menu_title' => 'त्वरित श्रेणियां',
+                    'menu_items' => [
+                        ['title' => 'सेवा विंग चुनें', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'पेंशन, जीपीएफ, लेखा और प्रशासन विकल्प देखें']
+                    ],
+                    'suggestions' => ['पेंशन स्थिति', 'जीपीएफ ब्याज दर', 'अवकाश नियम', 'कार्यालय समय'],
+                    'source' => 'SANJOG Assistant (Hindi)'
+                ];
+            }
+            if ($langId === 3) {
+                return [
+                    'reply' => "আমি <strong>সংযোগ ২.০ অফিসিয়াল এআই সহায়ক</strong> (প্রধান মহাহিসাব নিয়ামক (এ অ্যান্ড ই), পশ্চিমবঙ্গ কার্যালয়)।<br/><br/>"
+                        . "আপনি আমাকে <strong>পেনশন ও পিপিও স্ট্যাটাস, জিপিএফ নিয়ম ও সুদের হার, রাজ্য হিসাব ও ভিএলসি, কর্মচারী পোর্টাল, ফর্ম-১৬, আরটিআই, আধিকারিক তালিকা বা ই-এইচআরএমএস ২.০</strong> সম্পর্কে জিজ্ঞাসা করতে পারেন।",
+                    'type' => 'answer',
+                    'wing' => null,
+                    'menu_title' => 'দ্রুত বিভাগসমূহ',
+                    'menu_items' => [
+                        ['title' => 'পরিষেবা বিভাগ নির্বাচন করুন', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'পেনশন, জিপিএফ, হিসাব ও প্রশাসন বিকল্প দেখুন']
+                    ],
+                    'suggestions' => ['পেনশন অবস্থা', 'জিপিএফ সুদের হার', 'ছুটির নিয়মাবলী', 'অফিসের সময়সূচি'],
+                    'source' => 'SANJOG Assistant (Bengali)'
+                ];
+            }
+            return [
+                'reply' => "I am the <strong>SANJOG 2.0 Official AI Assistant</strong> for the Office of the Principal Accountant General (A&amp;E), West Bengal.<br/><br/>"
+                    . "You may ask me in natural language (or in Hindi / Bengali) about <strong>Pension &amp; PPO tracking, Gratuity/Commutation, GPF accounts &amp; missing credits, State Accounts &amp; VLC, Executive Officers &amp; helplines, RTI, Form-16, Tenders/Circulars, or e-HRMS 2.0</strong>.",
+                'type' => 'answer',
+                'wing' => null,
+                'menu_title' => null,
+                'menu_items' => [],
+                'suggestions' => ['Track Pension Status', 'Current GPF Interest Rate', 'Who is the Accountant General?', 'Office Working Hours'],
+                'source' => 'SANJOG AI Help Desk'
+            ];
         }
 
-        // 0. Main Menu Intent or Empty
-        if (empty($q) || in_array($q, ['main_menu', 'restart', 'reset', 'menu', 'start', 'home', 'back to main categories', '« back to main categories', 'back to main menu', 'categories'])) {
-            return $this->getMainMenuResponse();
+        if ($this->hasWord($q, ['weather', 'temperature', 'forecast', 'rain', 'humidity', 'python', 'javascript', 'java', 'html', 'css', 'sql', 'cricket', 'score', 'movie', 'song', 'recipe', 'bitcoin', 'crypto', 'stock market', 'horoscope', 'joke'])) {
+            return $this->getFallbackResponse(
+                "I can only answer official queries related to <strong>O/o Pr. Accountant General (A&amp;E), West Bengal</strong> — including Pension, GPF, State Accounts, Circulars/Tenders, RTI, and Employee / e-HRMS 2.0 services.",
+                $langId,
+                false
+            );
+        }
+        return null;
+    }
+
+    /**
+     * Process an incoming user prompt using NLU + Context + Scored Intents + FAQ + Grounded RAG.
+     *
+     * @param string $query
+     * @param string $userType
+     * @param array  $conversationHistory
+     * @return array<string, mixed>
+     */
+    public function processQuery($query, $userType = 'GUEST', array $conversationHistory = []) {
+        $safeQuery = (string)preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', (string)$query);
+
+        // Security check: XSS / dangerous HTML / script payloads
+        if (preg_match('/<\s*\/?\s*(?:script|iframe|object|embed|svg|style|link|meta|form|img|body)\b/i', (string)$query)
+            || preg_match('/(?:javascript:|data\s*:\s*text\/html|\bon[a-z]+\s*=|alert\s*\()/i', (string)$query)) {
+            return $this->getFallbackResponse(null, 1, false);
         }
 
-        // 1. Menu Selection Handlers (Level 1 -> Level 2)
-        if ($q === 'menu_pension' || $q === 'pension concern' || $q === 'pension' || $q === 'selected: pension concern' || $q === '« back to pension menu' || $q === 'pension menu') {
+        $raw = trim(strip_tags($safeQuery));
+        $q = mb_strtolower($raw, 'UTF-8');
+        $analysis = $this->nlu->analyze($raw);
+        $langId = $this->detectQueryLanguage($raw, $analysis['requested_lang'] ?? null);
+
+        // 0. Explicit Directory / Main Menu Triggers
+        if (empty($q) || in_array($q, ['main_menu', 'restart', 'reset', 'menu', 'start', 'home', 'back to main categories', '« back to main categories', 'back to main menu', 'categories', 'मुख्य मेनू', 'প্রধান মেনু'], true)) {
+            return $this->getMainMenuResponse(null, $langId);
+        }
+
+        // 1. Wing Sub-Menu Browsing Triggers
+        if (in_array($q, ['menu_pension', 'pension concern', 'pension', 'selected: pension concern', '« back to pension menu', 'pension menu', 'पेंशन संबंधी सहायता', 'পেনশন সংক্রান্ত সহায়তা'], true)) {
             return $this->getPensionMenuResponse();
         }
-
-        if ($q === 'menu_fund' || $q === 'menu_gpf' || $q === 'gpf concern' || $q === 'gpf (fund) concern' || $q === 'fund' || $q === 'gpf' || $q === 'selected: gpf (fund) concern' || $q === '« back to gpf menu' || $q === 'gpf menu') {
+        if (in_array($q, ['menu_fund', 'menu_gpf', 'gpf concern', 'gpf (fund) concern', 'fund', 'gpf', 'selected: gpf (fund) concern', '« back to gpf menu', 'gpf menu', 'जीपीएफ (निधि) संबंधी सहायता', 'জিপিএফ (তহবিল) সহায়তা'], true)) {
             return $this->getFundMenuResponse();
         }
-
-        if ($q === 'menu_accounts' || $q === 'accounts concern' || $q === 'accounts' || $q === 'selected: accounts concern' || $q === '« back to accounts menu' || $q === 'accounts menu') {
+        if (in_array($q, ['menu_accounts', 'accounts concern', 'accounts', 'selected: accounts concern', '« back to accounts menu', 'accounts menu', 'लेखा संबंधी सहायता', 'হিসাব (অ্যাকাউন্টস) সহায়তা'], true)) {
             return $this->getAccountsMenuResponse();
         }
-
-        if ($q === 'menu_administration' || $q === 'menu_admin' || $q === 'administrative concern' || $q === 'administration' || $q === 'admin' || $q === 'selected: administrative concern' || $q === '« back to administration menu' || $q === 'administration menu') {
+        if (in_array($q, ['menu_administration', 'menu_admin', 'administrative concern', 'administration', 'admin', 'selected: administrative concern', '« back to administration menu', 'administration menu', 'प्रशासनिक सहायता', 'প্রশাসনিক সহায়তা'], true)) {
             return $this->getAdminMenuResponse();
         }
 
-        // 2. Greetings
-        if (in_array($q, ['hi', 'hello', 'hey', 'namaskar', 'good morning', 'good afternoon', 'good evening', 'help', 'halo']) || preg_match('/^(?:hi|hello|hey|namaskar|greetings)\b/i', $q)) {
-            $welcome = $this->getMainMenuResponse("Namaskar! I am your dedicated <strong>SANJOG AI Support Assistant</strong> for the Office of the Principal Accountant General (A&amp;E), West Bengal.<br/><br/>Please select your area of concern from the menu below to view official guidance:");
+        // 2. Greetings & Greeting-Prefix Stripping
+        $pureGreetings = ['hi', 'hello', 'hey', 'namaskar', 'namaste', 'good morning', 'good afternoon', 'good evening', 'greetings', 'help', 'halo', 'नमस्ते', 'नमस्कार', 'सुप्रभात', 'शुभ संध्या', 'मदद', 'सहायता', 'নমস্কার', 'হ্যালো', 'হাই', 'সুপ্রভাত', 'সাহায্য'];
+        $qNoPunct = trim((string)preg_replace('/[!.,?।]+$/u', '', $q));
+        if (in_array($qNoPunct, $pureGreetings, true)) {
+            $welcome = $this->getMainMenuResponse(null, $langId);
             $welcome['type'] = 'answer';
             return $welcome;
         }
-
-        // 3. Human Escalation / Account Dispute Trigger
-        if (strpos($q, 'dispute') !== false || strpos($q, 'complaint') !== false || strpos($q, 'grievance') !== false || strpos($q, 'human support') !== false || strpos($q, 'human agent') !== false || strpos($q, 'speak with a human') !== false || strpos($q, 'talk to human') !== false || strpos($q, 'not resolved') !== false || strpos($q, 'wrong deduction') !== false || strpos($q, 'escalate') !== false) {
-            return [
-                'reply' => "<strong>Administrative Escalation Desk:</strong><br/><br/>"
-                    . "Your inquiry requires direct evaluation by an institutional officer. Please provide the following details to ensure immediate routing:<br/><br/>"
-                    . "&bull; <strong>Full Name &amp; Designation</strong><br/>"
-                    . "&bull; <strong>Registered Mobile Number &amp; Email ID</strong><br/>"
-                    . "&bull; <strong>GPF Account Number or Pension Case / PPO ID</strong><br/>"
-                    . "&bull; <strong>Detailed Summary of Issue / Discrepancy</strong><br/><br/>"
-                    . "Please email these details to: <code>agaewestbengal@cag.gov.in</code> (General/Pension) or <code>edpfnd-agae-wb@nic.in</code> (Fund Discrepancies). A ticket will be logged and reviewed by the competent wing.",
-                'type' => 'escalation',
-                'wing' => 'administration',
-                'menu_title' => 'Administrative Actions',
-                'menu_items' => [
-                    ['title' => 'Office Contact Directory', 'query' => 'What are the office working hours and address?', 'icon' => 'fa-phone', 'desc' => 'Helpline numbers and address'],
-                    ['title' => 'Return to Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'View all portal service wings']
-                ],
-                'action_links' => [
-                    ['title' => 'Office Directory', 'url' => base_url('agae/page/directory'), 'icon' => 'fa-phone'],
-                    ['title' => 'Official Grievance Desk', 'url' => 'mailto:agaewestbengal@cag.gov.in', 'icon' => 'fa-envelope']
-                ],
-                'suggestions' => ['Submit Grievance Email', 'Check Office Hours', '« Back to Main Categories'],
-                'source' => 'Grievance & Escalation Protocol'
-            ];
+        if (preg_match('/^(?:hi|hello|hey|namaskar|namaste|greetings|good\s+morning|good\s+afternoon|good\s+evening|halo|नमस्ते|नमस्कार|নমস্কার|হ্যালো)[\s,!.:;\-।]+(.+)$/iu', $raw, $gMatch)) {
+            $raw = trim($gMatch[1]);
+            $q = mb_strtolower($raw, 'UTF-8');
+            $analysis = $this->nlu->analyze($raw);
+            $langId = $this->detectQueryLanguage($raw, $analysis['requested_lang'] ?? null);
         }
 
-        // 4. Dynamic Pension Case Tracking (by numeric ID or Application/PPO pattern)
-        $identifier = '';
-        if (preg_match('/\b\d{5,15}\b/', $q, $numMatches)) {
-            $identifier = trim($numMatches[0]);
-        } elseif (preg_match('/(?:pension|ppo|case|application)\s*(?:no|number|id|status)\s*[:#\-]?\s*([a-z0-9\-\/]{4,20})/i', $q, $matches)) {
-            $candidate = trim($matches[1]);
-            // A genuine case or PPO identifier must contain at least one digit and not be a stopword
-            if (preg_match('/\d/', $candidate) && !in_array(strtolower($candidate), ['status', 'case', 'rules', 'details', 'info', 'track', 'check', 'my', 'the', 'how', 'calculated', 'eligibility', 'benefits'])) {
-                $identifier = $candidate;
+        // 3. Out-of-Scope & Small-Talk Handling
+        $outOfScope = $this->getOutOfScopeResponse($q, $langId);
+        if ($outOfScope !== null) {
+            return $outOfScope;
+        }
+
+        // 4. Confidential Pension Case / PPO Lookup (with non-pension numeric guardrails)
+        $aug = $analysis['augmented'];
+        $identifier = $this->extractPensionCaseIdentifier($raw, $aug);
+        if ($identifier !== '') {
+            return $this->handlePensionIdentifierLookup($identifier);
+        }
+
+        $responder = new AiKnowledgeResponder($this->CI->db ?? null, $this->getCurrentGpfRate());
+
+        // 5. Multi-Turn Conversation Context & Follow-up Resolution
+        $ctx = $this->nlu->resolveContext($analysis, $conversationHistory);
+        if (!empty($ctx['wants_lang_switch']) && !empty($ctx['active_topic'])) {
+            $switched = $responder->respond((string)$ctx['active_topic'], $langId);
+            if ($switched !== null) {
+                return $switched;
             }
         }
 
-        if (!empty($identifier)) {
-            $isVerifiedPensioner = ($userType === 'PENSIONER')
-                && isset($this->CI->session)
-                && $this->CI->session->userdata('pension_otp_verified') === TRUE
-                && (string)$this->CI->session->userdata('pension_auth') === (string)$identifier;
+        // Check if query asks specifically about a formal FAQ sentence / rare exact rule first when unambiguous
+        // Wait: Score institutional intents cleanly first!
+        $rankedIntents = $this->scoreIntents($analysis, $ctx);
+        $topIntent = $rankedIntents[0] ?? null;
+        $secondIntent = $rankedIntents[1] ?? null;
 
-            if (!$isVerifiedPensioner) {
-                return [
-                    'reply' => "<strong>Pensioner Authentication Required:</strong><br/><br/>"
-                        . "For pensioner privacy and security, individual Pension Case / PPO status details are only accessible after OTP verification on the official Pension Portal.",
-                    'type' => 'answer',
-                    'wing' => 'pension',
-                    'menu_title' => 'Pension Navigation',
-                    'menu_items' => [
-                        ['title' => 'Pension Sub-Menu', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'Explore all pension rules and FAQs'],
-                        ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Switch to GPF, Accounts, or Admin']
-                    ],
-                    'action_links' => [
-                        ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in']
-                    ],
-                    'suggestions' => ['How to download PPO copy?', '« Back to Pension Menu', '« Back to Main Categories'],
-                    'source' => 'Pension Privacy Guard'
-                ];
-            }
-
-            $caseResult = $this->queryPensionStatus($identifier);
-            if ($caseResult) {
-                return [
-                    'reply' => $caseResult,
-                    'type' => 'case_result',
-                    'wing' => 'pension',
-                    'menu_title' => 'Pension Navigation',
-                    'menu_items' => [
-                        ['title' => 'Pension Sub-Menu', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'Explore all pension rules and FAQs'],
-                        ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Switch to GPF, Accounts, or Admin']
-                    ],
-                    'action_links' => [
-                        ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
-                        ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
-                    ],
-                    'suggestions' => ['Track another case', 'How to download PPO copy?', '« Back to Pension Menu', '« Back to Main Categories'],
-                    'source' => 'Pension Database (agb_pension_case)'
-                ];
+        // If user asked a follow-up ("What documents or nomination does it require?", "How long does it take?"),
+        // anchor to the prior turn's topic when the follow-up doesn't introduce a higher-scoring independent topic.
+        if (!empty($ctx['is_followup']) && !empty($ctx['active_topic'])) {
+            $aspect = $this->detectFollowupAspect($aug);
+            $topScore = $topIntent['score'] ?? 0;
+            $topKey = $topIntent['key'] ?? '';
+            $isPureContactAnchor = ($topKey === 'contact_hours' && !$this->hasWord($aug, ['office', 'address', 'working hours', 'location', 'pincode']));
+            // Keep follow-up anchored to previous domain unless user explicitly pivoted to a strong standalone topic
+            if ($topScore < 72 || $isPureContactAnchor || in_array($topKey, ['gpf_nomination', 'pension_docs'], true)) {
+                $anchored = $responder->respond((string)$ctx['active_topic'], $langId, $aspect);
+                if ($anchored !== null) {
+                    return $anchored;
+                }
             }
         }
 
-        // 5. High-Frequency Dedicated Intent Handlers (Accurate & Grounded)
-
-        // 5.1 Case Tracking Prompt Intent (when user clicks "Check pension status" or asks how to track)
-        if ($q === 'check pension status' || $q === 'track pension status' || $q === 'track pension case / ppo status' || $q === 'track pension case' || $q === 'track my case' || $q === 'how to check pension status' || $q === 'how to track pension case' || $q === 'pension status check') {
-            return [
-                'reply' => "<strong>Track Pension Case / PPO Status:</strong><br/><br/>"
-                    . "To check the real-time processing status of your pension file directly from the official database:<br/><br/>"
-                    . "&bull; <strong>Quick Track in Chat:</strong> Simply type your <strong>Application Number</strong> or <strong>PPO Number</strong> (e.g. <code>1117123458</code> or <code>12345/PEN</code>) into this chat window.<br/>"
-                    . "&bull; <strong>Online Pension Portal:</strong> You can also log in to the <a href='" . base_url('pension/auth') . "' target='_blank'>Pension Portal</a> to view sanction stages, objection memos, and authorization slips.<br/>"
-                    . "&bull; <strong>e-PPO Download:</strong> If your case has been approved, download your digitally authorized PPO on the <a href='" . base_url('pension/pensioners_copy_download') . "' target='_blank'>Pensioner Copy Download</a> page.",
-                'type' => 'answer',
-                'wing' => 'pension',
-                'menu_title' => 'Pension Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Pension Menu', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'View all pension topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
-                    ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
-                ],
-                'suggestions' => ['Enter PPO Number', 'Commutation Rules', 'Gratuity Ceiling', '« Back to Pension Menu'],
-                'source' => 'Pension Case Tracking System'
-            ];
+        // 6. Specific Notice / Circular / Tender Search vs General Latest Feed
+        if ($topIntent && $topIntent['key'] === 'rag_specific_notice') {
+            $ragSpecific = $this->tryRagAndLlmSynthesis($aug, $conversationHistory, $langId, $raw);
+            if ($ragSpecific !== null) {
+                return $ragSpecific;
+            }
+            // Fallback to most relevant live feed
+            if ($this->hasWord($aug, ['tender', 'tenders', 'eoi', 'rfp', 'procurement', 'waste paper'])) {
+                return $responder->respond('tenders_feed', $langId);
+            }
+            if ($this->hasWord($aug, ['whats new', "what's new", 'announcement', 'missing mobile', 'minus balance'])) {
+                return $responder->respond('whats_new_feed', $langId);
+            }
+            return $responder->respond('circulars_feed', $langId);
         }
 
-        // 5.2 PPO Copy / Lost PPO / Pensioner Copy Download Intent
-        if (strpos($q, 'ppo copy') !== false || strpos($q, 'download pensioner copy') !== false || strpos($q, 'pensioner copy') !== false || strpos($q, 'download ppo') !== false || strpos($q, 'get ppo') !== false || strpos($q, 'lost ppo') !== false || strpos($q, 'duplicate ppo') !== false || strpos($q, 'misplaces his/her p.p.o') !== false) {
-            return [
-                'reply' => "<strong>Download Pensioner's Copy / e-PPO Authorization:</strong><br/><br/>"
-                    . "Pensioners under the Government of West Bengal can download their authorized electronic Pension Payment Order (e-PPO) copy directly online:<br/><br/>"
-                    . "1. Visit the <a href='" . base_url('pension/pensioners_copy_download') . "' target='_blank'><strong>Pensioner Copy Download Portal</strong></a>.<br/>"
-                    . "2. Enter your <strong>Application Number</strong> or <strong>PPO Number</strong>.<br/>"
-                    . "3. Enter your <strong>Date of Birth (DOB)</strong> and registered Mobile Number to verify with OTP.<br/>"
-                    . "4. Download your digitally signed e-PPO PDF with QR-code security verification.<br/><br/>"
-                    . "<em>Note (Rule 87): If your physical P.P.O. is lost or damaged, you may apply for a duplicate copy through your Pension Disbursing Treasury accompanied by a Police General Diary (GD) entry and an Indemnity Bond.</em>",
-                'type' => 'answer',
-                'wing' => 'pension',
-                'menu_title' => 'Pension Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Pension Menu', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'View all pension topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download'],
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in']
-                ],
-                'suggestions' => ['Track Pension Status', 'Commutation Rules', '« Back to Pension Menu'],
-                'source' => 'Official CAG FAQ (Pension Wing - Rule 87)'
-            ];
+        // 7. Check whether an exact / ultra-specific DB FAQ outranks a broad rule intent
+        $dbFaqMatch = $this->findBestDatabaseFaqMatch($analysis, $langId);
+        if ($dbFaqMatch && ($dbFaqMatch['_match_score'] ?? 0) >= 24.0 && (!$topIntent || $topIntent['score'] < 75)) {
+            return $this->formatDatabaseFaqResponse($dbFaqMatch, $langId);
         }
 
-        // 5.3 Commutation of Pension Intent (Formula, restoration, medical rules)
-        if (strpos($q, 'commutation') !== false || strpos($q, 'commute') !== false) {
-            return [
-                'reply' => "<strong>Commutation of Pension (WBS DCRB Rules 1971):</strong><br/><br/>"
-                    . "&bull; <strong>Permissible Quantum:</strong> A retiring employee can opt to commute up to a maximum of <code>40% of admissible basic pension</code>.<br/>"
-                    . "&bull; <strong>Without Medical Examination:</strong> No medical examination is required if the application is submitted before retirement or within <code>1 year</code> from the date of retirement.<br/>"
-                    . "&bull; <strong>Calculation Formula:</strong><br/>"
-                    . "<code>Lump-sum Commuted Value = 40% of Basic Pension &times; 12 &times; Commutation Factor</code><br/>"
-                    . "(where Commutation Factor is based on age next birthday from the prescribed actuarial table).<br/>"
-                    . "&bull; <strong>Dearness Relief (DR):</strong> Dearness Relief is paid on the FULL basic pension before commutation, not on the reduced pension.<br/>"
-                    . "&bull; <strong>Restoration of Commuted Portion:</strong> The commuted portion of pension is fully restored after completion of <code>15 years</code> from the date of receipt of commuted value.",
-                'type' => 'answer',
-                'wing' => 'pension',
-                'menu_title' => 'Pension Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Pension Menu', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'View all pension topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
-                    ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
-                ],
-                'suggestions' => ['« Back to Pension Menu', '« Back to Main Categories', 'Maximum Gratuity Ceiling', 'Track Pension Status'],
-                'source' => 'Official CAG FAQ (Pension Wing - Rules 73-77)'
-            ];
+        // 8. Dispatch Top Confidence Intent (or Composite Multi-Intent Answer)
+        if ($topIntent && $topIntent['score'] >= 50) {
+            $primaryResp = $responder->respond($topIntent['key'], $langId);
+            if ($primaryResp !== null) {
+                if ($secondIntent && $secondIntent['score'] >= 52 && $this->areComposableIntents($topIntent['key'], $secondIntent['key'])) {
+                    $secondaryResp = $responder->respond($secondIntent['key'], $langId);
+                    if ($secondaryResp !== null) {
+                        return $responder->composeMultiple($primaryResp, $secondaryResp);
+                    }
+                }
+                return $primaryResp;
+            }
         }
 
-        // 5.4 Gratuity & DCRG Ceiling Intent
-        if (strpos($q, 'gratuity') !== false || strpos($q, 'dcrg') !== false) {
-            return [
-                'reply' => "<strong>Gratuity (DCRG) Rules &amp; Maximum Ceiling:</strong><br/><br/>"
-                    . "&bull; <strong>Statutory Ceiling:</strong> <code>₹20,00,000/-</code> (Twenty Lakhs) as enhanced under ROPA 2019 (previously ₹6,00,000/- under earlier revisions).<br/>"
-                    . "&bull; <strong>Qualifying Service:</strong> Minimum <code>5 years</code> of qualifying service is required to become eligible for Retiring Gratuity.<br/>"
-                    . "&bull; <strong>Retiring Gratuity Formula:</strong> <code>1/4 of last basic pay + DA</code> for each completed 6-monthly period of qualifying service (subject to a maximum of 16.5 times emoluments or ₹20 Lakhs, whichever is less).<br/>"
-                    . "&bull; <strong>Death Gratuity:</strong> In the event of death while in service, death gratuity is admissible on a progressive scale up to <code>33 times emoluments</code> (subject to the ₹20,00,000/- ceiling).<br/>"
-                    . "&bull; <strong>Nomination:</strong> Every employee must execute a valid nomination in Form A or B conferring the right to receive death gratuity.",
-                'type' => 'answer',
-                'wing' => 'pension',
-                'menu_title' => 'Pension Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Pension Menu', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'View all pension topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in']
-                ],
-                'suggestions' => ['« Back to Pension Menu', 'Commutation Rules', 'Family Pension Criteria'],
-                'source' => 'Official CAG FAQ (Pension Wing - Rule 70)'
-            ];
-        }
-
-        // 5.5 Family Pension Intent
-        if (strpos($q, 'family pension') !== false) {
-            return [
-                'reply' => "<strong>Family Pension Scheme (WBS DCRB Rules 1971):</strong><br/><br/>"
-                    . "&bull; <strong>Admissibility:</strong> Payable to the surviving spouse (widow/widower) until death or remarriage. Upon death/remarriage of spouse, payable to eligible unmarried/widowed/divorced daughters and sons up to 25 years of age or until marriage/gainful employment.<br/>"
-                    . "&bull; <strong>Normal Rate:</strong> Calculated at <code>30% of last basic pay</code> drawn by the deceased employee, subject to minimum ₹8,500/- per month.<br/>"
-                    . "&bull; <strong>Enhanced Rate:</strong> In case of death in service after rendering minimum 7 years continuous service, family pension is payable at <code>50% of last pay</code> for a period of <code>10 years</code> from the date of death, after which it reverts to normal rate.<br/>"
-                    . "&bull; <strong>Additional Family Pension:</strong> Elderly family pensioners receive 20% to 100% additional quantum upon reaching 80, 85, 90, 95, and 100 years of age.<br/>"
-                    . "&bull; <strong>No Commutation:</strong> Family Pension cannot be commuted under any circumstances.",
-                'type' => 'answer',
-                'wing' => 'pension',
-                'menu_title' => 'Pension Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Pension Menu', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'View all pension topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in']
-                ],
-                'suggestions' => ['« Back to Pension Menu', '« Back to Main Categories', 'Gratuity Rules', 'PPO Copy Download'],
-                'source' => 'Official CAG FAQ (Pension Wing - Rules 53-66)'
-            ];
-        }
-
-        // 5.5.1 General Pension Calculation Intent (FAQ 39)
-        if ((strpos($q, 'how is pension calculated') !== false || strpos($q, 'calculate pension') !== false || strpos($q, 'calculation of pension') !== false || $q === 'pension formula' || $q === 'how to calculate pension') && strpos($q, 'commutation') === false && strpos($q, 'family') === false) {
-            return [
-                'reply' => "<strong>Calculation of Pension (WBS DCRB Rules 1971):</strong><br/><br/>"
-                    . "&bull; <strong>Qualifying Service:</strong> Minimum <code>10 years</code> of qualifying service is required to be eligible for pension. An employee with <code>20 years</code> of qualifying service is eligible for full pension.<br/>"
-                    . "&bull; <strong>Full Pension Formula:</strong> Calculated at <code>50% of last basic pay</code> drawn (or 50% of average basic pay drawn during the last 10 months of service, whichever is more beneficial).<br/>"
-                    . "&bull; <strong>Proportionate Pension:</strong> For qualifying service between 10 and 20 years, pension is calculated proportionately:<br/>"
-                    . "<code>Proportionate Pension = (50% of Last Pay &times; Qualifying Service in 6-month half-years) / 40</code><br/>"
-                    . "&bull; <strong>Minimum Pension:</strong> Prescribed statutory minimum is ₹8,500/- per month (as revised under ROPA 2019).<br/>"
-                    . "&bull; <strong>Dearness Relief (DR):</strong> Admissible on the basic pension as revised periodically by the State Government.",
-                'type' => 'answer',
-                'wing' => 'pension',
-                'menu_title' => 'Pension Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Pension Menu', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'View all pension topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
-                    ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
-                ],
-                'suggestions' => ['« Back to Pension Menu', 'Commutation Rules', 'Maximum Gratuity Ceiling'],
-                'source' => 'Official CAG FAQ (Pension Wing - Rule 39)'
-            ];
-        }
-
-        // 5.6 GPF Interest Rate Intent
-        if (strpos($q, 'interest rate') !== false && (strpos($q, 'gpf') !== false || strpos($q, 'fund') !== false || strpos($q, 'current') !== false || strpos($q, 'rate') !== false)) {
-            $gpfRate = $this->getCurrentGpfRate();
-            return [
-                'reply' => "<strong>General Provident Fund (GPF) Interest Rate:</strong><br/><br/>"
-                    . "&bull; <strong>Latest Recorded Rate:</strong> <code>{$gpfRate}% per annum</code> (notified quarterly by Ministry of Finance, Govt. of India and adopted by Govt. of West Bengal).<br/>"
-                    . "&bull; <strong>Compounding:</strong> Compounded annually at the end of each financial year (31st March).<br/>"
-                    . "&bull; <strong>Calculation Method:</strong> Interest is calculated on monthly running balances credited from monthly deductions.<br/>"
-                    . "&bull; <strong>Final Payment Interest:</strong> In final retirement cases, interest is allowed up to the end of the month excluding the month in which Accounts Officer signs the Final Payment Authority (subject to maximum 6 months from retirement if papers submitted on time).<br/><br/>"
-                    . "You can check historical notified rates on the <a href='" . base_url('rates_of_interest') . "' target='_blank'><strong>GPF Rates of Interest</strong></a> page.",
-                'type' => 'answer',
-                'wing' => 'fund',
-                'menu_title' => 'GPF Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to GPF Menu', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => 'View all GPF topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'GPF Rates of Interest', 'url' => base_url('rates_of_interest'), 'icon' => 'fa-line-chart'],
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in']
-                ],
-                'suggestions' => ['« Back to GPF Menu', '« Back to Main Categories', 'Missing Credits Procedure', 'Subscription Limits'],
-                'source' => 'Official CAG FAQ (Fund Wing - Rules 16 & statutory notifications)'
-            ];
-        }
-
-        // 5.7 GPF Missing Credits Intent
-        if (strpos($q, 'missing credit') !== false || strpos($q, 'missing credits') !== false) {
-            return [
-                'reply' => "<strong>Rectification of Missing Credits in GPF Account:</strong><br/><br/>"
-                    . "If deductions shown in your salary slip do not appear in your Annual GPF Account Statement, please follow the official rectification procedure:<br/><br/>"
-                    . "1. <strong>Representation through DDO:</strong> Submit a formal representation through your Drawing and Disbursing Officer (DDO).<br/>"
-                    . "2. <strong>Required Deduction Schedule Details:</strong> Furnish a certified deduction schedule from your DDO containing:<br/>"
-                    . "&bull; Name of the Treasury &amp; Month of Deduction<br/>"
-                    . "&bull; Gross Amount &amp; Net Amount of the Salary Bill<br/>"
-                    . "&bull; Treasury Token Number, Voucher Number &amp; Date<br/>"
-                    . "&bull; Certified copy of the deduction schedule signed and stamped by the DDO.<br/>"
-                    . "3. <strong>Submission:</strong> Email the certified schedule to the Fund Wing at <code>edpfnd-agae-wb@nic.in</code> or submit to the Fund Facilitation Counter at Treasury Buildings, Kolkata.<br/><br/>"
-                    . "<em>Upon verification with the Treasury Voucher Level Computerization (VLC) record, the missing credit will be adjusted with admissible interest.</em>",
-                'type' => 'answer',
-                'wing' => 'fund',
-                'menu_title' => 'GPF Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to GPF Menu', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => 'View all GPF topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in'],
-                    ['title' => 'Fund Discrepancy Email', 'url' => 'mailto:edpfnd-agae-wb@nic.in', 'icon' => 'fa-envelope']
-                ],
-                'suggestions' => ['« Back to GPF Menu', 'GPF Interest Rate', 'Final Payment Form 10A'],
-                'source' => 'Official CAG FAQ (Fund Wing - Rule 14)'
-            ];
-        }
-
-        // 5.8 GPF Balance / Statement / e-Passbook Intent
-        if (strpos($q, 'balance') !== false || strpos($q, 'statement') !== false || strpos($q, 'download gpf slip') !== false || strpos($q, 'gpf slip') !== false || strpos($q, 'e-passbook') !== false || strpos($q, 'check gpf') !== false) {
-            return [
-                'reply' => "<strong>Annual GPF Account Statement &amp; Balance:</strong><br/><br/>"
-                    . "Subscribers can view and download their verified Annual GPF Account Slip (Parts I to IV) directly online:<br/><br/>"
-                    . "1. Visit the <a href='" . base_url('subs/login') . "' target='_blank'><strong>Subscriber Portal Login</strong></a>.<br/>"
-                    . "2. Select your <strong>GPF Series</strong> (e.g. EDN, AGRI, POL, VET, MED, etc.) and enter your <strong>Account Number</strong>.<br/>"
-                    . "3. Enter your password or authenticate with OTP.<br/>"
-                    . "4. Go to <strong>Account Statement</strong> to view Opening Balance, Monthly Deposits, Withdrawals, Missing Credits, and Closing Balance with credited interest.<br/><br/>"
-                    . "<em>Note: Statements are compiled annually by the Fund Wing of O/o PAG (A&E), West Bengal.</em>",
-                'type' => 'answer',
-                'wing' => 'fund',
-                'menu_title' => 'GPF Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to GPF Menu', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => 'View all GPF topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in'],
-                    ['title' => 'GPF Rates of Interest', 'url' => base_url('rates_of_interest'), 'icon' => 'fa-line-chart']
-                ],
-                'suggestions' => ['« Back to GPF Menu', '« Back to Main Categories', 'GPF Interest Rate', 'Missing Credits Procedure'],
-                'source' => 'GPF Subscriber Portal Framework'
-            ];
-        }
-
-        // 5.8 GPF Advance / Loan / Part-Final Withdrawal Intent
-        if (strpos($q, 'advance') !== false || strpos($q, 'loan') !== false || strpos($q, 'part-final') !== false || strpos($q, 'non-refundable') !== false) {
-            return [
-                'reply' => "<strong>GPF Advances &amp; Part-Final Withdrawals (WB GPF Rules):</strong><br/><br/>"
-                    . "&bull; <strong>Sanctioning Authority:</strong> Temporary Advances and Part-Final (Non-Refundable) Withdrawals are sanctioned by the subscriber's <strong>Head of Office / Departmental Appointing Authority</strong> (PSA/DDO), NOT by the Accountant General office.<br/>"
-                    . "&bull; <strong>AG's Institutional Role:</strong> The Accountant General office maintains subscriber accounts, records deductions/withdrawals reported by Treasuries, and authorizes <strong>Final Payment</strong> upon superannuation, voluntary retirement, resignation, or death.<br/>"
-                    . "&bull; <strong>Permissible Grounds:</strong> Prolonged illness of subscriber/dependents, higher education of children, marriage ceremonies, house construction/purchase, or extraordinary legal expenses.<br/>"
-                    . "&bull; <strong>Recovery:</strong> Temporary advances are recoverable in equal monthly installments (typically 12 to 24 months, max 36 months) deducted from salary.",
-                'type' => 'answer',
-                'wing' => 'fund',
-                'menu_title' => 'GPF Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to GPF Menu', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => 'View all GPF topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in']
-                ],
-                'suggestions' => ['« Back to GPF Menu', 'Final Withdrawal Form 10A', 'GPF Interest Rate'],
-                'source' => 'Official CAG FAQ (Fund Wing - Rule 15)'
-            ];
-        }
-
-        // 5.9 GPF Subscription Limits (Minimum & Maximum)
-        if (strpos($q, 'subscription') !== false && (strpos($q, 'maximum') !== false || strpos($q, 'limit') !== false || strpos($q, 'how much') !== false || strpos($q, 'contribute') !== false)) {
-            return [
-                'reply' => "<strong>GPF Subscription Limits (Rule 4 &amp; 5, WB GPF Rules):</strong><br/><br/>"
-                    . "&bull; <strong>Minimum Subscription:</strong> <code>6% of emoluments</code> drawn on the 31st March of the preceding financial year.<br/>"
-                    . "&bull; <strong>Maximum Subscription:</strong> <code>100% of emoluments</code> drawn on the 31st March of the preceding financial year.<br/>"
-                    . "&bull; <strong>Alteration of Subscription:</strong> The monthly subscription can be reduced (not below 6%) once a year and increased twice a year (not exceeding 100% of emoluments).<br/>"
-                    . "&bull; <strong>Non-Deduction Occasions:</strong> Subscriptions are not deducted during periods of suspension or during the last 3 months prior to superannuation.",
-                'type' => 'answer',
-                'wing' => 'fund',
-                'menu_title' => 'GPF Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to GPF Menu', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => 'View all GPF topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in']
-                ],
-                'suggestions' => ['« Back to GPF Menu', 'GPF Interest Rate', 'Missing Credits Procedure'],
-                'source' => 'Official CAG FAQ (Fund Wing - Rules 4, 5, 6)'
-            ];
-        }
-
-        // 5.10 GPF Nomination Rules
-        if (strpos($q, 'nominate') !== false || strpos($q, 'nomination') !== false) {
-            return [
-                'reply' => "<strong>GPF Nomination Guidelines (Rules 9 &amp; 10, WB GPF Rules):</strong><br/><br/>"
-                    . "&bull; <strong>Multiple Nominees:</strong> Yes, a subscriber can nominate more than one person, but must clearly specify the exact percentage share payable to each nominee so as to cover 100% of the amount standing to their credit.<br/>"
-                    . "&bull; <strong>Family Member Requirement:</strong> If the subscriber has a family at the time of making nomination, the nomination must be made in favor of member(s) of the family only. A nomination made in favor of any other person is invalid.<br/>"
-                    . "&bull; <strong>Contingent Nominees:</strong> A subscriber may specify that in the event of a nominee predeceasing the subscriber, the share shall pass to another specified individual.<br/>"
-                    . "&bull; <strong>Post-Marriage Revision:</strong> Any nomination made by a subscriber prior to marriage becomes invalid upon marriage and must be re-executed in favor of spouse/family.",
-                'type' => 'answer',
-                'wing' => 'fund',
-                'menu_title' => 'GPF Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to GPF Menu', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => 'View all GPF topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in']
-                ],
-                'suggestions' => ['« Back to GPF Menu', '« Back to Main Categories', 'Final Withdrawal of GPF'],
-                'source' => 'Official CAG FAQ (Fund Wing - Rules 9 & 10)'
-            ];
-        }
-
-        // 5.11 VLC (Voucher Level Computerization) Intent
-        if (strpos($q, 'vlc') !== false || strpos($q, 'voucher level') !== false) {
-            return [
-                'reply' => "<strong>Voucher Level Computerization (VLC) System:</strong><br/><br/>"
-                    . "&bull; <strong>Core Purpose:</strong> VLC is an integrated enterprise database application used by the Office of the Principal Accountant General (A&amp;E), West Bengal to capture detailed financial transactions directly from monthly treasury accounts.<br/>"
-                    . "&bull; <strong>Coverage:</strong> Captures data across all 88+ West Bengal state treasuries, Public Works (PW) divisions, and Forest divisions.<br/>"
-                    . "&bull; <strong>Institutional Outputs:</strong> Facilitates compilation of the Monthly Civil Accounts of the State Government, classified abstracts, and preparation of the Annual Finance Accounts and Appropriation Accounts laid before the State Legislature.<br/>"
-                    . "&bull; <strong>Treasury Inspection:</strong> Supported by periodic inspection of Treasury accounts and records by dedicated AG inspection teams.",
-                'type' => 'answer',
-                'wing' => 'accounts',
-                'menu_title' => 'Accounts Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Accounts Menu', 'query' => 'MENU_ACCOUNTS', 'icon' => 'fa-book', 'desc' => 'View all accounts topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'State Accounts Reports', 'url' => base_url('agae/page/annual-accounts-and-reports'), 'icon' => 'fa-bar-chart']
-                ],
-                'suggestions' => ['« Back to Accounts Menu', '« Back to Main Categories', 'Annual Accounts Info', 'DA Cadre Details'],
-                'source' => 'Accounts Wing Operational Framework'
-            ];
-        }
-
-        // 5.11b AC and DC Bills Reconciliation Intent
-        if (strpos($q, 'ac and dc') !== false || strpos($q, 'ac/dc') !== false || strpos($q, 'abstract contingency') !== false || strpos($q, 'dc bill') !== false) {
-            return [
-                'reply' => "<strong>AC and DC Bills Reconciliation:</strong><br/><br/>"
-                    . "&bull; <strong>Abstract Contingent (AC) Bills:</strong> Drawn by Drawing &amp; Disbursing Officers (DDOs) on treasury for urgent advance expenditures under West Bengal Treasury Rules.<br/>"
-                    . "&bull; <strong>Detailed Countersigned (DC) Bills:</strong> DDOs are statutorily required to submit supporting Detailed Countersigned (DC) vouchers with full expenditure vouchers within prescribed statutory timelines.<br/>"
-                    . "&bull; <strong>Monitoring &amp; Settlement:</strong> The Accounts Wing monitors outstanding AC advances via VLC, reconciling treasury debit schedules against submitted DC accounts to adjust pending departmental advances.",
-                'type' => 'answer',
-                'wing' => 'accounts',
-                'menu_title' => 'Accounts Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Accounts Menu', 'query' => 'MENU_ACCOUNTS', 'icon' => 'fa-book', 'desc' => 'View all accounts topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'State Accounts Reports', 'url' => base_url('agae/page/annual-accounts-and-reports'), 'icon' => 'fa-bar-chart'],
-                    ['title' => 'Treasury Inspection', 'url' => base_url('agae/page/treasury-inspection'), 'icon' => 'fa-building']
-                ],
-                'suggestions' => ['« Back to Accounts Menu', '« Back to Main Categories', 'VLC System', 'Treasury Inspection'],
-                'source' => 'West Bengal Treasury Rules (WBTR) & Accounts Framework'
-            ];
-        }
-
-        // 5.11c Treasury Inspection & Compilation Intent
-        if (strpos($q, 'treasury inspection') !== false || (strpos($q, 'treasury') !== false && strpos($q, 'compilation') !== false) || (strpos($q, 'inspection') !== false && strpos($q, 'compilation') !== false)) {
-            return [
-                'reply' => "<strong>Treasury Inspection &amp; Accounts Compilation:</strong><br/><br/>"
-                    . "&bull; <strong>Treasury Inspection Teams:</strong> Dedicated inspection parties from the Office of the Principal Accountant General (A&amp;E), West Bengal conduct regular on-site inspections of 88+ State Treasuries and Sub-Treasuries.<br/>"
-                    . "&bull; <strong>Compilation Oversight:</strong> Ensures compliance with West Bengal Treasury Rules, verifies cash balances, strong room securities, stamp stock registers, and electronic token transaction records.<br/>"
-                    . "&bull; <strong>Inspection Reports (IRs):</strong> Inspection findings are communicated directly to Treasury Officers and the Finance Department, with outstanding paras monitored until formal settlement.",
-                'type' => 'answer',
-                'wing' => 'accounts',
-                'menu_title' => 'Accounts Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Accounts Menu', 'query' => 'MENU_ACCOUNTS', 'icon' => 'fa-book', 'desc' => 'View all accounts topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Treasury Inspection Page', 'url' => base_url('agae/page/treasury-inspection'), 'icon' => 'fa-building'],
-                    ['title' => 'Annual Accounts', 'url' => base_url('agae/page/annual-accounts-and-reports'), 'icon' => 'fa-file-text-o']
-                ],
-                'suggestions' => ['« Back to Accounts Menu', '« Back to Main Categories', 'VLC System', 'AC and DC Bills'],
-                'source' => 'Treasury Inspection Manual & CAG Oversight Framework'
-            ];
-        }
-
-        // 5.12 Tenders & Procurement Notices Intent
-        if (strpos($q, 'tender') !== false || strpos($q, 'procurement') !== false || strpos($q, 'eoi') !== false || strpos($q, 'rfp') !== false) {
-            return [
-                'reply' => "<strong>Tenders &amp; Procurement Notices:</strong><br/><br/>"
-                    . "All active procurement tenders, e-procurement notifications, expressions of interest (EOI), and tender corrigenda issued by the Office of the Principal Accountant General (A&amp;E), West Bengal are published on the portal.<br/><br/>"
-                    . "You can view active tender documents and technical specifications directly on the <a href='" . base_url('agae/page/tenders') . "' target='_blank'><strong>Official Tenders Page</strong></a>.",
-                'type' => 'answer',
-                'wing' => 'administration',
-                'menu_title' => 'Administration Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Administration Menu', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'View all admin topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'View Active Tenders', 'url' => base_url('agae/page/tenders'), 'icon' => 'fa-file-text-o']
-                ],
-                'suggestions' => ['« Back to Administration Menu', 'Office Working Hours', 'RTI Proactive Disclosures'],
-                'source' => 'Institutional Procurement Cell'
-            ];
-        }
-
-        // 5.13 Cadre Gradation List Intent
-        if (strpos($q, 'gradation') !== false || strpos($q, 'cadre list') !== false || strpos($q, 'seniority') !== false) {
-            return [
-                'reply' => "<strong>Cadre Gradation Lists:</strong><br/><br/>"
-                    . "The sanctioned cadre gradation lists for officers and staff (including Sr. Accounts Officers, AAOs, Supervisors, Assistant Supervisors, Sr. Accountants, and Stenographers) of the O/o PAG (A&amp;E), West Bengal are maintained for departmental reference.<br/><br/>"
-                    . "Authorized employees can view the latest published gradation lists on the <a href='" . base_url('agae/page/gradation-list') . "' target='_blank'><strong>Gradation List Page</strong></a>.",
-                'type' => 'answer',
-                'wing' => 'administration',
-                'menu_title' => 'Administration Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Administration Menu', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'View all admin topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'View Gradation List', 'url' => base_url('agae/page/gradation-list'), 'icon' => 'fa-list-ol']
-                ],
-                'suggestions' => ['« Back to Administration Menu', 'Employee Portal Login', 'Form-16 Download'],
-                'source' => 'Administration (Cadre Management)'
-            ];
-        }
-
-        // 5.14 Holiday List & Calendar Intent
-        if (strpos($q, 'holiday') !== false || strpos($q, 'calendar') !== false) {
-            return [
-                'reply' => "<strong>Official Holiday Calendar:</strong><br/><br/>"
-                    . "The Office of the Principal Accountant General (A&amp;E), West Bengal observes Gazetted Holidays, Closed Holidays, and Restricted Holidays (RH) as notified by the Central Government Employees Welfare Coordination Committee (CGEWCC), Kolkata.<br/><br/>"
-                    . "&bull; <strong>Casual Leave:</strong> 14 days per calendar year.<br/>"
-                    . "&bull; <strong>Restricted Holidays:</strong> 2 days per calendar year.<br/>"
-                    . "&bull; View the full approved list of yearly holidays on the <a href='" . base_url('agae/page/calendar') . "' target='_blank'><strong>Official Holiday Calendar</strong></a>.",
-                'type' => 'answer',
-                'wing' => 'administration',
-                'menu_title' => 'Administration Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Administration Menu', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'View all admin topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'View Holiday Calendar', 'url' => base_url('agae/page/calendar'), 'icon' => 'fa-calendar']
-                ],
-                'suggestions' => ['« Back to Administration Menu', 'Leave Entitlements', 'Office Working Hours'],
-                'source' => 'CGEWCC / Administration Calendar'
-            ];
-        }
-
-        // 5.15 Salary Slip / Pay Slip / Employee Portal Login Intent
-        if (strpos($q, 'salary slip') !== false || strpos($q, 'pay slip') !== false || strpos($q, 'payslip') !== false || strpos($q, 'employee portal') !== false || strpos($q, 'login to employee') !== false) {
-            return [
-                'reply' => "<strong>Employee Self-Service Portal &amp; Pay Slips:</strong><br/><br/>"
-                    . "Officers and employees can access their monthly pay slips, salary statements, annual PF balances, and leave accounts through the dedicated Employee Portal:<br/><br/>"
-                    . "1. Visit the <a href='" . base_url('emp/login_page') . "' target='_blank'><strong>Employee Portal Login</strong></a>.<br/>"
-                    . "2. Enter your <strong>Employee ID</strong> and <strong>Password</strong>.<br/>"
-                    . "3. Navigate to <strong>Salary &raquo; Pay Slip</strong> to download PDF salary slips with official authentication.<br/>"
-                    . "4. Download your Form-16 under <strong>Taxation &raquo; Form-16</strong>.",
-                'type' => 'answer',
-                'wing' => 'administration',
-                'menu_title' => 'Administration Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Administration Menu', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'View all admin topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Employee Portal Login', 'url' => base_url('emp/login_page'), 'icon' => 'fa-sign-in']
-                ],
-                'suggestions' => ['« Back to Administration Menu', 'Form-16 Download', 'Leave Entitlements'],
-                'source' => 'Employee Portal Framework'
-            ];
-        }
-
-        // 5.16 Contact & Phone Numbers Intent (Pension / GPF / Admin / Directory)
-        if (strpos($q, 'phone number') !== false || strpos($q, 'phone') !== false || strpos($q, 'contact') !== false || strpos($q, 'email') !== false || strpos($q, 'address') !== false || strpos($q, 'working hour') !== false || strpos($q, 'office hour') !== false || strpos($q, 'location') !== false || strpos($q, 'where is the office') !== false) {
-            return [
-                'reply' => "<strong>Official Section Contacts &amp; Helplines:</strong><br/><br/>"
-                    . "&bull; <strong>Office:</strong> Office of the Principal Accountant General (A&amp;E), West Bengal.<br/>"
-                    . "&bull; <strong>Address:</strong> Treasury Buildings, 2, Government Place (West), Kolkata - 700001.<br/>"
-                    . "&bull; <strong>Working Hours:</strong> 09:30 AM to 06:00 PM (Monday to Friday, closed on Gazetted Holidays).<br/>"
-                    . "&bull; <strong>Main EPABX (Exchange):</strong> (033) 2213-8000 &bull; Fax: (033) 2248-7849<br/>"
-                    . "&bull; <strong>Pension Facilitation Cell:</strong> (033) 2213-8182 / (033) 2213-8183<br/>"
-                    . "&bull; <strong>Pension General Email:</strong> <code>agaewestbengal@cag.gov.in</code><br/>"
-                    . "&bull; <strong>Fund (GPF) Facilitation Cell:</strong> (033) 2213-8145<br/>"
-                    . "&bull; <strong>GPF Discrepancy Email:</strong> <code>edpfnd-agae-wb@nic.in</code><br/>"
-                    . "&bull; <strong>Administration &amp; RTI Cell:</strong> (033) 2243-0235",
-                'type' => 'answer',
-                'wing' => 'administration',
-                'menu_title' => 'Administration Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Administration Menu', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'View all admin topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Office Directory', 'url' => base_url('agae/page/directory'), 'icon' => 'fa-phone']
-                ],
-                'suggestions' => ['« Back to Administration Menu', 'RTI Cell Details', 'Track Pension Status'],
-                'source' => 'Official CAG Directory'
-            ];
-        }
-
-        // 5.17 Leave Rules Intent
-        if (strpos($q, 'leave') !== false || strpos($q, 'casual leave') !== false || strpos($q, 'earned leave') !== false || strpos($q, 'maternity leave') !== false || strpos($q, 'ccl') !== false || strpos($q, 'hpl') !== false) {
-            return [
-                'reply' => "<strong>West Bengal Service Rules (WBSR) Leave Entitlements &amp; e-HRMS 2.0 Migration:</strong><br/><br/>"
-                    . "&bull; <strong>Casual Leave (CL):</strong> 14 days per calendar year (normally maximum 3 consecutive days).<br/>"
-                    . "&bull; <strong>Restricted Holidays (RH):</strong> 2 days per calendar year.<br/>"
-                    . "&bull; <strong>Earned Leave (EL):</strong> 30 days per year credited in two installments of 15 days on 1st Jan &amp; 1st July (Maximum accumulation: 300 days).<br/>"
-                    . "&bull; <strong>Half Pay Leave (HPL):</strong> 20 days per completed year of service.<br/>"
-                    . "&bull; <strong>Maternity Leave:</strong> 180 days for female employees.<br/>"
-                    . "&bull; <strong>Child Care Leave (CCL):</strong> Up to 730 days during entire service for female employees with minor children.<br/><br/>"
-                    . "<em><strong>Notice:</strong> Historical leave records remain available read-only on SANJOG. New leave applications, service book updates, APAR, and transfers are processed via the Central Government <a href='https://e-hrms.gov.in' target='_blank' rel='noopener'><strong>e-HRMS 2.0 Portal</strong></a>.</em>",
-                'type' => 'answer',
-                'wing' => 'administration',
-                'menu_title' => 'Administration Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Administration Menu', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'View all admin topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Open e-HRMS 2.0 Portal', 'url' => 'https://e-hrms.gov.in', 'icon' => 'fa-external-link'],
-                    ['title' => 'View Historical Archive (Employee Portal)', 'url' => base_url('emp/login_page'), 'icon' => 'fa-sign-in']
-                ],
-                'suggestions' => ['« Back to Administration Menu', 'Form-16 Access', 'Holiday Calendar'],
-                'source' => 'WBSR Leave Rules & e-HRMS 2.0 Directive'
-            ];
-        }
-
-        // 5.18 Form-16 Intent
-        if (strpos($q, 'form-16') !== false || strpos($q, 'form 16') !== false || strpos($q, 'income tax') !== false || strpos($q, 'tds') !== false) {
-            return [
-                'reply' => "<strong>Income Tax &amp; Form-16 Access:</strong><br/><br/>"
-                    . "&bull; Form-16 Part A and Part B are generated annually and available for authenticated download.<br/>"
-                    . "&bull; Employees can access their verified Form-16 via the <strong><a href='" . base_url('emp/login_page') . "' target='_blank'>Employee Portal &raquo; Form-16</a></strong>.<br/>"
-                    . "&bull; All PDF downloads are dynamically watermarked with employee PAN and audited for data protection.",
-                'type' => 'answer',
-                'wing' => 'administration',
-                'menu_title' => 'Administration Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Administration Menu', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'View all admin topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'Employee Portal Login', 'url' => base_url('emp/login_page'), 'icon' => 'fa-file-pdf-o']
-                ],
-                'suggestions' => ['« Back to Administration Menu', 'Leave Rules', 'Salary Slips'],
-                'source' => 'Employee Accounts Cell'
-            ];
-        }
-
-        // 5.19 RTI Intent
-        if (strpos($q, 'rti') !== false || strpos($q, 'right to information') !== false || strpos($q, 'pio') !== false) {
-            return [
-                'reply' => "<strong>Right to Information Act, 2005:</strong><br/><br/>"
-                    . "&bull; <strong>Public Information Officer (PIO):</strong> Sr. Deputy Accountant General (Administration), Office of the PAG (A&amp;E), West Bengal.<br/>"
-                    . "&bull; <strong>Contact:</strong> Phone: (033) 2243-0235 | Fax: (033) 2248-7849 | Email: <code>janat@cag.gov.in</code>.<br/>"
-                    . "&bull; <strong>Application Fee:</strong> ₹10/- payable via IPO / Bank Draft drawn in favour of 'Pay and Accounts Officer (Audit), O/o PAG (A&amp;E), West Bengal'.<br/>"
-                    . "&bull; Full proactive disclosure details are available on the <a href='" . base_url('agae/page/right-to-information') . "' target='_blank'>RTI Information Page</a>.",
-                'type' => 'answer',
-                'wing' => 'administration',
-                'menu_title' => 'Administration Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to Administration Menu', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'View all admin topics'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories']
-                ],
-                'action_links' => [
-                    ['title' => 'RTI Proactive Disclosures', 'url' => base_url('agae/page/right-to-information'), 'icon' => 'fa-balance-scale']
-                ],
-                'suggestions' => ['« Back to Administration Menu', 'First Appellate Authority', 'Contact PIO'],
-                'source' => 'RTI Cell'
-            ];
-        }
-
-        // 6. High-Precision Official Database FAQ Matcher (Ranked Similarity Scoring)
-        $dbFaqMatch = $this->findBestDatabaseFaqMatch($q);
+        // 9. Standard High-Precision Database FAQ Match
         if ($dbFaqMatch) {
-            $wing = strtolower($dbFaqMatch['wing']);
-            return [
-                'reply' => "<strong>" . htmlspecialchars($dbFaqMatch['question']) . "</strong><br/><br/>" . $this->sanitizeFaqHtml($dbFaqMatch['answer']),
-                'type' => 'answer',
-                'wing' => $wing,
-                'menu_title' => ucfirst($wing) . ' Navigation',
-                'menu_items' => [
-                    ['title' => 'Back to ' . ucfirst($wing) . ' Menu', 'query' => 'MENU_' . strtoupper($wing), 'icon' => 'fa-arrow-left', 'desc' => 'Return to ' . ucfirst($wing) . ' options'],
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'View all portal service wings']
-                ],
-                'suggestions' => ['« Back to ' . ucfirst($wing) . ' Menu', '« Back to Main Categories'],
-                'source' => 'Official CAG FAQ (' . ucfirst($wing) . ' Wing)',
-                'ai_mode' => 'local-faq',
-            ];
+            return $this->formatDatabaseFaqResponse($dbFaqMatch, $langId);
         }
 
-        // 7. Grounded Enterprise RAG Search + Pluggable AWS/OpenAI Synthesis
-        $ragResponse = $this->tryRagAndLlmSynthesis($raw);
+        // 10. Grounded RAG Retrieval + Synthesized Local Advisory (or Pluggable AWS/OpenAI LLM)
+        $ragResponse = $this->tryRagAndLlmSynthesis($aug, $conversationHistory, $langId, $raw);
         if ($ragResponse !== null) {
             return $ragResponse;
         }
 
-        // 8. Strict Compliance & Anti-Hallucination Fallback
-        return $this->getFallbackResponse();
+        // 11. Graceful Clarification / Non-Robotic Fallback
+        $isGibberish = $this->looksLikeGibberish($raw, $analysis['tokens']);
+        return $this->getFallbackResponse(null, $langId, $isGibberish);
     }
 
     /**
-     * Execute grounded RAG retrieval across FAQs, CMS pages, circulars, tenders, and extracted PDFs.
-     * Synthesizes via configured AWS/OpenAI provider when enabled in .env, otherwise returns
-     * cited official local RAG results cleanly without needing an API key.
+     * Extract explicit Pension Application / PPO Number without tripping on pincodes, pay amounts, or years.
+     */
+    protected function extractPensionCaseIdentifier(string $raw, string $aug): string {
+        $hasPensionLookupContext = $this->hasWord($aug, ['pension', 'ppo', 'gpo', 'cpo', 'fppo', 'case', 'application', 'appln', 'track', 'status', 'check']);
+        $hasNonPensionNumericContext = $this->hasWord($aug, ['pincode', 'pin', 'postal', 'mobile', 'phone', 'epabx', 'fax', 'pay', 'salary', 'basic', 'gpf', 'rupees', 'rs', 'gratuity', 'ceiling', 'year', 'form']);
+
+        if (preg_match('/^\s*(?:\d{7,15}|\d{3,10}\/[a-z]{2,8})\s*$/i', $raw)) {
+            return trim($raw);
+        }
+        if ($hasPensionLookupContext && !$hasNonPensionNumericContext && preg_match('/\b\d{6,15}\b/', $raw, $numMatches)) {
+            return trim($numMatches[0]);
+        }
+        if (preg_match('/(?:pension|ppo|gpo|cpo|case|application|appln)\s*(?:no\.?|number|id)?\s*[:#\-]?\s*([a-z0-9\-\/]{4,20})/i', $raw, $matches)) {
+            $candidate = trim($matches[1]);
+            if (preg_match('/\d/', $candidate) && !in_array(strtolower($candidate), ['status', 'case', 'rules', 'details', 'info', 'track', 'check', 'my', 'the', 'how', 'calculated', 'eligibility', 'benefits'], true)) {
+                return $candidate;
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Serve authenticated Pension Case status or enforce OTP privacy wall cleanly.
      *
-     * @param string $rawQuery
+     * @return array<string, mixed>
+     */
+    protected function handlePensionIdentifierLookup(string $identifier): array {
+        $pensionSessionApp = isset($this->CI->session) ? (string)$this->CI->session->userdata('pension_auth') : '';
+        $isOtpOk = isset($this->CI->session) && $this->CI->session->userdata('pension_otp_verified') === TRUE && $pensionSessionApp !== '';
+        $isVerifiedPensioner = $isOtpOk && (strcasecmp($pensionSessionApp, $identifier) === 0 || $this->isIdentifierOwnedByVerifiedPensioner($pensionSessionApp, $identifier));
+
+        if (!$isVerifiedPensioner) {
+            return [
+                'reply' => "<strong>Pensioner Authentication Required:</strong><br/><br/>"
+                    . "For pensioner privacy and data protection, individual Pension Case / PPO status details for <code>" . htmlspecialchars($identifier, ENT_QUOTES, 'UTF-8') . "</code> are accessible only after OTP verification on the official Pension Portal.",
+                'type' => 'answer',
+                'wing' => 'pension',
+                'menu_title' => null,
+                'menu_items' => [],
+                'action_links' => [
+                    ['title' => 'Pension Portal Login (OTP)', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
+                    ['title' => 'Public Case Tracker', 'url' => base_url('pension/final_payment_cases'), 'icon' => 'fa-search'],
+                ],
+                'suggestions' => ['How to download e-PPO copy?', 'Required pension documents', 'Pension Facilitation Cell helpline'],
+                'source' => 'Pension Privacy Guard'
+            ];
+        }
+
+        $caseResult = $this->queryPensionStatus($identifier);
+        return [
+            'reply' => $caseResult ?: "No active record found for identifier <code>" . htmlspecialchars($identifier, ENT_QUOTES, 'UTF-8') . "</code>.",
+            'type' => 'case_result',
+            'wing' => 'pension',
+            'menu_title' => null,
+            'menu_items' => [],
+            'action_links' => [
+                ['title' => 'Download e-PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download'],
+                ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
+            ],
+            'suggestions' => ['How to download e-PPO copy?', 'Commutation rules', 'Pension Facilitation Cell contact'],
+            'source' => 'Pension Database (agb_pension_master)'
+        ];
+    }
+
+    protected function detectFollowupAspect(string $aug): ?string {
+        if ($this->hasWord($aug, ['nomination', 'nominate', 'nominee', 'form a', 'form b'])) {
+            return 'nomination';
+        }
+        if ($this->hasWord($aug, ['document', 'documents', 'checklist', 'paper', 'papers', 'required', 'require'])) {
+            return 'documents';
+        }
+        return null;
+    }
+
+    /**
+     * Confidence-scored Intent Matrix replacing brittle sequential if/else ordering.
+     * Evaluates all domain signals + negative guards so specific multi-term queries never get hijacked.
+     *
+     * @param array<string, mixed> $analysis
+     * @param array<string, mixed> $ctx
+     * @return array<int, array{key:string, score:int}>
+     */
+    protected function scoreIntents(array $analysis, array $ctx): array {
+        $q = $analysis['augmented'];
+        $rawLower = $analysis['lower'];
+        $scores = [];
+
+        $add = static function (string $key, int $pts) use (&$scores): void {
+            if ($pts <= 0) return;
+            $scores[$key] = ($scores[$key] ?? 0) + $pts;
+        };
+        $pen = static function (string $key, int $pts) use (&$scores): void {
+            if (isset($scores[$key])) {
+                $scores[$key] = max(0, $scores[$key] - $pts);
+            }
+        };
+
+        // --- SPECIFIC LIVE NOTICES / CIRCULARS / TENDERS (RAG-FIRST vs LATEST FEED) ---
+        if ($this->hasWord($q, ['whats new', "what's new", 'announcement', 'announcements']) && !$this->hasWord($q, ['missing', 'minus', 'ais', 'ssa', 'tender', 'circular'])) {
+            $add('whats_new_feed', 85);
+        }
+        if ($this->hasWord($q, ['circular', 'circulars', 'office order', 'office orders']) && $this->hasWord($q, ['all', 'latest', 'recent', 'list', 'show']) && count($analysis['keywords']) <= 4) {
+            $add('circulars_feed', 85);
+        } elseif ($this->hasWord($q, ['circular', 'circulars', 'office order', 'office orders', 'dearness relief', 'missing mobile', 'minus balance'])
+            || ($this->hasWord($q, ['notice', 'notices', 'notification']) && $this->hasWord($q, ['gpf', 'mobile', 'minus balance', 'dearness', 'judicial', 'aicte', 'ssa', 'waste paper']))) {
+            $add('rag_specific_notice', 78);
+            if ($this->hasWord($q, ['judicial', 'dearness relief', 'haryana', 'maharashtra', 'puducherry', 'aicte', 'missing mobile', 'minus balance', 'ais', 'waste paper', 'air conditioner', 'photocopier', 'pre-printed'])) {
+                $add('rag_specific_notice', 35);
+            }
+        }
+        if ($this->hasWord($q, ['tender', 'tenders', 'procurement', 'eoi', 'rfp', 'quotation']) && strpos($q, 'legal tender') === false) {
+            if ($this->hasWord($q, ['waste paper', 'air conditioner', 'amc', 'photocopier', 'printed', 'specific'])) {
+                $add('rag_specific_notice', 84);
+            } else {
+                $add('tenders_feed', 78);
+            }
+        }
+
+        // --- FORMS REPOSITORY & MULTI-OFFICE ARCHITECTURE ---
+        if ($this->hasWord($q, ['download form', 'download forms', 'list of forms', 'form 102', 'form 103', 'form 32', 'form 33', 'form 25a', 'form 25c', 'med-97', 'med 97', 'application form'])
+            || ($this->hasWord($q, ['forms', 'form']) && $this->hasWord($q, ['download', 'earned leave', 'gpf', 'ltc', 'medical']))) {
+            $add('download_forms', 94);
+        }
+        if ($this->hasWord($q, ['gssa', 'aggssa', 'ersa', 'agersa', 'audit office', 'audit offices', 'audit-i', 'audit-ii'])) {
+            $add('audit_offices', 90);
+        }
+
+        // --- HUMAN ESCALATION / GRIEVANCE ---
+        if ($this->hasWord($q, ['dispute', 'complaint', 'grievance', 'human support', 'human agent', 'speak with a human', 'talk to human', 'not resolved', 'wrong deduction', 'escalate', 'cpgrams'])) {
+            $add('grievance', 82);
+        }
+
+        // --- EXECUTIVE DIRECTORY / WELFARE OFFICER / PFC ---
+        if ($this->hasWord($q, ['welfare officer', 'welfare'])) {
+            $add('welfare_officer', 88);
+        }
+        if ($this->hasWord($q, ['facilitation cell', 'pfc', 'pension cell'])) {
+            $add('pfc_helpline', 90);
+        }
+        if ($this->hasWord($q, ['accountant general', 'principal accountant general', 'pag', 'deputy accountant general', 'dag', 'group officer', 'branch officer', 'branch officers', 'head of office'])) {
+            if ($this->hasWord($q, ['who', 'current', 'name', 'head', 'phone', 'email', 'contact', 'directory', 'charge', 'fund', 'pension', 'admin', 'accounts'])) {
+                $add('officers_directory', 88);
+            }
+        }
+
+        // --- PENSION WING ---
+        if ($this->hasWord($q, ['disappear', 'disappears', 'disappearance', 'untraceable', 'missing employee', 'missing person'])) {
+            $add('pension_disappear', 84);
+        }
+        if ($this->hasWord($q, ['life certificate', 'jeevan pramaan', 'digital life certificate'])) {
+            $add('pension_life_cert', 92);
+        }
+        if ($this->hasWord($q, ['ppo copy', 'download pensioner copy', 'pensioner copy', 'download ppo', 'get ppo', 'lost ppo', 'duplicate ppo', 'e-ppo', 'misplaces'])
+            || ($this->hasWord($q, ['lost', 'duplicate', 'misplaced', 'misplace']) && $this->hasWord($q, ['ppo', 'fppo', 'pension payment order']))) {
+            $add('ppo_download', 88);
+        }
+        if ($this->hasWord($q, ['transfer']) && $this->hasWord($q, ['pension', 'treasury', 'bank', 'ppo', 'ssa', 'other state', 'district', 'kolkata', 'murshidabad'])) {
+            $add('pension_transfer', 90);
+        }
+        if ($this->hasWord($q, ['check pension status', 'track pension', 'pension status', 'ppo status', 'case status'])
+            || ($this->hasWord($q, ['track', 'check', 'status']) && $this->hasWord($q, ['pension', 'ppo', 'case']) && !$this->hasWord($q, ['copy', 'download', 'duplicate', 'lost', 'gpf']))) {
+            $add('pension_status', 84);
+        }
+        if ($this->hasWord($q, ['commutation', 'commuted', 'commute']) && $this->hasWord($q, ['pension', 'rules', 'calculate', 'calculated', 'maximum', 'restoration', 'medical', '40%', 'formula', 'dr', 'dearness']) && strpos($q, 'family pension') === false) {
+            $add('pension_commutation', 86);
+        }
+        if ($this->hasWord($q, ['gratuity', 'dcrg'])
+            && ($this->hasWord($q, ['ceiling', 'maximum', 'max', 'limit', 'formula', 'rules', 'retiring', 'calculate', 'amount']) || count($analysis['keywords']) <= 3)
+            && !$this->hasWord($q, ['minor', 'debts', 'court', 'lapses'])) {
+            $add('pension_gratuity', 85);
+            if ($this->hasWord($q, ['nomination', 'nominee', 'documents'])) {
+                $add('pension_gratuity', 10);
+            }
+        }
+        if (strpos($q, 'family pension') !== false
+            && !$this->hasWord($q, ['commuted', 'commute', 'daughter', 'divorced', 'widowed', 'twins', 'remarriage', 'second', 'military', 'parents', 'income', 'disappear', 'disappears'])) {
+            $add('pension_family', 82);
+        }
+        if ($this->hasWord($q, ['how is pension calculated', 'calculate pension', 'calculation of pension', 'pension formula', 'qualifying service'])
+            && strpos($q, 'commutation') === false && strpos($q, 'family') === false) {
+            if ($this->hasWord($q, ['calculate', 'formula', 'how'])) {
+                $add('pension_calc', 80);
+            }
+        }
+        if ($this->hasWord($q, ['pension']) && $this->hasWord($q, ['documents', 'document', 'checklist', 'papers', 'required']) && !$this->hasWord($q, ['transfer', 'additional', 'family'])) {
+            $add('pension_docs', 82);
+        }
+        if ($this->hasWord($q, ['medical allowance']) && !$this->hasWord($q, ['two pensions', 'both', 'service pension and family pension'])) {
+            $add('pension_medical', 78);
+        }
+
+        // --- GPF (FUND) WING ---
+        if ($this->hasWord($q, ['missing credit', 'missing credits', 'unposted'])
+            || ($this->hasWord($q, ['missing', 'discrepancy', 'not credited', 'not appearing', 'not reflected']) && $this->hasWord($q, ['gpf', 'pf', 'subscription', 'deduction', 'statement', 'amount']))) {
+            $add('gpf_missing_credit', 94);
+            if ($this->hasWord($q, ['missing mobile', 'mobile number', 'minus balance'])) {
+                $pen('gpf_missing_credit', 65);
+            }
+        }
+        if ($this->hasWord($q, ['interest rate', 'interest rates', 'gpf rate', 'rate of interest'])
+            || ($this->hasWord($q, ['interest', 'rate']) && $this->hasWord($q, ['gpf', 'pf', 'provident fund']))) {
+            if (!$this->hasWord($q, ['hba', 'house building loan', 'car loan', 'personal loan', 'fd', 'fixed deposit'])) {
+                $add('gpf_interest', 84);
+            }
+        }
+        if ($this->hasWord($q, ['final withdrawal', 'final payment', '10a', '10b']) && $this->hasWord($q, ['gpf', 'pf', 'provident fund', 'fund', 'retirement', 'form'])) {
+            $add('gpf_final_payment', 90);
+        }
+        if ($this->hasWord($q, ['part-final', 'non-refundable', 'gpf advance', 'gpf loan', 'temporary advance', 'refundable advance'])
+            || ($this->hasWord($q, ['advance', 'withdrawal']) && $this->hasWord($q, ['gpf', 'pf', 'provident fund']))) {
+            $add('gpf_advance', 96);
+        }
+        if ($this->hasWord($q, ['gpf balance', 'gpf statement', 'account statement', 'download gpf slip', 'gpf slip', 'epassbook', 'passbook', 'check gpf', 'gpf account'])
+            || ($this->hasWord($q, ['balance', 'statement']) && $this->hasWord($q, ['gpf', 'pf', 'provident fund', 'subscriber', 'annual', 'closing']))) {
+            if (!$this->hasWord($q, ['leave', 'casual', 'earned', 'hpl', 'property', 'asset', 'income tax', 'bank', 'cash', 'missing mobile', 'minus balance'])) {
+                $add('gpf_balance', 72);
+            }
+        }
+        if ($this->hasWord($q, ['subscription']) && $this->hasWord($q, ['minimum', 'maximum', 'limit', 'how much', 'contribute', 'alter', 'reduce', 'increase', 'gpf'])) {
+            if (!$this->hasWord($q, ['missing', 'not credited'])) {
+                $add('gpf_subscription', 78);
+            }
+        }
+        if ($this->hasWord($q, ['nominate', 'nomination']) && $this->hasWord($q, ['gpf', 'pf', 'provident fund', 'subscriber']) && !$this->hasWord($q, ['lta', 'arrear', 'gratuity', 'dcrg'])) {
+            $add('gpf_nomination', 76);
+        }
+
+        // --- ADMINISTRATION, EMPLOYEE PORTAL & e-HRMS 2.0 ---
+        if ($this->hasWord($q, ['house building', 'hba', 'festival advance', 'computer advance', 'vehicle advance', 'motorcar', 'scooter advance', 'employee loan', 'loan application'])) {
+            $add('emp_loans', 72);
+            if ($this->hasWord($q, ['gpf', 'pf', 'provident fund', 'non-refundable', 'part-final'])) {
+                $pen('emp_loans', 55); // User asked about GPF withdrawal for house building, NOT departmental HBA loan!
+            }
+        }
+        if ($this->hasWord($q, ['ehrms', 'service book', 'apar', 'encashment', 'ltc', 'joining report', 'reimbursement', 'passport', 'foreign visit', 'property statement', 'property return', 'immovable property'])
+            || ($this->hasWord($q, ['transfer']) && !$this->hasWord($q, ['pension', 'treasury', 'bank', 'ppo', 'ssa', 'file transfer', 'fund transfer']))) {
+            if (!$this->hasWord($q, ['mandatory', 'fixed assets', 'visa'])) {
+                $add('ehrms_portal', 80);
+            }
+        }
+        if ($this->hasWord($q, ['payslip', 'payslips', 'pfms', 'employee portal', 'login to employee', 'salary', 'salary slip', 'pay slip'])) {
+            if ($this->hasWord($q, ['how', 'where', 'download', 'check', 'get', 'portal', 'pfms', 'ehrms', 'payslip', 'salary'])) {
+                $add('payslip_dual', 82);
+            }
+        }
+        if ($this->hasWord($q, ['leave', 'casual leave', 'earned leave', 'maternity leave', 'ccl', 'hpl', 'ccs leave'])) {
+            if ($this->hasWord($q, ['leave', 'cl', 'el', 'hpl', 'ccl', 'ccs', 'entitlement', 'entitlements', 'rules', 'how much', 'days', 'how many']) && !$this->hasWord($q, ['encashment'])) {
+                $add('leave_rules', 80);
+            }
+        }
+        if ($this->hasWord($q, ['form 16', 'form-16']) || ($this->hasWord($q, ['income tax', 'tds']) && strpos($q, 'pension') === false)) {
+            $add('form16', 82);
+        }
+        if ($this->hasWord($q, ['phone', 'contact', 'email', 'address', 'working hours', 'office hours', 'timings', 'recess', 'lunch', 'location', 'pincode', 'epabx'])
+            || strpos($rawLower, 'where is the office') !== false
+            || ($this->hasWord($q, ['opening', 'open', 'when', 'hours']) && $this->hasWord($q, ['office', 'kolkata']))) {
+            if (!$this->hasWord($q, ['welfare officer', 'facilitation cell', 'accountant general', 'deputy accountant general', 'dag', 'rti', 'pio'])) {
+                $add('contact_hours', 76);
+            }
+        }
+        if ($this->hasWord($q, ['holiday', 'holidays', 'calendar']) && !$this->hasWord($q, ['google', 'outlook', 'bank holiday'])) {
+            $add('holiday_list', 74);
+        }
+        if ($this->hasWord($q, ['rti', 'right to information', 'pio', 'public information officer', 'first appellate'])) {
+            $add('rti_act', 86);
+        }
+        if ($this->hasWord($q, ['gradation', 'cadre list', 'seniority'])) {
+            $add('gradation', 78);
+        }
+
+        // --- ACCOUNTS WING ---
+        if ($this->hasWord($q, ['vlc', 'voucher level computerization', 'voucher level computerisation', 'monthly civil accounts'])) {
+            $add('accounts_vlc', 82);
+        }
+        if (strpos($q, 'ac and dc') !== false || strpos($q, 'ac/dc') !== false || strpos($q, 'abstract contingency') !== false || $this->hasWord($q, ['dc bill', 'dc bills', 'ac bill', 'ac bills'])) {
+            $add('ac_dc_bills', 86);
+        }
+        if (strpos($q, 'treasury inspection') !== false || ($this->hasWord($q, ['treasury']) && $this->hasWord($q, ['compilation', 'inspection']))) {
+            $add('treasury_inspection', 84);
+        }
+        if ($this->hasWord($q, ['divisional accountant', 'da cadre', 'dage', 'cadre']) && $this->hasWord($q, ['training', 'exam', 'examination', 'examinations', 'work', 'how', 'result', 'results'])) {
+            $add('da_cadre', 84);
+        }
+
+        // --- HINDI / BENGALI NATIVE SCRIPT BOOSTS ---
+        if (preg_match('/[\x{0900}-\x{097F}\x{0980}-\x{09FF}]/u', $rawLower)) {
+            if ($this->hasWord($rawLower, ['समय', 'कार्यालय', 'पता', 'हेल्पलाइन', 'संपर्क', 'फोन', 'সময়', 'সময়সূচি', 'কার্যালয়', 'অফিস', 'যোগাযোগ', 'ঠিকানা', 'ফোন'])) {
+                $add('contact_hours', 86);
+            }
+            if ($this->hasWord($rawLower, ['अवकाश', 'छुट्टी', 'छुटियां', 'सीएल', 'ईएल', 'ছুটি', 'ছুটির'])) {
+                $add('leave_rules', 86);
+            }
+            if ($this->hasWord($rawLower, ['जीपीएफ', 'ब्याज', 'निधि', 'पासबुक', 'प्रोविडेंट', 'জিপিএফ', 'সুদ', 'সুদের', 'তহবিল', 'পাসবুক', 'ব্যালেন্স'])) {
+                $add($this->hasWord($rawLower, ['ब्याज', 'दर', 'সুদ', 'সুদের', 'হার']) ? 'gpf_interest' : 'gpf_balance', 88);
+            }
+            if ($this->hasWord($rawLower, ['पेंशन', 'पीपीओ', 'পেনশন', 'পিপিও', 'অবসর'])) {
+                if ($this->hasWord($rawLower, ['कम्यूटेशन', 'কমিউটেশন'])) {
+                    $add('pension_commutation', 88);
+                } elseif ($this->hasWord($rawLower, ['ग्रेच्युटी', 'গ্র্যাচুইটি'])) {
+                    $add('pension_gratuity', 88);
+                } else {
+                    $add('pension_status', 85);
+                }
+            }
+            if ($this->hasWord($rawLower, ['वेतन', 'पर्ची', 'सैलरी', 'বেতন', 'স্লিপ'])) {
+                $add('payslip_dual', 86);
+            }
+            if ($this->hasWord($rawLower, ['आरटीआई', 'सूचना', 'অধিকার', 'আরটিআই', 'তথ্যের'])) {
+                $add('rti_act', 86);
+            }
+        }
+
+        $ranked = [];
+        foreach ($scores as $k => $v) {
+            if ($v > 0) {
+                $ranked[] = ['key' => $k, 'score' => $v];
+            }
+        }
+        usort($ranked, static function ($a, $b) {
+            return $b['score'] <=> $a['score'];
+        });
+        return $ranked;
+    }
+
+    /**
+     * Prevent merging closely redundant intents (e.g. contact_hours + holiday_list)
+     * while allowing true multi-part questions (e.g. payslip + contact_hours, ppo + disappearance).
+     */
+    protected function areComposableIntents(string $k1, string $k2): bool {
+        if ($k1 === $k2) return false;
+        $redundantGroups = [
+            ['pension_status', 'ppo_download', 'pension_docs'],
+            ['gpf_balance', 'gpf_interest'],
+            ['contact_hours', 'holiday_list'],
+            ['ehrms_portal', 'leave_rules', 'payslip_dual'],
+        ];
+        foreach ($redundantGroups as $grp) {
+            if (in_array($k1, $grp, true) && in_array($k2, $grp, true)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Format a DB FAQ match with safe HTML sanitization & up-to-date statutory notes if needed.
+     *
+     * @param array<string, mixed> $dbFaqMatch
+     * @return array<string, mixed>
+     */
+    protected function formatDatabaseFaqResponse(array $dbFaqMatch, int $langId): array {
+        $wing = strtolower((string)($dbFaqMatch['wing'] ?? 'general'));
+        $ansHtml = $this->sanitizeFaqHtml((string)($dbFaqMatch['answer'] ?? ''));
+
+        // Guard against outdated legacy DB figures
+        if (strpos($ansHtml, '6,00,000') !== false || strpos($ansHtml, '600000') !== false) {
+            $ansHtml .= "<br/><br/><em><strong>Updated Statutory Note:</strong> Under ROPA 2019, the maximum Gratuity (DCRG) ceiling was subsequently enhanced to <strong>₹20,00,000/-</strong>.</em>";
+        }
+        if (strpos($ansHtml, '300/-') !== false && stripos((string)($dbFaqMatch['question'] ?? ''), 'medical') !== false) {
+            $ansHtml .= "<br/><br/><em><strong>Updated Notice:</strong> Please verify current revised Fixed Medical Allowance rates on the <a href='" . base_url('agae/page/latest-medical-allowances') . "' target='_blank' rel='noopener noreferrer'>Latest Medical Allowances</a> page.</em>";
+        }
+
+        $sugs = $wing === 'pension'
+            ? ['Track Pension Case status', 'Commutation rules', 'Gratuity (DCRG) ceiling']
+            : ($wing === 'fund'
+                ? ['Current GPF interest rate', 'Missing GPF credits procedure', 'GPF Final Payment Form 10A']
+                : ['Office working hours & contacts', 'e-HRMS 2.0 Portal', 'RTI Public Information Officer']);
+
+        return [
+            'reply' => "<strong>" . htmlspecialchars((string)$dbFaqMatch['question'], ENT_QUOTES, 'UTF-8') . "</strong><br/><br/>" . $ansHtml,
+            'type' => 'answer',
+            'wing' => $wing,
+            'menu_title' => null,
+            'menu_items' => [],
+            'action_links' => $wing === 'pension'
+                ? [['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in']]
+                : ($wing === 'fund'
+                    ? [['title' => 'GPF Subscriber Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in']]
+                    : []),
+            'suggestions' => $sugs,
+            'source' => 'Official CAG FAQ (' . ucfirst($wing) . ' Wing)',
+            'ai_mode' => 'local-faq',
+        ];
+    }
+
+    /**
+     * Grounded RAG Search + Official Institutional Local Advisory Synthesizer (or Remote AWS/OpenAI LLM).
+     *
      * @return array<string, mixed>|null
      */
-    protected function tryRagAndLlmSynthesis(string $rawQuery): ?array {
-        $langId = 1;
-        if (isset($this->CI->session) && $this->CI->session->userdata('language_id')) {
-            $langId = (int)$this->CI->session->userdata('language_id');
-        }
+    protected function tryRagAndLlmSynthesis(string $searchQuery, array $conversationHistory = [], ?int $forcedLangId = null, ?string $displayRawQuery = null): ?array {
+        $langId = $forcedLangId ?: $this->detectQueryLanguage($searchQuery);
+        $rate = $this->getCurrentGpfRate();
+        $rawForLlm = $displayRawQuery ?: $searchQuery;
 
         if (!class_exists('RagSearchService')) {
             require_once __DIR__ . '/RagSearchService.php';
@@ -798,23 +720,38 @@ class QueryAssistantService {
         }
 
         $ragService = new RagSearchService($this->CI);
-        $docs = $ragService->search($rawQuery, $langId, 5);
+        $docs = $ragService->search($searchQuery, $langId, 5);
+        if (empty($docs) && $langId !== 1) {
+            $docs = $ragService->search($searchQuery, 1, 5);
+        }
+        if (empty($docs)) {
+            return null;
+        }
+
+        $typeHumanMap = [
+            'circular'  => 'Circular / Office Order',
+            'tender'    => 'Tender Notice',
+            'whats_new' => "Official Notice (What's New)",
+            'cms_page'  => 'Official Portal Guideline',
+            'faq'       => 'Official CAG FAQ',
+        ];
 
         $actionLinks = [];
         $citations = [];
         foreach (array_slice($docs, 0, 3) as $doc) {
             $url = trim((string)($doc['url'] ?? ''));
             $title = trim((string)($doc['title'] ?? 'Official Document'));
-            $typeLabel = strtoupper((string)($doc['source_type'] ?? 'DOC'));
+            $srcType = strtolower((string)($doc['source_type'] ?? 'doc'));
+            $humanLabel = $typeHumanMap[$srcType] ?? 'Official Record';
             if ($url !== '') {
                 $actionLinks[] = [
-                    'title' => mb_substr("[{$typeLabel}] {$title}", 0, 64, 'UTF-8'),
+                    'title' => mb_substr($title, 0, 56, 'UTF-8') . " ({$humanLabel})",
                     'url'   => $url,
-                    'icon'  => $typeLabel === 'CIRCULAR' ? 'fa-file-pdf-o' : ($typeLabel === 'TENDER' ? 'fa-bullhorn' : 'fa-book'),
+                    'icon'  => $srcType === 'circular' ? 'fa-file-pdf-o' : ($srcType === 'tender' ? 'fa-bullhorn' : 'fa-book'),
                 ];
             }
             $citations[] = [
-                'type'    => $doc['source_type'] ?? 'doc',
+                'type'    => $srcType,
                 'title'   => $title,
                 'snippet' => (string)($doc['snippet'] ?? ''),
                 'url'     => $url,
@@ -822,128 +759,337 @@ class QueryAssistantService {
         }
 
         $gateway = new LlmGatewayService();
-        if (!empty($docs) && $gateway->isRemoteConfigured()) {
-            $llm = $gateway->synthesize($rawQuery, $docs, $langId);
+        if ($gateway->isRemoteConfigured()) {
+            $llm = $gateway->synthesize($rawForLlm, $docs, $langId, $conversationHistory);
             if (!empty($llm['ok']) && !empty($llm['html'])) {
                 $topWing = !empty($docs[0]['wing']) ? strtolower((string)$docs[0]['wing']) : 'general';
                 return [
                     'reply'        => $llm['html'],
                     'type'         => 'answer',
                     'wing'         => $topWing,
-                    'menu_title'   => 'Portal Navigation',
-                    'menu_items'   => [
-                        ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories'],
-                    ],
+                    'menu_title'   => null,
+                    'menu_items'   => [],
                     'action_links' => $actionLinks,
-                    'suggestions'  => ['Track Pension Status', 'GPF 7.1% Interest Rate', '« Back to Main Categories'],
-                    'source'       => 'SANJOG AI (' . strtoupper((string)$llm['provider']) . ' RAG)',
+                    'suggestions'  => ['Track Pension Status', "GPF {$rate}% Interest Rate", 'Office Working Hours'],
+                    'source'       => 'SANJOG AI (' . strtoupper((string)$llm['provider']) . ')',
                     'ai_mode'      => (string)$llm['provider'],
                     'rag_sources'  => $citations,
                 ];
             }
         }
 
-        if (!empty($docs)) {
-            $topWing = !empty($docs[0]['wing']) ? strtolower((string)$docs[0]['wing']) : 'general';
-            $summaryLines = ["<strong>Relevant Official Records Found (" . count($docs) . "):</strong><br/>"];
-            foreach (array_slice($docs, 0, 3) as $idx => $doc) {
-                $num = $idx + 1;
-                $t = htmlspecialchars((string)($doc['title'] ?? ''), ENT_QUOTES, 'UTF-8');
-                $snip = htmlspecialchars((string)($doc['snippet'] ?? ''), ENT_QUOTES, 'UTF-8');
-                $badge = htmlspecialchars(strtoupper((string)($doc['source_type'] ?? 'DOC')), ENT_QUOTES, 'UTF-8');
-                $summaryLines[] = "<br/><strong>{$num}. [{$badge}] {$t}</strong><br/><span style='color:#475569;font-size:12.5px;'>{$snip}</span>";
-            }
-            return [
-                'reply'        => implode('', $summaryLines),
-                'type'         => 'answer',
-                'wing'         => $topWing,
-                'menu_title'   => 'Related Portal Portals',
-                'menu_items'   => [
-                    ['title' => 'Main Categories', 'query' => 'MAIN_MENU', 'icon' => 'fa-th-large', 'desc' => 'Return to primary categories'],
-                ],
-                'action_links' => $actionLinks,
-                'suggestions'  => ['Track Pension Status', 'GPF 7.1% Interest Rate', 'Leave Rules', '« Back to Main Categories'],
-                'source'       => 'SANJOG Grounded Search (RAG)',
-                'ai_mode'      => 'local-rag',
-                'rag_sources'  => $citations,
-            ];
+        // Synthesize cohesive formal Indian Government advisory prose in Local RAG Mode
+        $topWing = !empty($docs[0]['wing']) ? strtolower((string)$docs[0]['wing']) : 'general';
+        $leadTitle = htmlspecialchars((string)($docs[0]['title'] ?? ''), ENT_QUOTES, 'UTF-8');
+        $leadType = $typeHumanMap[strtolower((string)($docs[0]['source_type'] ?? ''))] ?? 'Official Record';
+
+        if ($langId === 2) {
+            $intro = "<strong>आधिकारिक अभिलेखों के आधार पर सूचना:</strong><br/>कार्यालय पोर्टल पर आपके प्रश्न से संबंधित निम्नलिखित प्रामाणिक {$leadType} उपलब्ध हैं:<br/>";
+        } elseif ($langId === 3) {
+            $intro = "<strong>সরকারি নথির ভিত্তিতে প্রাপ্ত তথ্য:</strong><br/>কার্যালয়ের পোর্টালে আপনার প্রশ্নের সাথে সম্পর্কিত নিচের প্রামাণ্য {$leadType}-সমূহ পাওয়া গেছে:<br/>";
+        } else {
+            $intro = "<strong>Official Institutional Reference — {$leadType}:</strong><br/>"
+                . "Based on the verified records of the Office of the Principal Accountant General (A&amp;E), West Bengal, the most relevant official publication(s) matching your query are summarized below:<br/>";
         }
 
-        return null;
+        $lines = [$intro];
+        foreach (array_slice($docs, 0, 3) as $idx => $doc) {
+            $num = $idx + 1;
+            $t = htmlspecialchars((string)($doc['title'] ?? ''), ENT_QUOTES, 'UTF-8');
+            $snip = trim((string)($doc['snippet'] ?? ''));
+            $srcType = strtolower((string)($doc['source_type'] ?? 'doc'));
+            $humanBadge = htmlspecialchars($typeHumanMap[$srcType] ?? 'Document', ENT_QUOTES, 'UTF-8');
+            $u = trim((string)($doc['url'] ?? ''));
+
+            // Avoid printing duplicate snippet text when snippet merely repeats title verbatim
+            $cleanSnipCompare = mb_strtolower((string)preg_replace('/\s+/', ' ', $snip), 'UTF-8');
+            $cleanTitleCompare = mb_strtolower((string)preg_replace('/\s+/', ' ', (string)($doc['title'] ?? '')), 'UTF-8');
+            $extraBody = '';
+            if ($cleanSnipCompare !== '' && $cleanSnipCompare !== $cleanTitleCompare && mb_strlen($cleanSnipCompare, 'UTF-8') > mb_strlen($cleanTitleCompare, 'UTF-8') + 12) {
+                $extraBody = "<br/><span style='color:#475569; font-size:12.5px;'>" . htmlspecialchars($snip, ENT_QUOTES, 'UTF-8') . "</span>";
+            }
+
+            $titleLink = $u !== ''
+                ? "<a href='" . htmlspecialchars($u, ENT_QUOTES, 'UTF-8') . "' target='_blank' rel='noopener noreferrer'><strong>{$t}</strong></a>"
+                : "<strong>{$t}</strong>";
+
+            $lines[] = "<br/><strong>{$num}. {$titleLink}</strong> <small style='color:#0f766e; font-weight:600;'>&middot; {$humanBadge}</small>{$extraBody}";
+        }
+
+        $sugs = $langId === 2
+            ? ['पेंशन स्थिति', 'जीपीएफ ब्याज दर', 'अवकाश नियम', 'कार्यालय संपर्क']
+            : ($langId === 3
+                ? ['পেনশন অবস্থা', 'জিপিএফ সুদের হার', 'ছুটির নিয়মাবলী', 'অফিসের যোগাযোগ']
+                : ['Track Pension Status', "GPF {$rate}% Interest Rate", 'Recent Circulars', 'Contact Helpdesk']);
+
+        return [
+            'reply'        => implode('', $lines),
+            'type'         => 'answer',
+            'wing'         => $topWing,
+            'menu_title'   => null,
+            'menu_items'   => [],
+            'action_links' => $actionLinks,
+            'suggestions'  => $sugs,
+            'source'       => 'SANJOG Grounded Portal Records',
+            'ai_mode'      => 'local-rag',
+            'rag_sources'  => $citations,
+        ];
     }
 
     /**
-     * Fallback response with strict anti-hallucination boundary & official contact options
+     * High-Precision Database FAQ Matcher across all active DB FAQs.
+     * Eliminates 1-word stopword false positives and boosts expanded domain synonyms.
      *
-     * @return array
+     * @param array<string, mixed> $analysis
+     * @return array<string, mixed>|false
      */
-    public function getFallbackResponse() {
+    protected function findBestDatabaseFaqMatch(array $analysis, ?int $forcedLangId = null) {
+        $faqs = $this->loadAllFaqs($forcedLangId);
+        if (empty($faqs)) {
+            return false;
+        }
+
+        $cleanQ = $analysis['corrected'] !== '' ? $analysis['corrected'] : $analysis['lower'];
+        $cleanQ = mb_strtolower(trim((string)preg_replace('/[^\p{L}\p{N}\p{M}\s]+/u', ' ', $cleanQ)), 'UTF-8');
+        $cleanQ = (string)preg_replace('/\s+/u', ' ', $cleanQ);
+
+        // Extended stopword list specifically excluding filler that previously caused false FAQ matches
+        static $extraStops = [
+            'there', 'here', 'any', 'some', 'much', 'many', 'circular', 'circulars', 'notice', 'notices',
+            'tender', 'tenders', 'regarding', 'recent', 'latest', 'document', 'documents', 'details',
+            'please', 'tell', 'know', 'possible', 'available', 'required', 'office', 'west', 'bengal',
+            'employee', 'pensioner', 'government', 'general', 'account', 'service', 'portal', 'check',
+            'rules', 'rule', 'process', 'procedure', 'order', 'orders'
+        ];
+        $qWords = array_values(array_diff($analysis['keywords'], $extraStops));
+        $expanded = array_values(array_diff($analysis['expanded'], $extraStops));
+
+        if (empty($qWords)) {
+            return false;
+        }
+
+        $bestFaq = null;
+        $bestScore = 0.0;
+
+        foreach ($faqs as $faq) {
+            $fQ = mb_strtolower(trim((string)$faq['question']), 'UTF-8');
+            $cleanFq = mb_strtolower(trim((string)preg_replace('/[^\p{L}\p{N}\p{M}\s]+/u', ' ', $fQ)), 'UTF-8');
+            $cleanFq = (string)preg_replace('/\s+/u', ' ', $cleanFq);
+
+            $fAnsClean = html_entity_decode(strip_tags((string)($faq['answer'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $cleanFa = mb_strtolower(trim((string)preg_replace('/[^\p{L}\p{N}\p{M}\s]+/u', ' ', $fAnsClean)), 'UTF-8');
+
+            // 1. Exact question equality
+            if ($cleanQ === $cleanFq && $cleanFq !== '') {
+                $faq['_match_score'] = 100.0;
+                return $faq;
+            }
+
+            // 2. Whole-phrase boundary match
+            if ($cleanFq !== '' && count($qWords) >= 2 && (
+                preg_match('/(?<![\p{L}\p{N}\p{M}_])' . preg_quote($cleanFq, '/') . '(?![\p{L}\p{N}\p{M}_])/iu', $cleanQ)
+                || preg_match('/(?<![\p{L}\p{N}\p{M}_])' . preg_quote($cleanQ, '/') . '(?![\p{L}\p{N}\p{M}_])/iu', $cleanFq)
+            )) {
+                $score = 60.0;
+                if ($score > $bestScore) {
+                    $bestScore = $score;
+                    $bestFaq = $faq;
+                }
+            }
+
+            // 3. Weighted Token + Synonym Overlap across Question & Answer
+            $fqTokens = array_values(array_diff($this->nlu->extractDomainKeywords($cleanFq), $extraStops));
+            $hits = 0.0;
+            $distinctPrimaryHits = 0;
+
+            foreach ($qWords as $qw) {
+                if (in_array($qw, $fqTokens, true)) {
+                    $hits += 3.0;
+                    $distinctPrimaryHits++;
+                } elseif (mb_strlen($qw, 'UTF-8') >= 5 && preg_match('/(?<![\p{L}\p{N}\p{M}_])' . preg_quote($qw, '/') . '/iu', $cleanFq)) {
+                    $hits += 1.6;
+                    $distinctPrimaryHits++;
+                } elseif (preg_match('/(?<![\p{L}\p{N}\p{M}_])' . preg_quote($qw, '/') . '(?![\p{L}\p{N}\p{M}_])/iu', $cleanFa)) {
+                    $hits += 1.1;
+                    $distinctPrimaryHits++;
+                }
+            }
+
+            foreach ($expanded as $ew) {
+                if (in_array($ew, $qWords, true)) continue;
+                if (in_array($ew, $fqTokens, true)) {
+                    $hits += 1.5;
+                } elseif (preg_match('/(?<![\p{L}\p{N}\p{M}_])' . preg_quote($ew, '/') . '(?![\p{L}\p{N}\p{M}_])/iu', $cleanFa)) {
+                    $hits += 0.6;
+                }
+            }
+
+            // Strict precision gate: require at least 2 distinct domain hits (or single exact ultra-specific 7+ char token in a short question)
+            if ($distinctPrimaryHits < 2 && !(count($qWords) === 1 && $distinctPrimaryHits === 1 && mb_strlen($qWords[0], 'UTF-8') >= 7)) {
+                continue;
+            }
+
+            $denom = max(3, count(array_unique(array_merge($qWords, $fqTokens))));
+            $score = ($hits / $denom) * 20.0;
+            if ($score > $bestScore) {
+                $bestScore = $score;
+                $bestFaq = $faq;
+            }
+        }
+
+        if ($bestScore >= 8.5 && $bestFaq !== null) {
+            $bestFaq['_match_score'] = $bestScore;
+            return $bestFaq;
+        }
+        return false;
+    }
+
+    /**
+     * Detect random character sequences / gibberish that lack recognizable language tokens.
+     *
+     * @param array<int, string> $tokens
+     */
+    protected function looksLikeGibberish(string $raw, array $tokens): bool {
+        if (empty($tokens)) return true;
+        if (preg_match('/^[asdfghjklqwertyuiopzxcvbnm\s]{5,}$/i', $raw)) {
+            $hasVowelWord = false;
+            foreach ($tokens as $t) {
+                if (preg_match('/[aeiou]/i', $t) && strlen($t) <= 12) {
+                    $hasVowelWord = true;
+                    break;
+                }
+            }
+            if (!$hasVowelWord) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Clean, natural Indian Government clarification / anti-hallucination fallback.
+     */
+    public function getFallbackResponse($customMsg = null, ?int $forcedLangId = null, bool $isUnrecognized = false) {
+        $langId = $forcedLangId ?: $this->detectQueryLanguage((string)$customMsg);
+        $rate = $this->getCurrentGpfRate();
+
+        if ($langId === 2) {
+            $msg = $customMsg ?: ($isUnrecognized
+                ? "क्षमा करें, आपका प्रश्न स्पष्ट रूप से समझा नहीं जा सका। कृपया पेंशन, जीपीएफ, राज्य लेखा, आरटीआई, या कार्यालय संपर्क से जुड़ा प्रश्न लिखें।"
+                : "क्षमा करें, इस विशिष्ट प्रश्न का सत्यापित उत्तर वर्तमान पोर्टल अभिलेखों में उपलब्ध नहीं है।");
+            return [
+                'reply' => $msg . "<br/><br/>"
+                    . "आधिकारिक सहायता के लिए आप नीचे दिए गए विकल्प चुन सकते हैं या हमारे हेल्पडेस्क पर ईमेल कर सकते हैं: पेंशन हेतु <code>edppen-agae-wb@nic.in</code>, जीपीएफ हेतु <code>edpfnd-agae-wb@nic.in</code>, या सामान्य पूछताछ हेतु <code>agaewestbengal@cag.gov.in</code>।",
+                'type' => 'fallback',
+                'wing' => null,
+                'menu_title' => 'आधिकारिक सेवा विंग',
+                'menu_items' => [
+                    ['title' => 'पेंशन सेवाएं', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'पीपीओ ट्रैकिंग, कम्यूटेशन, ग्रेच्युटी'],
+                    ['title' => 'जीपीएफ (निधि)', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => "{$rate}% ब्याज दर, छूटे क्रेडिट, अंतिम भुगतान"],
+                    ['title' => 'लेखा व प्रशासन', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'अवकाश, फॉर्म-16, संपर्क व आरटीआई'],
+                ],
+                'action_links' => [['title' => 'संपर्क एवं हेल्पलाइन', 'url' => base_url('agae/page/agae-contact-us'), 'icon' => 'fa-phone']],
+                'suggestions' => ['पेंशन स्थिति', 'जीपीएफ ब्याज दर', 'अवकाश नियम', 'कार्यालय समय'],
+                'source' => 'SANJOG Official Helpdesk (Hindi)'
+            ];
+        }
+
+        if ($langId === 3) {
+            $msg = $customMsg ?: ($isUnrecognized
+                ? "দুঃখিত, আপনার প্রশ্নটি স্পষ্টভাবে বোঝা যায়নি। অনুগ্রহ করে পেনশন, জিপিএফ, রাজ্য হিসাব, আরটিআই বা অফিসের যোগাযোগ সংক্রান্ত স্পষ্ট প্রশ্ন লিখুন।"
+                : "দুঃখিত, এই নির্দিষ্ট প্রশ্নের প্রামাণ্য তথ্য বর্তমানে পোর্টাল নথিতে পাওয়া যায়নি।");
+            return [
+                'reply' => $msg . "<br/><br/>"
+                    . "সঠিক সহায়তার জন্য অনুগ্রহ করে নিচের বিষয় বেছে নিন বা ইমেইল করুন: পেনশন — <code>edppen-agae-wb@nic.in</code>, জিপিএফ — <code>edpfnd-agae-wb@nic.in</code>, সাধারণ — <code>agaewestbengal@cag.gov.in</code>।",
+                'type' => 'fallback',
+                'wing' => null,
+                'menu_title' => 'অফিসিয়াল পরিষেবা বিভাগ',
+                'menu_items' => [
+                    ['title' => 'পেনশন পরিষেবা', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'পিপিও ট্র্যাকিং, কমিউটেশন, গ্র্যাচুইটি'],
+                    ['title' => 'জিপিএফ (তহবিল)', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => "{$rate}% সুদের হার, মিসিং ক্রেডিট"],
+                    ['title' => 'হিসাব ও প্রশাসন', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'ছুটি, ফর্ম-১৬, হেল্পলাইন, আরটিআই'],
+                ],
+                'action_links' => [['title' => 'যোগাযোগ ও হেল্পলাইন', 'url' => base_url('agae/page/agae-contact-us'), 'icon' => 'fa-phone']],
+                'suggestions' => ['পেনশন অবস্থা', 'জিপিএফ সুদের হার', 'ছুটির নিয়মাবলী', 'অফিসের সময়সূচি'],
+                'source' => 'SANJOG Official Helpdesk (Bengali)'
+            ];
+        }
+
+        $msg = $customMsg ?: ($isUnrecognized
+            ? "I couldn't quite identify an official question from that message. Could you please rephrase using clear keywords (such as <strong>Pension status, Gratuity ceiling, GPF missing credits, Executive Officers, Working Hours, or Circulars</strong>)?"
+            : "I could not locate an exact verified record for that specific query in the SANJOG portal knowledge base.");
+
         return [
-            'reply' => "I'm sorry, I don't have that specific information on file.<br/><br/>"
-                . "To ensure complete accuracy, let me connect you with our institutional support team, or you can email us directly at <code>agaewestbengal@cag.gov.in</code>.<br/><br/>"
-                . "Please select an authorized service wing below to continue:",
+            'reply' => $msg . "<br/><br/>"
+                . "For authoritative assistance from the concerned Wing, please email <code>edppen-agae-wb@nic.in</code> (Pension), <code>edpfnd-agae-wb@nic.in</code> (GPF), or <code>agaewestbengal@cag.gov.in</code> (General), or try one of the quick topics below:",
             'type' => 'fallback',
             'wing' => null,
-            'menu_title' => 'Select Official Service Wing',
-            'menu_items' => [
-                ['title' => 'Pension Concern', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'Retirement, PPO tracking, Gratuity, Commutation'],
-                ['title' => 'GPF (Fund) Concern', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => '7.1% Interest Rate, Missing Credits, Final Payment'],
-                ['title' => 'Accounts Concern', 'query' => 'MENU_ACCOUNTS', 'icon' => 'fa-book', 'desc' => 'State accounts, VLC system, Treasury inspections'],
-                ['title' => 'Administrative Concern', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'Leave rules, Form-16, Helplines, RTI Act']
+            'menu_title' => $isUnrecognized ? null : 'Browse Assistance Wings',
+            'menu_items' => $isUnrecognized ? [] : [
+                ['title' => 'Pension Concern', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'desc' => 'PPO tracking, Gratuity, Commutation, Family Pension'],
+                ['title' => 'GPF (Fund) Concern', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'desc' => "{$rate}% Interest Rate, Missing Credits, Final Payment"],
+                ['title' => 'Accounts Concern', 'query' => 'MENU_ACCOUNTS', 'icon' => 'fa-book', 'desc' => 'VLC system, State Accounts, DA Cadre, Treasuries'],
+                ['title' => 'Administrative Concern', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'desc' => 'Working Hours, CCS Leave, Form-16, RTI, Officers'],
             ],
             'action_links' => [
-                ['title' => 'Office Directory', 'url' => base_url('agae/page/directory'), 'icon' => 'fa-phone']
+                ['title' => 'Contact Us & Helplines', 'url' => base_url('agae/page/agae-contact-us'), 'icon' => 'fa-phone']
             ],
-            'suggestions' => ['Track Pension Status', 'GPF 7.1% Interest Rate', 'Leave Rules', 'Contact Helpdesk'],
-            'source' => 'Anti-Hallucination Protocol'
+            'suggestions' => ['Track Pension Status', 'Maximum Gratuity Ceiling', "GPF {$rate}% Interest Rate", 'Office Working Hours'],
+            'source' => 'SANJOG Official Helpdesk'
         ];
     }
 
     /**
      * Level 1: Primary Category Menu Response
      */
-    public function getMainMenuResponse($customIntro = null) {
-        $intro = $customIntro ?: "Namaskar! Welcome to the <strong>SANJOG AI Help Desk</strong> of the Office of the Principal Accountant General (A&amp;E), West Bengal.<br/><br/>Please select your area of concern to view verified options and official guidance:";
+    public function getMainMenuResponse($customIntro = null, ?int $forcedLangId = null) {
+        $langId = $forcedLangId ?: $this->detectQueryLanguage((string)$customIntro);
+        $rate = $this->getCurrentGpfRate();
+        if ($langId === 2) {
+            $intro = $customIntro ?: "नमस्कार! प्रधान महालेखाकार (लेखा एवं हकदारी), पश्चिम बंगाल कार्यालय के <strong>संयोग एआई सहायता डेस्क</strong> में आपका स्वागत है।<br/><br/>आप अपना प्रश्न सीधे लिख सकते हैं या नीचे से विषय चुन सकते हैं:";
+            return [
+                'reply' => $intro,
+                'type' => 'main_menu',
+                'wing' => null,
+                'menu_title' => 'सेवा क्षेत्र चुनें',
+                'menu_items' => [
+                    ['id' => 'pension', 'title' => 'पेंशन संबंधी सहायता', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'badge' => 'WBS DCRB 1971', 'desc' => 'सेवानिवृत्ति, अर्हक सेवा, कम्यूटेशन, ग्रेच्युटी, पीपीओ ट्रैकिंग'],
+                    ['id' => 'fund', 'title' => 'जीपीएफ (निधि) संबंधी सहायता', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'badge' => $rate . '% दर', 'desc' => 'ब्याज दर, छूटे हुए क्रेडिट, अंशदान, अंतिम भुगतान'],
+                    ['id' => 'accounts', 'title' => 'लेखा संबंधी सहायता', 'query' => 'MENU_ACCOUNTS', 'icon' => 'fa-book', 'badge' => 'Treasury & VLC', 'desc' => 'राज्य लेखा संकलन, वीएलसी प्रणाली, वार्षिक रिपोर्ट'],
+                    ['id' => 'administration', 'title' => 'प्रशासनिक सहायता', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'badge' => 'नियम व संपर्क', 'desc' => 'अवकाश नियम, फॉर्म-16 कर, कार्यालय हेल्पलाइन, आरटीआई']
+                ],
+                'suggestions' => ['पेंशन स्थिति', 'जीपीएफ ब्याज दर', 'अवकाश नियम', 'कार्यालय समय'],
+                'source' => 'SANJOG Menu Directory (Hindi)'
+            ];
+        }
+        if ($langId === 3) {
+            $intro = $customIntro ?: "নমস্কার! প্রধান মহাহিসাব নিয়ামক (এ অ্যান্ড ই), পশ্চিমবঙ্গ কার্যালয়ের <strong>সংযোগ এআই হেল্প ডেস্ক</strong>-এ আপনাকে স্বাগতম।<br/><br/>আপনার প্রশ্ন সরাসরি লিখুন অথবা নিচের বিষয় নির্বাচন করুন:";
+            return [
+                'reply' => $intro,
+                'type' => 'main_menu',
+                'wing' => null,
+                'menu_title' => 'পরিষেবা ক্ষেত্র নির্বাচন করুন',
+                'menu_items' => [
+                    ['id' => 'pension', 'title' => 'পেনশন সংক্রান্ত সহায়তা', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'badge' => 'WBS DCRB 1971', 'desc' => 'অবসর, যোগ্যতা চাকরিকাল, কমিউটেশন, গ্র্যাচুইটি, পিপিও ট্র্যাকিং'],
+                    ['id' => 'fund', 'title' => 'জিপিএফ (তহবিল) সহায়তা', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'badge' => $rate . '% হার', 'desc' => 'সুদের হার, অনুপস্থিত ক্রেডিট, চাঁদা, চূড়ান্ত নিষ্পত্তি'],
+                    ['id' => 'accounts', 'title' => 'হিসাব (অ্যাকাউন্টস) সহায়তা', 'query' => 'MENU_ACCOUNTS', 'icon' => 'fa-book', 'badge' => 'Treasury & VLC', 'desc' => 'রাজ্য হিসাব সংকলন, ভিএলসি ব্যবস্থা, বার্ষিক প্রতিবেদন'],
+                    ['id' => 'administration', 'title' => 'প্রশাসনিক সহায়তা', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'badge' => 'নিয়ম ও যোগাযোগ', 'desc' => 'ছুটির নিয়মাবলী, ফর্ম-১৬ কর, অফিস হেল্পলাইন, আরটিআই']
+                ],
+                'suggestions' => ['পেনশন অবস্থা', 'জিপিএফ সুদের হার', 'ছুটির নিয়মাবলী', 'অফিসের সময়সূচি'],
+                'source' => 'SANJOG Menu Directory (Bengali)'
+            ];
+        }
+        $intro = $customIntro ?: "Namaskar! Welcome to the <strong>SANJOG AI Help Desk</strong> of the Office of the Principal Accountant General (A&amp;E), West Bengal.<br/><br/>Ask your question naturally (or type in Hindi / Bengali), or select an assistance wing below:";
         return [
             'reply' => $intro,
             'type' => 'main_menu',
             'wing' => null,
-            'menu_title' => 'Select Area of Concern',
+            'menu_title' => 'Official Service Wings',
             'menu_items' => [
-                [
-                    'id' => 'pension',
-                    'title' => 'Pension Concern',
-                    'query' => 'MENU_PENSION',
-                    'icon' => 'fa-university',
-                    'badge' => 'WBS DCRB 1971',
-                    'desc' => 'Retirement, Qualifying Service, Commutation, Gratuity, PPO Tracking'
-                ],
-                [
-                    'id' => 'fund',
-                    'title' => 'GPF (Fund) Concern',
-                    'query' => 'MENU_FUND',
-                    'icon' => 'fa-line-chart',
-                    'badge' => '7.1% Rate',
-                    'desc' => 'Interest Rate, Missing Credits, Subscriptions, Final Payment'
-                ],
-                [
-                    'id' => 'accounts',
-                    'title' => 'Accounts Concern',
-                    'query' => 'MENU_ACCOUNTS',
-                    'icon' => 'fa-book',
-                    'badge' => 'Treasury & VLC',
-                    'desc' => 'State Accounts Compilation, VLC System, Annual Reports'
-                ],
-                [
-                    'id' => 'administration',
-                    'title' => 'Administrative Concern',
-                    'query' => 'MENU_ADMINISTRATION',
-                    'icon' => 'fa-building',
-                    'badge' => 'Rules & Contacts',
-                    'desc' => 'Leave Entitlements, Form-16 Tax, Office Helplines, RTI'
-                ]
+                ['id' => 'pension', 'title' => 'Pension Concern', 'query' => 'MENU_PENSION', 'icon' => 'fa-university', 'badge' => 'WBS DCRB 1971', 'desc' => 'Retirement, Commutation, Gratuity, PPO Tracking, Life Certificate'],
+                ['id' => 'fund', 'title' => 'GPF (Fund) Concern', 'query' => 'MENU_FUND', 'icon' => 'fa-line-chart', 'badge' => $rate . '% Rate', 'desc' => 'Interest Rate, Missing Credits, Advances, Final Payment'],
+                ['id' => 'accounts', 'title' => 'Accounts Concern', 'query' => 'MENU_ACCOUNTS', 'icon' => 'fa-book', 'badge' => 'Treasury & VLC', 'desc' => 'State Accounts Compilation, VLC, DA Cadre, AC/DC Bills'],
+                ['id' => 'administration', 'title' => 'Administrative Concern', 'query' => 'MENU_ADMINISTRATION', 'icon' => 'fa-building', 'badge' => 'Rules & Contacts', 'desc' => 'Officers Directory, Working Hours, Leave, Form-16, RTI']
             ],
-            'suggestions' => ['Track Pension Status', 'GPF 7.1% Interest Rate', 'Leave Rules', 'Office Timings'],
+            'suggestions' => ['Track Pension Status', "GPF {$rate}% Interest Rate", 'Who is the Accountant General?', 'Office Working Hours'],
             'source' => 'SANJOG Menu Directory'
         ];
     }
@@ -955,66 +1101,24 @@ class QueryAssistantService {
         return [
             'reply' => "<strong>Pension Advisory &amp; Retiral Services:</strong><br/>"
                 . "Governed by the West Bengal Services (Death-cum-Retirement Benefit) Rules, 1971.<br/><br/>"
-                . "Please select a specific question or service below, or enter your <strong>Application Number / PPO Number</strong> to track status directly:",
+                . "Select a common topic below or ask your question directly:",
             'type' => 'wing_menu',
             'wing' => 'pension',
             'menu_title' => 'Pension Questions & Services',
             'menu_items' => [
-                [
-                    'id' => 'pns_track',
-                    'title' => 'Track Pension Case / PPO Status',
-                    'query' => 'Check pension status',
-                    'icon' => 'fa-search',
-                    'desc' => 'Live query in the official pension case database'
-                ],
-                [
-                    'id' => 'pns_eligibility',
-                    'title' => 'Who is eligible for pension & minimum service required?',
-                    'query' => 'Who is eligible for pension and what is the minimum service required for granting it ?',
-                    'icon' => 'fa-clock-o',
-                    'desc' => '10 years qualifying service & 20 years for full 50% pension'
-                ],
-                [
-                    'id' => 'pns_submission',
-                    'title' => 'Procedure for submission of Application for Pension',
-                    'query' => 'What is the procedure for submission of Application for Pension ?',
-                    'icon' => 'fa-file-text-o',
-                    'desc' => 'Submission of Form No. 5 to Head of Office 6 months prior'
-                ],
-                [
-                    'id' => 'pns_commutation',
-                    'title' => 'How is Commutation of Pension calculated & applied?',
-                    'query' => 'How is commutation of pension calculated?',
-                    'icon' => 'fa-calculator',
-                    'desc' => 'Up to 40% of admissible pension without medical within 1 year'
-                ],
-                [
-                    'id' => 'pns_gratuity',
-                    'title' => 'What is the maximum Gratuity (DCRG) ceiling?',
-                    'query' => 'What is the maximum gratuity ceiling?',
-                    'icon' => 'fa-shield',
-                    'desc' => 'Ceiling of ₹20,00,000/- after completing 5 years qualifying service'
-                ],
-                [
-                    'id' => 'pns_family',
-                    'title' => 'To whom is Family Pension payable & what are the rates?',
-                    'query' => 'To whom is Family Pension Payable?',
-                    'icon' => 'fa-heart',
-                    'desc' => '30% normal rate, 50% enhanced rate for first 10 years'
-                ],
-                [
-                    'id' => 'pns_docs',
-                    'title' => 'Documents to be submitted by PSA with pension papers',
-                    'query' => 'What are the other documents/papers to be submitted by the Pension Sanctioning Authority along with the Pension cases to the O/o. the A.G. (A&E), W.B.?',
-                    'icon' => 'fa-folder-open-o',
-                    'desc' => 'Service book, LPC, joint photographs, nomination forms'
-                ]
+                ['id' => 'pns_track', 'title' => 'Track Pension Case / PPO Status', 'query' => 'Check pension status', 'icon' => 'fa-search', 'desc' => 'Public Case Tracker & OTP Pensioner Portal'],
+                ['id' => 'pns_epo', 'title' => 'Download e-PPO Copy / Duplicate PPO', 'query' => 'How to download PPO copy or lost PPO?', 'icon' => 'fa-download', 'desc' => 'QR-verified e-PPO download & Rule 87 duplicate procedure'],
+                ['id' => 'pns_commutation', 'title' => 'Commutation of Pension (40% Limit & Formula)', 'query' => 'How is commutation of pension calculated?', 'icon' => 'fa-calculator', 'desc' => '1-year medical exemption & 15-year restoration'],
+                ['id' => 'pns_gratuity', 'title' => 'Gratuity (DCRG) Rules & ₹20 Lakh Ceiling', 'query' => 'What is the maximum gratuity ceiling?', 'icon' => 'fa-shield', 'desc' => 'Retiring vs Death Gratuity formula & Form A/B nomination'],
+                ['id' => 'pns_family', 'title' => 'Family Pension Eligibility & Rates', 'query' => 'To whom is Family Pension Payable?', 'icon' => 'fa-heart', 'desc' => '30% normal rate, 50% enhanced rate for first 10 years'],
+                ['id' => 'pns_jeevan', 'title' => 'Jeevan Pramaan / Life Certificate Submission', 'query' => 'Where do I submit life certificate?', 'icon' => 'fa-certificate', 'desc' => 'Annual November submission to Disbursing Treasury/Bank'],
+                ['id' => 'pns_docs', 'title' => 'Documents Required for Pension Processing', 'query' => 'What are the documents required for pension processing?', 'icon' => 'fa-folder-open-o', 'desc' => 'Form 5, Service Book, LPC, photographs & bank mandate']
             ],
             'action_links' => [
                 ['title' => 'Pension Portal Login', 'url' => base_url('pension/auth'), 'icon' => 'fa-sign-in'],
-                ['title' => 'Download PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
+                ['title' => 'Download e-PPO Copy', 'url' => base_url('pension/pensioners_copy_download'), 'icon' => 'fa-download']
             ],
-            'suggestions' => ['« Back to Main Categories', 'Track Pension Status', 'Commutation Rules', 'Family Pension Criteria'],
+            'suggestions' => ['Pension Facilitation Cell contact', 'Pension transfer between treasuries', 'Fixed Medical Allowance'],
             'source' => 'Official CAG FAQ (Pension Wing)'
         ];
     }
@@ -1023,69 +1127,27 @@ class QueryAssistantService {
      * Level 2: GPF Sub-Menu Response
      */
     public function getFundMenuResponse() {
+        $rate = $this->getCurrentGpfRate();
         return [
             'reply' => "<strong>General Provident Fund (GPF) Services:</strong><br/>"
-                . "Official advisory for West Bengal state government subscribers.<br/><br/>"
-                . "Please select a specific question or service below, or enter your GPF series and account number:",
+                . "Official subscriber guidance under WB GPF Rules (current statutory rate: <code>{$rate}% p.a.</code>).<br/><br/>"
+                . "Select a topic or type your query directly:",
             'type' => 'wing_menu',
             'wing' => 'fund',
             'menu_title' => 'GPF Questions & Services',
             'menu_items' => [
-                [
-                    'id' => 'gpf_interest',
-                    'title' => 'What is the current GPF Interest Rate?',
-                    'query' => 'What is the current GPF interest rate?',
-                    'icon' => 'fa-percent',
-                    'desc' => 'Current statutory interest rate of 7.1% per annum'
-                ],
-                [
-                    'id' => 'gpf_subscription_min',
-                    'title' => 'What is the minimum amount of subscription?',
-                    'query' => 'What is the minimum amount of subscription ?',
-                    'icon' => 'fa-money',
-                    'desc' => 'Minimum 6% of basic emoluments on 31st March'
-                ],
-                [
-                    'id' => 'gpf_subscription_max',
-                    'title' => 'What is the maximum limit of GPF subscription?',
-                    'query' => 'What is the maximum amount of subscription ?',
-                    'icon' => 'fa-money',
-                    'desc' => 'Up to 100% of basic emoluments on 31st March'
-                ],
-                [
-                    'id' => 'gpf_missing',
-                    'title' => 'How to rectify Missing Credits in GPF statement?',
-                    'query' => 'How to rectify missing credits in GPF statement?',
-                    'icon' => 'fa-exclamation-triangle',
-                    'desc' => 'Certified DDO schedule submission to edpfnd-agae-wb@nic.in'
-                ],
-                [
-                    'id' => 'gpf_final',
-                    'title' => 'How to apply for Final Withdrawal of GPF?',
-                    'query' => 'How to apply for Final Withdrawal of GPF ?',
-                    'icon' => 'fa-check-circle-o',
-                    'desc' => 'Form 10A for retirement/VRS or Form 10B for death in service'
-                ],
-                [
-                    'id' => 'gpf_nomination',
-                    'title' => 'Can subscriber nominate more than one person?',
-                    'query' => 'Can subscriber nominate more than one person ?',
-                    'icon' => 'fa-users',
-                    'desc' => 'Nomination quotas, contingent nominees, and family definition'
-                ],
-                [
-                    'id' => 'gpf_registration',
-                    'title' => 'How to register/update DOB, Mobile No & Email ID?',
-                    'query' => 'How can I register my Date of Birth, Mobile Number, Employee ID and e-mail ID ?',
-                    'icon' => 'fa-id-card',
-                    'desc' => 'Master data profile update on subscriber portal'
-                ]
+                ['id' => 'gpf_interest', 'title' => 'Current GPF Interest Rate & Accrual Rules', 'query' => 'What is the current GPF interest rate?', 'icon' => 'fa-percent', 'desc' => "Current {$rate}% p.a. & final payment interest rule"],
+                ['id' => 'gpf_missing', 'title' => 'Rectify Missing Credits / Discrepancies', 'query' => 'How to rectify missing credits in GPF statement?', 'icon' => 'fa-exclamation-triangle', 'desc' => 'Certified DDO deduction schedule via edpfnd-agae-wb@nic.in'],
+                ['id' => 'gpf_final', 'title' => 'Final Withdrawal of GPF (Form 10A / 10B)', 'query' => 'How to apply for Final Withdrawal of GPF ?', 'icon' => 'fa-check-circle-o', 'desc' => 'Retirement, VRS, or Death-in-Service closure'],
+                ['id' => 'gpf_adv', 'title' => 'Temporary Advance & Part-Final Withdrawal', 'query' => 'How does GPF non-refundable part-final withdrawal work?', 'icon' => 'fa-money', 'desc' => 'Sanctioned by Head of Office / PSA (Form 102/103)'],
+                ['id' => 'gpf_sub', 'title' => 'Minimum & Maximum GPF Subscription Limits', 'query' => 'What are the GPF subscription limits?', 'icon' => 'fa-sliders', 'desc' => '6% minimum to 100% maximum of basic emoluments'],
+                ['id' => 'gpf_nom', 'title' => 'GPF Nomination Rules & Multiple Nominees', 'query' => 'Can subscriber nominate more than one person for GPF?', 'icon' => 'fa-users', 'desc' => 'Share percentage & post-marriage revision']
             ],
             'action_links' => [
                 ['title' => 'Subscriber Portal Login', 'url' => base_url('subs/login'), 'icon' => 'fa-sign-in'],
                 ['title' => 'GPF Rates of Interest', 'url' => base_url('rates_of_interest'), 'icon' => 'fa-line-chart']
             ],
-            'suggestions' => ['« Back to Main Categories', 'GPF Interest Rate', 'Missing Credits Procedure', 'Nomination Rules'],
+            'suggestions' => ['How to check annual GPF statement?', 'GPF missing mobile / minus balance notices'],
             'source' => 'Official CAG FAQ (Fund Wing)'
         ];
     }
@@ -1096,45 +1158,21 @@ class QueryAssistantService {
     public function getAccountsMenuResponse() {
         return [
             'reply' => "<strong>Accounts Wing Operations:</strong><br/>"
-                . "Compilation of State Accounts, Treasury oversight, and financial reporting.<br/><br/>"
-                . "Please select an inquiry topic below:",
+                . "State Government accounts compilation, Treasury oversight across 88+ treasuries, and DA Cadre control.<br/><br/>"
+                . "Select a topic below:",
             'type' => 'wing_menu',
             'wing' => 'accounts',
             'menu_title' => 'Accounts Questions & Services',
             'menu_items' => [
-                [
-                    'id' => 'acc_prepared',
-                    'title' => 'What accounts are prepared by Accountant General Office?',
-                    'query' => 'What accounts are prepared by Accountant General Office?',
-                    'icon' => 'fa-file-text-o',
-                    'desc' => 'Monthly Accounts, Finance Accounts and Appropriation Accounts'
-                ],
-                [
-                    'id' => 'acc_laid',
-                    'title' => 'Where are the Annual Accounts laid?',
-                    'query' => 'Where are the Annual Accounts laid?',
-                    'icon' => 'fa-institution',
-                    'desc' => 'Laid before the State Legislative Assembly under constitutional provisions'
-                ],
-                [
-                    'id' => 'acc_cadre',
-                    'title' => 'Who maintains the Divisional Accountant Cadre?',
-                    'query' => 'Who maintains the Divisional Accountant Cadre?',
-                    'icon' => 'fa-users',
-                    'desc' => 'Cadre administration under O/o Pr. Accountant General (A&E) West Bengal'
-                ],
-                [
-                    'id' => 'acc_vlc',
-                    'title' => 'VLC System & Treasury Compilation',
-                    'query' => 'What is voucher level computerization VLC?',
-                    'icon' => 'fa-desktop',
-                    'desc' => 'Daily voucher computerization and inspection across 88+ state treasuries'
-                ]
+                ['id' => 'acc_vlc', 'title' => 'VLC System & Monthly Civil / Annual Accounts', 'query' => 'What is voucher level computerization VLC?', 'icon' => 'fa-desktop', 'desc' => 'Monthly accounts, Finance & Appropriation Accounts'],
+                ['id' => 'acc_acdc', 'title' => 'AC & DC Bills Reconciliation', 'query' => 'How are AC and DC bills reconciled?', 'icon' => 'fa-balance-scale', 'desc' => 'Abstract vs Detailed Countersigned Contingent Bills'],
+                ['id' => 'acc_insp', 'title' => 'Treasury Inspection & Compilation Oversight', 'query' => 'Tell me about treasury inspection', 'icon' => 'fa-building', 'desc' => 'WBTR audits and Inspection Reports (IRs)'],
+                ['id' => 'acc_cadre', 'title' => 'Divisional Accountant (DA) Cadre & Exams', 'query' => 'How does Divisional Accountant cadre training and exam work?', 'icon' => 'fa-users', 'desc' => 'Cadre administration & DAGE exam details']
             ],
             'action_links' => [
                 ['title' => 'State Accounts Reports', 'url' => base_url('agae/page/annual-accounts-and-reports'), 'icon' => 'fa-bar-chart']
             ],
-            'suggestions' => ['« Back to Main Categories', 'Annual Accounts', 'Treasury Compilation', 'VLC System'],
+            'suggestions' => ['Where are Annual Accounts laid?', 'DDO Portal Login'],
             'source' => 'Official CAG FAQ (Accounts Wing)'
         ];
     }
@@ -1144,81 +1182,49 @@ class QueryAssistantService {
      */
     public function getAdminMenuResponse() {
         return [
-            'reply' => "<strong>Administration &amp; Employee Services:</strong><br/>"
-                . "Service rules, statutory disclosures, tax forms, and office protocols.<br/><br/>"
-                . "Please select an inquiry topic below:",
+            'reply' => "<strong>Administration, Executive Directory &amp; Employee Self-Service:</strong><br/>"
+                . "Service rules, statutory RTI disclosures, Form-16 certificates, and official contacts.<br/><br/>"
+                . "Select a topic below:",
             'type' => 'wing_menu',
             'wing' => 'administration',
             'menu_title' => 'Administration Questions & Services',
             'menu_items' => [
-                [
-                    'id' => 'adm_leave',
-                    'title' => 'Leave Entitlements under WBSR',
-                    'query' => 'What are the leave entitlements under WBSR?',
-                    'icon' => 'fa-calendar-check-o',
-                    'desc' => 'CL: 14d, RH: 2d, EL: 30d, HPL: 20d, Maternity: 180d, CCL: 730d'
-                ],
-                [
-                    'id' => 'adm_form16',
-                    'title' => 'How to download Form-16 & Tax Statement?',
-                    'query' => 'How do I download Form-16?',
-                    'icon' => 'fa-file-pdf-o',
-                    'desc' => 'Authenticated download with dynamic watermark on Employee Portal'
-                ],
-                [
-                    'id' => 'adm_hours',
-                    'title' => 'Office Working Hours, Address & Helpline numbers',
-                    'query' => 'What are the office working hours and address?',
-                    'icon' => 'fa-clock-o',
-                    'desc' => 'Treasury Buildings, Kolkata (09:30 AM - 06:00 PM, Mon-Fri)'
-                ],
-                [
-                    'id' => 'adm_rti',
-                    'title' => 'How to file an RTI Application & who is the PIO?',
-                    'query' => 'How to file RTI application?',
-                    'icon' => 'fa-balance-scale',
-                    'desc' => 'Sr. DAG (Admn) as PIO, ₹10 application fee payable to PAO Audit'
-                ],
-                [
-                    'id' => 'adm_tenders',
-                    'title' => 'Tenders & Procurement Notices',
-                    'query' => 'Tender notices',
-                    'icon' => 'fa-file-text-o',
-                    'desc' => 'Active procurement RFPs, e-tenders, and notifications'
-                ],
-                [
-                    'id' => 'adm_assets',
-                    'title' => 'Intimation of purchasing fixed assets',
-                    'query' => 'Is it mandatory to intimate the office while purchasing of fixed assets?',
-                    'icon' => 'fa-home',
-                    'desc' => 'Mandatory notification requirement under CCS Conduct Rules'
-                ],
-                [
-                    'id' => 'adm_visa',
-                    'title' => 'Permission for No Objection Certificate (NOC) for VISA',
-                    'query' => 'Is it mandatory to take a permission to obtain "No Objection Certificate (NOC)" for VISA?',
-                    'icon' => 'fa-plane',
-                    'desc' => 'Prior administrative sanction and vigilance clearance process'
-                ],
-                [
-                    'id' => 'adm_escalate',
-                    'title' => 'Escalate Issue to Human Support Agent',
-                    'query' => 'I need human support assistance',
-                    'icon' => 'fa-headphones',
-                    'desc' => 'Direct ticket submission to competent administrative wing'
-                ]
+                ['id' => 'adm_officers', 'title' => 'Executive Leadership (PAG, DAGs & Welfare Officer)', 'query' => 'Who is the current Accountant General and DAGs?', 'icon' => 'fa-users', 'desc' => 'Pr. AG, DAGs, Branch Officers & Welfare Officer contacts'],
+                ['id' => 'adm_hours', 'title' => 'Office Working Hours, Address & Helplines', 'query' => 'What are the office working hours and address?', 'icon' => 'fa-clock-o', 'desc' => 'Treasury Buildings, Kolkata (10:00 AM - 06:30 PM, Mon-Fri)'],
+                ['id' => 'adm_payslip', 'title' => 'Monthly Pay Slips (PFMS / e-HRMS 2.0) & Form-16', 'query' => 'Where can I get my monthly payslip and Form-16?', 'icon' => 'fa-file-pdf-o', 'desc' => 'PFMS & e-HRMS 2.0 options plus SANJOG Form-16 download'],
+                ['id' => 'adm_leave', 'title' => 'CCS Leave Rules & e-HRMS 2.0 Applications', 'query' => 'What are the leave entitlements under CCS Rules?', 'icon' => 'fa-calendar-check-o', 'desc' => 'CL: 8d, RH: 2d, EL: 30d, HPL: 20d, CCL: 730d'],
+                ['id' => 'adm_rti', 'title' => 'Right to Information (RTI Act, 2005) & PIO', 'query' => 'How to file RTI application?', 'icon' => 'fa-balance-scale', 'desc' => 'Sr. DAG (Admn) PIO contact & ₹10 application fee'],
+                ['id' => 'adm_tenders', 'title' => 'Latest Tenders & Official Circulars', 'query' => 'Show recent tenders and procurement notices', 'icon' => 'fa-file-text-o', 'desc' => 'Active e-procurement notices, orders, and circulars']
             ],
             'action_links' => [
-                ['title' => 'Employee Portal Login', 'url' => base_url('emp/login_page'), 'icon' => 'fa-sign-in'],
-                ['title' => 'Office Directory', 'url' => base_url('agae/page/directory'), 'icon' => 'fa-phone']
+                ['title' => 'Open e-HRMS 2.0 Portal', 'url' => 'https://e-hrms.gov.in', 'icon' => 'fa-external-link'],
+                ['title' => 'Employee Portal Login', 'url' => base_url('emp/login'), 'icon' => 'fa-sign-in'],
+                ['title' => 'Contact Us & Directory', 'url' => base_url('agae/page/agae-contact-us'), 'icon' => 'fa-phone']
             ],
-            'suggestions' => ['« Back to Main Categories', 'Leave Entitlements', 'Form-16 Access', 'Contact Directory'],
+            'suggestions' => ['Official Holiday Calendar', 'Cadre Gradation Lists', 'Register Grievance'],
             'source' => 'Official CAG FAQ (Administration Wing)'
         ];
     }
 
+    protected function isIdentifierOwnedByVerifiedPensioner(string $sessionAppNo, string $identifier): bool {
+        if (!isset($this->CI->db) || $sessionAppNo === '' || $identifier === '') {
+            return false;
+        }
+        $case = $this->CI->db->select('application_no, ppo_no')
+            ->from('pension_master')
+            ->where('application_no', $sessionAppNo)
+            ->limit(1)
+            ->get()
+            ->row_array();
+        if (!$case) {
+            return false;
+        }
+        return strcasecmp((string)($case['application_no'] ?? ''), $identifier) === 0
+            || (!empty($case['ppo_no']) && strcasecmp((string)$case['ppo_no'], $identifier) === 0);
+    }
+
     /**
-     * Query pension case database for a specific identifier.
+     * Query pension case database for a verified pensioner identifier.
      *
      * @param string $id
      * @return string|false
@@ -1227,45 +1233,19 @@ class QueryAssistantService {
         if (!isset($this->CI->db)) {
             return false;
         }
-
-        $id = trim($id);
+        $id = trim((string)$id);
         if (strlen($id) < 4) {
             return false;
         }
 
-        // 1. Fast indexed lookup on application_no (< 2ms across 260,000 records)
-        $case = $this->CI->db->select('*')
-            ->from('pension_case')
-            ->where('application_no', $id)
-            ->limit(1)
-            ->get()
-            ->row_array();
-
-        // 2. Fast indexed lookup on ppo_no in pension_case (< 2ms)
+        $case = $this->CI->db->select('*')->from('pension_master')->where('application_no', $id)->limit(1)->get()->row_array();
         if (!$case) {
-            $case = $this->CI->db->select('*')
-                ->from('pension_case')
-                ->where('ppo_no', $id)
-                ->limit(1)
-                ->get()
-                ->row_array();
+            $case = $this->CI->db->select('*')->from('pension_master')->where('ppo_no', $id)->limit(1)->get()->row_array();
         }
-
-        // 3. Fallback lookup via pension_to_ppo (indexed ppo_no -> apa_appln_pk = appln_pk)
         if (!$case) {
-            $ppoRow = $this->CI->db->select('apa_appln_pk, ppo_no')
-                ->from('pension_to_ppo')
-                ->where('ppo_no', $id)
-                ->limit(1)
-                ->get()
-                ->row_array();
+            $ppoRow = $this->CI->db->select('apa_appln_pk, ppo_no')->from('pension_activity')->where('activity_type', 'PPO_LINK')->where('ppo_no', $id)->limit(1)->get()->row_array();
             if ($ppoRow && !empty($ppoRow['apa_appln_pk'])) {
-                $case = $this->CI->db->select('*')
-                    ->from('pension_case')
-                    ->where('appln_pk', $ppoRow['apa_appln_pk'])
-                    ->limit(1)
-                    ->get()
-                    ->row_array();
+                $case = $this->CI->db->select('*')->from('pension_master')->where('appln_pk', $ppoRow['apa_appln_pk'])->limit(1)->get()->row_array();
                 if ($case && empty($case['ppo_no'])) {
                     $case['ppo_no'] = $ppoRow['ppo_no'];
                 }
@@ -1273,12 +1253,12 @@ class QueryAssistantService {
         }
 
         if ($case) {
-            $status = !empty($case['status_des']) ? htmlspecialchars($case['status_des']) : 'In-Process';
-            $pName = !empty($case['pnsr_name']) ? htmlspecialchars($case['pnsr_name']) : 'Pensioner';
-            $appNo = !empty($case['application_no']) ? htmlspecialchars($case['application_no']) : $id;
-            $ppoNo = !empty($case['ppo_no']) ? htmlspecialchars($case['ppo_no']) : 'Pending Authorization';
-            $psa = !empty($case['psa_name']) ? htmlspecialchars($case['psa_name']) : 'Competent Authority';
-            $date = !empty($case['inward_date']) ? htmlspecialchars($case['inward_date']) : 'Recorded';
+            $status = !empty($case['status_des']) ? htmlspecialchars((string)$case['status_des']) : 'In-Process';
+            $pName = !empty($case['pnsr_name']) ? htmlspecialchars((string)$case['pnsr_name']) : 'Pensioner';
+            $appNo = !empty($case['application_no']) ? htmlspecialchars((string)$case['application_no']) : htmlspecialchars($id);
+            $ppoNo = !empty($case['ppo_no']) ? htmlspecialchars((string)$case['ppo_no']) : 'Pending Authorization';
+            $psa = !empty($case['psa_name']) ? htmlspecialchars((string)$case['psa_name']) : 'Competent Authority';
+            $date = !empty($case['inward_date']) ? htmlspecialchars((string)$case['inward_date']) : 'Recorded';
 
             return "<strong>Pension Case Record Found:</strong><br/><br/>"
                 . "&bull; <strong>Pensioner Name:</strong> {$pName}<br/>"
@@ -1287,146 +1267,58 @@ class QueryAssistantService {
                 . "&bull; <strong>Sanctioning Authority:</strong> {$psa}<br/>"
                 . "&bull; <strong>Current Status:</strong> <span class='label label-success' style='font-size:12px; background:#059669; padding:2px 8px; border-radius:4px; color:#fff;'>{$status}</span><br/>"
                 . "&bull; <strong>Inward Receipt Date:</strong> {$date}<br/><br/>"
-                . "<em>For official PPO authorization copy or dispatch tracking slip, please log in to the <a href='" . base_url('pension/auth') . "' target='_blank'>Pension Portal</a> or download on the <a href='" . base_url('pension/pensioners_copy_download') . "' target='_blank'>Pensioner Copy Portal</a>.</em>";
+                . "<em>Download your e-PPO copy from the <a href='" . base_url('pension/pensioners_copy_download') . "' target='_blank' rel='noopener noreferrer'>Pensioner Copy Portal</a>.</em>";
         }
 
-        return "<strong>Pension Case Status:</strong> No active pension case record found matching identifier <code>" . htmlspecialchars($id) . "</code>.<br/><br/>Please verify your Application Number or contact the Pension Facilitation Cell at <code>033-2213-8182 / 8183</code>.";
+        return "<strong>Pension Case Status:</strong> No active pension case record found matching identifier <code>" . htmlspecialchars($id) . "</code>.<br/><br/>Please verify your Application Number or contact the Pension Facilitation Cell at <code>(033) 2213-8160</code>.";
     }
 
-    /**
-     * Load all active database FAQs into memory cache for sub-millisecond precision matching.
-     *
-     * @return array
-     */
-    protected function loadAllFaqs() {
+    protected function loadAllFaqs(?int $forcedLangId = null) {
         if (!isset($this->CI->db)) {
             return [];
         }
-
-        $langId = 1;
-        if (isset($this->CI->session) && $this->CI->session->userdata('language_id')) {
+        $langId = $forcedLangId ?: 1;
+        if (!$forcedLangId && isset($this->CI->session) && $this->CI->session->userdata('language_id')) {
             $langId = (int)$this->CI->session->userdata('language_id');
         }
-
         if (isset(self::$faqCache[$langId])) {
             return self::$faqCache[$langId];
         }
-
-        $rows = $this->CI->db->select('f.faq_id, f.wing, fd.question, fd.answer')
-            ->from('faq f')
-            ->join('faq_details fd', 'f.faq_id = fd.faq_id')
-            ->where('f.status', 'ACTIVE')
-            ->where('fd.language_id', $langId)
+        $qCol = $langId === 2 ? "COALESCE(NULLIF(title_hindi, ''), title)" : ($langId === 3 ? "COALESCE(NULLIF(title_bengali, ''), title)" : "title");
+        $aCol = $langId === 2 ? "COALESCE(NULLIF(faq_answer_hi, ''), faq_answer_en)" : ($langId === 3 ? "COALESCE(NULLIF(faq_answer_bn, ''), faq_answer_en)" : "faq_answer_en");
+        $rows = $this->CI->db->select("COALESCE(legacy_id, id) AS faq_id, wing, {$qCol} AS question, {$aCol} AS answer", false)
+            ->from('notices_bulletins_faq')
+            ->where('item_type', 'FAQ')
+            ->where('status', 'ACTIVE')
             ->get()
             ->result_array();
-
-        if (empty($rows) && $langId !== 1) {
-            $rows = $this->CI->db->select('f.faq_id, f.wing, fd.question, fd.answer')
-                ->from('faq f')
-                ->join('faq_details fd', 'f.faq_id = fd.faq_id')
-                ->where('f.status', 'ACTIVE')
-                ->where('fd.language_id', 1)
-                ->get()
-                ->result_array();
-        }
-
         self::$faqCache[$langId] = $rows;
         return self::$faqCache[$langId];
     }
 
     /**
-     * Ranked multi-pass FAQ Matcher across active database records.
-     * Evaluates exact equality, substring match, and weighted token overlap (Unicode-safe for Hindi/Bengali).
-     *
-     * @param string $query
-     * @return array|false
-     */
-    protected function findBestDatabaseFaqMatch($query) {
-        $faqs = $this->loadAllFaqs();
-        if (empty($faqs)) {
-            return false;
-        }
-
-        $cleanQ = mb_strtolower(trim((string)preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', (string)$query)), 'UTF-8');
-        $cleanQ = (string)preg_replace('/\s+/u', ' ', $cleanQ);
-        $stopWords = ['what', 'when', 'where', 'which', 'who', 'whom', 'how', 'does', 'have', 'from', 'this', 'that', 'with', 'about', 'the', 'for', 'are', 'can', 'and', 'tell', 'show', 'give'];
-        $qWords = array_values(array_filter(explode(' ', $cleanQ), function($w) use ($stopWords) {
-            return mb_strlen($w, 'UTF-8') > 2 && !in_array($w, $stopWords, true);
-        }));
-
-        if (empty($qWords)) {
-            return false;
-        }
-
-        $bestFaq = null;
-        $bestScore = 0;
-
-        foreach ($faqs as $faq) {
-            $fQ = mb_strtolower(trim((string)$faq['question']), 'UTF-8');
-            $cleanFq = mb_strtolower(trim((string)preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $fQ)), 'UTF-8');
-            $cleanFq = (string)preg_replace('/\s+/u', ' ', $cleanFq);
-
-            // 1. Exact match check (Highest confidence)
-            if ($cleanQ === $cleanFq && $cleanFq !== '') {
-                return $faq;
-            }
-
-            // 2. Substring match check
-            if ($cleanFq !== '' && (mb_strpos($cleanQ, $cleanFq, 0, 'UTF-8') !== false || mb_strpos($cleanFq, $cleanQ, 0, 'UTF-8') !== false)) {
-                $score = 80;
-                if ($score > $bestScore) {
-                    $bestScore = $score;
-                    $bestFaq = $faq;
-                }
-            }
-
-            // 3. Weighted Token Overlap Check
-            $fqWords = array_values(array_filter(explode(' ', $cleanFq), function($w) use ($stopWords) {
-                return mb_strlen($w, 'UTF-8') > 2 && !in_array($w, $stopWords, true);
-            }));
-
-            $hits = 0;
-            foreach ($qWords as $qw) {
-                if (in_array($qw, $fqWords, true)) {
-                    $hits += 2.0; // exact word hit
-                } elseif (mb_strpos($cleanFq, $qw, 0, 'UTF-8') !== false) {
-                    $hits += 1.0; // root match
-                }
-            }
-
-            $totalWords = max(1, count(array_unique(array_merge($qWords, $fqWords))));
-            $tokenScore = ($hits / $totalWords) * 20.0;
-
-            if ($tokenScore > $bestScore) {
-                $bestScore = $tokenScore;
-                $bestFaq = $faq;
-            }
-        }
-
-        // Return match if confident
-        if ($bestScore >= 3.5 && $bestFaq !== null) {
-            return $bestFaq;
-        }
-
-        return false;
-    }
-
-    /**
-     * Clean and normalize raw HTML from legacy database records.
-     *
-     * @param string $html
-     * @return string
+     * Sanitize legacy HTML safely while neutralizing script/event vectors.
      */
     public function sanitizeFaqHtml($html) {
         if (empty($html)) return '';
-        // Remove text-align: justify; and inline fonts/colors that break alignment
-        $cleaned = preg_replace('/style=([\'"])[^\'"]*text-align\s*:\s*justify[^\'"]*\1/i', '', $html);
+        $cleaned = (string)$html;
+        $cleaned = preg_replace('/<\s*(?:script|iframe|object|embed|svg|style|form)\b[^>]*>.*?<\s*\/\s*(?:script|iframe|object|embed|svg|style|form)\s*>/is', '', $cleaned);
+        $cleaned = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/is', '', $cleaned);
+        $cleaned = preg_replace_callback('/\b(href|src)\s*=\s*(?:([\'"])(.*?)\2|([^\s>]+))/is', static function ($m) {
+            $attr = strtolower($m[1]);
+            $val = isset($m[3]) && $m[2] !== '' ? $m[3] : ($m[4] ?? '');
+            $decoded = html_entity_decode(preg_replace('/[\x00-\x20]+/', '', $val), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (preg_match('/^(?:javascript|vbscript|data\s*:\s*(?:text\/html|image\/svg\+xml)):?/i', ltrim($decoded))) {
+                return $attr . '="#"';
+            }
+            return $attr . '="' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '"';
+        }, $cleaned);
+        $cleaned = strip_tags($cleaned, '<p><br><strong><b><em><i><u><ul><ol><li><a><table><thead><tbody><tr><th><td><code><span><div><h1><h2><h3><h4><h5><h6><blockquote><hr>');
+        $cleaned = preg_replace('/style=([\'"])[^\'"]*text-align\s*:\s*justify[^\'"]*\1/i', '', $cleaned);
         $cleaned = preg_replace('/style=([\'"])[^\'"]*font-family[^\'"]*\1/i', '', $cleaned);
         $cleaned = preg_replace('/style=([\'"])[^\'"]*font-size\s*:\s*\d+px[^\'"]*\1/i', '', $cleaned);
-        // Replace non-breaking spaces with normal spaces
         $cleaned = str_replace('&nbsp;', ' ', $cleaned);
-        // Clean multiple whitespace
         $cleaned = preg_replace('/[ \t]+/', ' ', $cleaned);
-        return trim($cleaned);
+        return trim((string)$cleaned);
     }
 }

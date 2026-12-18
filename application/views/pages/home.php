@@ -32,7 +32,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 				<button type="button" class="banner-nav-btn banner-nav-prev" onclick="manualBanner(-1)" aria-label="<?php echo htmlspecialchars($this->lang->line('carousel_previous') ?: 'Previous Slide', ENT_QUOTES, 'UTF-8'); ?>">
 					<i class="fa fa-chevron-left" aria-hidden="true"></i>
 				</button>
-				<button type="button" class="banner-nav-btn banner-nav-toggle" id="bannerToggleBtn" onclick="toggleBannerPlayback()" aria-pressed="false" aria-label="<?php echo htmlspecialchars($this->lang->line('carousel_pause') ?: 'Pause banner slideshow', ENT_QUOTES, 'UTF-8'); ?>" title="<?php echo htmlspecialchars($this->lang->line('carousel_pause') ?: 'Pause banner slideshow', ENT_QUOTES, 'UTF-8'); ?>" style="right: 58px; top: 14px; left: auto; transform: none; width: 34px; height: 34px; font-size: 13px;">
+				<button type="button" class="banner-nav-btn banner-nav-toggle" id="bannerToggleBtn" onclick="toggleBannerPlayback()" aria-pressed="false" aria-label="<?php echo html_escape($this->lang->line('carousel_pause') ?: 'Pause banner slideshow'); ?>" title="<?php echo html_escape($this->lang->line('carousel_pause') ?: 'Pause banner slideshow'); ?>">
 					<i class="fa fa-pause" aria-hidden="true"></i>
 				</button>
 				<button type="button" class="banner-nav-btn banner-nav-next" onclick="manualBanner(1)" aria-label="<?php echo htmlspecialchars($this->lang->line('carousel_next') ?: 'Next Slide', ENT_QUOTES, 'UTF-8'); ?>">
@@ -60,56 +60,29 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 				</div>
 			</div>
 
-			<!-- 2. Official Office-Wise Sub-Sites Directory (Modern Card Grid) -->
-			<div class="cag-office-directory-box">
-				<div class="cag-dir-header">
-					<i class="fa fa-institution"></i>
-					<span><?php echo $this->lang->line('home_subsites_title') ?: 'Office-Wise Sub-Sites Directory'; ?></span>
+			<!-- 2. Citizen Service & Public Disclosure Desk -->
+			<div class="quick-disclosure-strip" role="region" aria-label="<?php echo html_escape($this->lang->line('home_service_desk_strip') ?: 'Citizen Service & Public Disclosure Desk'); ?>">
+				<div class="quick-disclosure-header">
+					<span><i class="fa fa-compass" aria-hidden="true"></i> <?php echo html_escape($this->lang->line('home_service_desk_strip') ?: 'Citizen Service & Public Disclosure Desk'); ?></span>
 				</div>
-				<p class="cag-directory-intro">
-					<?php echo $this->lang->line('home_subsites_desc') ?: 'The composite website <strong>‘www.agwb.cag.gov.in’</strong> features dedicated official sub-sites for each institutional office:'; ?>
-				</p>
-				<div class="cag-subsites-grid">
-					<!-- Sub-site 1: AG (A&E) -->
-					<div class="cag-subsite-card">
-						<div>
-							<div class="cag-subsite-title"><?php echo $this->lang->line('nav_dag_accounts') ?: 'Pr. Accountant General (A&amp;E)'; ?></div>
-							<div class="cag-subsite-loc"><i class="fa fa-map-marker text-primary"></i> <?php echo $this->lang->line('loc_treasury_buildings') ?: 'Treasury Buildings, Kolkata'; ?></div>
-						</div>
-						<a href="https://cag.gov.in/ae/west-bengal/en" target="_blank" rel="noopener noreferrer" class="cag-subsite-link-pill">
-							<span>cag.gov.in/ae/west-bengal</span>
-							<i class="fa fa-external-link"></i>
-						</a>
-					</div>
-
-					<!-- Sub-site 2: Audit-I -->
-					<div class="cag-subsite-card">
-						<div>
-							<div class="cag-subsite-title"><?php echo $this->lang->line('pr_ag_audit1') ?: 'Pr. Accountant General (Audit-I)'; ?></div>
-							<div class="cag-subsite-loc"><i class="fa fa-map-marker text-primary"></i> <?php echo $this->lang->line('loc_treasury_buildings') ?: 'Treasury Buildings, Kolkata'; ?></div>
-						</div>
-						<a href="https://cag.gov.in/ag1/west-bengal/en" target="_blank" rel="noopener noreferrer" class="cag-subsite-link-pill">
-							<span>cag.gov.in/ag1/west-bengal</span>
-							<i class="fa fa-external-link"></i>
-						</a>
-					</div>
-
-					<!-- Sub-site 3: Audit-II -->
-					<div class="cag-subsite-card">
-						<div>
-							<div class="cag-subsite-title"><?php echo $this->lang->line('pr_ag_audit2') ?: 'Pr. Accountant General (Audit-II)'; ?></div>
-							<div class="cag-subsite-loc"><i class="fa fa-map-marker text-primary"></i> <?php echo $this->lang->line('loc_cgo_complex') ?: 'CGO Complex, Salt Lake'; ?></div>
-						</div>
-						<a href="https://cag.gov.in/ag2/west-bengal/en" target="_blank" rel="noopener noreferrer" class="cag-subsite-link-pill">
-							<span>cag.gov.in/ag2/west-bengal</span>
-							<i class="fa fa-external-link"></i>
-						</a>
-					</div>
+				<div class="quick-disclosure-grid">
+					<a href="<?php echo base_url('pension/final_payment_cases'); ?>" class="quick-disclosure-tile">
+						<i class="fa fa-search" aria-hidden="true"></i>
+						<span><?php echo html_escape($this->lang->line('home_quick_pension_case') ?: 'Track Pension Case'); ?></span>
+					</a>
+					<a href="<?php echo base_url('gpf/final_payment_cases'); ?>" class="quick-disclosure-tile">
+						<i class="fa fa-money" aria-hidden="true"></i>
+						<span><?php echo html_escape($this->lang->line('home_quick_gpf_status') ?: 'GPF Final Payment'); ?></span>
+					</a>
+					<a href="<?php echo AGAE_BASE_URL; ?>circular_office_order" class="quick-disclosure-tile">
+						<i class="fa fa-file-text-o" aria-hidden="true"></i>
+						<span><?php echo html_escape($this->lang->line('home_quick_circulars') ?: 'Circulars & Orders'); ?></span>
+					</a>
+					<a href="<?php echo AGAE_BASE_URL; ?>tender_notice" class="quick-disclosure-tile">
+						<i class="fa fa-gavel" aria-hidden="true"></i>
+						<span><?php echo html_escape($this->lang->line('home_quick_tenders') ?: 'Tender Notices'); ?></span>
+					</a>
 				</div>
-				<p class="cag-dir-footer-note">
-					<i class="fa fa-info-circle text-primary"></i>
-					<span><?php echo $this->lang->line('home_visit_respective_subsite') ?: 'Visit the respective office website for Online Applications, Audit Reports, and official notifications.'; ?></span>
-				</p>
 			</div>
 
 			<!-- Centered Section Heading with Saffron Accents -->
@@ -139,7 +112,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 				<!-- Card 2: Pensioners -->
 				<div class="service-feature-card card-pension">
 					<div class="s-card-header">
-						<div class="s-card-icon"><i class="fa fa-id-card-o" aria-hidden="true"></i></div>
+						<div class="s-card-icon"><i class="fa fa-list-alt" aria-hidden="true"></i></div>
 						<span class="s-card-badge"><?php echo $this->lang->line('home_card_badge_pension') ?: 'Pension Desk'; ?></span>
 					</div>
 					<div class="s-card-content">
@@ -154,12 +127,12 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 				<!-- Card 3: Employee Self Service -->
 				<div class="service-feature-card card-emp">
 					<div class="s-card-header">
-						<div class="s-card-icon"><i class="fa fa-user-circle-o" aria-hidden="true"></i></div>
+						<div class="s-card-icon"><i class="fa fa-user" aria-hidden="true"></i></div>
 						<span class="s-card-badge"><?php echo $this->lang->line('home_card_badge_emp') ?: 'Staff ESS'; ?></span>
 					</div>
 					<div class="s-card-content">
 						<h4 class="s-card-title"><?php echo $this->lang->line('employee_portal') ?: 'Employee Self-Service'; ?></h4>
-						<p class="s-card-desc"><?php echo $this->lang->line('home_emp_desc') ?: 'Employee self-service suite for monthly payslips, leave applications, and Form-16 certificates.'; ?></p>
+						<p class="s-card-desc"><?php echo html_escape($this->lang->line('home_emp_desc') ?: 'Employee self-service suite for payslips, Form-16, GPF, historical archives, and Central Govt. e-HRMS 2.0 access.'); ?></p>
 					</div>
 					<a href="<?php echo base_url('emp/login_page'); ?>" class="s-card-btn">
 						<span><?php echo $this->lang->line('home_employee_login') ?: 'Employee Login'; ?> &raquo;</span> <i class="fa fa-arrow-circle-right"></i>
@@ -187,21 +160,22 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 				<div class="row">
 					<!-- Left Content Column (About Us & Mission Blocks) -->
 					<div class="home col-md-7 col-sm-12">
-						<div class="portal-card" style="padding: 24px; margin-bottom: 24px;">
+						<div class="portal-card home-mandate-card">
+							<div class="mandate-eyebrow" style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 6px;">
+								<i class="fa fa-university" aria-hidden="true"></i> <?php echo html_escape($this->lang->line('nav_mandate') ?: 'Our Mandate & Overview'); ?>
+							</div>
 							<?php if(!empty($about_us)){ ?>
 								<div class="about-us">
-									<h2 class="title" style="margin-top: 0;"><?php echo htmlspecialchars($about_us['page_title']); ?></h2>
+									<h2 class="title" style="margin-top: 0;"><?php echo html_escape($about_us['page_title']); ?></h2>
 									<?php 
-									$page_array = explode("\r\n", $about_us['page_desc']);
+									$page_array = explode("\r\n", (string)$about_us['page_desc']);
 									foreach($page_array as $page){
 										if(trim($page) != ''){
-											echo '<p style="line-height: 1.7; color: #334155;">'.strip_tags($page).' ';
-											if(trim($about_us['page_office_code']) == 'AGAE'){
-												$href = trim($about_us['page_url']) != '' ? AGAE_BASE_URL.'page/'.trim($about_us['page_url']) : 'javascript:void(0)';
-											}else{
-												$href = AGAE_BASE_URL.'page/'.trim($about_us['page_url']);
-											}
-											echo '<a href="'.$href.'" class="read-more" style="color: #2563eb; font-weight: 700;">...'.$this->lang->line('read_more').' &raquo;</a>';
+											$clean_about = html_entity_decode(strip_tags($page), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+											echo '<p>'.html_escape(trim($clean_about)).' ';
+											$slug = trim((string)($about_us['page_url'] ?? ''));
+											$href = $slug !== '' ? AGAE_BASE_URL . 'page/' . rawurlencode($slug) : base_url();
+											echo '<a href="' . html_escape($href) . '" class="read-more">...' . html_escape($this->lang->line('read_more')) . ' &raquo;</a>';
 											echo '</p>';
 											break;
 										}
@@ -214,48 +188,62 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 							// Institutional Mission & Vision Blocks
 							if(!empty($blocks)){
 								foreach($blocks as $block){
-									$clean_title = strip_tags(trim($block['page_title']));
+									$clean_title = strip_tags(trim((string)$block['page_title']));
 									if (empty($clean_title) || stripos($clean_title, 'alert(') !== false) continue;
 									$title = explode(" ", $clean_title);
-									$block_data = $block['page_desc'];
+									$block_data = sanitize_cms_html((string)$block['page_desc']);
 							?>
-								<div class="our-mission" style="margin-top: 20px; border-top: 1px solid #f1f5f9; pt-3;">
+								<div class="our-mission our-mission-block">
 									<h3 class="title" style="font-size: 18px; margin-bottom: 10px;">
 										<?php 
 										if(count($title) == 1){
-											echo htmlspecialchars($title[0]);
+											echo html_escape($title[0]);
 										}else if(count($title) == 2){
-											echo htmlspecialchars($title[0]).'<span style="color: #b45309;"> '.htmlspecialchars($title[1]).'</span>';
+											echo html_escape($title[0]).'<span> '.html_escape($title[1]).'</span>';
 										}else if(count($title) > 2){
 											$t_first = array_shift($title);
-											echo htmlspecialchars($t_first).'<span style="color: #b45309;"> '.htmlspecialchars(join(' ',$title)).'</span>';
+											echo html_escape($t_first).'<span> '.html_escape(join(' ',$title)).'</span>';
 										}
 										?>
 									</h3>
-									<div class="add-paddi" style="line-height: 1.7; color: #475569;"><?php echo $block_data; ?></div>
+									<div class="add-paddi"><?php echo $block_data; ?></div>
 								</div>
 							<?php
 								}
 							}
 							?>
+							<div class="mission-pillars-row" aria-label="Core Functional Wings">
+								<a href="<?php echo AGAE_BASE_URL; ?>page/account-introduction" class="mission-pillar-pill">
+									<i class="fa fa-university" aria-hidden="true"></i>
+									<span><?php echo html_escape($this->lang->line('home_pillar_accounts') ?: 'Accounts & VLC'); ?></span>
+								</a>
+								<a href="<?php echo AGAE_BASE_URL; ?>page/fund-introduction" class="mission-pillar-pill">
+									<i class="fa fa-calculator" aria-hidden="true"></i>
+									<span><?php echo html_escape($this->lang->line('home_pillar_fund') ?: 'GPF & Fund Mgmt'); ?></span>
+								</a>
+								<a href="<?php echo AGAE_BASE_URL; ?>page/pension-introduction" class="mission-pillar-pill">
+									<i class="fa fa-shield" aria-hidden="true"></i>
+									<span><?php echo html_escape($this->lang->line('home_pillar_pension') ?: 'Pension & PPO'); ?></span>
+								</a>
+							</div>
 						</div>
 					</div>
 
-					<!-- Right Updates Column (What's New Tabbed Updates & External Portals) -->
+					<!-- Right Updates Column (What's New Tabbed Updates) -->
 					<div class="col-md-5 col-sm-12">
 						<div class="whats-new-card">
 							<div class="whats-new-header">
-								<h4><i class="fa fa-bullhorn text-warning"></i> <?php echo $this->lang->line('whats_new') ?: "What's New"; ?></h4>
+								<h4><i class="fa fa-bullhorn text-warning"></i> <?php echo html_escape($this->lang->line('whats_new') ?: "What's New"); ?></h4>
 								<div class="whats-new-live-badge">
-									<span class="pulse-dot"></span> <?php echo $this->lang->line('home_badge_live_notices') ?: 'Live Notices'; ?>
+									<span class="pulse-dot"></span> <?php echo html_escape($this->lang->line('home_badge_live_notices') ?: 'Live Notices'); ?>
 								</div>
 							</div>
 
 							<div class="whats-new-nav">
 								<ul class="nav nav-tabs">
-									<li class="active"><a data-toggle="tab" href="#ag"><?php echo $this->lang->line('whats_new_agae') ?: 'AG (A&E)'; ?></a></li>
-									<li><a data-toggle="tab" href="#tab2"><?php echo $this->lang->line('whats_new_pr_ag_ssa') ?: 'Audit-I'; ?></a></li>
-									<li><a data-toggle="tab" href="#tab3"><?php echo $this->lang->line('whats_new_age_rsa') ?: 'Audit-II'; ?></a></li>
+									<li class="active"><a data-toggle="tab" href="#ag"><?php echo html_escape($this->lang->line('whats_new_agae') ?: 'AG (A&E)'); ?></a></li>
+									<li><a data-toggle="tab" href="#tab2"><?php echo html_escape($this->lang->line('whats_new_pr_ag_ssa') ?: 'Audit-I'); ?></a></li>
+									<li><a data-toggle="tab" href="#tab3"><?php echo html_escape($this->lang->line('whats_new_age_rsa') ?: 'Audit-II'); ?></a></li>
 								</ul>
 							</div>
 
@@ -268,21 +256,26 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 											if(!empty($whats_new)){
 												foreach($whats_new as $feed){
 													$target_url = '';
-													if(trim($feed['url_link'] ?? '') != ''){
-														$target_url = $feed['url_link'];
-													}else if(trim($feed['link_file'] ?? '') != ''){
-														$target_url = base_url().'files/agae/tender_whatsnew/'.$feed['link_file'];
+													$raw_link = trim((string)($feed['url_link'] ?? ''));
+													if($raw_link != '' && preg_match('#^(https?://|/)#i', $raw_link)){
+														$target_url = $raw_link;
+													}else if(trim((string)($feed['link_file'] ?? '')) != ''){
+														$target_url = base_url().'files/agae/tender_whatsnew/'.rawurlencode((string)$feed['link_file']);
 													}
 
 													$feed_title = ($language_id == 2) ? $feed['title_hindi'] : (($language_id == 3) ? $feed['title_bengali'] : $feed['title']);
-													$is_new = (date('Y-m-d', strtotime($feed['create_dt'])) > date('Y-m-d', strtotime('-30 days')));
+													$is_new = (!empty($feed['create_dt']) && date('Y-m-d', strtotime($feed['create_dt'])) > date('Y-m-d', strtotime('-30 days')));
 											?>
 												<li class="whats-new-feed-item">
-													<a <?php echo ($target_url != '') ? 'href="'.$target_url.'" target="_blank" rel="noopener noreferrer"' : 'href="javascript:void(0)"'; ?>>
-														<?php echo htmlspecialchars($feed_title); ?>
-													</a>
+													<?php if($target_url != ''): ?>
+														<a href="<?php echo html_escape($target_url); ?>" target="_blank" rel="noopener noreferrer">
+															<?php echo html_escape($feed_title); ?>
+														</a>
+													<?php else: ?>
+														<span><?php echo html_escape($feed_title); ?></span>
+													<?php endif; ?>
 													<div class="notice-meta-row">
-														<span><i class="fa fa-calendar-o"></i> <?php echo date('d M Y', strtotime($feed['create_dt'])); ?></span>
+														<span><i class="fa fa-calendar-o"></i> <?php echo html_escape(date('d M Y', strtotime($feed['create_dt']))); ?></span>
 														<?php if($is_new): ?>
 															<span class="badge-new-pulse">NEW</span>
 														<?php endif; ?>
@@ -291,7 +284,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 											<?php
 												}
 											}else{
-												echo '<li class="whats-new-feed-item"><span style="color:#64748b; font-style:italic;">No recent notices available.</span></li>';
+												echo '<li class="whats-new-feed-item"><span class="empty-feed-msg">No recent notices available.</span></li>';
 											}
 											?>
 										</ul>
@@ -304,21 +297,26 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 											if(!empty($gssa_whats_new)){
 												foreach($gssa_whats_new as $feed){
 													$target_url = '';
-													if(trim($feed['url_link'] ?? '') != ''){
-														$target_url = $feed['url_link'];
-													}else if(trim($feed['link_file'] ?? '') != ''){
-														$target_url = base_url().'files/'.$feed['link_file'];
+													$raw_link = trim((string)($feed['url_link'] ?? ''));
+													if($raw_link != '' && preg_match('#^(https?://|/)#i', $raw_link)){
+														$target_url = $raw_link;
+													}else if(trim((string)($feed['link_file'] ?? '')) != ''){
+														$target_url = base_url().'files/'.ltrim((string)$feed['link_file'], '/');
 													}
 
 													$feed_title = ($language_id == 2) ? $feed['title_hindi'] : (($language_id == 3) ? $feed['title_bengali'] : $feed['title']);
-													$is_new = (date('Y-m-d', strtotime($feed['create_dt'])) > date('Y-m-d', strtotime('-30 days')));
+													$is_new = (!empty($feed['create_dt']) && date('Y-m-d', strtotime($feed['create_dt'])) > date('Y-m-d', strtotime('-30 days')));
 											?>
 												<li class="whats-new-feed-item">
-													<a <?php echo ($target_url != '') ? 'href="'.$target_url.'" target="_blank" rel="noopener noreferrer"' : 'href="javascript:void(0)"'; ?>>
-														<?php echo htmlspecialchars($feed_title); ?>
-													</a>
+													<?php if($target_url != ''): ?>
+														<a href="<?php echo html_escape($target_url); ?>" target="_blank" rel="noopener noreferrer">
+															<?php echo html_escape($feed_title); ?>
+														</a>
+													<?php else: ?>
+														<span><?php echo html_escape($feed_title); ?></span>
+													<?php endif; ?>
 													<div class="notice-meta-row">
-														<span><i class="fa fa-calendar-o"></i> <?php echo date('d M Y', strtotime($feed['create_dt'])); ?></span>
+														<span><i class="fa fa-calendar-o"></i> <?php echo html_escape(date('d M Y', strtotime($feed['create_dt']))); ?></span>
 														<?php if($is_new): ?>
 															<span class="badge-new-pulse">NEW</span>
 														<?php endif; ?>
@@ -327,7 +325,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 											<?php
 												}
 											}else{
-												echo '<li class="whats-new-feed-item"><span style="color:#64748b; font-style:italic;">No recent notices available.</span></li>';
+												echo '<li class="whats-new-feed-item"><span class="empty-feed-msg">No new bulletin notices uploaded for Pr. AG (Audit-I).</span><div class="notice-meta-row"><a href="' . html_escape(base_url('gssa/circular_office_order')) . '">View Audit-I Circulars &amp; Orders &raquo;</a></div></li>';
 											}
 											?>
 										</ul>
@@ -340,21 +338,26 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 											if(!empty($esra_whats_new)){
 												foreach($esra_whats_new as $feed){
 													$target_url = '';
-													if(trim($feed['url_link'] ?? '') != ''){
-														$target_url = $feed['url_link'];
-													}else if(trim($feed['link_file'] ?? '') != ''){
-														$target_url = base_url().'files/'.$feed['link_file'];
+													$raw_link = trim((string)($feed['url_link'] ?? ''));
+													if($raw_link != '' && preg_match('#^(https?://|/)#i', $raw_link)){
+														$target_url = $raw_link;
+													}else if(trim((string)($feed['link_file'] ?? '')) != ''){
+														$target_url = base_url().'files/'.ltrim((string)$feed['link_file'], '/');
 													}
 
 													$feed_title = ($language_id == 2) ? $feed['title_hindi'] : (($language_id == 3) ? $feed['title_bengali'] : $feed['title']);
-													$is_new = (date('Y-m-d', strtotime($feed['create_dt'])) > date('Y-m-d', strtotime('-30 days')));
+													$is_new = (!empty($feed['create_dt']) && date('Y-m-d', strtotime($feed['create_dt'])) > date('Y-m-d', strtotime('-30 days')));
 											?>
 												<li class="whats-new-feed-item">
-													<a <?php echo ($target_url != '') ? 'href="'.$target_url.'" target="_blank" rel="noopener noreferrer"' : 'href="javascript:void(0)"'; ?>>
-														<?php echo htmlspecialchars($feed_title); ?>
-													</a>
+													<?php if($target_url != ''): ?>
+														<a href="<?php echo html_escape($target_url); ?>" target="_blank" rel="noopener noreferrer">
+															<?php echo html_escape($feed_title); ?>
+														</a>
+													<?php else: ?>
+														<span><?php echo html_escape($feed_title); ?></span>
+													<?php endif; ?>
 													<div class="notice-meta-row">
-														<span><i class="fa fa-calendar-o"></i> <?php echo date('d M Y', strtotime($feed['create_dt'])); ?></span>
+														<span><i class="fa fa-calendar-o"></i> <?php echo html_escape(date('d M Y', strtotime($feed['create_dt']))); ?></span>
 														<?php if($is_new): ?>
 															<span class="badge-new-pulse">NEW</span>
 														<?php endif; ?>
@@ -363,49 +366,69 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 											<?php
 												}
 											}else{
-												echo '<li class="whats-new-feed-item"><span style="color:#64748b; font-style:italic;">No recent notices available.</span></li>';
+												echo '<li class="whats-new-feed-item"><span class="empty-feed-msg">No new bulletin notices uploaded for Pr. AG (Audit-II).</span><div class="notice-meta-row"><a href="' . html_escape(base_url('ersa/circular_office_order')) . '">View Audit-II Circulars &amp; Orders &raquo;</a></div></li>';
 											}
 											?>
 										</ul>
 									</div>
 								</div>
 							</div>
-						</div>
-
-						<!-- Official External Government Portals (Bhavishya, CPPP, PFMS) -->
-						<div class="hidden-xs external-portals-deck">
-							<a href="https://bhavishya.nic.in/Login.aspx" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-bhavishya">
-								<div class="gov-portal-left">
-									<div class="gov-portal-icon"><i class="fa fa-user-circle"></i></div>
-									<div>
-										<span><?php echo $this->lang->line('bhavishya_login') ?: 'Bhavishya Portal'; ?></span>
-										<small><?php echo $this->lang->line('bhavishya_desc') ?: 'Pension Sanction &amp; Tracking Portal'; ?></small>
-									</div>
-								</div>
-								<i class="fa fa-chevron-right"></i>
-							</a>
-							<a href="https://eprocure.gov.in/epublish/app" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-cppp">
-								<div class="gov-portal-left">
-									<div class="gov-portal-icon"><i class="fa fa-gavel"></i></div>
-									<div>
-										<span><?php echo $this->lang->line('cpp_prtl_lgin') ?: 'CPPP Portal'; ?></span>
-										<small><?php echo $this->lang->line('cppp_desc') ?: 'Central Public Procurement Portal'; ?></small>
-									</div>
-								</div>
-								<i class="fa fa-chevron-right"></i>
-							</a>
-							<a href="https://pfms.nic.in/Users/LoginDetails/NewLayoutLogin.aspx" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-pfms">
-								<div class="gov-portal-left">
-									<div class="gov-portal-icon"><i class="fa fa-university"></i></div>
-									<div>
-										<span><?php echo $this->lang->line('pfms_lgin') ?: 'PFMS Portal'; ?></span>
-										<small><?php echo $this->lang->line('pfms_desc') ?: 'Public Financial Management System'; ?></small>
-									</div>
-								</div>
-								<i class="fa fa-chevron-right"></i>
-							</a>
+							<div class="whats-new-footer">
+								<a href="<?php echo AGAE_BASE_URL; ?>circular_office_order"><?php echo html_escape($this->lang->line('home_view_all_circulars') ?: 'View All Circulars & Orders'); ?> &raquo;</a>
+							</div>
 						</div>
 					</div>
+				</div>
+			</div>
+
+			<!-- 5. Official Government & Employee Gateways Bar -->
+			<div class="goi-gateways-section">
+				<div class="cag-section-heading">
+					<span class="cag-heading-line"></span>
+					<h2 class="cag-heading-text"><?php echo html_escape($this->lang->line('home_goi_gateways_title') ?: 'Official Government & Employee Portals'); ?></h2>
+					<span class="cag-heading-line"></span>
+				</div>
+				<div class="goi-gateways-row">
+					<a href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-ehrms">
+						<div class="gov-portal-left">
+							<div class="gov-portal-icon"><i class="fa fa-briefcase" aria-hidden="true"></i></div>
+							<div>
+								<span><?php echo html_escape($this->lang->line('ehrms_portal_title') ?: 'e-HRMS 2.0 Portal'); ?></span>
+								<small><?php echo html_escape($this->lang->line('ehrms_portal_desc') ?: 'Central Govt. Leave, Transfer & HR Workflows'); ?></small>
+							</div>
+						</div>
+						<i class="fa fa-chevron-right" aria-hidden="true"></i>
+					</a>
+					<a href="https://bhavishya.nic.in/Login.aspx" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-bhavishya">
+						<div class="gov-portal-left">
+							<div class="gov-portal-icon"><i class="fa fa-user" aria-hidden="true"></i></div>
+							<div>
+								<span><?php echo html_escape($this->lang->line('bhavishya_login') ?: 'Bhavishya Portal'); ?></span>
+								<small><?php echo html_escape($this->lang->line('bhavishya_desc') ?: 'Pension Sanction & Tracking Portal'); ?></small>
+							</div>
+						</div>
+						<i class="fa fa-chevron-right" aria-hidden="true"></i>
+					</a>
+					<a href="https://eprocure.gov.in/epublish/app" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-cppp">
+						<div class="gov-portal-left">
+							<div class="gov-portal-icon"><i class="fa fa-gavel" aria-hidden="true"></i></div>
+							<div>
+								<span><?php echo html_escape($this->lang->line('cpp_prtl_lgin') ?: 'CPPP Portal'); ?></span>
+								<small><?php echo html_escape($this->lang->line('cppp_desc') ?: 'Central Public Procurement Portal'); ?></small>
+							</div>
+						</div>
+						<i class="fa fa-chevron-right" aria-hidden="true"></i>
+					</a>
+					<a href="https://pfms.nic.in/Users/LoginDetails/NewLayoutLogin.aspx" target="_blank" rel="noopener noreferrer" class="gov-portal-banner gov-portal-pfms">
+						<div class="gov-portal-left">
+							<div class="gov-portal-icon"><i class="fa fa-university" aria-hidden="true"></i></div>
+							<div>
+								<span><?php echo html_escape($this->lang->line('pfms_lgin') ?: 'PFMS Portal'); ?></span>
+								<small><?php echo html_escape($this->lang->line('pfms_desc') ?: 'Public Financial Management System'); ?></small>
+							</div>
+						</div>
+						<i class="fa fa-chevron-right" aria-hidden="true"></i>
+					</a>
 				</div>
 			</div>
 		</div>

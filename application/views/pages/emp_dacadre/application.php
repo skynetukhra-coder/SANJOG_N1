@@ -524,7 +524,6 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 function exm_index(){
 	var data_val = $('#exm_nm option:selected').attr('data-value');

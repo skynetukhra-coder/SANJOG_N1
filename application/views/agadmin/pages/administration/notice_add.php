@@ -108,7 +108,7 @@ function previewImage(file_obj,container_id){
 		var filename =  url.substring(url.lastIndexOf('/') + 1);
 		filename =  filename.substring(filename.lastIndexOf('\\') + 1);
 		if(ext == 'jpg' || ext == 'jpeg' || ext == 'png' || ext == 'doc' || ext == 'docx' || ext == 'csv' || ext == 'xls' || ext == 'xlsx' || ext == 'pdf'){
-      $('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+      $('#'+container_id).empty().append($('<em>').text('  ' + filename));
     }else{
       $('#attachment').val(''); 
       $('#'+container_id).html('');      

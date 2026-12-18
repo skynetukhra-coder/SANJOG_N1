@@ -98,17 +98,17 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['bill_no'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['bill_no'] ?? "")); ?></td>
 									<td><?php echo date('d-m-Y',strtotime($row['bill_date']))?></td>
-                                    <td><?php echo $row['bill_type'] ?></td>
-									<td><?php echo $row['block'] ?></td>
-                                    <td><?php echo $row['bill_amount'] ?></td>
-                                    <td><?php echo $row['amount_paid'] ?></td>
+                                    <td><?php echo html_escape((string)($row['bill_type'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['block'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['bill_amount'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['amount_paid'] ?? "")); ?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['payment_date']))?></td>
-									<td><?php echo $row['advance_bill_no'] ?></td>
+									<td><?php echo html_escape((string)($row['advance_bill_no'] ?? "")); ?></td>
                                     <td><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['bill_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['bill_id'] ?? "")); ?>')"><i
                                                 class="icon-pencil icon-white"></i> Edit</button></td>
                                 </tr>
                                 <?php

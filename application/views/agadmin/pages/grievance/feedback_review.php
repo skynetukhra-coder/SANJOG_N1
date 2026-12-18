@@ -176,7 +176,7 @@ $status = isset($row['status']) ? $row['status'] : '';
 				</div>
           <div class="form-actions">
             <button type="submit" class="btn btn-success"><?php echo $this->uri->segment(4) > 0 ? 'Update' : 'Submit' ?></button>
-            <button type="button" class="btn" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>group_officer/feedback'">Cancel</button>
+            <button type="button" class="btn" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>grievance/feedback'">Cancel</button>
           </div>
           </fieldset>
         </form>
@@ -206,7 +206,7 @@ function previewImage(file_obj,container_id){
 			};
 			reader.readAsDataURL(file_obj.files[0]);
 		}else{
-			$('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+			$('#'+container_id).empty().append($('<em>').text('  ' + filename));
 		}
 	}
 }

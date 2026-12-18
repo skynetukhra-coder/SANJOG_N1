@@ -90,17 +90,17 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['empid'] ?></td>
-							<td><?php echo $row['office_id'] ?></td>
-							<td><?php echo $row['empname'] ?></td>
-							<td><?php echo $row['desig'] ?></td>
-							<td><?php echo $row['mbno'] ?></td>
+							<td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['office_id'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['empname'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['mbno'] ?? "")); ?></td>
 							<td><?php echo $row['nicmail'] .' &nbsp; '.$row['email']?></td>
 							<td><?php echo date('d-m-Y',strtotime($row['dob']))?></td>
                             <td><?php echo date('d-m-Y',strtotime($row['dor']))?></td>
                             <td><?php echo date('d-m-Y',strtotime($row['doapp']))?></td>
-							<td><?php echo $row['status'] ?></td>
-							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['empid'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
+							<td><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
+							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['empid'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
 						</tr>
 				<?php
 						}

@@ -98,17 +98,17 @@
 								?>
                                 <tr>
                                     <td style="text-align:center;"><?php echo $sl++ ?></td>
-                                    <td style="text-align:center;"><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['description'] ?></td>
+                                    <td style="text-align:center;"><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['description'] ?? "")); ?></td>
 									<td style="text-align:center;"><?php echo date('d-m-Y',strtotime($row['encash_order_date']))?></td>
-                                    <td style="text-align:center;"><?php echo $row['no_days_encash'] ?></td>
-                                    <td style="text-align:center;"><?php echo $row['da_rate'] ?></td>
-                                    <td style="text-align:center;"><?php echo $row['encash_amount'] ?></td>
-                                    <td style="text-align:center;"><?php echo $row['bill_no'] ?></td>
-									<td style="text-align:center;"><?php echo $row['bill_date'] ?></td>
-                                    <td style="text-align:center;"><?php echo $row['status'] ?></td>
+                                    <td style="text-align:center;"><?php echo html_escape((string)($row['no_days_encash'] ?? "")); ?></td>
+                                    <td style="text-align:center;"><?php echo html_escape((string)($row['da_rate'] ?? "")); ?></td>
+                                    <td style="text-align:center;"><?php echo html_escape((string)($row['encash_amount'] ?? "")); ?></td>
+                                    <td style="text-align:center;"><?php echo html_escape((string)($row['bill_no'] ?? "")); ?></td>
+									<td style="text-align:center;"><?php echo html_escape((string)($row['bill_date'] ?? "")); ?></td>
+                                    <td style="text-align:center;"><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
 									<td style="text-align:center;"><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['encash_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['encash_id'] ?? "")); ?>')"><i
                                                 class="icon-pencil icon-white"></i> Edit</button></td>
                                 </tr>
                                 <?php

@@ -75,7 +75,8 @@ class AuditLogService {
 
         if (isset($this->CI->db)) {
             try {
-                return $this->CI->db->insert('security_audit_log', $data);
+                $data['log_type'] = 'SECURITY_AUDIT';
+                return $this->CI->db->insert('system_logs', $data);
             } catch (\Throwable $e) {
                 log_message('error', 'AuditLogService::logAction failure: ' . $e->getMessage());
                 return false;
@@ -87,12 +88,12 @@ class AuditLogService {
                 getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? ($_ENV['DB_HOSTNAME'] ?? 'localhost')),
                 getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? ($_ENV['DB_USERNAME'] ?? '')),
                 getenv('DB_PASS') !== false ? getenv('DB_PASS') : ($_ENV['DB_PASS'] ?? ($_ENV['DB_PASSWORD'] ?? '')),
-                getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? ($_ENV['DB_DATABASE'] ?? 'agwb'))
+                getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? ($_ENV['DB_DATABASE'] ?? 'agwb_v2'))
             );
             if ($mysqli->connect_errno) {
                 return false;
             }
-            $stmt = $mysqli->prepare("INSERT INTO agb_security_audit_log (user_id, user_role, portal, action, target_id, ip_address, user_agent, status, details, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt = $mysqli->prepare("INSERT INTO agb_system_logs (log_type, user_id, user_role, portal, action, target_id, ip_address, user_agent, status, details, created_at) VALUES ('SECURITY_AUDIT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
             if (!$stmt) {
                 $mysqli->close();
                 return false;
@@ -118,7 +119,7 @@ class AuditLogService {
     public function getRecentLogs($limit = 50, $module = null) {
         $limit = max(1, min((int)$limit, 500));
         if (isset($this->CI->db)) {
-            $this->CI->db->select('*')->from('security_audit_log');
+            $this->CI->db->select('*')->from('system_logs')->where('log_type', 'SECURITY_AUDIT');
             if (!empty($module)) {
                 $this->CI->db->where('portal', $module);
             }
@@ -138,7 +139,8 @@ class AuditLogService {
         $limit = max(1, min((int)$limit, 500));
         if (isset($this->CI->db)) {
             return $this->CI->db->select('*')
-                ->from('security_audit_log')
+                ->from('system_logs')
+                ->where('log_type', 'SECURITY_AUDIT')
                 ->where('user_id', $userId)
                 ->order_by('id', 'DESC')
                 ->limit($limit)

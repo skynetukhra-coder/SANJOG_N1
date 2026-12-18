@@ -57,13 +57,13 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo get_datepicker_date($row['upload_dt']) ?></td>
-								<td><?php echo $row['treasury_code'] ?></td>
-								<td><?php echo $row['fin_year'] ?></td>
-								<td><?php echo $row['month_tr'] ?></td>
-								<td><?php echo $row['major_head'] ?></td>
-								<td><?php echo $row['lop_cac'] ?></td>
-								<td><?php echo $row['voucher_challan'] ?></td>
-								<td><?php echo $row['gross'] ?></td>
+								<td><?php echo html_escape((string)($row['treasury_code'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['fin_year'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['month_tr'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['major_head'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['lop_cac'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['voucher_challan'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['gross'] ?? "")); ?></td>
 								<td>
 								<?php
 									if(trim($row['try_attachment']) != ''){
@@ -71,13 +71,13 @@
 									}
 								?>
 								</td>
-								<td><?php echo $row['try_remark'] ?></td>
-								<td><?php echo $row['try_official_name'] ?></td>
-								<td><?php echo $row['try_official_desig'] ?></td>
-								<td><?php echo $row['try_official_contact'] ?></td>
+								<td><?php echo html_escape((string)($row['try_remark'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_official_name'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_official_desig'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_official_contact'] ?? "")); ?></td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['ob_recd_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['ob_recd_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['ob_recd_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['ob_recd_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>
 							<?php

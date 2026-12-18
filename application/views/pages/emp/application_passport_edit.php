@@ -181,7 +181,7 @@ $attachment = isset($records['attachment']) ? $records['attachment'] : '';
 									</div>
 									<div class="col-md-3 col-sm-3">
 										<label class="name">Passport / Visa</label>
-										<select id="pass_ren_visa" name="pass_ren_visa" class="form-control" onchange = "PassVisa_1();" required>
+										<select id="pass_ren_visa" name="pass_ren_visa" class="form-control" onchange="PassVisa();" required>
 											<option data-value="0" value="">--Select--</option>
 											<option data-value="1" value="Passport" <?=$records['pass_ren_visa']=='Passport' ? 'selected="selected"': '' ;?>>Passport</option>	
 											<option data-value="2" value="Passport Renewal" <?=$records['pass_ren_visa']=='Passport Renewal' ? 'selected="selected"': '' ;?>>Reissue of Passport</option>
@@ -327,8 +327,10 @@ $attachment = isset($records['attachment']) ? $records['attachment'] : '';
 										<select type= "hidden" id="filter-designation" onchange="filterEmployeeByDesignation(this.value)">
 										  <option  value="all">*</option>		
 										  <?php
-											foreach($designation as $value){
-											  echo '<option value="'.$value.'">'.$value.'</option>';
+											if(!empty($designation) && is_array($designation)){
+												foreach($designation as $value){
+												  echo '<option value="'.html_escape($value).'">'.html_escape($value).'</option>';
+												}
 											}
 										  ?>
 										</select>
@@ -363,7 +365,7 @@ $attachment = isset($records['attachment']) ? $records['attachment'] : '';
 										<P style = "color: red;">* Copy of Passport must be uploaded while applying for renewal of Passport / VISA</P>
 										<label class="control-label">Upload supporting documents. <span style = "color: red; ">(in single .pdf only)</span></label>
 										<input id="attachment" type="file" name="attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class=""  onclick="browse()"  ><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$attachment.'" target="_blank" rel="noopener noreferrer">'.$attachment.'</a>';}?></span>
+										<button type="button" class=""  onclick="browse()"  ><i class="fa fa-upload" aria-hidden="true"></i> Browse</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$attachment.'" target="_blank" rel="noopener noreferrer">'.$attachment.'</a>';}?></span>
 									</div>
 								</div>
 							</div>
@@ -417,8 +419,10 @@ $attachment = isset($records['attachment']) ? $records['attachment'] : '';
 										<select type= "hidden" id="filter-designation" onchange="filterEmployeeByDesignation(this.value)">
 										  <option  value="all">*</option>		
 										  <?php
-											foreach($designation as $value){
-											  echo '<option value="'.$value.'">'.$value.'</option>';
+											if(!empty($designation) && is_array($designation)){
+												foreach($designation as $value){
+												  echo '<option value="'.html_escape($value).'">'.html_escape($value).'</option>';
+												}
 											}
 										  ?>
 										</select>
@@ -521,7 +525,6 @@ $attachment = isset($records['attachment']) ? $records['attachment'] : '';
 </div>
 -->
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 // Get the modal
 var modal = document.getElementById("myModal");

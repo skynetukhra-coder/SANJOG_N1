@@ -103,17 +103,17 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['leav_id'] ?></td>
-                                    <td><?php echo $row['name'] ?></td>
-                                    <td><?php echo $row['leave_type'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['leav_id'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['name'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_type'] ?? "")); ?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['leave_from']))?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['leave_to']))?></td>
-                                    <td><?php echo $row['leave_day_no']?></td>
+                                    <td><?php echo html_escape((string)($row['leave_day_no'] ?? "")); ?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['application_dt']))?></td>
-									<td><?php echo $row['leave_status'] ?></td>
+									<td><?php echo html_escape((string)($row['leave_status'] ?? "")); ?></td>
                                     <td><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['leav_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['leav_id'] ?? "")); ?>')"><i
                                                 class="icon-pencil icon-white"></i> Edit</button></td>
                                 </tr>
                                 <?php

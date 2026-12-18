@@ -48,14 +48,14 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['f_year'] ?></td>
-							<td><?php echo $row['gpf_ac_no'] ?></td>
-							<td><?php echo $row['subs_name'] ?></td>
-							<td><?php echo $row['designation'] ?></td>
-							<td><?php echo $row['case_type'] ?></td>
-							<td><?php echo $row['dt_receipt'] ?></td>
-							<td><?php echo $row['reference'] ?></td>
-							<td><?php echo $row['authority'] ?></td>
+							<td><?php echo html_escape((string)($row['f_year'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['gpf_ac_no'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['subs_name'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['designation'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['case_type'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['dt_receipt'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['reference'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['authority'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

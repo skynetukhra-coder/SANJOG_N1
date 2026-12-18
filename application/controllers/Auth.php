@@ -67,6 +67,12 @@ class Auth extends MY_Controller {
             redirect('emp/login_page');
             return;
         }
+        if (!$this->meripehchan_sso->validate_id_token_nonce($tokenData)) {
+            $this->audit_model->log('SSO_FAILED', $portal, null, null, null, 'BLOCKED', ['error' => 'ID token nonce mismatch']);
+            $this->session->set_flashdata('error_msg', 'Security validation failed (Nonce mismatch).');
+            redirect('emp/login_page');
+            return;
+        }
 
         $profile = $this->meripehchan_sso->get_userinfo($tokenData['access_token']);
         if (!$profile) {

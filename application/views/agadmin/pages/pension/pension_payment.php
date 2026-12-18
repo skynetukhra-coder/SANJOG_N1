@@ -79,11 +79,11 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo date('d-m-Y',strtotime($row['appl_dt'])) ?></td>
-								<td><?php echo $row['full_name'] ?></td>
-								<td><?php echo $row['ppo_no'] ?></td>
-								<td><?php echo $row['mobile'] ?></td>
-								<td><?php echo $row['email_id'] ?></td>
-								<td><?php echo $row['pen_month'] ?> ,  <?php echo $row['pen_year'] ?></td>
+								<td><?php echo html_escape((string)($row['full_name'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['ppo_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['mobile'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['email_id'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['pen_month'] ?? "")); ?> ,  <?php echo html_escape((string)($row['pen_year'] ?? "")); ?></td>
 								<td>
 								<?php
 									if(trim($row['doc_name']) != '')	{

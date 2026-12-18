@@ -52,14 +52,14 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['title'] ?></td>
-							<td><a href="<?php echo base_url().'files/agae/tender_whatsnew/'.$row['link_file'] ?>" target="_blank"><?php echo $row['link_file'] ?></a></td>
+							<td><?php echo html_escape((string)($row['title'] ?? "")); ?></td>
+							<td><a href="<?php echo base_url().'files/agae/tender_whatsnew/'.$row['link_file'] ?>" target="_blank" rel="noopener noreferrer"><?php echo html_escape((string)($row['link_file'] ?? "")); ?></a></td>
 							<td><?php echo isset($row['expiry_dt']) && $row['expiry_dt'] != '0000-00-00' ? date('d-m-Y',strtotime($row['expiry_dt'])) : ''; ?></td>
 							<td><?php echo  get_datepicker_date($row['create_dt'])?></td>
 							<td><?php echo  ucwords($row['display'])?></td>
 							<td><?php echo  ucwords($row['flash'])?></td>
 							<td>
-								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['notice_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['notice_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
 								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['notice_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>

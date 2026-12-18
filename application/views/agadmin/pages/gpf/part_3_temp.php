@@ -60,12 +60,12 @@
 						 <tr>
 							<td><?php echo $sl++ ?></td>
 							<td><?php echo date(DATE_FORMAT,strtotime($row['fyear']))?></td>
-							<td><?php echo $row['series']?></td>
-							<td><?php echo $row['ac_code']?></td>
-							<td><?php echo $row['ob']?></td>
-							<td><?php echo $row['deposits']?></td>
-							<td><?php echo $row['interest']?></td>
-							<td><?php echo $row['cb']?></td>
+							<td><?php echo html_escape((string)($row['series'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ac_code'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ob'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['deposits'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['interest'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['cb'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

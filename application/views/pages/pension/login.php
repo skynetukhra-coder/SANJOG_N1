@@ -11,25 +11,25 @@
 			<div class="msg_cont">
 				<div class="success">
 					<?php if(isset($success) && !empty($success)){
-							echo '<div class="msg alert alert-success">'.$success.'</div>';
+							echo '<div class="msg alert alert-success">'.html_escape($success).'</div>';
 						  }else if($this->session->flashdata('success')){
-							echo '<div class="msg alert alert-success">'.$this->session->flashdata('success').'</div>';
+							echo '<div class="msg alert alert-success">'.html_escape($this->session->flashdata('success')).'</div>';
 						  }
 					 ?>
 				</div>
 				<div class="err">
 					<?php if(isset($error) && !empty($error)){
-							echo '<div class="msg alert alert-danger">'.$error.'</div>';
+							echo '<div class="msg alert alert-danger">'.html_escape($error).'</div>';
 						  }else if($this->session->flashdata('error')){
-							echo '<div class="msg alert alert-danger">'.$this->session->flashdata('error').'</div>';
+							echo '<div class="msg alert alert-danger">'.html_escape($this->session->flashdata('error')).'</div>';
 						  }
 					 ?>
 				</div>
 			</div>
 			<div class="login-box">
-				<div class="portal-auth-header-band portal-band--emerald" style="background: linear-gradient(135deg, #064e3b 0%, #059669 100%);">
+				<div class="portal-auth-header-band portal-band--emerald">
 					<div class="band-left">
-						<div class="band-icon"><i class="fa fa-id-card-o"></i></div>
+						<div class="band-icon"><i class="fa fa-list-alt"></i></div>
 						<div>
 							<h2>Pension Verification &amp; Tracking Portal</h2>
 							<p>Final Payment Cases, PPO Dispatch Status &amp; Pensioner Services</p>
@@ -43,7 +43,7 @@
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">
 							<div class="heading">
-								<i class="fa fa-user-circle"></i> <?php echo $this->lang->line('pen_login') ? $this->lang->line('pen_login') : 'Pension Login'; ?>
+								<i class="fa fa-user"></i> <?php echo $this->lang->line('pen_login') ? $this->lang->line('pen_login') : 'Pension Login'; ?>
 							</div>
 							<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 							<form id="login_form" method="post">
@@ -56,7 +56,10 @@
 								<div class="form-group row">
 									<label for="fld_password" class="col-sm-4 control-label"><?php echo $this->lang->line('password'); ?>: <span class="required_star">*</span></label>
 									<div class="col-sm-8">
-										<input id="fld_password" type="password" name="password" autocomplete="off" class="form-control" placeholder="******" required>
+										<div class="password-toggle-group">
+											<input id="fld_password" type="password" name="password" autocomplete="off" class="form-control" placeholder="******" required>
+											<button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('fld_password', this)" title="Show/Hide Password" aria-label="Toggle password visibility"><i class="fa fa-eye" aria-hidden="true"></i></button>
+										</div>
 									</div>
 								</div>
 								<div class="form-group row">
@@ -89,7 +92,7 @@
 					<div class="col-md-5 col-sm-12">
 						<div class="instruction-box">
 							<div>
-								<div class="subheading"><i class="fa fa-id-card-o text-primary"></i> Pension Tracking &amp; Entitlements</div>
+								<div class="subheading"><i class="fa fa-list-alt text-primary"></i> Pension Tracking &amp; Entitlements</div>
 								<ul class="instruction-list">
 									<li>Track Final Payment Cases &amp; Pension Sanctions</li>
 									<li>Real-time PPO / FPPO Dispatch Status Check</li>
@@ -103,7 +106,7 @@
 									<a href="<?php echo base_url('pension/final_payment_cases'); ?>" class="action-link-item">
 										<i class="fa fa-search"></i> <div><strong>Track Final Payment Cases</strong><br><small style="color:#64748b; font-weight:normal;">Direct search by Receipt No or Employee Name</small></div>
 									</a>
-									<a href="<?php echo base_url('pension/pensioners_copy'); ?>" class="action-link-item">
+									<a href="<?php echo base_url('pension/pensioners_copy_download'); ?>" class="action-link-item">
 										<i class="fa fa-download"></i> <div><strong>Download Pensioner Copy</strong><br><small style="color:#64748b; font-weight:normal;">Access authenticated PPO / FPPO documents</small></div>
 									</a>
 								</div>

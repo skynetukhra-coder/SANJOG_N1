@@ -42,7 +42,7 @@
 									<input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" />
 								</div>
 								<div class="col-sm-4">
-									<input type="button" class="submit-btn" onclick="window.location.href='<?php echo base_url()?>emp/training_details'" value="<?php echo $this->lang->line('clear'); ?>" />
+									<input type="button" class="submit-btn" onclick="window.location.href='<?php echo base_url()?>emp/treasury_insp_details'" value="<?php echo $this->lang->line('clear'); ?>" />
 								</div>
 							</div>
 						</div>
@@ -98,7 +98,6 @@
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 function goPrint(id, type) {
     if (id != undefined) {

@@ -13,7 +13,7 @@ class Gpf_model extends CI_Model {
 	public function get_admin_subscribers($limit_to=0){
 		$get = $this->input->get(array('search','series','ac_code'), TRUE);
 		$this->db->select('*')
-				 ->from('subscriber_master')
+				 ->from('gpf_subscribers')
 				 ->order_by('subs_id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -58,25 +58,26 @@ class Gpf_model extends CI_Model {
 		$update['nomination_copy'] = $post['nomination_copy'];
 		if($post['password'] != ''){$update['password'] = password_hash($post['password'], PASSWORD_DEFAULT);}
 		if(!empty($update)){
-			$this->db->where('ac_code',$ac_code)->where('series',$series)->update('subscriber_master',$update);
+			$this->db->where('ac_code',$ac_code)->where('series',$series)->update('gpf_subscribers',$update);
 		}
 	}
 	public function update_subscriber_active($id){
 		$update['account_active'] = 'Y';
-		$this->db->where('subs_id',$id)->update('subscriber_master',$update);
+		$this->db->where('subs_id',$id)->update('gpf_subscribers',$update);
 	}
 	public function update_subscriber_deactive($id){
 		$update['account_active'] = 'No';
-		$this->db->where('subs_id',$id)->update('subscriber_master',$update);
+		$this->db->where('subs_id',$id)->update('gpf_subscribers',$update);
 	}
 	public function get_admin_ledger($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_ledger')
-				 ->order_by('ledger_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS ledger_id, ledger_year AS year, sub AS subscription, ref AS refund, oth AS other, dr AS debit', false)
+				 ->from('gpf_transactions')
+				 ->where('record_kind','LEDGER')
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
-				$this->db->like('year',$get['search']);
+				$this->db->like('ledger_year',$get['search']);
 				$this->db->or_like('series',$get['search']);
 				$this->db->or_like('ac_code',$get['search']);
 			$this->db->group_end();
@@ -89,9 +90,10 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_admin_ddo($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('ddo_master')
-				 ->order_by('d_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS d_id', false)
+				 ->from('stakeholder_masters')
+				 ->where('entity_type','DDO')
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('ddo_cd',$get['search']);
@@ -109,8 +111,9 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_admin_fp_authority($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('MIN(fp_a_id) as fp_a_id, request_no, MAX(authority_no) as authority_no, MAX(authority_gen_date) as authority_gen_date, MAX(series) as series, MAX(ac_code) as ac_code, MAX(subscriber_name) as subscriber_name, MAX(alias_name) as alias_name, MAX(ddo_code) as ddo_code, MAX(letter_no) as letter_no', FALSE)
-				 ->from('gpf_fp_authority')
+		$this->db->select('MIN(COALESCE(legacy_id, id)) as fp_a_id, request_no, MAX(authority_no) as authority_no, MAX(authority_gen_date) as authority_gen_date, MAX(series) as series, MAX(ac_code) as ac_code, MAX(subscriber_name) as subscriber_name, MAX(alias_name) as alias_name, MAX(ddo_code) as ddo_code, MAX(letter_no) as letter_no', FALSE)
+				 ->from('gpf_cases_and_refs')
+				 ->where('record_type','FP_AUTHORITY')
 				 ->group_by('request_no')
 				 ->order_by('fp_a_id','desc');
 		if($get['search'] != ''){
@@ -129,8 +132,9 @@ class Gpf_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_fp_authority_by_request_no($request_no=0){
-		$results  = $this->db->select('*')
-							 ->from('gpf_fp_authority')
+		$results  = $this->db->select('*, COALESCE(legacy_id, id) AS fp_a_id', false)
+							 ->from('gpf_cases_and_refs')
+							 ->where('record_type','FP_AUTHORITY')
 							 ->where('request_no',$request_no)
 							 ->get()
 							 ->result_array();
@@ -139,9 +143,10 @@ class Gpf_model extends CI_Model {
 	
 	public function get_admin_case_status($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_case_status')
-				 ->order_by('c_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS c_id', false)
+				 ->from('gpf_cases_and_refs')
+				 ->where('record_type','CASE_STATUS')
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('f_year',$get['search']);
@@ -158,8 +163,9 @@ class Gpf_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function search_user_case_status($gpf_ac = ''){
-		$res = $this->db->select('*')
-						->from('gpf_case_status')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS c_id', false)
+						->from('gpf_cases_and_refs')
+						->where('record_type','CASE_STATUS')
 						->where('gpf_ac_no',$gpf_ac)
 						->get()
 						->row_array();
@@ -167,9 +173,10 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_part_1_data($limit_to=0){
 		$get = $this->input->get(array('search','series','ac_code'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf')
-				 ->order_by('gpf_id','desc');
+		$this->db->select('*, COALESCE(legacy_gpf_id, id) AS gpf_id', false)
+				 ->from('gpf_annual_ledger')
+				 ->where('(legacy_gpf_id IS NOT NULL OR sub_name IS NOT NULL)', null, false)
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('fyear',$get['search']);
@@ -193,37 +200,14 @@ class Gpf_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_part_1_data_temp($limit_to=0){
-		$get = $this->input->get(array('search','series','ac_code'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_dumy')
-				 ->order_by('gpf_id','desc');
-		if($get['search'] != ''){
-			$this->db->group_start();
-				$this->db->like('fyear',$get['search']);
-				$this->db->or_like('series',$get['search']);
-				$this->db->or_like('ac_code',$get['search']);
-				$this->db->or_like('try',$get['search']);
-				$this->db->or_like('sub_name',$get['search']);
-				$this->db->or_like('ddo_name',$get['search']);
-			$this->db->group_end();
-		}
-		if($get['series'] != ''){
-			$this->db->where('series',$get['series']);
-		}
-		if($get['ac_code'] != ''){
-			$this->db->where('ac_code',$get['ac_code']);
-		}
-	   	$total_records = $this->db->count_all_results('', FALSE);
-		$results = $this->db->limit(ADMIN_PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
-							->get()
-							->result_array();
-		return array('total'=>$total_records,'results'=>$results);
+		return $this->get_part_1_data($limit_to);
 	}
 	public function get_part_2_data($limit_to=0){
 		$get = $this->input->get(array('search','series','ac_code'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_transaction')
-				 ->order_by('gpf_transaction_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS gpf_transaction_id', false)
+				 ->from('gpf_transactions')
+				 ->where('record_kind','TXN')
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('fyear',$get['search']);
@@ -247,38 +231,15 @@ class Gpf_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_part_2_data_temp($limit_to=0){
-		$get = $this->input->get(array('search','series','ac_code'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_transaction_dumy')
-				 ->order_by('gpf_transaction_id','desc');
-		if($get['search'] != ''){
-			$this->db->group_start();
-				$this->db->like('fyear',$get['search']);
-				$this->db->or_like('series',$get['search']);
-				$this->db->or_like('ac_code',$get['search']);
-				$this->db->or_like('month',$get['search']);
-				$this->db->or_like('sub_year',$get['search']);
-				$this->db->or_like('sub',$get['search']);
-			$this->db->group_end();
-		}
-		if($get['series'] != ''){
-			$this->db->where('series',$get['series']);
-		}
-		if($get['ac_code'] != ''){
-			$this->db->where('ac_code',$get['ac_code']);
-		}
-	   	$total_records = $this->db->count_all_results('', FALSE);
-		$results = $this->db->limit(ADMIN_PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
-							->get()
-							->result_array();
-		return array('total'=>$total_records,'results'=>$results);
+		return $this->get_part_2_data($limit_to);
 	}
 	
 	public function get_part_3_data($limit_to=0){
 		$get = $this->input->get(array('search','series','ac_code'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_summary')
-				 ->order_by('gpf_summary_id','desc');
+		$this->db->select('*, COALESCE(legacy_summary_id, id) AS gpf_summary_id', false)
+				 ->from('gpf_annual_ledger')
+				 ->where('(legacy_summary_id IS NOT NULL OR ob IS NOT NULL)', null, false)
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('fyear',$get['search']);
@@ -299,40 +260,20 @@ class Gpf_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_part_3_data_temp($limit_to=0){
-		$get = $this->input->get(array('search','series','ac_code'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_summary_dumy')
-				 ->order_by('gpf_summary_id','desc');
-		if($get['search'] != ''){
-			$this->db->group_start();
-				$this->db->like('fyear',$get['search']);
-				$this->db->or_like('series',$get['search']);
-				$this->db->or_like('ac_code',$get['search']);
-			$this->db->group_end();
-		}
-		if($get['series'] != ''){
-			$this->db->where('series',$get['series']);
-		}
-		if($get['ac_code'] != ''){
-			$this->db->where('ac_code',$get['ac_code']);
-		}
-	   	$total_records = $this->db->count_all_results('', FALSE);
-		$results = $this->db->limit(ADMIN_PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
-							->get()
-							->result_array();
-		return array('total'=>$total_records,'results'=>$results);
+		return $this->get_part_3_data($limit_to);
 	}
 	public function get_part_4_data($limit_to=0){
 		$get = $this->input->get(array('search','series','ac_code'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_missing_credits')
-				 ->order_by('gpf_missing_credits_id','desc');
+		$this->db->select('*, missing_months AS month, id AS gpf_missing_credits_id', false)
+				 ->from('gpf_annual_ledger')
+				 ->where('missing_months IS NOT NULL', null, false)
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('fyear',$get['search']);
 				$this->db->or_like('series',$get['search']);
 				$this->db->or_like('ac_code',$get['search']);
-				$this->db->or_like('month',$get['search']);
+				$this->db->or_like('missing_months',$get['search']);
 			$this->db->group_end();
 		}
 		if($get['series'] != ''){
@@ -348,34 +289,13 @@ class Gpf_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_part_4_data_temp($limit_to=0){
-		$get = $this->input->get(array('search','series','ac_code'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_missing_credits_dumy')
-				 ->order_by('gpf_missing_credits_id','desc');
-		if($get['search'] != ''){
-			$this->db->group_start();
-				$this->db->like('fyear',$get['search']);
-				$this->db->or_like('series',$get['search']);
-				$this->db->or_like('ac_code',$get['search']);
-				$this->db->or_like('month',$get['search']);
-			$this->db->group_end();
-		}
-		if($get['series'] != ''){
-			$this->db->where('series',$get['series']);
-		}
-		if($get['ac_code'] != ''){
-			$this->db->where('ac_code',$get['ac_code']);
-		}
-	   	$total_records = $this->db->count_all_results('', FALSE);
-		$results = $this->db->limit(ADMIN_PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
-							->get()
-							->result_array();
-		return array('total'=>$total_records,'results'=>$results);
+		return $this->get_part_4_data($limit_to);
 	}
 	public function get_part_5_data($limit_to=0){
-		$this->db->select('*')
-				 ->from('gpf_section')
-				 ->order_by('sec_off_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS sec_off_id', false)
+				 ->from('gpf_cases_and_refs')
+				 ->where('record_type','SECTION_IMG')
+				 ->order_by('id','desc');
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		$results = $this->db->limit(ADMIN_PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
 							->get()
@@ -384,21 +304,22 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_gpf_tax_data($limit_to=0){
 		$get = $this->input->get(array('search','series','accode'), TRUE);
-		$this->db->select('*')
-				 ->from('agb_gpf_tax_nontax')
-				 ->order_by('gpf_tax_id','desc');
+		$this->db->select('*, ac_code AS accode, tax_month AS month, id AS gpf_tax_id', false)
+				 ->from('gpf_annual_ledger')
+				 ->where('ob_nt IS NOT NULL', null, false)
+				 ->order_by('id','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('fyear',$get['search']);
 				$this->db->or_like('series',$get['search']);
-				$this->db->or_like('accode',$get['search']);
+				$this->db->or_like('ac_code',$get['search']);
 			$this->db->group_end();
 		}
 		if($get['series'] != ''){
 			$this->db->where('series',$get['series']);
 		}
 		if($get['accode'] != ''){
-			$this->db->where('accode',$get['accode']);
+			$this->db->where('ac_code',$get['accode']);
 		}
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		$results = $this->db->limit(ADMIN_PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -408,9 +329,10 @@ class Gpf_model extends CI_Model {
 	}
 	
 	public function get_rate_of_interest($limit_to=0){
-		$this->db->select('*')
-				 ->from('rate_of_interest')
-				 ->order_by('int_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS int_id', false)
+				 ->from('gpf_cases_and_refs')
+				 ->where('record_type','ROI')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		$results = $this->db->limit(ADMIN_PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
 							->get()
@@ -420,7 +342,7 @@ class Gpf_model extends CI_Model {
 	
 	public function subscriber_login($gpf_account = '',$series = '',$dob = ''){
 		$res = $this->db->select('*')
-						->from('subscriber_master')
+						->from('gpf_subscribers')
 						->where('ac_code',$gpf_account)
 						->where('series',$series)
 						->where('date(dob)',date('Y-m-d',strtotime($dob)))
@@ -438,7 +360,7 @@ class Gpf_model extends CI_Model {
 	
 	public function subscriber_password_login($gpf_account = '',$series = '',$dob = '',$pass = ''){
 		$res = $this->db->select('*')
-						->from('subscriber_master')
+						->from('gpf_subscribers')
 						->where('ac_code',$gpf_account)
 						->where('series',$series)
 						->where('date(dob)',date('Y-m-d',strtotime($dob)))
@@ -453,7 +375,7 @@ class Gpf_model extends CI_Model {
 				$this->db->where('ac_code',$gpf_account)
 						 ->where('series',$series)
 						 ->where('date(dob)',date('Y-m-d',strtotime($dob)))
-						 ->update('subscriber_master', array('password' => $new_hash));
+						 ->update('gpf_subscribers', array('password' => $new_hash));
 				$res['password'] = $new_hash;
 				return $res;
 			}
@@ -462,7 +384,7 @@ class Gpf_model extends CI_Model {
 	}
 	public function subscriber_login_allowed($gpf_account = '',$series = '',$dob = ''){
 		$res = $this->db->select('account_active')
-						->from('subscriber_master')
+						->from('gpf_subscribers')
 						->where('ac_code',$gpf_account)
 						->where('series',$series)
 						->where('date(dob)',date('Y-m-d',strtotime($dob)))
@@ -478,14 +400,14 @@ class Gpf_model extends CI_Model {
 			$this->db->where('ac_code',$gpf_account)
 					 ->where('series',$series)
 					 ->where('date(dob)',date('Y-m-d',strtotime($dob)))
-					 ->update('subscriber_master',$update);
+					 ->update('gpf_subscribers',$update);
 			return true;
 		}
 		return false;
 	}
 	public function get_subscriber_profile($series = '', $ac_code = '', $dob = ''){
 		$res = $this->db->select('*')
-						->from('subscriber_master')
+						->from('gpf_subscribers')
 						->where('series',$series)
 						->where('ac_code',$ac_code)
 						->where('date(dob)',date('Y-m-d',strtotime($dob)))
@@ -511,7 +433,7 @@ class Gpf_model extends CI_Model {
 		$update['profile_updated'] = date('Y-m-d H:i:s');
 		
 		if(!empty($update) &&  $series != '' && $ac_code != ''){
-			$this->db->where('series',$series)->where('ac_code',$ac_code)->where('dob',$dob)->update('subscriber_master',$update);
+			$this->db->where('series',$series)->where('ac_code',$ac_code)->where('dob',$dob)->update('gpf_subscribers',$update);
 			return true;
 		}
 		return false;
@@ -521,7 +443,7 @@ class Gpf_model extends CI_Model {
 		$post = $this->input->post(array('date_from','date_to'), TRUE);
 		
 		$res = $this->db->select('fst_nme,mid_nme,lst_nme,dob,sex,series,ac_code,mhcd,cur_ddo,emp_code,mobile_no,email_id,profile_updated') //select('fst_nme,mid_nme,lst_nme,dob,sex,series,ac_code,mhcd,emp_code,mobile_no,email_id')
-						->from('subscriber_master');
+						->from('gpf_subscribers');
 						
 		if($post['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($post['date_from']));
@@ -540,7 +462,7 @@ class Gpf_model extends CI_Model {
 	
 	public function get_subscriber_details($subs_id = 0){
 		$res = $this->db->select('*')
-						->from('subscriber_master')
+						->from('gpf_subscribers')
 						->where('subs_id',$subs_id)
 						->get()
 						->row_array();
@@ -548,7 +470,7 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_subscriber_data($ac_code = '',$series=''){
 		$res = $this->db->select('*')
-						->from('subscriber_master')
+						->from('gpf_subscribers')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
 //						->where('date(fyear)',$year)
@@ -557,8 +479,9 @@ class Gpf_model extends CI_Model {
 		return $res;
 	}
 	public function ddo_login($code = '',$pass = ''){
-		$res = $this->db->select('*')
-						->from('ddo_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS d_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','DDO')
 						->where('ddo_cd',$code)
 						->get()
 						->row_array();
@@ -568,7 +491,7 @@ class Gpf_model extends CI_Model {
 			}
 			if ($res['password'] === md5($pass) || hash_equals($res['password'], md5($pass))) {
 				$new_hash = password_hash($pass, PASSWORD_DEFAULT);
-				$this->db->where('ddo_cd',$code)->update('ddo_master', array('password' => $new_hash));
+				$this->db->where('entity_type','DDO')->where('ddo_cd',$code)->update('stakeholder_masters', array('password' => $new_hash));
 				$res['password'] = $new_hash;
 				return $res;
 			}
@@ -580,24 +503,24 @@ class Gpf_model extends CI_Model {
 		$update = array();
 		$update['last_login'] = date('Y-m-d H:i:s');	
 		if(!empty($update)){
-			$this->db->where('ddo_cd',$code)->update('ddo_master',$update);
+			$this->db->where('entity_type','DDO')->where('ddo_cd',$code)->update('stakeholder_masters',$update);
 			return true;
 		}
 		return false;
 	}
 	public function get_ddo_subscribers($code = ''){
-		$res = $this->db->select('max(fyear) as fyear,subscriber_master.fst_nme,subscriber_master.series,subscriber_master.ac_code')
-						->from('subscriber_master')
-						->join('gpf','subscriber_master.series = gpf.series AND subscriber_master.ac_code = gpf.ac_code')
-						->where('subscriber_master.cur_ddo',$code)
-						->group_by('subscriber_master.series,subscriber_master.ac_code,subscriber_master.fst_nme')
-						->order_by('fst_nme')
+		$res = $this->db->select('max(al.fyear) as fyear,s.fst_nme,s.series,s.ac_code')
+						->from('gpf_subscribers s')
+						->join('gpf_annual_ledger al','s.series = al.series AND s.ac_code = al.ac_code')
+						->where('s.cur_ddo',$code)
+						->group_by('s.series,s.ac_code,s.fst_nme')
+						->order_by('s.fst_nme')
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_ddo_profile($code = ''){
-		$result = $this->db->select('*')->from('ddo_master')->where('ddo_cd',$code)->get()->row_array();
+		$result = $this->db->select('*, COALESCE(legacy_id, id) AS d_id', false)->from('stakeholder_masters')->where('entity_type','DDO')->where('ddo_cd',$code)->get()->row_array();
 		return $result;
 	}
 	public function update_ddo_profile($code = ''){
@@ -619,7 +542,7 @@ class Gpf_model extends CI_Model {
 			$update['password'] = password_hash($post['password'], PASSWORD_DEFAULT);
 		}
 		if(!empty($update) && $code != ''){
-			$this->db->where('ddo_cd',$code)->update('ddo_master',$update);
+			$this->db->where('entity_type','DDO')->where('ddo_cd',$code)->update('stakeholder_masters',$update);
 			return true;
 		}
 		return false;
@@ -638,7 +561,7 @@ class Gpf_model extends CI_Model {
 			}
 		}
 		$res = $this->db->select('distinct series',false)
-						->from('subscriber_master')
+						->from('gpf_subscribers')
 						->where('series !=', '')
 						->order_by('series', 'asc')
 						->get()
@@ -650,11 +573,14 @@ class Gpf_model extends CI_Model {
 		return $res;
 	}
 	public function get_subscribers_financial_years($ac_code = '',$series = '',$year = ''){
+		$yDate = substr(trim((string)$year), 0, 10);
+		if ($yDate === '') return array();
 		$res = $this->db->select('fyear')
-						->from('gpf_summary')
+						->from('gpf_annual_ledger')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
-						->where('date(fyear)',$year)
+						->where('fyear_date',$yDate)
+						->where('(legacy_summary_id IS NOT NULL OR ob IS NOT NULL)', null, false)
 						->order_by('fyear','desc')
 						->limit(40)
 						->get()
@@ -662,38 +588,48 @@ class Gpf_model extends CI_Model {
 		return $res;
 	}
 	public function get_subscribers_financial_years_TaxNonTax($ac_code = '',$series = '',$year = ''){
-		$res = $this->db->select('*')
-						->from('gpf_tax_nontax')
-						->where('accode',$ac_code)
+		$yDate = substr(trim((string)$year), 0, 10);
+		if ($yDate === '') return array();
+		$res = $this->db->select('*, ac_code AS accode, tax_month AS month', false)
+						->from('gpf_annual_ledger')
+						->where('ac_code',$ac_code)
 						->where('series',$series)
-						->where('date(fyear)',$year)
+						->where('fyear_date',$yDate)
+						->where('ob_nt IS NOT NULL', null, false)
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_subscribers_financial_years_TaxNonTax_pdf($ac_code = '',$series = '',$year = ''){
-		$res = $this->db->select('*')
-						->from('gpf_tax_nontax')
-						->where('accode',$ac_code)
+		$yDate = substr(trim((string)$year), 0, 10);
+		if ($yDate === '') return array();
+		$res = $this->db->select('*, ac_code AS accode, tax_month AS month', false)
+						->from('gpf_annual_ledger')
+						->where('ac_code',$ac_code)
 						->where('series',$series)
-						->where('date(fyear)',$year)
+						->where('fyear_date',$yDate)
+						->where('ob_nt IS NOT NULL', null, false)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_subscribers_part_1($ac_code = '',$series = '',$year = ''){
-		$res = $this->db->select('*')
-						->from('gpf')
+		$yDate = substr(trim((string)$year), 0, 10);
+		if ($yDate === '') return array();
+		$res = $this->db->select('*, COALESCE(legacy_gpf_id, id) AS gpf_id', false)
+						->from('gpf_annual_ledger')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
-						->where('date(fyear)',$year)
+						->where('fyear_date',$yDate)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_subscribers_part_2($ac_code = '',$series = '',$year = ''){
-		$res = $this->db->select('*')
-						->from('gpf_transaction')
+		if (trim((string)$year) === '') return array();
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS gpf_transaction_id', false)
+						->from('gpf_transactions')
+						->where('record_kind','TXN')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
 						->where('fyear',$year)
@@ -704,28 +640,33 @@ class Gpf_model extends CI_Model {
 		return $res;
 	}
 	public function get_subscribers_part_3($ac_code = '',$series = '',$year = ''){
-		$res = $this->db->select('*')
-						->from('gpf_summary')
+		$yDate = substr(trim((string)$year), 0, 10);
+		if ($yDate === '') return array();
+		$res = $this->db->select('*, COALESCE(legacy_summary_id, id) AS gpf_summary_id', false)
+						->from('gpf_annual_ledger')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
-						->where('fyear',$year)
+						->where('fyear_date',$yDate)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_subscribers_part_4($ac_code = '',$series = '',$year = ''){
-		$res = $this->db->select('*')
-						->from('gpf_missing_credits')
+		$yDate = substr(trim((string)$year), 0, 10);
+		if ($yDate === '') return array();
+		$res = $this->db->select('*, missing_months AS month, id AS gpf_missing_credits_id', false)
+						->from('gpf_annual_ledger')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
-						->where('date(fyear)',$year)
+						->where('fyear_date',$yDate)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_subscribers_missing_credits($ac_code = '',$series = '',$limit = 0){
-		$res = $this->db->select('*')
-						->from('agb_missingcr')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS id', false)
+						->from('gpf_missing_credits_all')
+						->where('record_kind','ENTRY')
 						->where('accno',$ac_code)
 						->where('series',$series)
 						->where('crdr_flag != ', 'Y')
@@ -737,33 +678,39 @@ class Gpf_model extends CI_Model {
 	}
 /*	
 	public function get_subscribers_missing_credits($ac_code = '',$series = ''){
-		$res = $this->db->select('*')
-						->from('gpf_missing_credits')
+		$res = $this->db->select('*, missing_months AS month', false)
+						->from('gpf_annual_ledger')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
+						->where('missing_months IS NOT NULL', null, false)
 						->get()
 						->result_array();
 		return $res;
 	}
 */
 	public function getMissingCrDrByID($id = 0,$office='AGAE'){
-		$res = $this->db->select('*')->from('missingcr')->where('id',$id)->get()->row_array();
+		$id = (int)$id;
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS id', false)->from('gpf_missing_credits_all')->where('record_kind','ENTRY')->where("(legacy_id = {$id} OR (legacy_id IS NULL AND id = {$id}))", null, false)->get()->row_array();
 		return $res;
 	}
 	public function deleteMissingCrDrByID($id = 0){
-		$this->db->where('id',$id)->delete('missingcr');
+		$id = (int)$id;
+		$this->db->where('record_kind','ENTRY')->where("(legacy_id = {$id} OR (legacy_id IS NULL AND id = {$id}))", null, false)->delete('gpf_missing_credits_all');
 	}
 	public function getPart2TranByID($id = 0,$office='AGAE'){
-		$res = $this->db->select('*')->from('gpf_transaction')->where('gpf_transaction_id',$id)->get()->row_array();
+		$id = (int)$id;
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS gpf_transaction_id', false)->from('gpf_transactions')->where('record_kind','TXN')->where("(legacy_id = {$id} OR (legacy_id IS NULL AND id = {$id}))", null, false)->get()->row_array();
 		return $res;
 	}
 	public function deletegetPart2TranByID($id = 0){
-		$this->db->where('gpf_transaction_id',$id)->delete('gpf_transaction');
+		$id = (int)$id;
+		$this->db->where('record_kind','TXN')->where("(legacy_id = {$id} OR (legacy_id IS NULL AND id = {$id}))", null, false)->delete('gpf_transactions');
 	}
 	
 	public function get_subscribers_final_payment_authority($ac_code = '',$series = ''){
-		$res = $this->db->select('*')
-						->from('gpf_fp_authority')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS fp_a_id', false)
+						->from('gpf_cases_and_refs')
+						->where('record_type','FP_AUTHORITY')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
 						->order_by('authority_no')
@@ -772,12 +719,13 @@ class Gpf_model extends CI_Model {
 		return $res;
 	}
 	public function get_subscribers_final_payment_authority_group($ac_code = '',$series = ''){
-		$rows = $this->db->select('*')
-						->from('gpf_fp_authority')
+		$rows = $this->db->select('*, COALESCE(legacy_id, id) AS fp_a_id', false)
+						->from('gpf_cases_and_refs')
+						->where('record_type','FP_AUTHORITY')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
 						->order_by('authority_no')
-						->order_by('fp_a_id')
+						->order_by('id')
 						->get()
 						->result_array();
 		$res = array();
@@ -792,13 +740,14 @@ class Gpf_model extends CI_Model {
 		return $res;
 	}
 	public function ddo_fp_authority($ddo_code='',$ac_code = '',$series = ''){
-		$rows = $this->db->select('*')
-						->from('gpf_fp_authority')
+		$rows = $this->db->select('*, COALESCE(legacy_id, id) AS fp_a_id', false)
+						->from('gpf_cases_and_refs')
+						->where('record_type','FP_AUTHORITY')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
 						->where('ddo_code',$ddo_code)
 						->order_by('authority_no')
-						->order_by('fp_a_id')
+						->order_by('id')
 						->get()
 						->result_array();
 		$res = array();
@@ -815,7 +764,8 @@ class Gpf_model extends CI_Model {
 	//Hirani
 	public function get_final_payment_nominee($authority_no = '',$series = '', $ac_code = ''){
 		$res = $this->db->select('nominee_name,nom_sh_details,nom_type,nominee_guardian_name,amt_topay')
-						->from('gpf_fp_authority')
+						->from('gpf_cases_and_refs')
+						->where('record_type','FP_AUTHORITY')
 						->where('authority_no',$authority_no)
 						->where('series',$series)
 						->where('ac_code',$ac_code)
@@ -836,27 +786,30 @@ class Gpf_model extends CI_Model {
 			$year = $cur_year - 1;
 		}
 		
-		$res = $this->db->select('*')
-						->from('gpf_ledger')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS ledger_id, ledger_year AS year, sub AS subscription, ref AS refund, oth AS other, dr AS debit', false)
+						->from('gpf_transactions')
+						->where('record_kind','LEDGER')
 						->where('ac_code',$ac_code)
 						->where('series',$series)
-						->where('year',$year)
+						->where('ledger_year',$year)
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_rates_of_interest(){
-		$res = $this->db->select('*')
-						->from('rate_of_interest')
-						->order_by('int_id','desc')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS int_id', false)
+						->from('gpf_cases_and_refs')
+						->where('record_type','ROI')
+						->order_by('COALESCE(legacy_id, id)','desc', false)
 						->get()
 						->result_array();
 		return $res;
 	}
 	public function get_rates_of_interest_last_15_years(){
 		$year = date('Y') - 15;
-		$res = $this->db->select('*')
-						->from('rate_of_interest')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS int_id', false)
+						->from('gpf_cases_and_refs')
+						->where('record_type','ROI')
 						->where('year(intrst_from) >=',$year)
 						->order_by('intrst_to','desc')
 						->get()
@@ -865,10 +818,13 @@ class Gpf_model extends CI_Model {
 	}
 	public function search_rates_of_interest_by_year($year = ''){
 		if($year == '') return ;
-		$res = $this->db->select('*')
-						->from('rate_of_interest')
-						->where('year(intrst_from)',$year)
-						->or_where('year(intrst_to)',$year)
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS int_id', false)
+						->from('gpf_cases_and_refs')
+						->where('record_type','ROI')
+						->group_start()
+							->where('year(intrst_from)',$year)
+							->or_where('year(intrst_to)',$year)
+						->group_end()
 						->order_by('intrst_to','asc')
 						->get()
 						->result_array();
@@ -881,8 +837,9 @@ class Gpf_model extends CI_Model {
 		if ($ddo_code === '' || $mobile === '') {
 			return array('success'=>false,'msg'=>'Wrong Credentials!');
 		}
-		$res = $this->db->select('*')
-						->from('ddo_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS d_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','DDO')
 						->where('ddo_cd',$ddo_code)
 						->get()
 						->row_array();
@@ -910,8 +867,9 @@ class Gpf_model extends CI_Model {
 		if ($ddo_code === '' || $mobile === '') {
 			return array('success'=>false,'msg'=>'Sorry! No records found.');
 		}
-		$res = $this->db->select('*')
-						->from('ddo_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS d_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','DDO')
 						->where('ddo_cd',$ddo_code)
 						->get()
 						->row_array();
@@ -934,13 +892,15 @@ class Gpf_model extends CI_Model {
 	}
 	
 	public function ddo_reset_password($ddo_code='',$pass=''){
-		$this->db->where('ddo_cd',$ddo_code)->update('ddo_master',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
+		$this->db->where('entity_type','DDO')->where('ddo_cd',$ddo_code)->update('stakeholder_masters',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
 	}
 	
 	public function get_ddo_files_sub_all($limit_to = 0, $series = '', $ac_code = '' ){
+		if(!$this->db->table_exists('accounts_reports_files')){return array('total'=>0,'results'=>array());}
 		$get = $this->input->get(array('sub_ac_code', 'drec_year', 'drec_month'), TRUE);
-		$this->db->select('*')
-						->from('ddo_files')
+		$this->db->select('*, COALESCE(legacy_id, id) AS ddo_rec_id', false)
+						->from('accounts_reports_files')
+						->where('doc_kind','DDO_FILE')
 						->where('sub_series',$series)
 						->where('sub_ac_code',$ac_code);
 						
@@ -954,7 +914,7 @@ class Gpf_model extends CI_Model {
 			$this->db->where('drec_month',$get['drec_month']);
 		}
 		
-		$this->db->order_by('ddo_rec_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -965,9 +925,11 @@ class Gpf_model extends CI_Model {
 	}
 	
 	public function get_ddo_gpfacno_all($limit_to = 0, $users = '' ){
+		if(!$this->db->table_exists('accounts_reports_files')){return array('total'=>0,'results'=>array());}
 		$get = $this->input->get(array('sub_ac_code', 'drec_year', 'drec_month'), TRUE);
-		$this->db->select('*')
-						->from('ddo_files')
+		$this->db->select('*, COALESCE(legacy_id, id) AS ddo_rec_id', false)
+						->from('accounts_reports_files')
+						->where('doc_kind','DDO_FILE')
 						->where('ddo_cd',$users)
 						->where('drec_type','GPF No Allotment');
 						
@@ -981,7 +943,7 @@ class Gpf_model extends CI_Model {
 			$this->db->where('drec_month',$get['drec_month']);
 		}
 		
-		$this->db->order_by('ddo_rec_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -991,9 +953,11 @@ class Gpf_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 	public function get_ddo_nominations_all($limit_to = 0, $users = '' ){
+		if(!$this->db->table_exists('accounts_reports_files')){return array('total'=>0,'results'=>array());}
 		$get = $this->input->get(array('sub_ac_code','drec_year', 'drec_month'), TRUE);
-		$this->db->select('*')
-						->from('ddo_files')
+		$this->db->select('*, COALESCE(legacy_id, id) AS ddo_rec_id', false)
+						->from('accounts_reports_files')
+						->where('doc_kind','DDO_FILE')
 						->where('ddo_cd',$users)
 						->where('drec_type','Nomination');
 		if($get['sub_ac_code'] != ''){
@@ -1006,7 +970,7 @@ class Gpf_model extends CI_Model {
 			$this->db->where('drec_month',$get['drec_month']);
 		}
 		
-		$this->db->order_by('ddo_rec_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -1016,9 +980,11 @@ class Gpf_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}
 		public function get_ddo_missings_all($limit_to = 0, $users = '' ){
+		if(!$this->db->table_exists('accounts_reports_files')){return array('total'=>0,'results'=>array());}
 		$get = $this->input->get(array('sub_ac_code','drec_year', 'drec_month'), TRUE);
-		$this->db->select('*')
-						->from('ddo_files')
+		$this->db->select('*, COALESCE(legacy_id, id) AS ddo_rec_id', false)
+						->from('accounts_reports_files')
+						->where('doc_kind','DDO_FILE')
 						->where('ddo_cd',$users)
 						->group_start()
 							->where('drec_type','Missing Credit')
@@ -1035,7 +1001,7 @@ class Gpf_model extends CI_Model {
 			$this->db->where('drec_month',$get['drec_month']);
 		}
 		
-		$this->db->order_by('ddo_rec_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -1046,7 +1012,7 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_subscriber_cur_ddo($series = '',$ac_code = ''){
 		$res = $this->db->select('*')
-						->from('subscriber_master')
+						->from('gpf_subscribers')
 						->where('series',$series)
 						->where('ac_code',$ac_code)
 						->order_by('subs_id','desc')
@@ -1056,7 +1022,7 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_subscriber_by_id($id = ''){
 		$res = $this->db->select('sm.*')
-						->from('subscriber_master sm')
+						->from('gpf_subscribers sm')
 						->where('sm.subs_id',$id)
 						->get()
 						->row_array();
@@ -1080,26 +1046,29 @@ class Gpf_model extends CI_Model {
 			if ($users !== '') {
 				$this->db->group_start()->where('cur_ddo', $users)->or_where('cur_ddo', '')->or_where('cur_ddo IS NULL', null, false)->group_end();
 			}
-			$this->db->update('subscriber_master',$update);	
+			$this->db->update('gpf_subscribers',$update);	
 		}
 		
 		return 0;
 	}
 	
 	public function add_ddo_files_record($update){
-		$this->db->insert('ddo_files',$update);
+		$update['doc_kind'] = 'DDO_FILE';
+		$this->db->insert('accounts_reports_files',$update);
 		return $this->db->insert_id();
 	}
 	
 	public function update_ddo_files_record($id,$update){
-		return $this->db->where('ddo_rec_id',$id)->update('ddo_files',$update);
+		return $this->db->where('doc_kind','DDO_FILE')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('accounts_reports_files',$update);
 	}
 	
 	public function get_all_ddo_documents($limit_to=0){
+		if(!$this->db->table_exists('accounts_reports_files')){return array('total'=>0,'results'=>array());}
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('ddo_files')
-				 ->order_by('ddo_rec_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS ddo_rec_id', false)
+				 ->from('accounts_reports_files')
+				 ->where('doc_kind','DDO_FILE')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('ddo_cd',$get['search']);
@@ -1118,7 +1087,8 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_all_ddo_list(){
 		$res = $this->db->select ('ddo_cd')
-						->from('ddo_master')
+						->from('stakeholder_masters')
+						->where('entity_type','DDO')
 						->order_by('ddo_cd','asc')
 						->group_by('ddo_cd')
 						->get()
@@ -1126,9 +1096,11 @@ class Gpf_model extends CI_Model {
 		return $res;
 	}
 	public function get_ddo_file_by_id($id=0){
-		return  $this->db->select('*')
-						 ->from('ddo_files')
-						 ->where('ddo_rec_id',$id)
+		if(!$this->db->table_exists('accounts_reports_files')){return array();}
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS ddo_rec_id', false)
+						 ->from('accounts_reports_files')
+						 ->where('doc_kind','DDO_FILE')
+						 ->where('COALESCE(legacy_id, id) =', (int)$id, false)
 						 ->get()
 						 ->row_array();
 	}
@@ -1141,14 +1113,15 @@ class Gpf_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('ddo_rec_id',$id)->update('ddo_files',$update);
+			$this->db->where('doc_kind','DDO_FILE')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('accounts_reports_files',$update);
 		}
 	}
 
 	public function get_all_bos_signatures($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('gpf_series_signature')
+		$this->db->select('*, COALESCE(legacy_id, id) AS sec_off_id', false)
+				 ->from('gpf_cases_and_refs')
+				 ->where('record_type','SERIES_SIGN')
 				 ->order_by('statement_year','desc');
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -1165,30 +1138,34 @@ class Gpf_model extends CI_Model {
 	}
 
 	public function getSignatureTagByID($id = 0){
-		$res = $this->db->select('*')->from('gpf_series_signature')->where('sec_off_id',$id)->get()->row_array();
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS sec_off_id', false)->from('gpf_cases_and_refs')->where('record_type','SERIES_SIGN')->where('COALESCE(legacy_id, id) =', (int)$id, false)->get()->row_array();
 		return $res;
 	}
 	public function addSignatureTag($update_array=array()){
 		if(empty($update_array)){return 0;} 
-		$this->db->insert('gpf_series_signature',$update_array);
+		$update_array['record_type'] = 'SERIES_SIGN';
+		$this->db->insert('gpf_cases_and_refs',$update_array);
 		return $this->db->insert_id();
 	}
 	public function updateSignatureTag($id = 0, $update_array=array()){
 		if(empty($update_array)){return $id;} 
-		$this->db->where('sec_off_id',$id)->update('gpf_series_signature',$update_array);
+		$this->db->where('record_type','SERIES_SIGN')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('gpf_cases_and_refs',$update_array);
 		return $id;
 	}
 	
 	public function get_last_signature_id(){
-		$res = $this->db->select ('max(sec_off_id) max_id')
-						->from('gpf_series_signature')
+		$res = $this->db->select ('max(COALESCE(legacy_id, id)) max_id', false)
+						->from('gpf_cases_and_refs')
+						->where('record_type','SERIES_SIGN')
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_branch_officer_sign($series = '',$year = ''){
+		if (trim((string)$year) === '') return array();
 		$res = $this->db->select ('officer_name,officer_name_hindi,sign_tag')
-						->from('gpf_series_signature')
+						->from('gpf_cases_and_refs')
+						->where('record_type','SERIES_SIGN')
 						->where('series',$series)
 						->where('statement_year',$year)
 						->get()
@@ -1198,7 +1175,8 @@ class Gpf_model extends CI_Model {
 	public function employee_trainings($limit_to = 0){
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('*')
-				 ->from('employee_training')
+				 ->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
 				 ->order_by('training_from','desc');
 		
 		if($get['search'] != ''){
@@ -1216,15 +1194,17 @@ class Gpf_model extends CI_Model {
 	}
 		public function get_transfer_master($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_transfer_master')
+		$this->db->select('*, COALESCE(legacy_id, id) AS transf_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
 				 ->where('transf_group','FUND')
 //				 ->where('wing',$wing)
-				 ->order_by('transf_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
-//				$this->db->like('fin_year',$get['search']);
-//				$this->db->or_like('tr_nm',$get['search']);
+				$this->db->like('transf_order_no',$get['search']);
+				$this->db->or_like('transf_year',$get['search']);
+				$this->db->or_like('description',$get['search']);
 			$this->db->group_end();
 		}
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -1235,10 +1215,11 @@ class Gpf_model extends CI_Model {
 	}
 		public function get_employee_transfer_records($limit_to = 0, $t_id = ''){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_transfer_details')
+		$this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 				 ->where('order_group','FUND')
-				 ->order_by('sec_tnsf_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('trans_ord_id',$get['search']);
@@ -1254,16 +1235,17 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_admin_section_allotted($limit_to = 0, $office = 'AGAE', $id = ''){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('e.*,a.*')
-				 ->from('section_allotment_details e')
-				 ->join('section_allotment_to_emp a','a.empid_inch_bo = e.empid','right')
+		$this->db->select('e.*,a.*, COALESCE(a.legacy_id, a.id) AS sallot_id', false)
+				 ->from('sections_and_transfers e')
+				 ->join('sections_and_transfers a',"a.sec_kind = 'ALLOTMENT_EMP' AND a.empid_inch_bo = e.empid",'right')
+				 ->where('e.sec_kind','ALLOTMENT_DETAIL')
 				 ->where('e.present_group','FUND')
 				 ->where('e.status','Active')
-				 ->order_by('a.sallot_id','desc');
+				 ->order_by('COALESCE(a.legacy_id, a.id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('e.empid',$get['search']);
-				$this->db->or_like('e.empname',$get['search']);
+				$this->db->or_like('e.emp_name',$get['search']);
 			$this->db->group_end();
 		}
 		$total_records = $this->db->count_all_results('', FALSE);
@@ -1279,9 +1261,10 @@ class Gpf_model extends CI_Model {
 		if(isset($postData['mh']) && trim((string)$postData['mh']) !== ''){
 			$term = trim((string)$postData['mh']);
 			$this->db->select('mjrhd, mjrhddesc');
+			$this->db->where('record_type','MAJOR_HEAD');
 			$this->db->group_start()->like('mjrhddesc', $term)->or_like('mjrhd', $term)->group_end();
 			$this->db->limit(50);
-			$records = $this->db->get('mjrhead')->result();
+			$records = $this->db->get('gpf_cases_and_refs')->result();
 			foreach($records as $row ){
 				$response[] = array("value"=>$row->mjrhd,"label"=>$row->mjrhddesc);
 			}
@@ -1294,9 +1277,10 @@ class Gpf_model extends CI_Model {
 		if(isset($postData['tryt']) && trim((string)$postData['tryt']) !== ''){
 			$term = trim((string)$postData['tryt']);
 			$this->db->select('tr_cd, tr_nm');
+			$this->db->where('entity_type','TREASURY');
 			$this->db->group_start()->like('tr_cd', $term)->or_like('tr_nm', $term)->group_end();
 			$this->db->limit(50);
-			$records = $this->db->get('treasury_master')->result();
+			$records = $this->db->get('stakeholder_masters')->result();
 			foreach($records as $row ){
 				$response[] = array("value"=>$row->tr_cd,"label"=>$row->tr_nm);
 			}
@@ -1309,9 +1293,10 @@ class Gpf_model extends CI_Model {
 		if(isset($postData['ddo']) && trim((string)$postData['ddo']) !== ''){
 			$term = trim((string)$postData['ddo']);
 			$this->db->select('ddo_cd, ddo_desc');
+			$this->db->where('entity_type','DDO');
 			$this->db->group_start()->like('ddo_cd', $term)->or_like('ddo_desc', $term)->group_end();
 			$this->db->limit(50);
-			$records = $this->db->get('ddo_master')->result();
+			$records = $this->db->get('stakeholder_masters')->result();
 			foreach($records as $row ){
 				$response[] = array("value"=>$row->ddo_cd,"label"=>$row->ddo_desc);
 			}
@@ -1320,8 +1305,9 @@ class Gpf_model extends CI_Model {
 	}
 	public function get_mjh_head_list($limit_to=0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('mjrhead')
+		$this->db->select('*, COALESCE(legacy_id, id) AS mjr_id', false)
+				 ->from('gpf_cases_and_refs')
+				 ->where('record_type','MAJOR_HEAD')
 				 ->order_by('mjrhd','asc');				 
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -1370,11 +1356,12 @@ class Gpf_model extends CI_Model {
 	//Hirani
 	public function get_missingcr($limit_to=0){
 		$get = $this->input->get(array('search','series','accno'), TRUE);
-		$ord = 'STR_TO_DATE(concat_ws("01/" , misscrdr), "%d/%m/%Y")';
+		$ord = "STR_TO_DATE(CONCAT('01/', COALESCE(misscrdr, '')), '%d/%m/%Y')";
 		$this->db->select('*')
-				 ->from('missingcr')
+				 ->from('gpf_missing_credits_all')
+				 ->where('record_kind','ENTRY')
 				 ->where('crdr_flag','N')
-				 ->order_by("'$ord'",'desc');
+				 ->order_by($ord, 'desc', FALSE);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->where('series',$get['search']);
@@ -1404,7 +1391,8 @@ class Gpf_model extends CI_Model {
 		$dt = date('Y-m-d');
 		$dt_prev = date('Y-m-d',(strtotime('-1 day', strtotime($dt))));
 		$this->db->select('*')
-				 ->from('missingcr_reply')
+				 ->from('gpf_missing_credits_all')
+				 ->where('record_kind','REPLY')
 				 ->where('reply_sts !=','C')
 				 ->where('reply_sts !=','R')
 //				 ->where('date(reply_date) = ', $dt_prev)
@@ -1435,7 +1423,8 @@ class Gpf_model extends CI_Model {
 	public function get_missingcract_dt($limit_to=0, $reply_date = ''){
 		$post = $this->input->post(array('search'), TRUE);
 		$this->db->select('*')
-				 ->from('missingcr_reply')
+				 ->from('gpf_missing_credits_all')
+				 ->where('record_kind','REPLY')
 				 ->where('reply_sts !=','C')
 				 ->where('reply_sts !=','R')
 				 ->where('date(reply_date) = ', $reply_date)
@@ -1456,7 +1445,8 @@ class Gpf_model extends CI_Model {
 	public function get_missingcract_all($limit_to=0){
 		$get = $this->input->get(array('search','date_filter','vstatus'), TRUE);
 		$this->db->select('*')
-				 ->from('missingcr_reply')
+				 ->from('gpf_missing_credits_all')
+				 ->where('record_kind','REPLY')
 				 ->order_by('id','desc');				 
 		if($get['search'] != ''){
 			$this->db->group_start();
@@ -1529,7 +1519,7 @@ class Gpf_model extends CI_Model {
 //digilocker function for ePPO,eGPO and eCPO
 	public function get_ppo_gpo_cpo_certificate($application_no = ''){
         $res = $this->db->select('*')
-                        ->from('pension_case')
+                        ->from('pension_master')
                         ->where('application_no',$application_no)
                         ->get()
                         ->row_array();

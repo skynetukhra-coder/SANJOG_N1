@@ -10,8 +10,9 @@ class Accounts_model extends CI_Model {
 		}
 	}
 	public function department_login($code = '',$pass = ''){
-		$res = $this->db->select('*')
-						->from('department_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS dept_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','DEPARTMENT')
 						->where('users',$code)
 						->get()
 						->row_array();
@@ -21,7 +22,7 @@ class Accounts_model extends CI_Model {
 			}
 			if ($res['password'] === md5($pass) || hash_equals($res['password'], md5($pass))) {
 				$new_hash = password_hash($pass, PASSWORD_DEFAULT);
-				$this->db->where('users',$code)->update('department_master', array('password' => $new_hash));
+				$this->db->where('entity_type','DEPARTMENT')->where('users',$code)->update('stakeholder_masters', array('password' => $new_hash));
 				$res['password'] = $new_hash;
 				return $res;
 			}
@@ -33,22 +34,24 @@ class Accounts_model extends CI_Model {
 		$update = array();
 		$update['last_login'] = date('Y-m-d H:i:s');	
 		if(!empty($update)){
-			$this->db->where('users',$code)->update('department_master',$update);
+			$this->db->where('entity_type','DEPARTMENT')->where('users',$code)->update('stakeholder_masters',$update);
 			return true;
 		}
 		return false;
 	}
 	public function get_department_profile($code = ''){
-		$res = $this->db->select('*')
-						->from('department_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS dept_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','DEPARTMENT')
 						->where('grnt_cd',$code)
 						->get()
 						->row_array();
 		return $res;
 	}
 	public function get_department_recon_file($code = ''){
-		$res = $this->db->select('*')
-						->from('department_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS dept_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','DEPARTMENT')
 						->where('users',$code)
 						->get()
 						->row_array();
@@ -73,14 +76,15 @@ class Accounts_model extends CI_Model {
 			$update['password'] = password_hash($post['password'], PASSWORD_DEFAULT);
 		}
 		if(!empty($update) && $code != ''){
-			$this->db->where('grnt_cd',$code)->update('department_master',$update);
+			$this->db->where('entity_type','DEPARTMENT')->where('grnt_cd',$code)->update('stakeholder_masters',$update);
 			return true;
 		}
 		return false;
 	}
 	public function treasury_login($code = '',$pass = ''){
-		$res = $this->db->select('*')
-						->from('treasury_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS t_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','TREASURY')
 						->where('users',$code)
 						->get()
 						->row_array();
@@ -90,7 +94,7 @@ class Accounts_model extends CI_Model {
 			}
 			if ($res['password'] === md5($pass) || hash_equals($res['password'], md5($pass))) {
 				$new_hash = password_hash($pass, PASSWORD_DEFAULT);
-				$this->db->where('users',$code)->update('treasury_master', array('password' => $new_hash));
+				$this->db->where('entity_type','TREASURY')->where('users',$code)->update('stakeholder_masters', array('password' => $new_hash));
 				$res['password'] = $new_hash;
 				return $res;
 			}
@@ -102,14 +106,15 @@ class Accounts_model extends CI_Model {
 		$update = array();
 		$update['last_login'] = date('Y-m-d H:i:s');	
 		if(!empty($update)){
-			$this->db->where('users',$code)->update('treasury_master',$update);
+			$this->db->where('entity_type','TREASURY')->where('users',$code)->update('stakeholder_masters',$update);
 			return true;
 		}
 		return false;
 	}
 	public function get_treasury_profile($code = ''){
-		$res = $this->db->select('*')
-						->from('treasury_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS t_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','TREASURY')
 						->where('users',$code)
 						->get()
 						->row_array();
@@ -134,7 +139,7 @@ class Accounts_model extends CI_Model {
 			$update['password'] = password_hash($post['password'], PASSWORD_DEFAULT);
 		}
 		if(!empty($update) && $code != ''){
-			$this->db->where('users',$code)->update('treasury_master',$update);
+			$this->db->where('entity_type','TREASURY')->where('users',$code)->update('stakeholder_masters',$update);
 			return true;
 		}
 		return false;
@@ -146,8 +151,9 @@ class Accounts_model extends CI_Model {
 		if ($users === '' || $mobile === '') {
 			return array('success'=>false,'msg'=>'Wrong Credentials!');
 		}
-		$res = $this->db->select('*')
-						->from('department_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS dept_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','DEPARTMENT')
 						->where('users',$users)
 						->get()
 						->row_array();
@@ -175,8 +181,9 @@ class Accounts_model extends CI_Model {
 		if ($users === '' || $mobile === '') {
 			return array('success'=>false,'msg'=>'Sorry! No records found.');
 		}
-		$res = $this->db->select('*')
-						->from('department_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS dept_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','DEPARTMENT')
 						->where('users',$users)
 						->get()
 						->row_array();
@@ -198,7 +205,7 @@ class Accounts_model extends CI_Model {
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
 	public function department_reset_password($users='',$pass=''){
-		$this->db->where('users',$users)->update('department_master',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
+		$this->db->where('entity_type','DEPARTMENT')->where('users',$users)->update('stakeholder_masters',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
 	}
 	public function treasury_registration(){
 		$post =  $this->input->post(array('users','mobile'), TRUE);
@@ -207,8 +214,9 @@ class Accounts_model extends CI_Model {
 		if ($users === '' || $mobile === '') {
 			return array('success'=>false,'msg'=>'Wrong Credentials!');
 		}
-		$res = $this->db->select('*')
-						->from('treasury_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS t_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','TREASURY')
 						->where('users',$users)
 						->get()
 						->row_array();
@@ -236,8 +244,9 @@ class Accounts_model extends CI_Model {
 		if ($users === '' || $mobile === '') {
 			return array('success'=>false,'msg'=>'Sorry! No records found.');
 		}
-		$res = $this->db->select('*')
-						->from('treasury_master')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS t_id', false)
+						->from('stakeholder_masters')
+						->where('entity_type','TREASURY')
 						->where('users',$users)
 						->get()
 						->row_array();
@@ -259,14 +268,15 @@ class Accounts_model extends CI_Model {
 		return array('success'=>true,'msg'=>"Reset your password",'details'=>$res);
 	}
 	public function treasury_reset_password($treasury_code='',$pass=''){
-		$this->db->where('users',$treasury_code)->update('treasury_master',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
+		$this->db->where('entity_type','TREASURY')->where('users',$treasury_code)->update('stakeholder_masters',array('password'=>password_hash($pass, PASSWORD_DEFAULT)));
 	}
 	
 // department******************	
 	public function get_department_civil_accounts($limit_to = 0 ){
 		$get = $this->input->get(array('dmonth', 'dyear', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('department_files')
+		$this->db->select('*, COALESCE(legacy_id, id) AS file_id', false)
+				 ->from('accounts_reports_files')
+				 ->where('doc_kind','DEPT_FILE')
 				 ->where('order_type','Civil Accounts');
 		if($get['dmonth'] != ''){
 			$this->db->where('dmonth',$get['dmonth']);
@@ -287,8 +297,9 @@ class Accounts_model extends CI_Model {
 	}	
 	public function get_department_expenditure_report($limit_to = 0 ){
 		$get = $this->input->get(array('dmonth', 'dyear', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('department_files')
+		$this->db->select('*, COALESCE(legacy_id, id) AS file_id', false)
+				 ->from('accounts_reports_files')
+				 ->where('doc_kind','DEPT_FILE')
 				 ->where('order_type','Expenditure');
 		if($get['dmonth'] != ''){
 			$this->db->where('dmonth',$get['dmonth']);
@@ -309,8 +320,9 @@ class Accounts_model extends CI_Model {
 	}	
 	public function get_department_appreciation_note($limit_to = 0 ){
 		$get = $this->input->get(array('dmonth', 'dyear', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('department_files')
+		$this->db->select('*, COALESCE(legacy_id, id) AS file_id', false)
+				 ->from('accounts_reports_files')
+				 ->where('doc_kind','DEPT_FILE')
 				 ->where('order_type','Appreciation Note');
 		if($get['dmonth'] != ''){
 			$this->db->where('dmonth',$get['dmonth']);
@@ -332,8 +344,9 @@ class Accounts_model extends CI_Model {
 	
 	public function get_department_office_orders($limit_to = 0 ){
 		$get = $this->input->get(array('date_from', 'date_to', 'dyear', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('department_files')
+		$this->db->select('*, COALESCE(legacy_id, id) AS file_id', false)
+				 ->from('accounts_reports_files')
+				 ->where('doc_kind','DEPT_FILE')
 				 ->where('order_type','Order');
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
@@ -360,26 +373,27 @@ class Accounts_model extends CI_Model {
 	
 	public function get_department_office_documents($limit_to = 0 ,$dusers = ''){
 		$get = $this->input->get(array('date_from', 'date_to', 'dyear', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('department_files df')
-				 ->join('department_files_to_dept u','u.dfiles_id = df.file_id')
+		$this->db->select('df.*, COALESCE(df.legacy_id, df.id) AS file_id', false)
+				 ->from('accounts_reports_files df')
+				 ->join('accounts_reports_files u',"u.doc_kind = 'DEPT_FILE_LINK' AND u.dfiles_id = COALESCE(df.legacy_id, df.id)")
+				 ->where('df.doc_kind','DEPT_FILE')
 				 ->where('u.dusers',$dusers)
-				 ->where('order_type','Document');
+				 ->where('df.order_type','Document');
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
-			$this->db->where('date(order_date) >= ',$f_date);
+			$this->db->where('date(df.order_date) >= ',$f_date);
 		}
 		if($get['date_to'] != ''){
 			$t_date = date('Y-m-d',strtotime($get['date_to']));
-			$this->db->where('date(order_date) <= ',$t_date);
+			$this->db->where('date(df.order_date) <= ',$t_date);
 		}
 		if($get['dyear'] != ''){
-			$this->db->where('dyear',$get['dyear']);
+			$this->db->where('df.dyear',$get['dyear']);
 		}
 		if($get['details'] != ''){
-			$this->db->like('details',$get['details']);
+			$this->db->like('df.details',$get['details']);
 		}
-		$this->db->order_by('order_date','desc');
+		$this->db->order_by('df.order_date','desc');
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -391,26 +405,27 @@ class Accounts_model extends CI_Model {
 	
 	public function get_department_reconciliaion_documents($limit_to = 0 ,$dusers = ''){
 		$get = $this->input->get(array('date_from', 'date_to', 'dyear', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('department_files df')
-				 ->join('department_files_to_dept u','u.dfiles_id = df.file_id')
+		$this->db->select('df.*, COALESCE(df.legacy_id, df.id) AS file_id', false)
+				 ->from('accounts_reports_files df')
+				 ->join('accounts_reports_files u',"u.doc_kind = 'DEPT_FILE_LINK' AND u.dfiles_id = COALESCE(df.legacy_id, df.id)")
+				 ->where('df.doc_kind','DEPT_FILE')
 				 ->where('u.dusers',$dusers)
-				 ->where('order_type','Reconciliation');
+				 ->where('df.order_type','Reconciliation');
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
-			$this->db->where('date(order_date) >= ',$f_date);
+			$this->db->where('date(df.order_date) >= ',$f_date);
 		}
 		if($get['date_to'] != ''){
 			$t_date = date('Y-m-d',strtotime($get['date_to']));
-			$this->db->where('date(order_date) <= ',$t_date);
+			$this->db->where('date(df.order_date) <= ',$t_date);
 		}
 		if($get['dyear'] != ''){
-			$this->db->where('dyear',$get['dyear']);
+			$this->db->where('df.dyear',$get['dyear']);
 		}
 		if($get['details'] != ''){
-			$this->db->like('details',$get['details']);
+			$this->db->like('df.details',$get['details']);
 		}
-		$this->db->order_by('order_date','desc');
+		$this->db->order_by('df.order_date','desc');
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
 		$results = $this->db->limit(PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -419,29 +434,29 @@ class Accounts_model extends CI_Model {
 		return array('total'=>$total_records,'results'=>$results);
 	}	
 	public function fetch_dept_records_by_id($id = '', $dusers = ''){
-		$this->db->select('df.*')->from('department_files df');
+		$this->db->select('df.*, COALESCE(df.legacy_id, df.id) AS file_id', false)->from('accounts_reports_files df')->where('df.doc_kind','DEPT_FILE');
 		if ($dusers !== '') {
-			$this->db->join('department_files_to_dept u', 'u.dfiles_id = df.file_id')
+			$this->db->join('accounts_reports_files u', "u.doc_kind = 'DEPT_FILE_LINK' AND u.dfiles_id = COALESCE(df.legacy_id, df.id)")
 					 ->where('u.dusers', $dusers);
 		}
-		return $this->db->where('df.file_id', $id)->get()->row_array();
+		return $this->db->where('COALESCE(df.legacy_id, df.id) =', (int)$id, false)->get()->row_array();
 	}
 	public function fetch_dept_investment_by_id($id = '', $grnt_cd = ''){
-		$this->db->select('df.*')->from('department_investment df')->where('df.recd_id', $id);
+		$this->db->select('df.*, COALESCE(df.legacy_id, df.id) AS recd_id', false)->from('department_registers df')->where('df.reg_type','INVESTMENT')->where('COALESCE(df.legacy_id, df.id) =', (int)$id, false);
 		if ($grnt_cd !== '') {
 			$this->db->where('df.grnt_cd', $grnt_cd);
 		}
 		return $this->db->get()->row_array();
 	}
 	public function fetch_dept_gia_by_id($id = '', $grnt_cd = ''){
-		$this->db->select('df.*')->from('department_gia df')->where('df.recd_id', $id);
+		$this->db->select('df.*, COALESCE(df.legacy_id, df.id) AS recd_id', false)->from('department_registers df')->where('df.reg_type','GIA')->where('COALESCE(df.legacy_id, df.id) =', (int)$id, false);
 		if ($grnt_cd !== '') {
 			$this->db->where('df.grnt_cd', $grnt_cd);
 		}
 		return $this->db->get()->row_array();
 	}
 	public function fetch_dept_loan_advance_by_id($id = '', $grnt_cd = ''){
-		$this->db->select('df.*')->from('department_loan_advance df')->where('df.la_recd_id', $id);
+		$this->db->select('df.*, COALESCE(df.legacy_id, df.id) AS la_recd_id', false)->from('department_registers df')->where('df.reg_type','LOAN_ADVANCE')->where('COALESCE(df.legacy_id, df.id) =', (int)$id, false);
 		if ($grnt_cd !== '') {
 			$this->db->where('df.grnt_cd', $grnt_cd);
 		}
@@ -449,7 +464,7 @@ class Accounts_model extends CI_Model {
 	}
 	
 	public function fetch_try_obsuspense_records_by_id($id = '', $tr_cd = ''){
-		$this->db->select('obs.*')->from('treasury_obsuspense obs')->where('obs.ob_recd_id', $id);
+		$this->db->select('obs.*, COALESCE(obs.legacy_id, obs.id) AS ob_recd_id', false)->from('treasury_adjustments_ir obs')->where('obs.adj_type','OB_SUSPENSE')->where('COALESCE(obs.legacy_id, obs.id) =', (int)$id, false);
 		if ($tr_cd !== '') {
 			$this->db->where('obs.treasury_code', $tr_cd);
 		}
@@ -457,14 +472,14 @@ class Accounts_model extends CI_Model {
 	}
 		
 	public function fetch_try_correction_slip_records_by_id($id = '', $tr_cd = ''){
-		$this->db->select('tcs.*')->from('treasury_correction_slips tcs')->where('tcs.cs_record_id', $id);
+		$this->db->select('tcs.*, COALESCE(tcs.legacy_id, tcs.id) AS cs_record_id', false)->from('treasury_adjustments_ir tcs')->where('tcs.adj_type','CORRECTION_SLIP')->where('COALESCE(tcs.legacy_id, tcs.id) =', (int)$id, false);
 		if ($tr_cd !== '') {
 			$this->db->where('tcs.tr_cd', $tr_cd);
 		}
 		return $this->db->get()->row_array();
 	}
 	public function fetch_try_misclassification_records_by_id($id = '', $tr_cd = ''){
-		$this->db->select('tm.*')->from('treasury_misclassification tm')->where('tm.mc_rec_id', $id);
+		$this->db->select('tm.*, COALESCE(tm.legacy_id, tm.id) AS mc_rec_id', false)->from('treasury_adjustments_ir tm')->where('tm.adj_type','MISCLASSIFICATION')->where('COALESCE(tm.legacy_id, tm.id) =', (int)$id, false);
 		if ($tr_cd !== '') {
 			$this->db->where('tm.tr_cd', $tr_cd);
 		}
@@ -502,33 +517,34 @@ class Accounts_model extends CI_Model {
 		$update['dept_date'] = (!empty($post['dept_date']) && strtotime($post['dept_date'])) ? date('Y-m-d',strtotime($post['dept_date'])) : null;
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('file_id',$id)->update('department_files',$update);	
+			$this->db->where('doc_kind','DEPT_FILE')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('accounts_reports_files',$update);	
 		}
 		
 		return 0;
 	}
 	public function get_department_warnings_documents($limit_to = 0 ,$dusers = ''){
 		$get = $this->input->get(array('date_from', 'date_to', 'dyear', 'details'), TRUE);
-		$this->db->select('*')
-				 ->from('department_files df')
-				 ->join('department_files_to_dept u','u.dfiles_id = df.file_id')
+		$this->db->select('df.*, COALESCE(df.legacy_id, df.id) AS file_id', false)
+				 ->from('accounts_reports_files df')
+				 ->join('accounts_reports_files u',"u.doc_kind = 'DEPT_FILE_LINK' AND u.dfiles_id = COALESCE(df.legacy_id, df.id)")
+				 ->where('df.doc_kind','DEPT_FILE')
 				 ->where('u.dusers',$dusers)
-				 ->where('order_type','Warning Slip');
+				 ->where('df.order_type','Warning Slip');
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
-			$this->db->where('date(order_date) >= ',$f_date);
+			$this->db->where('date(df.order_date) >= ',$f_date);
 		}
 		if($get['date_to'] != ''){
 			$t_date = date('Y-m-d',strtotime($get['date_to']));
-			$this->db->where('date(order_date) <= ',$t_date);
+			$this->db->where('date(df.order_date) <= ',$t_date);
 		}
 		if($get['dyear'] != ''){
-			$this->db->where('dyear',$get['dyear']);
+			$this->db->where('df.dyear',$get['dyear']);
 		}
 		if($get['details'] != ''){
-			$this->db->like('details',$get['details']);
+			$this->db->like('df.details',$get['details']);
 		}
-		$this->db->order_by('order_date','desc');
+		$this->db->order_by('df.order_date','desc');
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
 		$results = $this->db->limit(PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -565,8 +581,9 @@ class Accounts_model extends CI_Model {
 */
 	public function get_department_acdc_bills_documents($limit_to = 0, $grnt_cd = '' ){
 		$get = $this->input->get(array('fin_yr', 'tr_mn','tv_tc_no','ddo',), TRUE);
-		$this->db->select('*')
-				 ->from('department_acdc')
+		$this->db->select('*, COALESCE(legacy_id, id) AS recd_id', false)
+				 ->from('department_registers')
+				 ->where('reg_type','ACDC')
 				 ->where('grnt_cd',$grnt_cd);
 //				 ->or_where('grnt_cd','00');
 		if($get['fin_yr'] != ''){
@@ -591,8 +608,9 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_department_investment($limit_to = 0, $grnt_cd = '' ){
 		$get = $this->input->get(array('yr_ta', 'tr_mn','tv_tc_no','ddo',), TRUE);
-		$this->db->select('*')
-				 ->from('department_investment')
+		$this->db->select('*, COALESCE(legacy_id, id) AS recd_id', false)
+				 ->from('department_registers')
+				 ->where('reg_type','INVESTMENT')
 				 ->where('grnt_cd',$grnt_cd);
 		if($get['yr_ta'] != ''){
 			$this->db->where('yr_ta',$get['yr_ta']);
@@ -606,7 +624,7 @@ class Accounts_model extends CI_Model {
 		if($get['ddo'] != ''){
 			$this->db->like('ddo',$get['ddo']);
 		}
-		$this->db->order_by('recd_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
 		$results = $this->db->limit(PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -632,11 +650,11 @@ class Accounts_model extends CI_Model {
 		$update['dept_date'] = (!empty($post['dept_date']) && strtotime($post['dept_date'])) ? date('Y-m-d',strtotime($post['dept_date'])) : null;
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		if(!empty($update) && $id != ''){
-			$this->db->where('recd_id',$id);
+			$this->db->where('reg_type','INVESTMENT')->where('COALESCE(legacy_id, id) =', (int)$id, false);
 			if ($grnt_cd !== '') {
 				$this->db->where('grnt_cd', $grnt_cd);
 			}
-			$this->db->update('department_investment',$update);	
+			$this->db->update('department_registers',$update);	
 		}
 		
 		return 0;
@@ -644,8 +662,9 @@ class Accounts_model extends CI_Model {
 	
 	public function get_department_gia_uc($limit_to = 0, $grnt_cd = '' ){
 		$get = $this->input->get(array('fin_yr', 'tr_mn','tv_tc_no','ddo',), TRUE);
-		$this->db->select('*')
-				 ->from('department_gia')
+		$this->db->select('*, COALESCE(legacy_id, id) AS recd_id', false)
+				 ->from('department_registers')
+				 ->where('reg_type','GIA')
 				 ->where('grnt_cd',$grnt_cd);
 		if($get['fin_yr'] != ''){
 			$this->db->where('fin_yr',$get['fin_yr']);
@@ -683,11 +702,11 @@ class Accounts_model extends CI_Model {
 		$update['dept_date'] = (!empty($post['dept_date']) && strtotime($post['dept_date'])) ? date('Y-m-d',strtotime($post['dept_date'])) : null;
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('recd_id',$id);
+			$this->db->where('reg_type','GIA')->where('COALESCE(legacy_id, id) =', (int)$id, false);
 			if ($grnt_cd !== '') {
 				$this->db->where('grnt_cd', $grnt_cd);
 			}
-			$this->db->update('department_gia',$update);	
+			$this->db->update('department_registers',$update);	
 		}
 		
 		return 0;
@@ -696,8 +715,9 @@ class Accounts_model extends CI_Model {
 	
 	public function get_department_loan_advance($limit_to = 0, $grnt_cd = '' ){
 		$get = $this->input->get(array('fin_yr', 'tr_mn','tv_tc_no','ddo',), TRUE);
-		$this->db->select('*')
-				 ->from('department_loan_advance')
+		$this->db->select('*, COALESCE(legacy_id, id) AS la_recd_id', false)
+				 ->from('department_registers')
+				 ->where('reg_type','LOAN_ADVANCE')
 				 ->where('grnt_cd',$grnt_cd);
 		if($get['fin_yr'] != ''){
 			$this->db->where('fin_yr',$get['fin_yr']);
@@ -711,7 +731,7 @@ class Accounts_model extends CI_Model {
 		if($get['ddo'] != ''){
 			$this->db->like('ddo',$get['ddo']);
 		}
-		$this->db->order_by('la_recd_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
 		$results = $this->db->limit(PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -734,18 +754,19 @@ class Accounts_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('la_recd_id',$id);
+			$this->db->where('reg_type','LOAN_ADVANCE')->where('COALESCE(legacy_id, id) =', (int)$id, false);
 			if ($grnt_cd !== '') {
 				$this->db->where('grnt_cd', $grnt_cd);
 			}
-			$this->db->update('department_loan_advance',$update);	
+			$this->db->update('department_registers',$update);	
 		}
 		
 		return 0;
 	}
 	public function get_all_demand_no_list(){
 		$res = $this->db->select ('grnt_cd')
-						->from('department_master')
+						->from('stakeholder_masters')
+						->where('entity_type','DEPARTMENT')
 						->order_by('grnt_cd','asc')
 						->group_by('grnt_cd')
 						->get()
@@ -754,7 +775,8 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_all_invst_fin_yr_list(){
 		$res = $this->db->select ('yr_ta')
-						->from('department_investment')
+						->from('department_registers')
+						->where('reg_type','INVESTMENT')
 						->order_by('yr_ta','asc')
 						->group_by('yr_ta')
 						->get()
@@ -763,7 +785,8 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_all_acdc_fin_yr_list(){
 		$res = $this->db->select ('fin_yr')
-						->from('department_acdc')
+						->from('department_registers')
+						->where('reg_type','ACDC')
 						->order_by('fin_yr','asc')
 						->group_by('fin_yr')
 						->get()
@@ -772,7 +795,8 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_all_gia_fin_yr_list(){
 		$res = $this->db->select ('fin_yr')
-						->from('department_gia')
+						->from('department_registers')
+						->where('reg_type','GIA')
 						->order_by('fin_yr','asc')
 						->group_by('fin_yr')
 						->get()
@@ -782,7 +806,8 @@ class Accounts_model extends CI_Model {
 	
 	public function get_all_obsuspense_fin_yr_list(){
 		$res = $this->db->select ('fin_year')
-						->from('treasury_obsuspense')
+						->from('treasury_adjustments_ir')
+						->where('adj_type','OB_SUSPENSE')
 						->order_by('fin_year','asc')
 						->group_by('fin_year')
 						->get()
@@ -792,7 +817,8 @@ class Accounts_model extends CI_Model {
 	
 	public function get_all_misclassification_fin_yr_list(){
 		$res = $this->db->select ('yr_ta')
-						->from('treasury_misclassification')
+						->from('treasury_adjustments_ir')
+						->where('adj_type','MISCLASSIFICATION')
 						->order_by('yr_ta','asc')
 						->group_by('yr_ta')
 						->get()
@@ -801,7 +827,8 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_treasury_name($users=''){
 		$res = $this->db->select ('tr_nm')
-						->from('treasury_master')
+						->from('stakeholder_masters')
+						->where('entity_type','TREASURY')
 						->where('tr_cd',$users)
 						->order_by('tr_nm','asc')
 						->group_by('tr_nm')
@@ -811,7 +838,8 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_all_district_list(){
 		$res = $this->db->select ('dist_name')
-						->from('district_master')
+						->from('stakeholder_masters')
+						->where('entity_type','DISTRICT')
 						->order_by('dist_name','asc')
 						->group_by('dist_name')
 						->get()
@@ -820,7 +848,8 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_all_treasury_list(){
 		$res = $this->db->select ('tr_nm')
-						->from('treasury_master')
+						->from('stakeholder_masters')
+						->where('entity_type','TREASURY')
 						->order_by('tr_nm','asc')
 						->group_by('tr_nm')
 						->get()
@@ -829,7 +858,8 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_all_treasury_code_list(){
 		$res = $this->db->select ('tr_cd')
-						->from('treasury_master')
+						->from('stakeholder_masters')
+						->where('entity_type','TREASURY')
 						->order_by('tr_cd','asc')
 						->group_by('tr_cd')
 						->get()
@@ -838,7 +868,8 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_all_treasury_report_list(){
 		$res = $this->db->select ('report_type')
-						->from('treasury_report')
+						->from('accounts_reports_files')
+						->where('doc_kind','TRY_REPORT')
 						->order_by('report_type','asc')
 						->group_by('report_type')
 						->get()
@@ -848,8 +879,9 @@ class Accounts_model extends CI_Model {
 	public function get_investment_download($office_code = 'AGAE',$status='Active'){
 		$post = $this->input->post(array('grnt_cd','fin_yr','tr_mn'), TRUE);
 		
-		$res = $this->db->select('em.*')
-						->from('department_investment em');
+		$res = $this->db->select('em.*, COALESCE(em.legacy_id, em.id) AS recd_id', false)
+						->from('department_registers em')
+						->where('em.reg_type','INVESTMENT');
 //						->where('em.status',$status);
 		if($post['grnt_cd'] != ''){
 			$this->db->where('em.grnt_cd',$post['grnt_cd']);
@@ -869,8 +901,9 @@ class Accounts_model extends CI_Model {
 	public function get_gia_download($office_code = 'AGAE',$status='Active'){
 		$post = $this->input->post(array('grnt_cd','fin_yr','tr_mn'), TRUE);
 		
-		$res = $this->db->select('em.*')
-						->from('department_gia em');
+		$res = $this->db->select('em.*, COALESCE(em.legacy_id, em.id) AS recd_id', false)
+						->from('department_registers em')
+						->where('em.reg_type','GIA');
 //						->where('em.status',$status);
 		if($post['grnt_cd'] != ''){
 			$this->db->where('em.grnt_cd',$post['grnt_cd']);
@@ -889,15 +922,16 @@ class Accounts_model extends CI_Model {
 	}	
 	public function get_treasury_review_report($limit_to = 0 ){
 		$post = $this->input->post(array('dyear'), TRUE);
-		$this->db->select('*')
-						->from('treasury_orders')
+		$this->db->select('*, COALESCE(legacy_id, id) AS file_id', false)
+						->from('accounts_reports_files')
+						->where('doc_kind','TRY_ORDER')
 						->where('order_type','Treasury Review Report');
 		
 		if($post['dyear'] != ''){
 			$this->db->where('dyear',$post['dyear']);
 		}
 		
-		$this->db->order_by('file_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -909,8 +943,9 @@ class Accounts_model extends CI_Model {
 
 	public function get_treasury_office_orders($limit_to = 0 ){
 		$get = $this->input->get(array('date_from','date_to','dyear','details'), TRUE);
-		$this->db->select('*')
-						->from('treasury_orders')
+		$this->db->select('*, COALESCE(legacy_id, id) AS file_id', false)
+						->from('accounts_reports_files')
+						->where('doc_kind','TRY_ORDER')
 						->where('order_type','All Circular');
 		
 		if($get['date_from'] != ''){
@@ -928,7 +963,7 @@ class Accounts_model extends CI_Model {
 			$this->db->like('details',$get['details']);
 		}
 		
-		$this->db->order_by('file_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -940,28 +975,29 @@ class Accounts_model extends CI_Model {
 	
 	public function get_treasury_office_documents($limit_to = 0, $tusers = '' ){
 		$get = $this->input->get(array('date_from','date_to','dyear','details'), TRUE);
-		$this->db->select('*')
-						->from('treasury_orders ot')
-						->join('treasury_orders_to_try e','e.tfiles_id = ot.file_id')
+		$this->db->select('ot.*, COALESCE(ot.legacy_id, ot.id) AS file_id', false)
+						->from('accounts_reports_files ot')
+						->join('accounts_reports_files e',"e.doc_kind = 'TRY_ORDER_LINK' AND e.tfiles_id = COALESCE(ot.legacy_id, ot.id)")
+						->where('ot.doc_kind','TRY_ORDER')
 						->where('e.tusers',$tusers)
-						->where('order_type','Document');
+						->where('ot.order_type','Document');
 		if($get['date_from'] != ''){
 			$f_date = date('Y-m-d',strtotime($get['date_from']));
-			$this->db->where('date(order_date) >= ',$f_date);
+			$this->db->where('date(ot.order_date) >= ',$f_date);
 		}
 		if($get['date_to'] != ''){
 			$t_date = date('Y-m-d',strtotime($get['date_to']));
-			$this->db->where('date(order_date) <= ',$t_date);
+			$this->db->where('date(ot.order_date) <= ',$t_date);
 		}
 		if($get['dyear'] != ''){
-			$this->db->where('dyear',$get['dyear']);
+			$this->db->where('ot.dyear',$get['dyear']);
 		}
 		if($get['details'] != ''){
-			$this->db->like('details',$get['details']);
+			$this->db->like('ot.details',$get['details']);
 		}
 		
-		$this->db->order_by('file_id','desc')
-				 ->group_by('ot.file_id');
+		$this->db->order_by('COALESCE(ot.legacy_id, ot.id)','desc', false)
+				 ->group_by('ot.id');
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -972,24 +1008,25 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_treasury_office_matrix($limit_to = 0, $tusers = '' ){
 		$get = $this->input->get(array('dmonth','dyear','details'), TRUE);
-		$this->db->select('*')
-						->from('treasury_orders ot')
-						->join('treasury_orders_to_try e','e.tfiles_id = ot.file_id')
+		$this->db->select('ot.*, COALESCE(ot.legacy_id, ot.id) AS file_id', false)
+						->from('accounts_reports_files ot')
+						->join('accounts_reports_files e',"e.doc_kind = 'TRY_ORDER_LINK' AND e.tfiles_id = COALESCE(ot.legacy_id, ot.id)")
+						->where('ot.doc_kind','TRY_ORDER')
 						->where('e.tusers',$tusers)
-						->where('order_type','Document');
+						->where('ot.order_type','Document');
 
 		if($get['dmonth'] != ''){
-			$this->db->where('dmonth',$get['dmonth']);
+			$this->db->where('ot.dmonth',$get['dmonth']);
 		}
 		if($get['dyear'] != ''){
-			$this->db->where('dyear',$get['dyear']);
+			$this->db->where('ot.dyear',$get['dyear']);
 		}
 		if($get['details'] != ''){
-			$this->db->like('details',$get['details']);
+			$this->db->like('ot.details',$get['details']);
 		}
 		
-		$this->db->order_by('file_id','desc')
-				 ->group_by('ot.file_id');
+		$this->db->order_by('COALESCE(ot.legacy_id, ot.id)','desc', false)
+				 ->group_by('ot.id');
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -1000,19 +1037,20 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_treasury_office_inspection_report($limit_to = 0, $tusers = '' ){
 		$get = $this->input->get(array('dmonth','dyear'), TRUE);
-		$this->db->select('*')
-						->from('treasury_orders ot')
-						->join('treasury_orders_to_try e','e.tfiles_id = ot.file_id')
+		$this->db->select('ot.*, COALESCE(ot.legacy_id, ot.id) AS file_id', false)
+						->from('accounts_reports_files ot')
+						->join('accounts_reports_files e',"e.doc_kind = 'TRY_ORDER_LINK' AND e.tfiles_id = COALESCE(ot.legacy_id, ot.id)")
+						->where('ot.doc_kind','TRY_ORDER')
 						->where('e.tusers',$tusers)
-						->where('order_type','Inspection Report');
+						->where('ot.order_type','Inspection Report');
 		if(($get['dmonth'] ?? '') != ''){
-			$this->db->where('dmonth',$get['dmonth']);
+			$this->db->where('ot.dmonth',$get['dmonth']);
 		}
 		if(($get['dyear'] ?? '') != ''){
-			$this->db->where('dyear',$get['dyear']);
+			$this->db->where('ot.dyear',$get['dyear']);
 		}
-		$this->db->order_by('file_id','desc')
-				 ->group_by('ot.file_id');
+		$this->db->order_by('COALESCE(ot.legacy_id, ot.id)','desc', false)
+				 ->group_by('ot.id');
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -1023,8 +1061,9 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_treasury_reports_all($limit_to = 0, $users = '' ){
 		$get = $this->input->get(array('report_year', 'report_month'), TRUE);
-		$this->db->select('*')
-						->from('treasury_report')
+		$this->db->select('*, COALESCE(legacy_id, id) AS report_id', false)
+						->from('accounts_reports_files')
+						->where('doc_kind','TRY_REPORT')
 						->where('tr_cd',$users);
 						
 		if($get['report_year'] != ''){
@@ -1034,7 +1073,7 @@ class Accounts_model extends CI_Model {
 			$this->db->where('report_month',$get['report_month']);
 		}
 		
-		$this->db->order_by('report_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 		
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
@@ -1046,8 +1085,9 @@ class Accounts_model extends CI_Model {
 	
 	public function get_tresury_obsuspense_records($limit_to = 0, $treasury_code = '' ){
 		$get = $this->input->get(array('fin_year', 'month_tr'), TRUE);
-		$this->db->select('*')
-				 ->from('treasury_obsuspense')
+		$this->db->select('*, COALESCE(legacy_id, id) AS ob_recd_id', false)
+				 ->from('treasury_adjustments_ir')
+				 ->where('adj_type','OB_SUSPENSE')
 				 ->where('treasury_code',$treasury_code);
 //				 ->or_where('ob_recd_id','00');
 				 
@@ -1058,7 +1098,7 @@ class Accounts_model extends CI_Model {
 			$this->db->where('month_tr',$get['month_tr']);
 		}
 		
-		$this->db->order_by('ob_recd_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
 		$results = $this->db->limit(PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -1084,7 +1124,7 @@ class Accounts_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('ob_recd_id',$id)->where('treasury_code',$users)->update('treasury_obsuspense',$update);	
+			$this->db->where('adj_type','OB_SUSPENSE')->where('COALESCE(legacy_id, id) =', (int)$id, false)->where('treasury_code',$users)->update('treasury_adjustments_ir',$update);	
 		}
 		
 		return 0;
@@ -1102,15 +1142,16 @@ class Accounts_model extends CI_Model {
 		$update['update_dt'] = date('Y-m-d H:i:s');
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('mc_rec_id',$id)->where('tr_cd',$users)->update('treasury_misclassification',$update);	
+			$this->db->where('adj_type','MISCLASSIFICATION')->where('COALESCE(legacy_id, id) =', (int)$id, false)->where('tr_cd',$users)->update('treasury_adjustments_ir',$update);	
 		}
 		
 		return 0;
 	}
 	public function get_tresury_outsttanding_paras($limit_to = 0, $tr_cd = '' ){
 		$get = $this->input->get(array('para_year', 'para_month','para_status'), TRUE);
-		$this->db->select('*')
-				 ->from('treasury_ir_paras')
+		$this->db->select('*, COALESCE(legacy_id, id) AS para_id', false)
+				 ->from('treasury_adjustments_ir')
+				 ->where('adj_type','IR_PARA')
 				 ->where('tr_cd',$tr_cd);
 //				 ->where('para_status','Pending')
 //				 ->or_where('record_id','00');
@@ -1124,7 +1165,7 @@ class Accounts_model extends CI_Model {
 		if($get['para_status'] != ''){
 			$this->db->where('para_status',$get['para_status']);
 		}
-		$this->db->order_by('para_id','asc');
+		$this->db->order_by('COALESCE(legacy_id, id)','asc', false);
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
 		$results = $this->db->limit(PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -1134,8 +1175,9 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_tresury_misclassification_records($limit_to = 0, $tr_cd = '' ){
 		$get = $this->input->get(array('yr_ta', 'tr_mn'), TRUE);
-		$this->db->select('*')
-				 ->from('treasury_misclassification')
+		$this->db->select('*, COALESCE(legacy_id, id) AS mc_rec_id', false)
+				 ->from('treasury_adjustments_ir')
+				 ->where('adj_type','MISCLASSIFICATION')
 				 ->where('tr_cd',$tr_cd);
 //				 ->or_where('mc_rec_id','00');
 				 
@@ -1146,7 +1188,7 @@ class Accounts_model extends CI_Model {
 			$this->db->where('tr_mn',$get['tr_mn']);
 		}
 		
-		$this->db->order_by('mc_rec_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
 		$results = $this->db->limit(PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -1156,8 +1198,9 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_tresury_all_correctionslip_records($limit_to = 0, $tr_cd = '' ){
 		$get = $this->input->get(array('yr_ta', 'tr_mn'), TRUE);
-		$this->db->select('*')
-				 ->from('treasury_correction_slips')
+		$this->db->select('*, COALESCE(legacy_id, id) AS cs_record_id', false)
+				 ->from('treasury_adjustments_ir')
+				 ->where('adj_type','CORRECTION_SLIP')
 				 ->where('tr_cd',$tr_cd);
 //				 ->or_where('cs_record_id','00');
 				 
@@ -1168,7 +1211,7 @@ class Accounts_model extends CI_Model {
 			$this->db->where('tr_mn',$get['tr_mn']);
 		}
 		
-		$this->db->order_by('cs_record_id','desc');
+		$this->db->order_by('COALESCE(legacy_id, id)','desc', false);
 	   	$total_records = $this->db->count_all_results('', FALSE);
 		
 		$results = $this->db->limit(PAGINATION_DATA_PER_PAGE,$limit_to) // fron config/constants.php
@@ -1179,29 +1222,25 @@ class Accounts_model extends CI_Model {
 	
 	public function add_try_correction_slip($users = ''){
 		$post =  $this->input->post(array('tr_cd','tr_name','yr_ta','tr_mn','lop_cac','mjh_cd','smjh_cd','mih_cd','sbh_cd','dtlh_cd','sdtlh_cd','tv_tc_no','cv_cd','amt_ded_add','lop_cac_amt','actual_amt','reasons','upload_dt','try_lop_cac','mjh_cd_new','smjh_cd_new','mih_cd_new','sbh_cd_new','dtlh_cd_new','sdtlh_cd_new','try_tv_tc_no','cv_cd_new','try_amt_ded_add','try_lop_cac_amt','try_actual_amt','try_remark','try_attachment','try_official_name','try_official_desig','try_official_contact','try_date','action_status','update_dt'), TRUE);
+		$post['adj_type'] = 'CORRECTION_SLIP';
 		$post['tr_cd'] = $users;
 		$post['upload_dt'] = date('Y-m-d H:i:s');
 		$post['try_date'] = (!empty($post['try_date']) && strtotime($post['try_date'])) ? date('Y-m-d',strtotime($post['try_date'])) : null;
 		$post['update_dt'] =  date('Y-m-d H:i:s');
 		$post['action_status'] = 'Submitted';
 
-		$this->db->insert('treasury_correction_slips',$post);
+		$this->db->insert('treasury_adjustments_ir',$post);
 		return true;
 	}
 	
 	public function get_treasury_status_dashboard(){
-		$results =  $this->db->select('*')
-							 ->from('agb_treasury_status')
-							 ->order_by('tr_nm')
-							 ->get()
-							 ->result_array();
-		return $results;
+		return $this->get_all_treasury_status_dashboard();
 	}
 
 	public function get_treasury_status_try_list(){
 		$results =  $this->db->select('m.tr_cd,tr_nm')
-							 ->from('treasury_master m')
-//							 ->where('m.tr_cd', 'UDC')
+							 ->from('stakeholder_masters m')
+							 ->where('m.entity_type', 'TREASURY')
 							 ->get()
 							 ->result_array();
 		return $results;
@@ -1210,7 +1249,8 @@ class Accounts_model extends CI_Model {
 
 	public function get_treasury_status_misclass(){
 		$results =  $this->db->select('tr_cd,count(*) misc')
-							 ->from('treasury_misclassification')
+							 ->from('treasury_adjustments_ir')
+							 ->where('adj_type', 'MISCLASSIFICATION')
 							 ->where('action_status', 'Pending')
 							 ->group_by('tr_cd')
 							 ->order_by('tr_cd')
@@ -1220,11 +1260,12 @@ class Accounts_model extends CI_Model {
 	}
 	
 	public function get_treasury_status_obsuspense(){
-		$results =  $this->db->select('treasury_code tr_cd,count(*) obsc')
-							 ->from('treasury_obsuspense')
+		$results =  $this->db->select('treasury_code AS tr_cd,count(*) obsc')
+							 ->from('treasury_adjustments_ir')
+							 ->where('adj_type', 'OB_SUSPENSE')
 							 ->where('action_status', 'Pending')
-							 ->group_by('tr_cd')
-							 ->order_by('tr_cd')
+							 ->group_by('treasury_code')
+							 ->order_by('treasury_code')
 							 ->get()
 							 ->result_array();
 		return $results;
@@ -1232,7 +1273,8 @@ class Accounts_model extends CI_Model {
 	
 	public function get_treasury_status_paras(){
 		$results =  $this->db->select('tr_cd,count(*) parac')
-							 ->from('treasury_ir_paras')
+							 ->from('treasury_adjustments_ir')
+							 ->where('adj_type', 'IR_PARA')
 							 ->where('para_status', 'Pending')
 							 ->group_by('tr_cd')
 							 ->order_by('tr_cd')
@@ -1243,7 +1285,8 @@ class Accounts_model extends CI_Model {
 	
 	public function get_treasury_status_cmomos(){
 		$results =  $this->db->select('tr_cd,count(*) memos')
-							 ->from('treasury_correction_slips')
+							 ->from('treasury_adjustments_ir')
+							 ->where('adj_type', 'CORRECTION_SLIP')
 							 ->group_by('tr_cd')
 							 ->order_by('tr_cd')
 							 ->get()
@@ -1252,17 +1295,14 @@ class Accounts_model extends CI_Model {
 	}
 	
 	public function get_all_treasury_status_dashboard(){
-		$results =  $this->db->select('m.tr_cd,m.tr_nm,sum(tm.mflag) misc,sum(ob.obflag) obc,sum(cs.cflag) csc, count(ip.pflag) ipc')
-							 ->from('treasury_master m')
-							 ->join('treasury_misclassification tm','tm.tr_cd = m.tr_cd','left')
-							 ->join('treasury_obsuspense ob','ob.treasury_code = m.tr_cd','left')
-						     ->join('treasury_correction_slips cs','cs.tr_cd = m.tr_cd','left')
-						     ->join('treasury_ir_paras ip','ip.tr_cd = m.tr_cd','left')
-//							 ->where('m.tr_cd', $users)
-//							 ->where('tm.action_status', 'Pending')
-//							 ->where('ob.action_status', 'Pending')
-//							 ->where('ip.para_status', 'Pending')
-							 ->group_by('m.tr_cd')
+		$results =  $this->db->select("m.tr_cd,m.tr_nm,COUNT(DISTINCT CASE WHEN tm.action_status = 'Pending' THEN tm.id END) AS misc,COUNT(DISTINCT CASE WHEN ob.action_status = 'Pending' THEN ob.id END) AS obc,COUNT(DISTINCT cs.id) AS csc,COUNT(DISTINCT CASE WHEN ip.para_status = 'Pending' THEN ip.id END) AS ipc", false)
+							 ->from('stakeholder_masters m')
+							 ->join('treasury_adjustments_ir tm',"tm.adj_type = 'MISCLASSIFICATION' AND tm.tr_cd = m.tr_cd",'left')
+							 ->join('treasury_adjustments_ir ob',"ob.adj_type = 'OB_SUSPENSE' AND ob.treasury_code = m.tr_cd",'left')
+						     ->join('treasury_adjustments_ir cs',"cs.adj_type = 'CORRECTION_SLIP' AND cs.tr_cd = m.tr_cd",'left')
+						     ->join('treasury_adjustments_ir ip',"ip.adj_type = 'IR_PARA' AND ip.tr_cd = m.tr_cd",'left')
+							 ->where('m.entity_type', 'TREASURY')
+							 ->group_by(array('m.tr_cd', 'm.tr_nm'))
 							 ->order_by('m.tr_nm')
 							 ->get()
 							 ->result_array();
@@ -1270,48 +1310,29 @@ class Accounts_model extends CI_Model {
 	}
 	
 	public function add_Try_list_ToTreasuryStatus($try_list){
-		if(is_array($try_list)){
-			foreach($try_list as $tr_cd=>$tr_nm){
-				$this->db->insert('treasury_status',array('tr_cd'=>$tr_cd,'tr_nm'=>$tr_nm));
-			}
-		}
+		return 0;
 	}
 	public function update_misclass_ToTreasuryStatus($misclass){
-		if(is_array($misclass)){
-			foreach($misclass as $tr_cd=>$misc){
-				$this->db->where('tr_cd',$tr_cd)->update('treasury_status',array('misclass_no'=>$misc));
-			}
-		}
+		return 0;
 	}
 	public function update_obsuspens_ToTreasuryStatus($obsuspens){
-		if(is_array($obsuspens)){
-			foreach($obsuspens as $tr_cd=>$obsc){
-				$this->db->where('tr_cd',$tr_cd)->update('treasury_status',array('obsusp_no'=>$obsc));
-			}
-		}
+		return 0;
 	}
 	public function update_irparas_ToTreasuryStatus($irparas){
-		if(is_array($irparas)){
-			foreach($irparas as $tr_cd=>$parac){
-				$this->db->where('tr_cd',$tr_cd)->update('treasury_status',array('irpara_no'=>$parac));
-			}
-		}
+		return 0;
 	}
 	public function update_cmemos_ToTreasuryStatus($cmemos){
-		if(is_array($cmemos)){
-			foreach($cmemos as $tr_cd=>$memos){
-				$this->db->where('tr_cd',$tr_cd)->update('treasury_status',array('cmemo_no'=>$memos));
-			}
-		}
+		return 0;
 	}
 	
 	public function get_all_treasury_insp_records($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('treasury_inspection_master')
+		$this->db->select('*, COALESCE(legacy_id, id) AS tinsp_id', false)
+				 ->from('treasury_adjustments_ir')
+				 ->where('adj_type','INSPECTION_MASTER')
 //				 ->where('office',$office)
 //				 ->where('wing',$wing)
-				 ->order_by('tinsp_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('fin_year',$get['search']);
@@ -1327,13 +1348,14 @@ class Accounts_model extends CI_Model {
 	
 	public function get_employee_inspection_records($limit_to = 0){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('employee_treasury_inspection')
-				 ->order_by('insp_rec_id','desc');
+		$this->db->select('*, COALESCE(legacy_id, id) AS insp_rec_id', false)
+				 ->from('employee_bills_property')
+				 ->where('claim_kind','TRY_INSP_DUTY')
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		
 		if($get['search'] != ''){
 			$this->db->group_start();
-				$this->db->like('try_insp_id',$get['search']);
+				$this->db->like('try_insp_prg_id',$get['search']);
 				$this->db->or_like('empid',$get['search']);
 				$this->db->or_like('name',$get['search']);
 				$this->db->or_like('try_insp_year',$get['search']);
@@ -1350,7 +1372,8 @@ class Accounts_model extends CI_Model {
 	
 	public function get_all_inspection_ids(){
 		$res = $this->db->select ('try_insp_id')
-						->from('treasury_inspection_master')
+						->from('treasury_adjustments_ir')
+						->where('adj_type','INSPECTION_MASTER')
 						->order_by('try_insp_id','desc')
 						->group_by('try_insp_id')
 						->get()
@@ -1360,7 +1383,8 @@ class Accounts_model extends CI_Model {
 	
 	public function get_all_treasuries_inspected(){
 		$res = $this->db->select ('treasury_nm')
-						->from('employee_treasury_inspection')
+						->from('employee_bills_property')
+						->where('claim_kind','TRY_INSP_DUTY')
 						->order_by('treasury_nm','desc')
 						->group_by('treasury_nm')
 						->get()
@@ -1368,8 +1392,11 @@ class Accounts_model extends CI_Model {
 		return $res;
 	}
 	public function get_last_inspection_id(){
-		$res = $this->db->select ('upload_dt,max(tinsp_id) max_id')
-						->from('treasury_inspection_master')
+		$res = $this->db->select ('upload_dt,COALESCE(legacy_id, id) AS max_id', false)
+						->from('treasury_adjustments_ir')
+						->where('adj_type','INSPECTION_MASTER')
+						->order_by('COALESCE(legacy_id, id)','desc', false)
+						->limit(1)
 						->get()
 						->row_array();
 		return $res;
@@ -1377,8 +1404,9 @@ class Accounts_model extends CI_Model {
 	
 	public function get_all_employees_try_inspection($office = 'AGAE'){
 		$post = $this->input->post(array('try_insp_year','try_insp_month', 'treasury_nm'), TRUE);
-		$res = $this->db->select('et.*')
-						->from('employee_treasury_inspection et');
+		$res = $this->db->select('et.*, COALESCE(et.legacy_id, et.id) AS insp_rec_id', false)
+						->from('employee_bills_property et')
+						->where('et.claim_kind','TRY_INSP_DUTY');
 		if($post['try_insp_year'] != ''){
 			$this->db->where('et.try_insp_year',$post['try_insp_year']);
 		}	
@@ -1388,23 +1416,25 @@ class Accounts_model extends CI_Model {
 		if($post['treasury_nm'] != ''){
 			$this->db->where('et.treasury_nm',$post['treasury_nm']);
 		}							
-		$res = $this->db->order_by('et.insp_rec_id','asc')
+		$res = $this->db->order_by('COALESCE(et.legacy_id, et.id)','asc', false)
 						->get()
 						->result_array();
 		return $res;
 	}
 	
 	public function get_inspection_order_print($id = 0){
-		return  $this->db->select('*')
-						 ->from('treasury_inspection_master')
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS tinsp_id', false)
+						 ->from('treasury_adjustments_ir')
+						 ->where('adj_type','INSPECTION_MASTER')
 						 ->where('try_insp_id',$id)
 						 ->get()
 						 ->row_array();
 	}
 	
 	public function get_emp_inspectors_list($id = 0){
-		$res = $this->db->select('*')
-				->from('employee_treasury_inspection')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS insp_rec_id', false)
+				->from('employee_bills_property')
+				->where('claim_kind','TRY_INSP_DUTY')
 				->where('try_insp_prg_id',$id)
 				->order_by('name','desc')
 				->get()
@@ -1412,16 +1442,18 @@ class Accounts_model extends CI_Model {
 		return $res;
 	}
 	public function get_try_inspection_master_details($id=0){
-		return  $this->db->select('*')
-						 ->from('treasury_inspection_master')
-						 ->where('tinsp_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS tinsp_id', false)
+						 ->from('treasury_adjustments_ir')
+						 ->where('adj_type','INSPECTION_MASTER')
+						 ->where('COALESCE(legacy_id, id) =', (int)$id, false)
 						 ->get()
 						 ->row_array();
 	}
 	public function get_try_inspection_record_details($id=0){
-		return  $this->db->select('*')
-						 ->from('employee_treasury_inspection')
-						 ->where('insp_rec_id',$id)
+		return  $this->db->select('*, COALESCE(legacy_id, id) AS insp_rec_id', false)
+						 ->from('employee_bills_property')
+						 ->where('claim_kind','TRY_INSP_DUTY')
+						 ->where('COALESCE(legacy_id, id) =', (int)$id, false)
 						 ->get()
 						 ->row_array();
 	}
@@ -1448,7 +1480,7 @@ class Accounts_model extends CI_Model {
 		$update['ir_file_link'] = $post['ir_file_link'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('tinsp_id',$id)->update('treasury_inspection_master',$update);
+			$this->db->where('adj_type','INSPECTION_MASTER')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('treasury_adjustments_ir',$update);
 		}
 	}
 	
@@ -1464,13 +1496,14 @@ class Accounts_model extends CI_Model {
 		$update['insp_status'] = $post['insp_status'];
 		
 		if(!empty($update) && $id != ''){
-			$this->db->where('insp_rec_id',$id)->update('employee_treasury_inspection',$update);
+			$this->db->where('claim_kind','TRY_INSP_DUTY')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('employee_bills_property',$update);
 		}
 	}
 	
 	public function getInspectionPrgByID($id){
-		return $this->db->select('*')
-				->from('treasury_inspection_master')
+		return $this->db->select('*, COALESCE(legacy_id, id) AS tinsp_id', false)
+				->from('treasury_adjustments_ir')
+				->where('adj_type','INSPECTION_MASTER')
 				->where('try_insp_id',$id)
 //				->where('office',$office)
 				->get()
@@ -1479,7 +1512,8 @@ class Accounts_model extends CI_Model {
 	
 	public function getInspectionPrgToEmployees($id){
 		$res =  $this->db->select('group_concat(empid) as emp_ids')
-		     ->from('treasury_inspection_to_employee')
+		     ->from('treasury_adjustments_ir')
+			 ->where('adj_type','INSPECTION_EMP')
 			 ->where('inspection_id',$id)
 			 ->get()->row_array();
 		return !empty($res) ? explode(',',$res['emp_ids']) : array();
@@ -1490,24 +1524,25 @@ class Accounts_model extends CI_Model {
 			$email = '';
 			foreach($emp_concerned as $empid=>$mobile){
 				send_OSMS($mobile); // from helper
-				$this->db->insert('treasury_inspection_to_employee',array('inspection_id'=>$id,'empid'=>$empid));
+				$this->db->insert('treasury_adjustments_ir',array('adj_type'=>'INSPECTION_EMP','inspection_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}
 	public function update_inspection_to_employee($id,$emp_concerned){
 		if(is_array($emp_concerned)){
 			foreach($emp_concerned as $empid=>$mobile){
-				$this->db->where('inspection_id',$id)->where('empid',$empid)->delete('treasury_inspection_to_employee');
+				$this->db->where('adj_type','INSPECTION_EMP')->where('inspection_id',$id)->where('empid',$empid)->delete('treasury_adjustments_ir');
 				send_OSMS($mobile); // from helper
-				$this->db->insert('treasury_inspection_to_employee',array('inspection_id'=>$id,'empid'=>$empid));
+				$this->db->insert('treasury_adjustments_ir',array('adj_type'=>'INSPECTION_EMP','inspection_id'=>$id,'empid'=>$empid));
 			}
 		}
 	}
 	
 	public function emp_inspection_details_record( $try_insp_prg_id = '', $emp_concerned = ''){
 		// sql 1	
-		$res2 = $this->db->select('*')
-						 ->from('treasury_inspection_master')
+		$res2 = $this->db->select('*, COALESCE(legacy_id, id) AS tinsp_id', false)
+						 ->from('treasury_adjustments_ir')
+						 ->where('adj_type','INSPECTION_MASTER')
 						 ->where('try_insp_id',$try_insp_prg_id)
 						 ->get()
 						 ->row_array();
@@ -1517,16 +1552,17 @@ class Accounts_model extends CI_Model {
 		// sql 2
 	if(is_array($emp_concerned)){
 		foreach($emp_concerned as $empid=>$mobile){
-		$res1 = $this->db->select('*')
-						 ->from('employee_master')->where('empid',$empid)
+		$res1 = $this->db->select('*, legacy_e_id AS e_id', false)
+						 ->from('employee_profiles')->where('empid',$empid)
 						 ->get()
 						 ->row_array();
 		if(empty($res1)){
 			return array($res1);
 		}
 // sql 3	
-		$res3 = $this->db->select('*')
-						 ->from('signature_master')
+		$res3 = $this->db->select('*, COALESCE(legacy_id, id) AS sign_id', false)
+						 ->from('admin_users')
+						 ->where('record_type','SIGN_AUTHORITY')
 						 ->where('desig_code','dagadmn')
 						 ->get()->row_array();
 		if(empty($res2)){
@@ -1536,14 +1572,15 @@ class Accounts_model extends CI_Model {
 //merge sql 1, sql 2 and sql 3			
 		$res = array_merge($res1,$res2,$res3);
 //insert into table
-		$res4 = $this->db->select('*')
-						 ->from('employee_treasury_inspection')
+		$res4 = $this->db->select('*, COALESCE(legacy_id, id) AS insp_rec_id', false)
+						 ->from('employee_bills_property')
+						 ->where('claim_kind','TRY_INSP_DUTY')
 						 ->where('empid',$empid)
 						 ->where('try_insp_prg_id',$try_insp_prg_id)
 						 ->get()
 						 ->row_array();
 		if(empty($res4)){
-				$this->db->insert('employee_treasury_inspection',array('try_insp_prg_id'=>$try_insp_prg_id,'try_insp_year'=>$res['insp_year'],'try_insp_month'=>$res['insp_month'],'try_insp_order'=>$res['insp_order'],'insp_order_date'=>$res['order_date'],
+				$this->db->insert('employee_bills_property',array('claim_kind'=>'TRY_INSP_DUTY','try_insp_prg_id'=>$try_insp_prg_id,'try_insp_year'=>$res['insp_year'],'try_insp_month'=>$res['insp_month'],'try_insp_order'=>$res['insp_order'],'insp_order_date'=>$res['order_date'],
 				'insp_party_nos'=>$res['insp_party_no'],'treasury_nm'=>$res['tr_nm'],'dist_nam'=>$res['dist_nm'],'period_under_inspct'=>$res['period_under_insp'],'description'=>$res['description'],'try_insp_from'=>$res['insp_from'],'try_insp_to'=>$res['insp_to'],
 				'insp_days'=>$res['insp_days'],'insp_assign_dt'=>$res['inps_assign_dt'],
 				'empid'=>$empid,'name'=>$res['empname'],'desig'=>$res['desig'],'group_nm'=>$res['group_name'],'emp_section'=>$res['section'],'office_nm'=>$res['office'],
@@ -1558,7 +1595,8 @@ class Accounts_model extends CI_Model {
 	public function employee_trainings($limit_to = 0){
 		$get = $this->input->get(array('search'), TRUE);
 		$this->db->select('*')
-				 ->from('employee_training')
+				 ->from('employee_training_records')
+				 ->where('trg_role','PARTICIPANT')
 				 ->order_by('training_from','desc');
 		
 		if($get['search'] != ''){
@@ -1577,15 +1615,17 @@ class Accounts_model extends CI_Model {
 	
 	public function get_transfer_master($limit_to=0,$office = 'AGAE',$wing = 'administration'){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_transfer_master')
+		$this->db->select('*, COALESCE(legacy_id, id) AS transf_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_MASTER')
 				 ->where('transf_group','ACCOUNTS')
 //				 ->where('wing',$wing)
-				 ->order_by('transf_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
-//				$this->db->like('fin_year',$get['search']);
-//				$this->db->or_like('tr_nm',$get['search']);
+				$this->db->like('transf_order_no',$get['search']);
+				$this->db->or_like('transf_year',$get['search']);
+				$this->db->or_like('description',$get['search']);
 			$this->db->group_end();
 		}
 	   	$total_records = $this->db->count_all_results('', FALSE);
@@ -1596,10 +1636,11 @@ class Accounts_model extends CI_Model {
 	}
 	public function get_employee_transfer_records($limit_to = 0, $t_id = ''){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('*')
-				 ->from('section_transfer_details')
+		$this->db->select('*, COALESCE(legacy_id, id) AS sec_tnsf_id', false)
+				 ->from('sections_and_transfers')
+				 ->where('sec_kind','TRANSFER_DETAIL')
 				 ->where('order_group','ACCOUNTS')
-				 ->order_by('sec_tnsf_id','desc');
+				 ->order_by('COALESCE(legacy_id, id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('trans_ord_id',$get['search']);
@@ -1615,16 +1656,17 @@ class Accounts_model extends CI_Model {
 	}
 		public function get_admin_section_allotted($limit_to = 0, $office = 'AGAE', $id = ''){
 		$get = $this->input->get(array('search'), TRUE);
-		$this->db->select('e.*,a.*')
-				 ->from('section_allotment_details e')
-				 ->join('section_allotment_to_emp a','a.empid_inch_bo = e.empid','right')
+		$this->db->select('e.*,a.*, COALESCE(a.legacy_id, a.id) AS sallot_id', false)
+				 ->from('sections_and_transfers e')
+				 ->join('sections_and_transfers a',"a.sec_kind = 'ALLOTMENT_EMP' AND a.empid_inch_bo = e.empid",'right')
+				 ->where('e.sec_kind','ALLOTMENT_DETAIL')
 				 ->where('e.present_group','ACCOUNTS')
 				 ->where('e.status','Active')
-				 ->order_by('a.sallot_id','desc');
+				 ->order_by('COALESCE(a.legacy_id, a.id)','desc', false);
 		if($get['search'] != ''){
 			$this->db->group_start();
 				$this->db->like('e.empid',$get['search']);
-				$this->db->or_like('e.empname',$get['search']);
+				$this->db->or_like('e.emp_name',$get['search']);
 			$this->db->group_end();
 		}
 		$total_records = $this->db->count_all_results('', FALSE);

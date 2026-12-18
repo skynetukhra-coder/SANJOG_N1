@@ -76,7 +76,6 @@ $config['csrf_expire'] = 1800;                     // 30 min
 $config['csrf_regenerate'] = TRUE;
 $config['csrf_exclude_uris'] = array(
 	'digilocker_api(/.*)?',
-	'api(/.*)?',
 	'auth/meripehchan(/.*)?'
 );
 

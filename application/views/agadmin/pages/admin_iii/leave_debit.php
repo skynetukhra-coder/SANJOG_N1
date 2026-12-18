@@ -147,15 +147,15 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['leave_dr_year'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['leave_dr_year'] ?? "")); ?></td>
 									<td><?php echo get_datepicker_date($row['application_dt'])?></td>
-                                    <td><?php echo $row['name'] ?></td>
-									<td><?php echo $row['section'] ?></td>
-                                    <td><?php echo $row['leave_type'] ?></td>
+                                    <td><?php echo html_escape((string)($row['name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['section'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_type'] ?? "")); ?></td>
                                     <td><?php echo get_datepicker_date($row['leave_from'])?></td>
                                     <td><?php echo get_datepicker_date($row['leave_to'])?></td>
-                                    <td><?php echo $row['leave_day_no']?><br><?php //echo $row['balance_leave']?></br></td>
+                                    <td><?php echo html_escape((string)($row['leave_day_no'] ?? "")); ?><br><?php //echo $row['balance_leave']?></br></td>
 									<td><?php
 										if(trim($row['link_file']) != ''){
 											echo '<a href="'.base_url().'files/agae/leave_documents/'.$row['link_file'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:30px;"/></a>';
@@ -164,22 +164,22 @@
 											echo '<a href="'.base_url().'files/agae/leave_documents/'.$row['linkmc_file'].'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:30px;"/></a>';
 										}?>
 									</td>
-									<td><?php echo $row['leave_status'] ?><br> [<?php echo $row['sanction_autho']?>]</td>
+									<td><?php echo html_escape((string)($row['leave_status'] ?? "")); ?><br> [<?php echo html_escape((string)($row['sanction_autho'] ?? "")); ?>]</td>
 									<td><?php echo get_datepicker_date($row['joining_dt'])?></td>
-									<td><?php echo $row['joining_status'] ?><br> [<?php echo $row['joining_autho']?>]</td>
-                                    <td><?php echo $row['servicebk_record'] ?></td>
+									<td><?php echo html_escape((string)($row['joining_status'] ?? "")); ?><br> [<?php echo html_escape((string)($row['joining_autho'] ?? "")); ?>]</td>
+                                    <td><?php echo html_escape((string)($row['servicebk_record'] ?? "")); ?></td>
 									<td><?php echo get_datepicker_date($row['servicebk_record_dt']) ?></td>
 									<td><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['leav_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['leav_id'] ?? "")); ?>')"><i
                                             class="icon-pencil icon-white"></i>Update</button></td>
 									<td><?php
 									if($row['leave_type'] =='Casual Leave' || $row['leave_type'] =='Restricted Holiday'){?>
 										<button class="btn btn-mini btn-success"
-                                            onclick="goClPrint('<?php echo $row['leav_id'] ?>')"><i
+                                            onclick="goClPrint('<?php echo html_escape((string)($row['leav_id'] ?? "")); ?>')"><i
                                             class="icon-pencil icon-white"></i>Print</button>
 									<?php }else {?>
 										<button class="btn btn-mini btn-success"
-                                            onclick="goElPrint('<?php echo $row['leav_id'] ?>')"><i
+                                            onclick="goElPrint('<?php echo html_escape((string)($row['leav_id'] ?? "")); ?>')"><i
                                             class="icon-pencil icon-white"></i>Print</button></td>
 									<?php }?>
                                 </tr>

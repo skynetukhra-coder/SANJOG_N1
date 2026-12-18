@@ -108,21 +108,31 @@ function uploadFile(file) {
   var formData = new FormData();
   xhr.open('POST', url, true);
 
-  xhr.addEventListener('readystatechange', function(e) {
-    if (xhr.readyState == 4 && xhr.status == 200) {
-      // Done. Inform the user
-	  var response = JSON.parse(xhr.response);
-	  $('#loader_message').html('<p>'+response.message+'</p>');
-    }
-    else if (xhr.readyState == 4 && xhr.status != 200) {
-      // Error. Inform the user
-	 	
-	 	 alert('Error! Failed to upload file. Please check file size.');
-		 location.reload();
+    xhr.addEventListener('readystatechange', function(e) {
+    if (xhr.readyState == 4) {
+      var hdrToken = xhr.getResponseHeader('X-CSRF-Hash');
+      if (hdrToken && window.sanjogUpdateCsrf) {
+        window.sanjogUpdateCsrf(hdrToken);
+      }
+      if (xhr.status == 200) {
+        try {
+          var response = JSON.parse(xhr.response);
+          if (response && response.csrf_hash && window.sanjogUpdateCsrf) {
+            window.sanjogUpdateCsrf(response.csrf_hash);
+          }
+          var cleanMsg = String((response && response.message) || 'Upload completed.').replace(/<[^>]+>/g, '');
+          $('#loader_message').empty().append($('<p>').text(cleanMsg));
+        } catch (err) {
+          $('#loader_message').empty().append($('<p class="text-error">').text('Unexpected server response.'));
+        }
+      } else {
+        $('#loader_message').empty().append($('<p class="text-error">').text('Upload failed (HTTP ' + xhr.status + '). Please refresh and retry.'));
+      }
     }
   });
   formData.append('file', file);
-  formData.append('file_path', $('#disp_name').val());
+  var dispEl = document.getElementById('disp_name');
+  formData.append('file_path', dispEl ? dispEl.value : '');
   formData.append('<?=$csrf['name'];?>', '<?=$csrf['hash'];?>');
   xhr.send(formData)
 }

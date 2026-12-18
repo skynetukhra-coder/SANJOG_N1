@@ -34,7 +34,7 @@
                     <td><?php echo isset($row['status']) ? html_escape($row['status']) : '-'; ?></td>
                     <td>
                       <?php if(isset($row['page_id'])){ ?>
-                        <button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['page_id']; ?>','<?php echo isset($row['type']) ? $row['type'] : ''; ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+                        <button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['page_id'] ?? "")); ?>','<?php echo isset($row['type']) ? $row['type'] : ''; ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
                       <?php } ?>
                     </td>
                   </tr>

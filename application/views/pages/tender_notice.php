@@ -1,7 +1,4 @@
 <div class="row">
-<style>
-.col_1{font-weight:bold;}
-</style>
 	<div class="col-md-9 col-sm-8 col-md-push-3 col-sm-push-4">
 		<div class="right-panel">
 			<div class="breadcrumb"><a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; Tender Notice</div>
@@ -54,10 +51,10 @@
 										<?php
 											foreach($results as $row){?>
 												<tr>
-													<td><?php echo $row['description'] ?></td>
-													<td><?php echo ucfirst($row['wing']) ?></td>
-													<td><?php echo date(DATE_FORMAT,strtotime($row['date'])) ?></td>
-													<td class="text-center"><a href="<?php echo base_url()?>files/<?php echo $row['pdf_name'] ?>" target="_blank"><img src="<?php echo SITE_BASE_URL?>assets/images/PDF.png" style="max-height:50px;"/></a></td>
+													<td><?php echo html_escape($row['description']) ?></td>
+													<td><?php echo html_escape(ucfirst((string)$row['wing'])) ?></td>
+													<td><?php echo !empty($row['date']) ? html_escape(date(DATE_FORMAT,strtotime($row['date']))) : '' ?></td>
+													<td class="text-center"><a href="<?php echo html_escape(base_url().'files/'.ltrim((string)$row['pdf_name'], '/')) ?>" target="_blank" rel="noopener noreferrer" aria-label="Download PDF"><img src="<?php echo SITE_BASE_URL?>assets/images/PDF.png" alt="Download PDF" style="max-height:50px;"/></a></td>
 												</tr>
 										<?php		
 											}

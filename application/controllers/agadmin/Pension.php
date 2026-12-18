@@ -36,7 +36,7 @@ class Pension extends MY_Controller {
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->pension_model->get_admin_pension($page_no);
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/pension/pension';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/pension';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -136,11 +136,12 @@ class Pension extends MY_Controller {
 				$id = isset($record['apa_appln_pk']) ? $record['apa_appln_pk'] : 0;
 				$id2 = isset($record['apa_pk']) ? $record['apa_pk'] : 0;
 				// check records exists
-				$res = $this->db->get_where('pension',array('apa_appln_pk'=>$id,'apa_pk'=>$id2));
+				$res = $this->db->get_where('pension_activity',array('activity_type'=>'PENSION_DATE','apa_appln_pk'=>$id,'apa_pk'=>$id2));
 				if($res->num_rows() > 0){
-					@$this->db->where('apa_appln_pk',$id)->where('apa_pk',$id2)->update('pension',$record);
+					@$this->db->where('activity_type','PENSION_DATE')->where('apa_appln_pk',$id)->where('apa_pk',$id2)->update('pension_activity',$record);
 				}else{
-					@$this->db->insert('pension',$record);
+					$record['activity_type'] = 'PENSION_DATE';
+					@$this->db->insert('pension_activity',$record);
 				}
 				
 			}
@@ -175,7 +176,7 @@ class Pension extends MY_Controller {
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->pension_model->get_admin_pensioner_spouse($page_no);
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/pension/pensioner_spouse';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/pensioner_spouse';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -274,11 +275,12 @@ class Pension extends MY_Controller {
 				$id = isset($record['apf_appln_pk']) ? $record['apf_appln_pk'] : 0;
 				$id2 = isset($record['apf_pk']) ? $record['apf_pk'] : 0;
 				// check records exists
-				$res = $this->db->get_where('pensioner_spouse',array('apf_appln_pk'=>$id,'apf_pk'=>$id2));
+				$res = $this->db->get_where('pension_activity',array('activity_type'=>'SPOUSE','apf_appln_pk'=>$id,'apf_pk'=>$id2));
 				if($res->num_rows() > 0){
-					@$this->db->where('apf_appln_pk',$id)->where('apf_pk',$id2)->update('pensioner_spouse',$record);
+					@$this->db->where('activity_type','SPOUSE')->where('apf_appln_pk',$id)->where('apf_pk',$id2)->update('pension_activity',$record);
 				}else{
-					@$this->db->insert('pensioner_spouse',$record);
+					$record['activity_type'] = 'SPOUSE';
+					@$this->db->insert('pension_activity',$record);
 				}
 				
 			}
@@ -313,7 +315,7 @@ class Pension extends MY_Controller {
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->pension_model->get_admin_case_status($page_no);
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/pension/case_status';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/case_status';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -424,11 +426,11 @@ class Pension extends MY_Controller {
 			foreach($upload as $record){
 				$id = isset($record['appln_pk']) ? $record['appln_pk'] : 0;
 				// check records exists
-				$res = $this->db->get_where('pension_case',array('appln_pk'=>$id));
+				$res = $this->db->get_where('pension_master',array('appln_pk'=>$id));
 				if($res->num_rows() > 0){
 					$record_updated++;
 					//echo $record_added.' records added. '.$record_updated.' updated.';
-					@$this->db->where('appln_pk',$id)->update('pension_case',$record);
+					@$this->db->where('appln_pk',$id)->update('pension_master',$record);
 					
 				}else{
 					$ins[] = $record;
@@ -437,7 +439,7 @@ class Pension extends MY_Controller {
 						$record_added += $ins_count;
 						//echo $record_added.' records added. '.$record_updated.' updated.';
 						$ins_count = 0;
-						@$this->db->insert_batch('pension_case',$ins);
+						@$this->db->insert_batch('pension_master',$ins);
 						$ins = array();
 						
 					}
@@ -445,7 +447,7 @@ class Pension extends MY_Controller {
 				
 			}
 			if(!empty($ins)){
-				@$this->db->insert_batch('pension_case',$ins);
+				@$this->db->insert_batch('pension_master',$ins);
 				//echo count($ins).' records added. '.$record_updated.' updated.';
 			}
 			$db_error = $this->db->error();
@@ -480,7 +482,7 @@ class Pension extends MY_Controller {
 		$response = $this->pension_model->get_admin_dispatched_status($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/case_dispatched';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/case_dispatched';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -594,20 +596,21 @@ class Pension extends MY_Controller {
 				$inout_appln_pk = isset($record['inout_appln_pk']) ? $record['inout_appln_pk'] : 0;
 				$inout_out_type = isset($record['inout_out_type']) ? $record['inout_out_type'] : 0;
 				// check records exists
-				$res = $this->db->get_where('pension_case_dispatch',array('inout_appln_pk'=>$inout_appln_pk,'inout_out_type'=>$inout_out_type));
+				$res = $this->db->get_where('pension_activity',array('activity_type'=>'DISPATCH','inout_appln_pk'=>$inout_appln_pk,'inout_out_type'=>$inout_out_type));
 				if($res->num_rows() > 0){
 					$record_updated++;
 					//echo $record_added.' records added. '.$record_updated.' updated.';
-					@$this->db->where('inout_appln_pk',$inout_appln_pk)->where('inout_out_type',$inout_out_type)->update('pension_case_dispatch',$record);
+					@$this->db->where('activity_type','DISPATCH')->where('inout_appln_pk',$inout_appln_pk)->where('inout_out_type',$inout_out_type)->update('pension_activity',$record);
 					
 				}else{
+					$record['activity_type'] = 'DISPATCH';
 					$ins[] = $record;
 					$ins_count++;
 					if($ins_count >= 1000){
 						$record_added += $ins_count;
 						//echo $record_added.' records added. '.$record_updated.' updated.';
 						$ins_count = 0;
-						@$this->db->insert_batch('pension_case_dispatch',$ins);
+						@$this->db->insert_batch('pension_activity',$ins);
 						$ins = array();
 						
 					}
@@ -615,7 +618,7 @@ class Pension extends MY_Controller {
 				
 			}
 			if(!empty($ins)){
-				@$this->db->insert_batch('pension_case_dispatch',$ins);
+				@$this->db->insert_batch('pension_activity',$ins);
 				//echo count($ins).' records added. '.$record_updated.' updated.';
 			}
 			$db_error = $this->db->error();
@@ -650,7 +653,7 @@ class Pension extends MY_Controller {
 		$response = $this->pension_model->get_admin_return_status($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/case_return';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/case_return';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -755,20 +758,21 @@ class Pension extends MY_Controller {
 				$id = isset($record['apr_pk']) ? $record['apr_pk'] : 0;
 				$id2 = isset($record['apr_appln_pk']) ? $record['apr_appln_pk'] : 0;
 				// check records exists
-				$res = $this->db->get_where('pension_case_return_reason',array('apr_pk'=>$id,'apr_appln_pk'=>$id2));
+				$res = $this->db->get_where('pension_activity',array('activity_type'=>'RETURN_REASON','apr_pk'=>$id,'apr_appln_pk'=>$id2));
 				if($res->num_rows() > 0){
 					$record_updated++;
 					//echo $record_added.' records added. '.$record_updated.' updated.';
-					@$this->db->where('apr_pk',$id)->where('apr_appln_pk',$id2)->update('pension_case_return_reason',$record);
+					@$this->db->where('activity_type','RETURN_REASON')->where('apr_pk',$id)->where('apr_appln_pk',$id2)->update('pension_activity',$record);
 					
 				}else{
+					$record['activity_type'] = 'RETURN_REASON';
 					$ins[] = $record;
 					$ins_count++;
 					if($ins_count >= 1000){
 						$record_added += $ins_count;
 						//echo $record_added.' records added. '.$record_updated.' updated.';
 						$ins_count = 0;
-						@$this->db->insert_batch('pension_case_return_reason',$ins);
+						@$this->db->insert_batch('pension_activity',$ins);
 						$ins = array();
 						
 					}
@@ -776,7 +780,7 @@ class Pension extends MY_Controller {
 				
 			}
 			if(!empty($ins)){
-				@$this->db->insert_batch('pension_case_return_reason',$ins);
+				@$this->db->insert_batch('pension_activity',$ins);
 				//echo count($ins).' records added. '.$record_updated.' updated.';
 			}
 			$db_error = $this->db->error();
@@ -811,7 +815,7 @@ class Pension extends MY_Controller {
 		$response = $this->pension_model->get_admin_pensioner_ppo_no($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/ppo';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/ppo';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -926,11 +930,12 @@ class Pension extends MY_Controller {
 				$apa_appln_pk = isset($record['apa_appln_pk']) ? $record['apa_appln_pk'] : 0;
 				$ppo_no = isset($record['ppo_no']) ? $record['ppo_no'] : 0;
 				// check records exists
-				$res = $this->db->get_where('pension_to_ppo',array('apa_appln_pk'=>$apa_appln_pk,'ppo_no'=>$ppo_no));
+				$res = $this->db->get_where('pension_activity',array('activity_type'=>'PPO_LINK','apa_appln_pk'=>$apa_appln_pk,'ppo_no'=>$ppo_no));
 				if($res->num_rows() > 0){
 					//$this->db->where('apa_appln_pk',$apa_appln_pk)->update('pension_to_ppo',$record);
 				}else{
-					$this->db->insert('pension_to_ppo',$record);
+					$record['activity_type'] = 'PPO_LINK';
+					$this->db->insert('pension_activity',$record);
 				}
 				
 			}
@@ -1003,7 +1008,7 @@ class Pension extends MY_Controller {
 		$response = $this->wing_model->get_pension_circular_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/circular_office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/circular_office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1154,6 +1159,7 @@ class Pension extends MY_Controller {
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['item_type'] = 'CIRCULAR';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -1161,10 +1167,10 @@ class Pension extends MY_Controller {
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('circular_office_order',$bulk);
+					$this->db->insert_batch('notices_bulletins_faq',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('circular_office_order',$upload);
+				$this->db->insert_batch('notices_bulletins_faq',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -1200,7 +1206,7 @@ class Pension extends MY_Controller {
 		$response = $this->wing_model->get_pension_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1391,7 +1397,7 @@ class Pension extends MY_Controller {
 		$response = $this->emp_model->get_employees_issued_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/order_employee';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/order_employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1410,7 +1416,7 @@ class Pension extends MY_Controller {
 		$response = $this->wing_model->get_pension_all_circular($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/document_order';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/document_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1525,7 +1531,7 @@ class Pension extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/pension/feedback';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/feedback';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1637,7 +1643,7 @@ class Pension extends MY_Controller {
 		$response = $this->emp_model->get_epabx_extension_list_pension($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/epabx_list';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/epabx_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1683,7 +1689,7 @@ class Pension extends MY_Controller {
 		$response = $this->pension_model->employee_trainings($page_no);
 		$data['results'] = $response['results'];
 				
-		$config['base_url'] = base_url().'/admin/pension/training';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/training';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1702,7 +1708,7 @@ class Pension extends MY_Controller {
 		$response = $this->pension_model->get_transfer_master($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/section_transfer';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/section_transfer';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1726,7 +1732,11 @@ class Pension extends MY_Controller {
 			$ins_id= $this->input->post('trans_ord_id',true);
 		}else{
 			$ins_id= date('Y').date('m').$data['max_id']+1;		
-			$this->db->insert('section_transfer_master',array('transf_order_id'=>$ins_id));
+			$this->db->insert('sections_and_transfers',array('sec_kind'=>'TRANSFER_MASTER','transf_order_id'=>$ins_id));
+			$insTransId = (int)$this->db->insert_id();
+			if ($insTransId > 0) {
+				$this->db->where('id', $insTransId)->update('sections_and_transfers', array('legacy_id' => $insTransId));
+			}
 		}
 		
 		$data['employees'] = $this->emp_model->get_all_employee_list();
@@ -1896,7 +1906,7 @@ class Pension extends MY_Controller {
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->pension_model->get_employee_transfer_records($page_no,$t_id);
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/pension/section_transfer_record';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/section_transfer_record';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1998,7 +2008,7 @@ class Pension extends MY_Controller {
 		$response = $this->pension_model->get_admin_section_allotted($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/section_allotment';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/section_allotment';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2049,7 +2059,7 @@ class Pension extends MY_Controller {
 		$response = $this->pension_model->get_pension_payment_records($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/pension/pension_payment';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/pension_payment';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2101,7 +2111,7 @@ class Pension extends MY_Controller {
 				'hash' => $this->security->get_csrf_hash()
 		);
 		
-		$config['base_url'] = base_url().'/admin/pension/upppogpocpo';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/upppogpocpo';
 		$this->load->view('agadmin/layout/header');
 		$this->load->view('agadmin/pages/pension/upppogpocpo',$data);
 		$this->load->view('agadmin/layout/footer');
@@ -2195,7 +2205,7 @@ class Pension extends MY_Controller {
 					}
 				}
 		}	
-		$config['base_url'] = base_url().'/admin/pension/upload_ppogpocpo';
+		$config['base_url'] = ADMIN_BASE_URL.'pension/upload_ppogpocpo';
 		$this->load->view('agadmin/layout/header');
 		$this->load->view('agadmin/pages/pension/upload_ppogpocpo',$data);
 		$this->load->view('agadmin/layout/footer');

@@ -153,9 +153,9 @@ $pag_dt = isset($records['pag_dt']) ? $records['pag_dt'] : '';
 											<select id="bill_type" name="bill_type" onselect="disable_inputbox()" class="form-control"  disabled="disabled">
 												<option value=""> -- Select Bill--</option>
 												<option data-value="1" value="Adjustment Bill"<?=$records['bill_type'] == 'Adjustment Bill' ? 'selected' : ''?> >Adjustment Bill</option>
-												<option data-value="2" value="Advance Bill"<? =$records['bill_type'] == 'Advance Bill' ? 'selected' : ''?> >Advance Bill</option>
-												<option data-value="3" value="Education Allowance Bill"<? =$records['bill_type'] == 'Education Allowance Bill' ? 'selected' : ''?> >Education Allowance Bill</option>
-												<option data-value="4" value="Medical Bill"<? =$records['bill_type'] == 'Medical Bill' ? 'selected' : ''?> >Medical Bill</option>
+												<option data-value="2" value="Advance Bill"<?=$records['bill_type'] == 'Advance Bill' ? 'selected' : ''?> >Advance Bill</option>
+												<option data-value="3" value="Education Allowance Bill"<?=$records['bill_type'] == 'Education Allowance Bill' ? 'selected' : ''?> >Education Allowance Bill</option>
+												<option data-value="4" value="Medical Bill"<?=$records['bill_type'] == 'Medical Bill' ? 'selected' : ''?> >Medical Bill</option>
 												<option data-value="5" value="News Paper Bill"<?=$records['bill_type'] == 'News Paper Bill' ? 'selected' : ''?> >News Paper Bill</option>
 												<option data-value="6" value="LTC Bill"<?=$records['bill_type'] == 'LTC Bill' ? 'selected' : ''?> >LTC Bill</option>
 												<option data-value="7" value="TA Bill" <?=$records['bill_type'] == 'TA Bill' ? 'selected' : ''?> >TA Bill</option>
@@ -342,7 +342,7 @@ $pag_dt = isset($records['pag_dt']) ? $records['pag_dt'] : '';
 									<div class="col-md-8 col-sm-8">
 										<label class="control-label">Upload supporting documents. (single .pdf only)</label>
 										<input id="attachment" type="file" name="attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-									<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$attachment.'" target="_blank" rel="noopener noreferrer">'.$attachment.'</a>';}?></span>
+									<button type="button" class="" onclick="browse()"><i class="fa fa-upload" aria-hidden="true"></i> Browse</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$attachment.'" target="_blank" rel="noopener noreferrer">'.$attachment.'</a>';}?></span>
 									</div>
 								</div>
 							</div>
@@ -557,7 +557,6 @@ $pag_dt = isset($records['pag_dt']) ? $records['pag_dt'] : '';
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script  type="text/javascript">
 document.getElementById('bill_type').onchange = function () 
 {

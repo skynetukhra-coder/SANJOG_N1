@@ -36,7 +36,7 @@ class Wm extends MY_Controller {
 		$response = $this->emp_model->get_admin_da_cadare($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/wm/da_cadare';
+		$config['base_url'] = ADMIN_BASE_URL.'wm/da_cadare';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -155,14 +155,14 @@ class Wm extends MY_Controller {
 			foreach($upload as $record){
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				// check records exists
-				$res = $this->db->get_where('employee_master',array('empid'=>$empid,'office_code'=>'AGAE','da_cadare'=>1));
+				$res = $this->db->get_where('employee_profiles',array('empid'=>$empid,'office_code'=>'AGAE','da_cadare'=>1));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->where('office_code','AGAE')->where('da_cadare',1)->update('employee_master',$record);
+					$this->db->where('empid',$empid)->where('office_code','AGAE')->where('da_cadare',1)->update('employee_profiles',$record);
 				}else{
 					$record['da_cadare'] = 1;
 					$record['office_code'] = 'AGAE';
 					$record['status'] = 'Active';
-					$this->db->insert('employee_master',$record);
+					$this->db->insert('employee_profiles',$record);
 				}				
 			}
 			$db_error = $this->db->error();
@@ -275,11 +275,11 @@ class Wm extends MY_Controller {
 			foreach($upload as $record){
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				// check records exists
-				$res = $this->db->get_where('employee_details',array('empid'=>$empid));
+				$res = $this->db->get_where('employee_profiles',array('empid'=>$empid));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->update('employee_details',$record);
+					$this->db->where('empid',$empid)->update('employee_profiles',$record);
 				}else{
-					$this->db->insert('employee_details',$record);
+					$this->db->insert('employee_profiles',$record);
 				}
 				
 			}
@@ -357,7 +357,7 @@ class Wm extends MY_Controller {
 		$response = $this->wing_model->get_dacadre_circular_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/wm/circular_office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'wm/circular_office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -507,6 +507,7 @@ class Wm extends MY_Controller {
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['item_type'] = 'CIRCULAR';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -514,10 +515,10 @@ class Wm extends MY_Controller {
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('circular_office_order',$bulk);
+					$this->db->insert_batch('notices_bulletins_faq',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('circular_office_order',$upload);
+				$this->db->insert_batch('notices_bulletins_faq',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -554,7 +555,7 @@ class Wm extends MY_Controller {
 		$response = $this->wing_model->get_wm_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/wm/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'wm/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -745,7 +746,7 @@ class Wm extends MY_Controller {
 		$response = $this->wing_model->get_wm_all_circular($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/wm/document_order';
+		$config['base_url'] = ADMIN_BASE_URL.'wm/document_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -849,7 +850,7 @@ class Wm extends MY_Controller {
 		$response = $this->emp_model->get_dacadare_employees_issued_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/wm/order_employee';
+		$config['base_url'] = ADMIN_BASE_URL.'wm/order_employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -870,7 +871,7 @@ public function exam_result(){
 		$response = $this->wing_model->get_dacadare_exam_result($page_no);
 		$data['result'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/wm/exam_result';
+		$config['base_url'] = ADMIN_BASE_URL.'wm/exam_result';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1019,6 +1020,7 @@ public function exam_result(){
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['item_type'] = 'EXAM_RESULT';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -1026,10 +1028,10 @@ public function exam_result(){
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('exam_results',$bulk);
+					$this->db->insert_batch('notices_bulletins_faq',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('exam_results',$upload);
+				$this->db->insert_batch('notices_bulletins_faq',$upload);
 			}
 			
 			$db_error = $this->db->error();

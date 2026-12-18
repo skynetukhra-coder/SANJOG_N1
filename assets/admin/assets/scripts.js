@@ -32,7 +32,7 @@ function open_fms_file (id_input){
 //        // Actions with url parameter here
 //        window.KCFinder = null;
 //    };
-//    window.open('/agwb/editor/fms/browse.php?type=files', 'kcfinder_single','width=800,height=500');
+//    window.open((window.SANJOG_BASE_URL || '/') + 'editor/fms/browse.php?type=files', 'kcfinder_single','width=800,height=500');
 }
 function open_fms_file_location (location,id_input){
 	window.KCFinder = {};
@@ -41,10 +41,10 @@ function open_fms_file_location (location,id_input){
         // Actions with url parameter here
         window.KCFinder = null;
     };
-    window.open('/agwb/editor/fms/browse.php?type=files', 'kcfinder_single','width=800,height=500');
+    window.open((window.SANJOG_BASE_URL || '/') + 'editor/fms/browse.php?type=files', 'kcfinder_single','width=800,height=500');
 }
 function upload_fms_file_location (location){
-    window.open('/agwb/editor/fms/browse.php?type=files&dir=files', 'kcfinder_single','width=800,height=500');
+    window.open((window.SANJOG_BASE_URL || '/') + 'editor/fms/browse.php?type=files&dir=files', 'kcfinder_single','width=800,height=500');
 }
 
 function togglePasswordVisibility(inputId, btnOrIconId) {

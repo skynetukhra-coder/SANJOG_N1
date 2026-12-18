@@ -6,29 +6,31 @@ class User_model extends CI_Model {
     }
 
     public function getAdminByUsername($username = ''){
-        return $this->db->select('a.*,at.admin_type_name')
-                        ->from('admin a')
-                        ->join('admin_type at','at.admin_type_id = a.admin_type_id')
-                        ->where('a.admin_username', $username)
+        return $this->db->select('*, COALESCE(legacy_id, id) AS admin_id', false)
+                        ->from('admin_users')
+                        ->where('record_type', 'ADMIN')
+                        ->where('admin_username', $username)
                         ->get()
                         ->row_array();
     }
 
     public function getAdminByUsernameOrEmail($uname_or_email = ''){
-        return $this->db->select('a.*,at.admin_type_name')
-                        ->from('admin a')
-                        ->join('admin_type at','at.admin_type_id = a.admin_type_id')
-                        ->where('a.admin_username', $uname_or_email)
-                        ->or_where('a.admin_email', $uname_or_email)
+        return $this->db->select('*, COALESCE(legacy_id, id) AS admin_id', false)
+                        ->from('admin_users')
+                        ->where('record_type', 'ADMIN')
+                        ->group_start()
+                            ->where('admin_username', $uname_or_email)
+                            ->or_where('admin_email', $uname_or_email)
+                        ->group_end()
                         ->get()
                         ->row_array();
     }
 
     public function getAdminById($id = ''){
-        return $this->db->select('a.*,at.admin_type_name')
-                        ->from('admin a')
-                        ->join('admin_type at','at.admin_type_id = a.admin_type_id')
-                        ->where('a.admin_id', $id)
+        return $this->db->select('*, COALESCE(legacy_id, id) AS admin_id', false)
+                        ->from('admin_users')
+                        ->where('record_type', 'ADMIN')
+                        ->where('COALESCE(legacy_id, id) =', (int)$id, false)
                         ->get()
                         ->row_array();
     }
@@ -44,7 +46,7 @@ class User_model extends CI_Model {
         if ($hash === md5($password) || hash_equals($hash, md5($password))) {
             if ($admin_id) {
                 $new_hash = password_hash($password, PASSWORD_DEFAULT);
-                $this->db->where('admin_id', $admin_id)->update('admin', ['admin_password' => $new_hash]);
+                $this->db->where('record_type', 'ADMIN')->where('COALESCE(legacy_id, id) =', (int)$admin_id, false)->update('admin_users', ['admin_password' => $new_hash]);
             }
             return true;
         }
@@ -52,24 +54,48 @@ class User_model extends CI_Model {
     }
 
     public function getAllOtherAdmins($admin_id = ''){
-        return $this->db->select('a.*,at.admin_type_name')
-                        ->from('admin a')
-                        ->join('admin_type at','at.admin_type_id = a.admin_type_id')
-                        ->where('a.base_super_admin !=', 1)
+        return $this->db->select('*, COALESCE(legacy_id, id) AS admin_id', false)
+                        ->from('admin_users')
+                        ->where('record_type', 'ADMIN')
+                        ->where('base_super_admin !=', 1)
                         ->get()
                         ->result_array();
     }
 
     public function addAdmin($admin_data = array()){
         if (!empty($admin_data)) {
-            return $this->db->insert('admin', $admin_data);
+            $admin_data['record_type'] = 'ADMIN';
+            if (empty($admin_data['admin_type_name']) && !empty($admin_data['admin_type_id'])) {
+                foreach ($this->getAllWings() as $w) {
+                    if ((int)$w['admin_type_id'] === (int)$admin_data['admin_type_id']) {
+                        $admin_data['admin_type_name'] = $w['admin_type_name'];
+                        break;
+                    }
+                }
+            }
+            $ok = $this->db->insert('admin_users', $admin_data);
+            if ($ok) {
+                $insId = (int)$this->db->insert_id();
+                if ($insId > 0 && empty($admin_data['legacy_id'])) {
+                    $this->db->where('id', $insId)->update('admin_users', ['legacy_id' => $insId]);
+                }
+            }
+            return $ok;
         }
         return false;
     }
 
     public function updateAdmin($id = '', $admin_data = array()){
         if (!empty($admin_data)) {
-            return $this->db->where('admin_id', $id)->update('admin', $admin_data);
+            if (!empty($admin_data['admin_type_id']) && empty($admin_data['admin_type_name'])) {
+                foreach ($this->getAllWings() as $w) {
+                    if ((int)$w['admin_type_id'] === (int)$admin_data['admin_type_id']) {
+                        $admin_data['admin_type_name'] = $w['admin_type_name'];
+                        break;
+                    }
+                }
+            }
+            return $this->db->where('record_type', 'ADMIN')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('admin_users', $admin_data);
         }
         return false;
     }
@@ -82,7 +108,7 @@ public function updateAdminLogin($id = '') {
         'login_token'      => $token
     );
 
-    $this->db->where('admin_id', $id)->update('admin', $update_data);
+    $this->db->where('record_type', 'ADMIN')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('admin_users', $update_data);
 
     // Also update session with token
     $admin_data = $this->session->userdata('admin_details');
@@ -91,38 +117,52 @@ public function updateAdminLogin($id = '') {
 }
 
     public function getAllWings(){
-        return $this->db->get('admin_type')->result_array();
+        $wings = $this->db->select('DISTINCT admin_type_id, admin_type_name', false)
+                          ->from('admin_users')
+                          ->where('record_type', 'ADMIN')
+                          ->where('admin_type_name IS NOT NULL', null, false)
+                          ->order_by('admin_type_id', 'ASC')
+                          ->get()
+                          ->result_array();
+        $ids = array_column($wings, 'admin_type_id');
+        if (!in_array('10', array_map('strval', $ids), true)) {
+            $wings[] = ['admin_type_id' => 10, 'admin_type_name' => 'G&SSA'];
+            usort($wings, fn($a, $b) => (int)$a['admin_type_id'] <=> (int)$b['admin_type_id']);
+        }
+        return $wings;
     }
 
     public function is_base_super_admin($admin_id = ''){
-        $res = $this->db->select('*')
-                       ->from('admin')
-                       ->where('admin_id', $admin_id)
+        $res = $this->db->select('id')
+                       ->from('admin_users')
+                       ->where('record_type', 'ADMIN')
+                       ->where('COALESCE(legacy_id, id) =', (int)$admin_id, false)
                        ->where('base_super_admin', 1)
                        ->get();
         return $res->num_rows() > 0;
     }
 
     public function deleteAdmin($admin_id = ''){
-        $this->db->where('admin_id', $admin_id)
+        $this->db->where('record_type', 'ADMIN')
+                 ->where('COALESCE(legacy_id, id) =', (int)$admin_id, false)
                  ->where('base_super_admin', 0)
-                 ->delete('admin');
+                 ->delete('admin_users');
     }
 
     //  New: Set login token to prevent session hijacking & multiple logins
     public function setLoginToken($admin_id, $token){
-        return $this->db->where('admin_id', $admin_id)->update('admin', ['login_token' => $token]);
+        return $this->db->where('record_type', 'ADMIN')->where('COALESCE(legacy_id, id) =', (int)$admin_id, false)->update('admin_users', ['login_token' => $token]);
     }
 
     //  New: Get login token for session verification
     public function getLoginToken($admin_id){
-        $row = $this->db->select('login_token')->from('admin')->where('admin_id', $admin_id)->get()->row_array();
+        $row = $this->db->select('login_token')->from('admin_users')->where('record_type', 'ADMIN')->where('COALESCE(legacy_id, id) =', (int)$admin_id, false)->get()->row_array();
         return $row ? $row['login_token'] : null;
     }
 
     //  New: Clear login token on logout
     public function clearLoginToken($admin_id){
-        return $this->db->where('admin_id', $admin_id)->update('admin', ['login_token' => null]);
+        return $this->db->where('record_type', 'ADMIN')->where('COALESCE(legacy_id, id) =', (int)$admin_id, false)->update('admin_users', ['login_token' => null]);
     }
 
     // Optional helper: Example of inserting user

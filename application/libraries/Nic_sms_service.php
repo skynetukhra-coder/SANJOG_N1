@@ -97,7 +97,7 @@ class Nic_sms_service {
         ];
 
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $this->url . '?' . http_build_query($params));
+        curl_setopt($ch, CURLOPT_URL, $this->url . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 6);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
@@ -135,7 +135,8 @@ class Nic_sms_service {
             $ip = $this->CI->input->ip_address();
             if (empty($ip) || $ip === '::1') $ip = '127.0.0.1';
 
-            $this->CI->db->insert('sms_dispatch_log', [
+            $this->CI->db->insert('system_logs', [
+                'log_type'         => 'SMS',
                 'mobile'           => $mobile,
                 'template_key'     => $templateKey,
                 'message_snippet'  => substr($snippet, 0, 255),

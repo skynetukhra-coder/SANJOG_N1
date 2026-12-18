@@ -30,16 +30,15 @@
 				</div>
 			</div>
 			<div class="login-box">
+				<?php echo ehrms_archive_banner('Family Member & Dependent Records'); ?>
 				
-				<div class = "col-sm-12">
-					<div class="col-md-8 col-sm-12" align= "left">
-						<h4><strong><?php echo $this->lang->line('my_gp'); ?> My Family Members <font style = "color:red; font-size:14px;"> (Click on Edit to udate all other information)</font></strong></h4>
+				<div class="row" style="margin-bottom:12px; align-items:center;">
+					<div class="col-md-7 col-sm-12">
+						<h4 style="margin:0;"><strong>My Family Members (Read-Only Archive)</strong></h4>
 					</div>
-					<div class="col-md-2 col-sm-12" align= "right">
-						<button type="button" class="btn-success btn-xm" onclick="goAdd()"> Add Member </button>
-					</div>
-					<div class="col-md-2 col-sm-12" align= "right">
-						<button type="button" class="btn-primary btn-xm" onclick="goClose()">Close</button>
+					<div class="col-md-5 col-sm-12 text-right">
+						<a href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fa fa-external-link"></i> Update on e-HRMS 2.0</a>
+						<button type="button" class="btn btn-default btn-sm" onclick="goClose()">Back to Dashboard</button>
 					</div>
 				</div>
 				<hr />
@@ -50,7 +49,7 @@
 								<th style="text-align:center">Name</th>
 								<th style="text-align:center">Date of Birth</th>
 								<th style="text-align:center">Relationship</th>
-								<th style="text-align:center">Action</th>
+								<th style="text-align:center">Record</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -60,18 +59,17 @@
 									foreach($members as $member){?>
 										<tr>
 											<td><?php echo $sl++ ?></td>
-											<td><?php echo $member['member_name'] ?></td>
-											<td><?php echo get_datepicker_date($member['member_dob']) ?></td>
-											<td><?php echo $member['family_relation'] ?></td>
+											<td><?php echo html_escape($member['member_name']) ?></td>
+											<td><?php echo html_escape(get_datepicker_date($member['member_dob'])) ?></td>
+											<td><?php echo html_escape($member['family_relation']) ?></td>
 											<td>
-											<button id ="edit" class="btn-mini btn-warning" 
-											onclick="goEdit('<?php echo $member['family_member_id'] ?>')" style="display:inline-block; padding:2px; margin:2px; width:auto"><i 
-												class="icon-pencil icon-white"></i> Edit</button>
+											<button type="button" class="btn btn-info btn-xs" 
+											onclick="goEdit('<?php echo (int)$member['family_member_id'] ?>')"><i class="fa fa-eye" aria-hidden="true"></i> View Record</button>
 											</td>
 										</tr>
 								<?php	}
 								}else{
-									echo '<tr><td colspan="5">No documents found!</td></tr>';
+									echo '<tr><td colspan="5">No archived family member records found!</td></tr>';
 								}
 							?>
 						</tbody>
@@ -81,21 +79,17 @@
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
-$(document).ready(function(){
-	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});
+jQuery(function($){
+	if ($.fn.datepicker) { $('.datepicker').datepicker({dateFormat:'dd-mm-yy'}); }
 });
 
-function goEdit(id, type) {
+function goEdit(id) {
     if (id != undefined) {
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/family_member_edit/' + id;
+        window.location.href = '<?php echo SITE_BASE_URL ?>emp/family_member_edit/' + encodeURIComponent(id);
     }
 }
-function goAdd() {
-  window.location.href = '<?php echo SITE_BASE_URL ?>emp/family_member_add/';
-}
 function goClose() {
-  window.location.href = '<?php echo SITE_BASE_URL ?>emp/foreign_visits/';
+  window.location.href = '<?php echo SITE_BASE_URL ?>emp/dashboard';
 }
 </script>

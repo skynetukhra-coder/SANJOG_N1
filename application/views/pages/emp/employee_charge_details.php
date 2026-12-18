@@ -14,7 +14,7 @@ $empname = isset($emp_data['empname']) ? $emp_data['empname']: '1';
 	</div>
 	<div class="col-md-9 col-sm-8">
 		<div class="right-panel">
-			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('leave_for_recommendati'); ?> Examination appliication</div>
+			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; Charge Allotment</div>
 				<div class="msg_cont">
 					<div class="success">
 						<?php if(isset($success) && !empty($success)){
@@ -34,7 +34,8 @@ $empname = isset($emp_data['empname']) ? $emp_data['empname']: '1';
 					</div>
 				</div>
 			<div class="login-box">
-				<h4><strong><?php echo $this->lang->line('leave_for_recommendati'); ?>List of Charges allotted </strong></h4>
+				<?php echo ehrms_archive_banner('Charge Allotment'); ?>
+				<h4><strong>List of Charges Allotted</strong></h4>
 				<hr />
 				
 					<table class="table1" border="1" style="width:100%">
@@ -54,11 +55,11 @@ $empname = isset($emp_data['empname']) ? $emp_data['empname']: '1';
 									//	 ?>
 										<tr>
 											<td><?php echo $sl++ ?></td>
-											<td style="text-align:left" ><?php echo $charge['charge_desc'] ?></td>
+											<td style="text-align:left" ><?php echo html_escape($charge['charge_desc']) ?></td>
 										</tr>
 								<?php	}
 								}else{
-									echo '<tr><td colspan="9">No records found!</td></tr>';
+									echo '<tr><td colspan="2">No records found!</td></tr>';
 								}
 							?>
 						</tbody>
@@ -69,7 +70,6 @@ $empname = isset($emp_data['empname']) ? $emp_data['empname']: '1';
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});

@@ -157,7 +157,7 @@ function previewImage(file_obj,container_id){
 		var filename =  url.substring(url.lastIndexOf('/') + 1);
 		filename =  filename.substring(filename.lastIndexOf('\\') + 1);
 		if( ext == 'pdf' || ext == 'jpg'){
-      $('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+      $('#'+container_id).empty().append($('<em>').text('  ' + filename));
     }else{
       $('#attachment').val(''); 
       $('#'+container_id).html('');      
@@ -175,7 +175,7 @@ function previewImage2(file_obj,container_id1){
 		var filename =  url.substring(url.lastIndexOf('/') + 1);
 		filename =  filename.substring(filename.lastIndexOf('\\') + 1);
 		if( ext == 'pdf'){
-      $('#'+container_id1).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+      $('#'+container_id1).empty().append($('<em>').text('  ' + filename));
     }else{
       $('#attachment2').val(''); 
       $('#'+container_id1).html('');      

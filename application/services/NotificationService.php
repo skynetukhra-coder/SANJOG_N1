@@ -28,20 +28,24 @@ class NotificationService {
      * @param string|null $userId
      * @return array ['unread_count' => int, 'items' => array]
      */
-    public function getNotifications($userType = 'GUEST', $userId = null) {
+    public function getNotifications($userType = 'GUEST', $userId = null, array $options = array()) {
         $notifications = [
             'unread_count' => 0,
-            'items'        => []
+            'items'        => [],
+            'role'         => $userType
         ];
+        $dismissed = isset($options['dismissed']) && is_array($options['dismissed']) ? $options['dismissed'] : array();
+        $adminWing = strtolower(trim((string)($options['admin_wing'] ?? '')));
 
         if ($userType === 'EMPLOYEE' && !empty($userId)) {
             // 1. Unread Messages from Authority/Peers
             if (isset($this->CI->db)) {
-                $messages = $this->CI->db->select('*')
-                    ->from('employee_messages')
+                $messages = $this->CI->db->select('*, COALESCE(legacy_id, id) AS msg_id', false)
+                    ->from('notices_bulletins_faq')
+                    ->where('item_type', 'EMP_MESSAGE')
                     ->where('receiver_id', $userId)
                     ->where('read_unread', 'Unread')
-                    ->order_by('msg_id', 'DESC')
+                    ->order_by('id', 'DESC')
                     ->limit(5)
                     ->get()
                     ->result_array();
@@ -62,9 +66,10 @@ class NotificationService {
                 }
 
                 // 2. Latest Circulars & Orders
-                $orders = $this->CI->db->select('*')
-                    ->from('circular_office_order')
-                    ->order_by('cor_id', 'DESC')
+                $orders = $this->CI->db->select('*, COALESCE(legacy_id, id) AS cor_id', false)
+                    ->from('notices_bulletins_faq')
+                    ->where('item_type', 'CIRCULAR')
+                    ->order_by('id', 'DESC')
                     ->limit(3)
                     ->get()
                     ->result_array();
@@ -83,27 +88,46 @@ class NotificationService {
                 }
             }
         } elseif ($userType === 'ADMIN') {
-            // Admin notifications: Latest public feedback / queries
+            // Admin notifications: Latest public feedback / queries filtered by wing
             $adminBase = defined('ADMIN_BASE') ? ADMIN_BASE : 'admin';
             if (isset($this->CI->db)) {
-                $feedbacks = $this->CI->db->select('*')
+                $wingMap = [
+                    'fund'           => ['visit_for' => 'Provident Fund', 'route' => '/gpf/feedback'],
+                    'gpf'            => ['visit_for' => 'Provident Fund', 'route' => '/gpf/feedback'],
+                    'pension'        => ['visit_for' => 'Pension',        'route' => '/pension/feedback'],
+                    'accounts'       => ['visit_for' => 'Accounts',       'route' => '/accounts/feedback'],
+                    'administration' => ['visit_for' => 'Administrative', 'route' => '/administration/feedback'],
+                    'admin_ii'       => ['visit_for' => 'Administrative', 'route' => '/administration/feedback'],
+                    'admin_iii'      => ['visit_for' => 'Administrative', 'route' => '/administration/feedback'],
+                ];
+                $this->CI->db->select('*')
                     ->from('feedback')
-                    ->order_by('feed_id', 'DESC')
+                    ->where('status !=', 'Close');
+                $fbRoute = '/feedback';
+                if (isset($wingMap[$adminWing])) {
+                    $this->CI->db->where('visit_for', $wingMap[$adminWing]['visit_for']);
+                    $fbRoute = $wingMap[$adminWing]['route'];
+                }
+                $feedbacks = $this->CI->db->order_by('feed_id', 'DESC')
                     ->limit(5)
                     ->get()
                     ->result_array();
 
                 foreach ($feedbacks as $fb) {
-                    $notifications['unread_count']++;
+                    $itemId = 'fb_' . $fb['feed_id'];
+                    $isUnread = !in_array($itemId, $dismissed, true);
+                    if ($isUnread) {
+                        $notifications['unread_count']++;
+                    }
                     $notifications['items'][] = [
-                        'id'        => 'fb_' . $fb['feed_id'],
+                        'id'        => $itemId,
                         'type'      => 'feedback',
                         'icon'      => 'fa-commenting-o',
                         'title'     => 'Citizen Feedback: ' . htmlspecialchars((string)($fb['name'] ?? 'Citizen')),
                         'summary'   => htmlspecialchars(mb_substr((string)($fb['details'] ?? ''), 0, 75)),
-                        'link'      => base_url($adminBase . '/feedback'),
+                        'link'      => base_url($adminBase . $fbRoute),
                         'time'      => !empty($fb['feed_date']) ? date('d M Y', strtotime($fb['feed_date'])) : 'Recent',
-                        'is_unread' => true
+                        'is_unread' => $isUnread
                     ];
                 }
             }
@@ -116,7 +140,7 @@ class NotificationService {
                     $accno = (string)($userId['ac_code'] ?? '');
                 } else {
                     $subRow = $this->CI->db->select('series, ac_code')
-                        ->from('subscriber_master')
+                        ->from('gpf_subscribers')
                         ->where('subs_id', (int)$userId)
                         ->limit(1)
                         ->get()
@@ -127,8 +151,9 @@ class NotificationService {
                     }
                 }
                 if ($series !== '' && $accno !== '') {
-                    $missingRows = $this->CI->db->select('*')
-                        ->from('missingcr')
+                    $missingRows = $this->CI->db->select('*, COALESCE(legacy_id, id) AS id', false)
+                        ->from('gpf_missing_credits_all')
+                        ->where('record_kind', 'ENTRY')
                         ->where('series', $series)
                         ->where('accno', $accno)
                         ->order_by('id', 'DESC')
@@ -136,12 +161,13 @@ class NotificationService {
                         ->get()
                         ->result_array();
                     foreach ($missingRows as $mr) {
-                        $isPending = strtoupper((string)($mr['crdr_flag'] ?? '')) !== 'A';
+                        $itemId = 'mcr_' . $mr['id'];
+                        $isPending = strtoupper((string)($mr['crdr_flag'] ?? '')) !== 'A' && !in_array($itemId, $dismissed, true);
                         if ($isPending) {
                             $notifications['unread_count']++;
                         }
                         $notifications['items'][] = [
-                            'id'        => 'mcr_' . $mr['id'],
+                            'id'        => $itemId,
                             'type'      => 'gpf_missing_credit',
                             'icon'      => 'fa-calculator',
                             'title'     => 'Missing Credit Entry #' . $mr['id'],
@@ -167,7 +193,7 @@ class NotificationService {
             if (isset($this->CI->db)) {
                 $ident = trim((string)$userId);
                 $case = $this->CI->db->select('p_c_id, application_no, ppo_no, status_des, update_date')
-                    ->from('pension_case')
+                    ->from('pension_master')
                     ->group_start()
                         ->where('appln_pk', $ident)
                         ->or_where('application_no', $ident)
@@ -177,25 +203,30 @@ class NotificationService {
                     ->get()
                     ->row_array();
                 if ($case) {
-                    $notifications['unread_count']++;
+                    $itemId = 'pns_' . $case['p_c_id'];
+                    $isUnread = !in_array($itemId, $dismissed, true);
+                    if ($isUnread) {
+                        $notifications['unread_count']++;
+                    }
                     $notifications['items'][] = [
-                        'id'        => 'pns_' . $case['p_c_id'],
+                        'id'        => $itemId,
                         'type'      => 'pension_status',
                         'icon'      => 'fa-university',
                         'title'     => 'Pension Case ' . htmlspecialchars((string)($case['application_no'] ?: $ident)),
                         'summary'   => 'Status: ' . htmlspecialchars((string)($case['status_des'] ?? 'In Process')),
                         'link'      => base_url('pension/pensioners_copy_download'),
                         'time'      => !empty($case['update_date']) ? date('d M Y', strtotime($case['update_date'])) : 'Updated',
-                        'is_unread' => true
+                        'is_unread' => $isUnread
                     ];
                 }
             }
         } else {
             // Guest public notifications: Latest portal notices
             if (isset($this->CI->db)) {
-                $tenders = $this->CI->db->select('*')
-                    ->from('tender_notice')
-                    ->order_by('tender_id', 'DESC')
+                $tenders = $this->CI->db->select('*, COALESCE(legacy_id, id) AS tender_id', false)
+                    ->from('notices_bulletins_faq')
+                    ->where('item_type', 'TENDER')
+                    ->order_by('id', 'DESC')
                     ->limit(3)
                     ->get()
                     ->result_array();
@@ -227,9 +258,10 @@ class NotificationService {
      */
     public function markMessageAsRead($msgId, $userId) {
         if (isset($this->CI->db)) {
-            return $this->CI->db->where('msg_id', (int)$msgId)
+            return $this->CI->db->where('item_type', 'EMP_MESSAGE')
+                ->where('COALESCE(legacy_id, id) =', (int)$msgId, false)
                 ->where('receiver_id', $userId)
-                ->update('employee_messages', ['read_unread' => 'Read']);
+                ->update('notices_bulletins_faq', ['read_unread' => 'Read']);
         }
         return false;
     }

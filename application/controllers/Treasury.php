@@ -89,8 +89,7 @@ class Treasury extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->accounts_model->treasury_registration();
@@ -138,8 +137,7 @@ class Treasury extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->accounts_model->treasury_forgot_password();
@@ -289,12 +287,12 @@ class Treasury extends MY_Controller {
 		$page_url = 'treasury-accounts-status';
 		$data['details'] = $this->page_model->getPageByURL($this->language_id,$page_url);
 
-		$this->load->view('layout/header');
-		if ($data['header']['users'] =='AUDIT1'){
+		if ($data['header']['users'] == 'AUDIT1'){
 			redirect(SITE_BASE_URL.'treasury/audit_matrix');
-		}else{
-			$this->load->view('pages/treasury/dashboard',$data);
+			return;
 		}
+		$this->load->view('layout/header');
+		$this->load->view('pages/treasury/dashboard',$data);
 		$this->load->view('layout/footer');	
 	}
 	
@@ -370,8 +368,7 @@ class Treasury extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$is_uopdate = $this->accounts_model->update_treasury_profile($data['treasury_data']['users']);
@@ -388,26 +385,22 @@ class Treasury extends MY_Controller {
 		$this->load->view('layout/footer');
 	}
 	public function logout(){
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
-		);
-		$arr_feed['tryid'] 	= $this->session->userdata('treasury_data')['users'];
-		$arr_feed['name'] 	= $this->session->userdata('treasury_data')['tr_nm'];
-		$arr_feed['mobile'] = $this->session->userdata('treasury_data')['mb_no'];
-		$arr_feed['email']  = $this->session->userdata('treasury_data')['emailid'];
-		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
-		if(!$this->session->userdata('treasury_data')){
+		$try = $this->session->userdata('treasury_data');
+		if(!$try || !is_array($try)){
 			redirect('treasury/login');
-		}else{
-			$this->audit_model->log('LOGOUT', 'treasury', $arr_feed['tryid'] ?? null, 'treasury', null, 'SUCCESS');
-			$this->session->unset_userdata('treasury_data');
-			$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
-			redirect('feedback');
+			return;
 		}
-		$this->load->view('layout/header');
-		$this->load->view('pages/treasury/login',$data);
-		$this->load->view('layout/footer');
+		$arr_feed = array(
+			'tryid'  => $try['users'] ?? '',
+			'name'   => $try['tr_nm'] ?? '',
+			'mobile' => $try['mb_no'] ?? '',
+			'email'  => $try['emailid'] ?? '',
+		);
+		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
+		$this->audit_model->log('LOGOUT', 'treasury', $arr_feed['tryid'] ?: null, 'treasury', null, 'SUCCESS');
+		$this->session->unset_userdata('treasury_data');
+		$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
+		redirect('feedback');
 	}
 	
 	public function treasury_review_report(){

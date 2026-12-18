@@ -248,7 +248,6 @@
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});
@@ -256,9 +255,13 @@ $(document).ready(function(){
 
 function goHold(id, type) {
     if (id != undefined) {
-		var conf = confirm('Do you want to hold this leave from the Authority for submission later?');
-		if(conf){
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/leave_application_hold/' + id;
+		var target = '<?php echo SITE_BASE_URL ?>emp/leave_application_hold/' + encodeURIComponent(id);
+		if (window.sanjogConfirm) {
+			window.sanjogConfirm('This action is archived on SANJOG. Continue to verify status?', function () {
+				window.sanjogPostAction(target);
+			});
+		} else {
+			window.sanjogPostAction(target);
 		}
     }
 }

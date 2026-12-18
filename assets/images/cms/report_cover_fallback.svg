@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" width="180" height="212" role="img" aria-label="Official Publication Document">
+  <rect x="8" y="8" width="204" height="244" rx="10" fill="#ffffff" stroke="#1e40af" stroke-width="2"/>
+  <rect x="8" y="8" width="204" height="62" rx="10" fill="#0f2d5e"/>
+  <text x="110" y="36" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">CAG OF INDIA</text>
+  <text x="110" y="54" font-family="Arial,sans-serif" font-size="10" fill="#bfdbfe" text-anchor="middle">WEST BENGAL WING</text>
+  <circle cx="110" cy="126" r="34" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="110" y="132" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#1e40af" text-anchor="middle">REPORT</text>
+  <rect x="34" y="182" width="152" height="8" rx="4" fill="#cbd5e1"/>
+  <rect x="52" y="200" width="116" height="8" rx="4" fill="#e2e8f0"/>
+  <rect x="44" y="218" width="132" height="8" rx="4" fill="#e2e8f0"/>
+</svg>

@@ -26,9 +26,10 @@
 				</div>
 			</div>
 			<div class="login-box">
-				<h4><strong>Welcome,</strong> <?php echo $emp_data['empname'] ?></h4>
+				<?php echo ehrms_archive_banner('DA Cadre Personal Information'); ?>
+				<h4><strong>Welcome,</strong> <?php echo html_escape($emp_data['empname'] ?? ''); ?></h4>
 				<hr />
-			<form id="info_form" method="post" class="form-horizontal">
+			<form id="info_form" class="form-horizontal" data-ehrms-readonly="1">
 				<div>
 					<input type="hidden" name="<?=$csrf['name'];?>" value="<?=$csrf['hash'];?>" />
 				</div>
@@ -267,10 +268,10 @@
 -->
 						<tr>
 							<td class="col_1">
-								<input type="reset" class="btn btn-primary" Value="CANCEL" />
+								<a href="<?php echo base_url('emp_dacadre/dashboard'); ?>" class="btn btn-default">Back to Dashboard</a>
 							</td>
 							<td class="col_2">
-								<input id="submit_btn" type="submit" class="btn btn-success" Value="UPDATE" disabled >
+								<a href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><i class="fa fa-external-link"></i> Update HR Info on e-HRMS 2.0</a>
 							</td>
 						</tr>
 					</tbody>

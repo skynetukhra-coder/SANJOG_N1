@@ -37,7 +37,7 @@ class Record extends MY_Controller {
 		$response = $this->wing_model->get_admin_circular_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/record/circular_office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'record/circular_office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -127,7 +127,7 @@ class Record extends MY_Controller {
 		$response = $this->wing_model->get_admin_tender_notice($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/record/tender_notice';
+		$config['base_url'] = ADMIN_BASE_URL.'record/tender_notice';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -222,7 +222,7 @@ class Record extends MY_Controller {
 		$response = $this->wing_model->get_record_all_circular($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/record/document_order';
+		$config['base_url'] = ADMIN_BASE_URL.'record/document_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -329,7 +329,7 @@ class Record extends MY_Controller {
 		$response = $this->wing_model->get_record_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/record/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'record/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -520,7 +520,7 @@ class Record extends MY_Controller {
 		$response = $this->emp_model->get_employees_issued_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/order_employee';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/order_employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -539,7 +539,7 @@ class Record extends MY_Controller {
 		$response = $this->emp_model->get_epabx_extension_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/record/epabx_list';
+		$config['base_url'] = ADMIN_BASE_URL.'record/epabx_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -660,12 +660,13 @@ class Record extends MY_Controller {
 				$extension_id = isset($record['extension_id']) ? $record['extension_id'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('epabx_extension',array('extension_id'=>$extension_id,'office_code'=>'AGAE'));
+				$res = $this->db->get_where('cms_content_nav',array('item_kind'=>'EPABX','extension_id'=>$extension_id,'office_code'=>'AGAE'));
 				if($res->num_rows() > 0){
-					$this->db->where('extension_id',$extension_id)->update('epabx_extension',$record);
+					$this->db->where('item_kind','EPABX')->where('extension_id',$extension_id)->update('cms_content_nav',$record);
 				}else{
+					$record['item_kind'] = 'EPABX';
 					$record['office_code'] = 'AGAE';
-					$this->db->insert('epabx_extension',$record);
+					$this->db->insert('cms_content_nav',$record);
 				}
 			}
 			$db_error = $this->db->error();

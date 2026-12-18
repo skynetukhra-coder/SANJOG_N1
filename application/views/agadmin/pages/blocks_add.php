@@ -55,7 +55,7 @@ $status = isset($row['status']) ? $row['status'] : '';
 							  <div class="control-group">
 								<label class="control-label">Blog Title<span class="required">*</span></label>
 								<div class="controls">
-								  <input type="text" name="lang[<?php echo $l['language_id']?>][page_title]" value="<?php echo set_value('lang['.$l['language_id'].'[page_title]',$p_title)?>" data-required="1" class="span12 m-wrap" required>
+								  <input type="text" name="lang[<?php echo $l['language_id']?>][page_title]" value="<?php echo set_value('lang['.$l['language_id'].'][page_title]',$p_title)?>" data-required="1" class="span12 m-wrap" required>
 								</div>
 							  </div>
 							  <div class="control-group">

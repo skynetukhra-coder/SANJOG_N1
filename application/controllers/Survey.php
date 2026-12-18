@@ -19,8 +19,7 @@ class Survey extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$is_sebmited = $this->common_model->submit_survey();

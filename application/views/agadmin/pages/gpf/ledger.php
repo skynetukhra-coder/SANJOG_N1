@@ -50,10 +50,10 @@
 							<td><?php echo get_gpf_subscribers_name($row['series'],$row['ac_code']) ?></td>
 							<td><?php echo $row['series'].'/'.$row['ac_code'] ?></td>
 							<td><?php echo $row['month'].'/'.$row['yr'] ?></td>
-							<td><?php echo $row['subscription'] ?></td>
-							<td><?php echo $row['refund'] ?></td>
-							<td><?php echo $row['other'] ?></td>
-							<td><?php echo $row['debit'] ?></td>
+							<td><?php echo html_escape((string)($row['subscription'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['refund'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['other'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['debit'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

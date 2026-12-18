@@ -17,7 +17,7 @@ $d = new DateTime();
 	</div>
 	<div class="col-md-9 col-sm-8">
 		<div class="right-panel">
-			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('employee'); ?> &raquo; <?php echo $this->lang->line('circular_office_'); ?> Search Employee</div>
+			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <a href="<?php echo base_url('emp/dashboard')?>"><?php echo $this->lang->line('employee'); ?></a> &raquo; Today's Birthdays</div>
 			<div class="msg_cont">
 				<div class="success">
 					<?php if(isset($success) && !empty($success)){
@@ -38,20 +38,20 @@ $d = new DateTime();
 			</div>
 			<div class="login-box">
 					<div>
-						<div class="col-md-4 col-sm-12" align= "right" style="padding-top: 15px; float: right">
-							<button type="button" class="btn-primary btn-xm" onclick="myFunction()" style="padding-top: 5px"> BACK </button>
+						<div class="col-md-5 col-sm-12" align="right" style="padding-top: 15px; float: right; display: flex; gap: 8px; justify-content: flex-end; align-items: center;">
+							<a href="<?php echo base_url('emp/dashboard'); ?>" class="btn btn-primary btn-sm"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back to Dashboard</a>
 							<?php if(!empty($check_sms)){ ?>	
-								<img width="30px" height="30px" style="padding-bottom: 5px" title="SMS SENT" src="<?php echo base_url()?>assets/images/ok_mark.png" alt=""  />
+								<img width="30px" height="30px" title="SMS SENT" src="<?php echo base_url()?>assets/images/ok_mark.png" alt="SMS Sent" />
 							<?php }else{
 								if($empid == 'AUMPB6168Q' || $empid == 'ASPPG2056D' || $empid == 'CJAPM2653Q' || $empid == 'ASGPG7501A'){ ?>	
-								<button type="button" class="btn-warning btn-xm" onclick="SendSMS()" style="padding-top: 5px"> Send SMS</button>
+								<button type="button" class="btn btn-warning btn-sm" onclick="SendSMS()">Send Birthday SMS</button>
 							<?php }
 							} ?>	
 						</div>
 					</div>
-					<div align = "center" style ="background-color:  ; font-weight: bold; font-size: 20px; letter-spacing:6px; color: #fff" >&nbsp;</div>							
+					<div align = "center" style ="font-weight: bold; font-size: 20px; letter-spacing:6px; color: #fff" >&nbsp;</div>							
 					<div class = "row " >
-				<h4><strong><?php echo $this->lang->line('circular_office_orde'); ?> </strong></h4>
+				<h4><strong>Today's Birthdays &amp; Wishes</strong></h4>
 				<hr/>
 					<div style="width:100%; height:150px;">
 						<img width="100%" height="150" src="<?php echo base_url()?>assets/images/notice_header.jpg" alt="not_loaded.png">
@@ -83,21 +83,14 @@ $d = new DateTime();
 													<td><?php echo $sl++ ?></td>
 													<td>
 														<span>
-															<?php if($row['picture']!==''){ ?>
-																<span><img width="80" height="80" src="https://agwb.cag.gov.in/files/agae/picture/<?php echo $row['picture']?>" alt=""></span>
-																<?php }else{ 
-																		if($row['gender']=='MALE'){ ?>
-																			<span><img width="80" height="80" src="<?php echo SITE_BASE_URL?>assets/images/dummy-profile-pic-male.jpg" alt=""></span>
-																		<?php }else{ ?>
-																			<span><img width="80" height="80" src="<?php echo SITE_BASE_URL?>assets/images/dummy-female.png" alt=""></span>
-																		<?php } 
-																} ?>
+															<?php $bAvatar = sanjog_employee_avatar_url($row['picture'] ?? '', $row['gender'] ?? 'MALE'); ?>
+															<span><img width="80" height="80" src="<?php echo html_escape($bAvatar); ?>" onerror="<?php echo sanjog_employee_avatar_onerror($row['gender'] ?? 'MALE'); ?>" alt="<?php echo html_escape($row['empname'] ?? 'Employee Photo'); ?>" style="border-radius: 50%; object-fit: cover;"></span>
 														</span>
 													</td>
-													<td style = "text-align: center"><?php echo $row['empname']?></td>
-													<td><?php echo $row['desig'] ?></td>
-													<td><?php echo $row['section'] ?></td>
-													<td><?php echo $row['mbno'] ?><br> <?php //echo $row['email'] ?></br></td>
+													<td style="text-align: center"><?php echo html_escape($row['empname'] ?? ''); ?></td>
+													<td><?php echo html_escape($row['desig'] ?? ''); ?></td>
+													<td><?php echo html_escape($row['section'] ?? ''); ?></td>
+													<td><?php echo html_escape($row['mbno'] ?? ''); ?></td>
 													
 												</tr>
 										<?php		
@@ -120,9 +113,11 @@ $d = new DateTime();
 
 <script>
 function myFunction() {
-  window.location.href = '<?php echo SITE_BASE_URL ?>emp/notice_board/';
+  window.location.href = '<?php echo SITE_BASE_URL ?>emp/dashboard';
 }
 function SendSMS() {
-  window.location.href = '<?php echo SITE_BASE_URL ?>emp/BirthDaySMS/';
+  if (typeof window.sanjogPostAction === 'function') {
+    window.sanjogPostAction('<?php echo SITE_BASE_URL ?>emp/BirthDaySMS/');
+  }
 }
 </script>

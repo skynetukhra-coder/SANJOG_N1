@@ -116,7 +116,7 @@
 									<div class="col-md-5 col-sm-6 name-mrgbtm">
 										<label class="name">Upload signed Document * :</b></br><span style = "font-size: 13px; weight;bold; color: red">(pdf or jpg or png format only.)</span><span class="star"></span></label>
 										<input id="attachment" type="file" name="attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none" required />
-										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"></span>
+										<button type="button" class="" onclick="browse()"><i class="fa fa-upload" aria-hidden="true"></i> Browse</button><span id="up_file_display"></span>
 									</div>
 								</div>
 							</div>

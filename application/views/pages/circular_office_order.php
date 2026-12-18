@@ -1,7 +1,4 @@
 <div class="row">
-<style>
-.col_1{font-weight:bold;}
-</style>
 	<div class="col-md-9 col-sm-8 col-md-push-3 col-sm-push-4">
 		<div class="right-panel">
 			<div class="breadcrumb"><a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; Circular / Office Order</div>
@@ -57,20 +54,21 @@
 										<?php
 											foreach($results as $row){?>
 												<tr>
-													<td><?php echo $row['description'] ?></td>
-													<td><?php echo ucfirst($row['wing']) ?></td>
-													<td><?php echo date(DATE_FORMAT,strtotime($row['date'])) ?></td>
+													<td><?php echo html_escape($row['description']) ?></td>
+													<td><?php echo html_escape(ucfirst((string)$row['wing'])) ?></td>
+													<td><?php echo !empty($row['date']) ? html_escape(date(DATE_FORMAT,strtotime($row['date']))) : '' ?></td>
 													<td class="text-center">	
 														<?php
 														$filename_or_url = '';
-														if(trim($row['pdf_name']) != ''){
-															$filename_or_url = base_url().'files/'.$row['pdf_name'];
-														}else if(trim($row['url_link']) != ''){
-															$filename_or_url = trim($row['url_link']);
+														if(trim((string)$row['pdf_name']) != ''){
+															$filename_or_url = base_url().'files/'.ltrim((string)$row['pdf_name'], '/');
+														}else if(trim((string)$row['url_link']) != ''){
+															$u = trim((string)$row['url_link']);
+															if (preg_match('#^(https?://|/)#i', $u)) { $filename_or_url = $u; }
 														}
 														?>
-														<a href="<?php echo $filename_or_url ?>" target="_blank">
-															<img src="<?php echo SITE_BASE_URL?>assets/images/PDF.png" style="max-height:50px;"/>
+														<a href="<?php echo html_escape($filename_or_url) ?>" target="_blank" rel="noopener noreferrer" aria-label="Download PDF">
+															<img src="<?php echo SITE_BASE_URL?>assets/images/PDF.png" alt="Download PDF" style="max-height:50px;"/>
 														</a>
 													</td>
 												</tr>
@@ -88,7 +86,7 @@
 							</tbody>
 						</table>	
 				</div>
-				<div class="paguination"><?php echo $this->pagination->create_links();?></div>
+				<div class="pagination"><?php echo $this->pagination->create_links();?></div>
 				
 			</div>
 		</div>

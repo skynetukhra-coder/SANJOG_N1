@@ -1,8 +1,5 @@
 <div class="row">
-<style>
-</style>
-<!--	<div class="col-md-9 col-sm-8 col-md-push-3 col-sm-push-4">			-->
-<div>
+<div class="col-xs-12">
 	<div class="right-panel">
 		<div class="breadcrumb">
 			<a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; 
@@ -20,7 +17,7 @@
 			</div>
 			<div class="portal-card-body">
 				<?php if(isset($error) && !empty($error)): ?>
-					<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> <?php echo $error; ?></div>
+					<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> <?php echo html_escape($error); ?></div>
 				<?php elseif($this->input->post('c_image') && isset($results) && empty($results[0])): ?>
 					<div class="alert alert-warning"><i class="fa fa-info-circle"></i> No records found. Please verify the application number, mobile number, or name and dates entered.</div>
 				<?php endif; ?>
@@ -36,7 +33,7 @@
 
 					<div style="text-align: center; margin: 10px 0; position: relative;">
 						<hr style="margin: 0; border-top: 1px dashed #cbd5e1;">
-						<span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #ffffff; padding: 0 12px; font-weight: 700; color: #64748b; font-size: 11px; text-transform: uppercase;">
+						<span class="case-or-divider-badge">
 							— <?php echo $this->lang->line('or_option') ?: 'OR'; ?> —
 						</span>
 					</div>
@@ -51,7 +48,7 @@
 
 					<div style="text-align: center; margin: 10px 0; position: relative;">
 						<hr style="margin: 0; border-top: 1px dashed #cbd5e1;">
-						<span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #ffffff; padding: 0 12px; font-weight: 700; color: #64748b; font-size: 11px; text-transform: uppercase;">
+						<span class="case-or-divider-badge">
 							— <?php echo $this->lang->line('or_option') ?: 'OR'; ?> —
 						</span>
 					</div>
@@ -61,16 +58,16 @@
 						<div class="form-group row" style="margin-bottom: 12px;">
 							<label class="col-sm-5 control-label">
 								<?php echo $this->lang->line('first_name') ?: 'First Name'; ?>:
-								<small style="color: #64748b; font-weight: 400; display: block;"><?php echo $this->lang->line('first_name_eg') ?: '(e.g. Ramesh)'; ?></small>
+								<small class="case-field-hint"><?php echo $this->lang->line('first_name_eg') ?: '(e.g. Ramesh)'; ?></small>
 							</label>
 							<div class="col-sm-7">
-								<input id="inp_name" type="text" name="fname" class="form-control" value="<?php echo html_escape((string)$this->input->post('fname', true)); ?>" onkeypress="allowAlpha(this)" autocomplete="off" placeholder="Pensioner First Name">
+								<input id="inp_name" type="text" name="fname" class="form-control" value="<?php echo html_escape((string)$this->input->post('fname', true)); ?>" autocomplete="off" placeholder="Pensioner First Name">
 							</div>
 						</div>
 						<div class="form-group row" style="margin-bottom: 12px;">
 							<label class="col-sm-5 control-label">
 								<?php echo $this->lang->line('date_appointment') ?: 'Date of Appointment'; ?>:
-								<small style="color: #64748b; font-weight: 400; display: block;">Format: dd-mm-yyyy</small>
+								<small class="case-field-hint">Format: dd-mm-yyyy</small>
 							</label>
 							<div class="col-sm-7">
 								<input type="text" name="doa" class="datepicker_slash form-control" value="<?php echo html_escape((string)$this->input->post('doa', true)); ?>" placeholder="dd-mm-yyyy" autocomplete="off">
@@ -79,7 +76,7 @@
 						<div class="form-group row" style="margin-bottom: 12px;">
 							<label class="col-sm-5 control-label">
 								<?php echo $this->lang->line('date_birth') ?: 'Date of Birth'; ?>:
-								<small style="color: #64748b; font-weight: 400; display: block;">Format: dd-mm-yyyy</small>
+								<small class="case-field-hint">Format: dd-mm-yyyy</small>
 							</label>
 							<div class="col-sm-7">
 								<input type="text" name="dob" class="datepicker_slash form-control" value="<?php echo html_escape((string)$this->input->post('dob', true)); ?>" placeholder="dd-mm-yyyy" autocomplete="off">
@@ -96,8 +93,8 @@
 								<div class="captcha-img-holder">
 									<?php echo $cap['image'];?>
 								</div>
-								<button type="button" class="btn btn-default btn-refresh-captcha" onclick="reload_captcha()" title="Re-Generate Captcha" style="height: 38px; width: 38px; padding: 0;">
-									<i class="fa fa-refresh"></i>
+								<button type="button" class="btn btn-default btn-refresh-captcha" onclick="reload_captcha()" title="Re-Generate Captcha" aria-label="Reload Captcha" style="height: 38px; width: 38px; padding: 0;">
+									<i class="fa fa-refresh" aria-hidden="true"></i>
 								</button>
 							</div>
 							<input type="text" name="c_image" class="form-control captcha-input" placeholder="<?php echo $this->lang->line('write_image_code') ?: 'Enter Captcha Code'; ?>" autocomplete="off" required>
@@ -153,33 +150,33 @@
 								</div>
 
 								<!-- 5-Stage Stepper -->
-								<div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 18px 20px;">
+								<div class="pension-case-stepper" style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 18px 20px;">
 									<div class="row" style="display: flex; text-align: center; font-size: 12px; font-weight: 600; color: #475569;">
 										<div class="col-xs-2 col-xs-offset-1" style="color: #16a34a;">
-											<div style="width: 28px; height: 28px; border-radius: 50%; background: #dcfce7; color: #16a34a; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">1</div>
+											<div class="stepper-circle" style="width: 28px; height: 28px; border-radius: 50%; background: #dcfce7; color: #16a34a; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">1</div>
 											Received
 										</div>
 										<div class="col-xs-2" style="color: #16a34a;">
-											<div style="width: 28px; height: 28px; border-radius: 50%; background: #dcfce7; color: #16a34a; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">2</div>
+											<div class="stepper-circle" style="width: 28px; height: 28px; border-radius: 50%; background: #dcfce7; color: #16a34a; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">2</div>
 											Scrutinized
 										</div>
 										<div class="col-xs-2" style="color: #16a34a;">
-											<div style="width: 28px; height: 28px; border-radius: 50%; background: #dcfce7; color: #16a34a; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">3</div>
+											<div class="stepper-circle" style="width: 28px; height: 28px; border-radius: 50%; background: #dcfce7; color: #16a34a; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">3</div>
 											Calculated
 										</div>
 										<div class="col-xs-2" style="color: <?php echo $is_finalized ? '#16a34a' : '#2563eb'; ?>;">
-											<div style="width: 28px; height: 28px; border-radius: 50%; background: <?php echo $is_finalized ? '#dcfce7' : '#eff6ff'; ?>; color: <?php echo $is_finalized ? '#16a34a' : '#2563eb'; ?>; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">4</div>
+											<div class="stepper-circle" style="width: 28px; height: 28px; border-radius: 50%; background: <?php echo $is_finalized ? '#dcfce7' : '#eff6ff'; ?>; color: <?php echo $is_finalized ? '#16a34a' : '#2563eb'; ?>; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">4</div>
 											PPO Sanction
 										</div>
 										<div class="col-xs-2" style="color: <?php echo $is_finalized ? '#16a34a' : '#94a3b8'; ?>;">
-											<div style="width: 28px; height: 28px; border-radius: 50%; background: <?php echo $is_finalized ? '#dcfce7' : '#f1f5f9'; ?>; color: <?php echo $is_finalized ? '#16a34a' : '#94a3b8'; ?>; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">5</div>
+											<div class="stepper-circle" style="width: 28px; height: 28px; border-radius: 50%; background: <?php echo $is_finalized ? '#dcfce7' : '#f1f5f9'; ?>; color: <?php echo $is_finalized ? '#16a34a' : '#94a3b8'; ?>; line-height: 28px; margin: 0 auto 6px auto; font-size: 13px;">5</div>
 											Dispatched
 										</div>
 									</div>
 								</div>
 
 								<div class="panel-body" style="padding: 0;">
-									<table class="table table-bordered table-striped" style="margin-bottom: 0; width: 100%;">
+									<table class="table table-bordered table-striped pension-case-table" style="margin-bottom: 0; width: 100%;">
 										<tbody>
 											<tr><td style="width: 35%; font-weight: 600; color: #475569;">Designation</td><td style="font-weight: 600; color: #0f172a;"><?php echo htmlspecialchars($row['designation']); ?></td></tr>
 											<tr><td style="font-weight: 600; color: #475569;">Office where last worked</td><td style="color: #0f172a;"><?php echo htmlspecialchars($row['psa_name']); ?></td></tr>
@@ -264,7 +261,6 @@
 		</div>
 	</div>
 -->
-</div>
 <script>
 /*
 function valid(f) {

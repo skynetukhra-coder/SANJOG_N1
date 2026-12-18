@@ -38,7 +38,7 @@ class Admin_iii extends MY_Controller {
 		$response = $this->emp_model->get_admin_employee($page_no);
 		$data['examinations'] = $this->emp_model->get_all_employee_examinations();
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/admin_iii/employee';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -83,7 +83,7 @@ class Admin_iii extends MY_Controller {
 		$response = $this->wing_model->get_doc_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/service_book';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/service_book';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -203,7 +203,7 @@ class Admin_iii extends MY_Controller {
 		$response = $this->emp_model->get_employee_leave_credited($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_credit';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_credit';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -339,24 +339,25 @@ class Admin_iii extends MY_Controller {
 				$credit_balance = isset($record['no_days']) ? $record['no_days'] : 0;
 				
 				// check records exists
-				$res = $this->db->get_where('employee_leave_credit',array('empid'=>$empid,'leave_type'=>$leave_type,'cr_from_date'=>$cr_from_date));
+				$res = $this->db->get_where('employee_leaves',array('leave_kind'=>'CREDIT','empid'=>$empid,'leave_type'=>$leave_type,'cr_from_date'=>$cr_from_date));
 				if($res->num_rows() > 0){
 					// fetching field value from table before update
 					$pre_credit=$this->emp_model->emp_leave_precredit_balance_update($empid,$leave_type,$cr_from_date);
 					// updating the credit table
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('cr_from_date',$cr_from_date)->update('employee_leave_credit',$record);
+					$this->db->where('leave_kind','CREDIT')->where('empid',$empid)->where('leave_type',$leave_type)->where('cr_from_date',$cr_from_date)->update('employee_leaves',$record);
 					// updating current_balance table				
 					$cr_id = $this->emp_model->emp_leave_credit_balance_update($empid,$leave_type,$cr_from_date,$credit_balance,$pre_credit);	
 				}else{
+					$record['leave_kind'] = 'CREDIT';
 					if($leave_type == 'Casual Leave' || $leave_type == 'Restricted Holiday'){
 						$record['leave_cb'] = $credit_balance;
 						$record['status'] = 'Active';
-						$this->db->insert('employee_leave_credit',$record);
+						$this->db->insert('employee_leaves',$record);
 						// inserting to current_balance table					
 						$cr_id = $this->emp_model->emp_leave_credit_balance($empid,$leave_type,$credit_balance);
 					}else{
 						$record['leave_cb'] = $this->emp_model->emp_leave_precredit_balance_insert($empid,$leave_type);
-						$this->db->insert('employee_leave_credit',$record);
+						$this->db->insert('employee_leaves',$record);
 						// inserting to current_balance table					
 						$cr_id = $this->emp_model->emp_leave_credit_balance($empid,$leave_type,$credit_balance);
 					}
@@ -524,22 +525,23 @@ class Admin_iii extends MY_Controller {
 				$record['credit_date'] = date('Y-m-d');
 				
 				// check records exists
-				$res = $this->db->get_where('employee_leave_credit',array('empid'=>$empid,'leave_type'=>$leave_type,'cr_from_date'=>$cr_from_date));
+				$res = $this->db->get_where('employee_leaves',array('leave_kind'=>'CREDIT','empid'=>$empid,'leave_type'=>$leave_type,'cr_from_date'=>$cr_from_date));
 				if($res->num_rows() > 0){
 					// fetching field value from table before update
 					$pre_credit=$this->emp_model->emp_leave_precredit_balance_update($empid,$leave_type,$cr_from_date);
 					// updating the table
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('cr_from_date',$cr_from_date)->update('employee_leave_credit',$record);
+					$this->db->where('leave_kind','CREDIT')->where('empid',$empid)->where('leave_type',$leave_type)->where('cr_from_date',$cr_from_date)->update('employee_leaves',$record);
 					// updating current_balance table				
 					$cr_id = $this->emp_model->emp_leave_credit_balance_update($empid,$leave_type,$credit_balance,$pre_credit);	
 				}else{
+					$record['leave_kind'] = 'CREDIT';
 					if($leave_type == 'Casual Leave' || $leave_type == 'Restricted Holiday'){
-						$this->db->insert('employee_leave_credit',$record);
+						$this->db->insert('employee_leaves',$record);
 						// inserting to current_balance table					
 						$cr_id = $this->emp_model->emp_leave_credit_balance($empid,$leave_type,$credit_balance);
 					}else{
 						$record['leave_cb'] = $this->emp_model->emp_leave_precredit_balance_insert($empid,$leave_type);
-						$this->db->insert('employee_leave_credit',$record);
+						$this->db->insert('employee_leaves',$record);
 						// inserting to current_balance table					
 						$cr_id = $this->emp_model->emp_leave_credit_balance($empid,$leave_type,$credit_balance);
 					}
@@ -672,39 +674,13 @@ echo "<br>";
 print_r ($data['last_exol']);
 echo "<br>";	
 echo 'The Sum of EXOL is : ' .$sum_exol;
-echo "<br>";
-print_r ($data['last_diesnon']);
-echo "<br>";
-echo 'The Sum of Dies Non is : ' .$sum_diesnon;
-echo "<br>";	
-echo 'Count: ' . count($data['last_exol']);
-echo "<br>";
-$result = array("10", "12", "21", "72", "12");
-echo 'Sum: ' . array_sum($result);
-exit;
-
-//echo $this->db->last_query();
-//------------------------------------
-			if( $credit_upto <= date('Y-m-d',strtotime($this->input->post('application_dt')))&& $leave_type == 'Earned Leave' && $leave_balan >= 300 ){
-				echo 'No; Credit is to be updated';
-			}else{
-				echo 'Yes: No preblem with credit';
-			}			
-
-//		print_r(max($data['last_credit']));
-//		echo "<pre>";
-//		print_r($_FILES);
-//		print_r($_POST);
-//-----------------------------------
-//exit;		
-		$p = $this->emp_model->emp_el_hpl_auto_credit_exol();
-		echo $p;
+		// Removed leftover debug output/exit so leave_credit_ajax_upload_auto completes cleanly.
 	
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->emp_model->get_employee_leave_credited($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_credit_ajax_upload_auto_view';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_credit_ajax_upload_auto_view';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -727,7 +703,7 @@ exit;
 		
 		$data['leave_types'] = $this->emp_model->get_all_leave_types();
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_credit_admin';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_credit_admin';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -772,7 +748,7 @@ exit;
 		
 		$data['leave_types'] = $this->emp_model->get_all_leave_types();
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_debit';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_debit';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -842,7 +818,7 @@ exit;
 		
 		$data['leave_types'] = $this->emp_model->get_all_leave_types();
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_debit_admin';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_debit_admin';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -888,7 +864,7 @@ exit;
 		
 		$data['leave_types'] = $this->emp_model->get_all_leave_types();
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_debit_cancel';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_debit_cancel';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -909,7 +885,7 @@ exit;
 		
 		$data['leave_types'] = $this->emp_model->get_all_leave_types();
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_encashment';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_encashment';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1007,12 +983,12 @@ exit;
 				$leave_type = isset($record['leave_type']) ? $record['leave_type'] : 0;
 				$application_dt = isset($record['application_dt']) ? $record['application_dt'] : 0;
 				// check records exists
-				$res = $this->db->get_where('employee_leave_debit',array('empid'=>$empid,'leave_type'=>$leave_type,'application_dt'=>$application_dt));
+				$res = $this->db->get_where('employee_leaves',array('leave_kind'=>'DEBIT','empid'=>$empid,'leave_type'=>$leave_type,'application_dt'=>$application_dt));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->where('application_dt',$application_dt)->update('employee_leave_debit',$record);
+					$this->db->where('leave_kind','DEBIT')->where('empid',$empid)->where('leave_type',$leave_type)->where('application_dt',$application_dt)->update('employee_leaves',$record);
 				}else{
-					
-					$this->db->insert('employee_leave_debit',$record);
+					$record['leave_kind'] = 'DEBIT';
+					$this->db->insert('employee_leaves',$record);
 				}
 				
 			}
@@ -1124,7 +1100,7 @@ exit;
 		$response = $this->emp_model->employee_current_leave_balance_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_current_balance';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_current_balance';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1144,7 +1120,7 @@ exit;
 		$response = $this->emp_model->employee_current_leave_balance_clrh($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_current_balance_clrh';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_current_balance_clrh';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1164,7 +1140,7 @@ exit;
 		$response = $this->emp_model->employee_current_leave_balance_clrh($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_current_balance_clrh_admin';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_current_balance_clrh_admin';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1234,7 +1210,7 @@ exit;
 		$response = $this->emp_model->employee_leave_balance_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_balance';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_balance';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1254,7 +1230,7 @@ exit;
 		$response = $this->emp_model->employee_current_leave_balance_other($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/leave_current_balance_other_admin';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/leave_current_balance_other_admin';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1378,13 +1354,14 @@ exit;
 				$up_balance = isset($record['leave_cb']) ? $record['leave_cb'] : 0;
 				
 				// check records exists
-				$res = $this->db->get_where('employee_leave_balance',array('empid'=>$empid,'leave_type'=>$leave_type));
+				$res = $this->db->get_where('employee_leaves',array('leave_kind'=>'BALANCE_LOG','empid'=>$empid,'leave_type'=>$leave_type));
 				if($res->num_rows() > 0){
 //					'update_dt'	= date('Y-m-d H:i:s');
-					$this->db->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_leave_balance',$record);
+					$this->db->where('leave_kind','BALANCE_LOG')->where('empid',$empid)->where('leave_type',$leave_type)->update('employee_leaves',$record);
 				}else{
 //					'update_dt'	= date('Y-m-d H:i:s')
-					$this->db->insert('employee_leave_balance',$record);
+					$record['leave_kind'] = 'BALANCE_LOG';
+					$this->db->insert('employee_leaves',$record);
 					$up_id = $this->emp_model->emp_leave_upload_balance($empid,$leave_type,$up_balance);
 				}
 				
@@ -1422,7 +1399,7 @@ exit;
 		$response = $this->emp_model->get_employee_family_member($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/family_member';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/family_member';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1546,12 +1523,13 @@ exit;
 				$first_second_child = isset($record['first_second_child']) ? $record['first_second_child'] : 0;
 				$member_dob = isset($record['member_dob']) ? $record['member_dob'] : 0;
 				// check records exists
-				$res = $this->db->get_where('employee_family',array('empid'=>$empid,'first_second_child'=>$first_second_child,'member_dob'=>$member_dob));
+				$res = $this->db->get_where('employee_dependents',array('dep_kind'=>'FAMILY','empid'=>$empid,'first_second_child'=>$first_second_child,'member_dob'=>$member_dob));
 				if($res->num_rows() > 0){
 					// updating the table
-					$this->db->where('empid',$empid)->where('first_second_child',$first_second_child)->where('member_dob',$member_dob)->update('employee_family',$record);
+					$this->db->where('dep_kind','FAMILY')->where('empid',$empid)->where('first_second_child',$first_second_child)->where('member_dob',$member_dob)->update('employee_dependents',$record);
 				}else{
-					$this->db->insert('employee_family',$record);
+					$record['dep_kind'] = 'FAMILY';
+					$this->db->insert('employee_dependents',$record);
 				}
 				
 			}
@@ -1588,7 +1566,7 @@ exit;
 		$response = $this->wing_model->get_adminiii_all_circular($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/document_order';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/document_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1694,7 +1672,7 @@ exit;
 		$response = $this->wing_model->get_adminiii_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1888,7 +1866,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_admin_circular_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_iii/circular_office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_iii/circular_office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);

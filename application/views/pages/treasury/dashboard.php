@@ -41,7 +41,7 @@
 						</p>
 					</div>
 					<div class="col-sm-4 text-right" style="margin-top: 10px;">
-						<a href="<?php echo base_url('treasury/all_correction_slips'); ?>" class="btn btn-default" style="background: #ffffff; color: #0f766e; border: none; font-weight: 700; padding: 9px 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+						<a href="<?php echo base_url('treasury/all_correction_slips'); ?>" class="btn btn-default portal-hero-btn">
 							<i class="fa fa-pencil-square-o"></i> Correction Memos
 						</a>
 					</div>

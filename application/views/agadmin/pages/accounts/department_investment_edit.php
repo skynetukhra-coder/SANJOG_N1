@@ -53,7 +53,7 @@ $password = isset($row['password']) ? $row['password'] : '';
 		  <div class="control-group">
             <label class="control-label">Clasification Code<span class="required">*</span></label>
             <div class="controls">
-              <input type="text" id="" name="" value="<?php echo $row['mjh_cd'] ?>-<?php echo $row['smjh_cd'] ?>-<?php echo $row['mih_cd'] ?>-<?php echo $row['sbh_cd'] ?>-<?php echo $row['dtlh_cd'] ?>-<?php echo $row['sdtlh_cd'] ?>" class="span12 m-wrap" readonly>
+              <input type="text" id="" name="" value="<?php echo html_escape((string)($row['mjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['smjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['mih_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sbh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['dtlh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sdtlh_cd'] ?? "")); ?>" class="span12 m-wrap" readonly>
             </div>
           </div>
 		  		  <div class="control-group">
@@ -103,7 +103,7 @@ function previewImage(file_obj,container_id){
 			};
 			reader.readAsDataURL(file_obj.files[0]);
 		}else{
-			$('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+			$('#'+container_id).empty().append($('<em>').text('  ' + filename));
 		}
 	}
 }

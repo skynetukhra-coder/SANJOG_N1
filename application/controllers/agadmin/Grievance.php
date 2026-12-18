@@ -41,7 +41,7 @@ class Grievance extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/grievance/feedback';
+		$config['base_url'] = ADMIN_BASE_URL.'grievance/feedback';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -80,7 +80,6 @@ class Grievance extends MY_Controller {
 		$this->_require_post_method();
 		$this->load->model('emp_model');
 		$id = $this->uri->segment(4);
-		echo $id;
 		if(!empty($id)){
 			$this->emp_model->FeedbackClosedByID($id);
 			$this->session->set_flashdata('success','The Grievance / feedback is closed successfully.');
@@ -101,7 +100,7 @@ class Grievance extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/grievance/feedback_gen';
+		$config['base_url'] = ADMIN_BASE_URL.'grievance/feedback_gen';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -122,7 +121,7 @@ class Grievance extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/grievance/feedback_admn';
+		$config['base_url'] = ADMIN_BASE_URL.'grievance/feedback_admn';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -143,7 +142,7 @@ class Grievance extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/grievance/feedback_acs';
+		$config['base_url'] = ADMIN_BASE_URL.'grievance/feedback_acs';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -165,7 +164,7 @@ class Grievance extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/grievance/feedback_fnd';
+		$config['base_url'] = ADMIN_BASE_URL.'grievance/feedback_fnd';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -186,7 +185,7 @@ class Grievance extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/grievance/feedback_pen';
+		$config['base_url'] = ADMIN_BASE_URL.'grievance/feedback_pen';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -270,7 +269,7 @@ class Grievance extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/grievance/feedback_griev';
+		$config['base_url'] = ADMIN_BASE_URL.'grievance/feedback_griev';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -313,7 +312,6 @@ class Grievance extends MY_Controller {
 		if($this->input->post()){
 			if (!empty($id)){
 				$this->emp_model->update_new_grievance($id);
-				echo $this->db->last_query();
 				$this->session->set_flashdata('success','Updated successfully.');
 				redirect(ADMIN_BASE_URL.'grievance/feedback_griev');
 			}

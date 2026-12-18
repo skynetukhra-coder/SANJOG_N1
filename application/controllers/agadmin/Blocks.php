@@ -98,7 +98,7 @@ class Blocks extends MY_Controller {
 	 function pageurl_check($str){
 		$id = $this->uri->segment(4);
 		if($id){ // edit
-			$res = $this->db->get_where('page',array('page_url'=>$str,'page_id !='=>$id));
+			$res = $this->db->get_where('cms_content_nav',array('item_kind'=>'PAGE','page_url'=>$str,'page_id !='=>$id));
 			if($res->num_rows() > 0){
 			 	$this->form_validation->set_message('pageurl_check', $str.' already exists! use another.');
           		return FALSE;
@@ -106,7 +106,7 @@ class Blocks extends MY_Controller {
 				return true;
 			}
 		}else{
-			$res = $this->db->get_where('page',array('page_url'=>$str));
+			$res = $this->db->get_where('cms_content_nav',array('item_kind'=>'PAGE','page_url'=>$str));
 			if($res->num_rows() > 0){
 			 	$this->form_validation->set_message('pageurl_check', $str.' already exists! use another.');
           		return FALSE;
@@ -124,11 +124,11 @@ class Blocks extends MY_Controller {
 			if(empty($data['row'])){
 				show_404('admin');
 			}else{
-				$this->user_model->deletePage($id);
+				$this->page_model->deletePage($id);
 			}
 			$this->session->set_flashdata('success','Successfully deleted.');
 		}
-		redirect(ADMIN_BASE_URL.'contents');
+		redirect(ADMIN_BASE_URL.'contents/agae');
 	}
 	
 	public function check_url_exists(){
@@ -136,14 +136,14 @@ class Blocks extends MY_Controller {
 		$str = $this->input->get('url');
 		$status =  FALSE;
 		if($id){ // edit
-			$res = $this->db->get_where('page',array('page_url'=>$str,'page_id !='=>$id));
+			$res = $this->db->get_where('cms_content_nav',array('item_kind'=>'PAGE','page_url'=>$str,'page_id !='=>$id));
 			if($res->num_rows() > 0){
           		$status =  TRUE;
 			}else{
 				$status =  FALSE;;
 			}
 		}else{
-			$res = $this->db->get_where('page',array('page_url'=>$str));
+			$res = $this->db->get_where('cms_content_nav',array('item_kind'=>'PAGE','page_url'=>$str));
 			if($res->num_rows() > 0){
           		$status =  TRUE;;
 			}else{

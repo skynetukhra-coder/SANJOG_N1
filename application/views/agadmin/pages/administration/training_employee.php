@@ -43,12 +43,12 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-								<td><?php echo $row['trg_emp_id'] ?></td>
-								<td><?php echo $row['training_id'] ?></td>
-								<td><?php echo $row['empid'] ?></td>
-								<td><?php echo $row['empname'] ?></td>
-								<td><?php echo $row['desig'] ?></td>
-								<td><button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['trg_emp_id'] ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>
+								<td><?php echo html_escape((string)($row['trg_emp_id'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['training_id'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['empname'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+								<td><button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['trg_emp_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>
 							</tr>
 							<?php
 						}

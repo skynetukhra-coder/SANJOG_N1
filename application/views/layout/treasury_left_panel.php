@@ -128,7 +128,7 @@ $is_corr_group = in_array($current_page, ['correction_slip_issue', 'all_correcti
 
 		<li class="sidebar-nav-item <?php echo ($current_page == 'profile') ? 'active' : ''; ?>">
 			<a href="<?php echo SITE_BASE_URL?>treasury/profile" class="sidebar-nav-link">
-				<span class="nav-icon"><i class="fa fa-user-circle"></i></span>
+				<span class="nav-icon"><i class="fa fa-user"></i></span>
 				<span class="nav-label"><?php echo $this->lang->line('my_profile') ?: 'My Profile'; ?></span>
 				<span class="nav-caret"><i class="fa fa-chevron-right"></i></span>
 			</a>

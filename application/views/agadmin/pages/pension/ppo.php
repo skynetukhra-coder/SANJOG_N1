@@ -56,10 +56,10 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['apa_appln_pk'] ?></td>
-							<td><?php echo $row['ppo_no'] ?></td>
+							<td><?php echo html_escape((string)($row['apa_appln_pk'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ppo_no'] ?? "")); ?></td>
 							<td>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['p_p_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['p_p_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 				<?php

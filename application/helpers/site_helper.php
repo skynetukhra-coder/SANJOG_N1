@@ -168,7 +168,7 @@ if (! function_exists('get_captcha')){
 			$cap_config = array(
 					'word'          => '',
 					'img_path'      => './captcha/',
-					'img_url'       => SITE_BASE_URL.'/captcha/',
+					'img_url'       => SITE_BASE_URL.'captcha/',
 					'font_path'     => FCPATH. '/captcha/fonts/texb.ttf',
 					'img_width'     => '200',
 					'img_height'    => 50,
@@ -187,6 +187,9 @@ if (! function_exists('get_captcha')){
 					)
 			);
 			$captcha = create_captcha($cap_config);
+			if (isset($captcha['image'])) {
+				$captcha['image'] = str_replace('alt=" "', 'alt="Security verification code"', $captcha['image']);
+			}
 			$CI->session->set_userdata('cap_data',$captcha['word']);
 			return $captcha;
 		} 
@@ -197,12 +200,12 @@ if (! function_exists('get_total_visitor')){
 		try {
 			if (!empty($_SERVER['REMOTE_ADDR'])) {
 				$ip = $_SERVER['REMOTE_ADDR'];
-				$res = $CI->db->select('visitor_ip')->from('visitor_tracker')->where('visitor_ip', $ip)->limit(1)->get();
+				$res = $CI->db->select('visitor_ip')->from('system_logs')->where('log_type', 'VISITOR')->where('visitor_ip', $ip)->limit(1)->get();
 				if ($res && $res->num_rows() == 0) {
-					$CI->db->insert('visitor_tracker', array('visitor_ip' => $ip, 'last_visit' => date('Y-m-d H:i:s')));
+					$CI->db->insert('system_logs', array('log_type' => 'VISITOR', 'visitor_ip' => $ip, 'last_visit' => date('Y-m-d H:i:s')));
 				}
 			}
-			$count = $CI->db->count_all('visitor_tracker');
+			$count = $CI->db->where('log_type', 'VISITOR')->count_all_results('system_logs');
 			return number_format($count > 0 ? $count : 618262);
 		} catch (Exception $e) {
 			return '618,262';
@@ -212,7 +215,7 @@ if (! function_exists('get_total_visitor')){
 if (! function_exists('get_last_updated')){
 	function get_last_updated() {
 		$CI =& get_instance(); 
-		$res = $CI->db->select('max(admin_login_time) as last_update')->from('admin')->get()->row();
+		$res = $CI->db->select('max(admin_login_time) as last_update')->from('admin_users')->where('record_type', 'ADMIN')->get()->row();
 		if(empty($res)){
 			return '';
 		}
@@ -292,9 +295,9 @@ if (! function_exists('validate_PASS')){
 if (! function_exists('get_fp_authority')){
 	function get_fp_authority($series='',$ac_code='') {
 		$CI =& get_instance();
-		$res = $CI->db->get_where('gpf_fp_authority',array('series'=>$series,'ac_code'=>$ac_code));
+		$res = $CI->db->get_where('gpf_cases_and_refs',array('record_type'=>'FP_AUTHORITY','series'=>$series,'ac_code'=>$ac_code));
 		if($res->num_rows() > 0){
-			return '<a href="'.base_url().'ddo/fp_authority/'.$series.'/'.$ac_code.'" target="_new"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;"/></a>';
+			return '<a href="'.base_url().'ddo/fp_authority/'.rawurlencode((string)$series).'/'.rawurlencode((string)$ac_code).'" target="_blank" rel="noopener noreferrer"><img src="'.SITE_BASE_URL.'assets/images/PDF.png" style="max-height:40px;" alt="Download FP Authority PDF"/></a>';
 		}
 		return 'Not available';
     } 
@@ -310,29 +313,42 @@ if (! function_exists('send_SMS')){
 			log_message('error', 'NIC SMS gateway URL or PIN is not configured.');
 			return false;
 		}
-		$replyTo = "AGAEWB";
-		$recipient = preg_replace('/\s+/', '', $mobile);
-		$messageBody = $msg;
-		// URL encode message body
-		$messageBody = urlencode($messageBody);
+		$replyTo = getenv('NIC_SMS_SENDER_ID') ?: "AGAEWB";
+		$recipient = function_exists('normalize_mobile_10') ? normalize_mobile_10($mobile) : preg_replace('/\s+/', '', $mobile);
+		if ($recipient === '') {
+			log_message('error', 'NIC SMS recipient mobile number is empty or invalid.');
+			return false;
+		}
+		$messageBody = rawurlencode((string)$msg);
 		$URI = $baseURL;
-		$URI .= "&message=" . $messageBody;		
-		$URI .= "&mnumber=" . $recipient;
-		$URI .= "&signature=" . $replyTo;
-		
-		 // Set URL to connect to
-		 curl_setopt($ch, CURLOPT_URL, $URI);
-		 curl_setopt($ch, CURLOPT_FAILONERROR, true);
-		 // Set header supression
-		 curl_setopt($ch, CURLOPT_HEADER, 0);
-		 // Enforce SSL peer verification
-		 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-		 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-		 // Indicate that the message should be returned to a variable
+		$URI .= "&message=" . $messageBody;
+		$URI .= "&mnumber=" . rawurlencode($recipient);
+		$URI .= "&signature=" . rawurlencode($replyTo);
+
+		// Set URL to connect to
+		curl_setopt($ch, CURLOPT_URL, $URI);
+		curl_setopt($ch, CURLOPT_FAILONERROR, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+		// Set header supression
+		curl_setopt($ch, CURLOPT_HEADER, 0);
+		// Enforce SSL peer verification
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+		// Indicate that the message should be returned to a variable
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 		// Make request
-		 $content = curl_exec($ch);
-		return $content !== false;
+		$content = curl_exec($ch);
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		$curlErr = curl_error($ch);
+		if (PHP_VERSION_ID < 80000) {
+			@curl_close($ch);
+		}
+		unset($ch);
+		if ($content === false) {
+			log_message('error', 'NIC SMS curl_exec failed (HTTP ' . $httpCode . '): ' . $curlErr);
+			return false;
+		}
+		return true;
     } 
 }
 
@@ -341,19 +357,12 @@ if (! function_exists('send_email')){
 			$CI =& get_instance(); 
 			$CI->load->library('p_mail');
 			
-			$message = '<html><body>';
-			$message .= '</body><br> Sir / Madam,</br></html>';
-			$message .= '</body><br> </br></html>' ;
-			$message .= '</body><br>' .$msg. ' </br></html>' ;
-			$message .= '</body><br> -- </br></html>' ;
-			$message .= '</body><br> With regards, </br></html>';
-			$message .= '</body><br> </br></html>' ;
-			$message .= '</body><br> IT Team </br></html>';
-			$message .= '</body><br> O/o the Pr.AG(A&E),West Bengal </br></html>';
-			$message .= '</body><br> Treasury Buildings,</br></html>';
-			$message .= '</body><br> 2 Govt. Place (West),</br></html>';
-			$message .= '</body><br> Kolkata 700001</br></html>';
-			$message .= '</body><br> Ph No: (033) 2213-8031</br></html>';
+		$msgSafe = nl2br(html_escape((string)$msg));
+		$message = '<html><body>';
+		$message .= '<p>Sir / Madam,</p>';
+		$message .= '<p>' . $msgSafe . '</p>';
+		$message .= '<p>--<br>With regards,<br>IT Team<br>O/o the Pr.AG(A&amp;E), West Bengal<br>Treasury Buildings, 2 Govt. Place (West), Kolkata 700001<br>Ph No: (033) 2213-8031</p>';
+		$message .= '</body></html>';
 			
 			$mail = new PHPMailer\PHPMailer\PHPMailer();
 			// Server settings
@@ -568,8 +577,281 @@ if (! function_exists('sanitize_cms_html')) {
 		$html = preg_replace('#<(script|iframe|object|embed|form)\b[^>]*>.*?</\1>#is', '', $html);
 		$html = preg_replace('#<(script|iframe|object|embed|meta|base)\b[^>]*/?>#is', '', $html);
 		$html = preg_replace('/\bon[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
+		$html = preg_replace('/\bxss\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
 		$html = preg_replace('/(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2/i', '$1=$2#$2', $html);
+
+		$base = defined('SITE_BASE_URL') ? rtrim(SITE_BASE_URL, '/') . '/' : '/';
+		$root = defined('FCPATH') ? rtrim(str_replace('\\', '/', FCPATH), '/') . '/' : '';
+
+		// Normalize legacy internal paths like /agae/... or http://localhost/agae/...
+		$html = preg_replace_callback('/(href|src)\s*=\s*(["\'])([^"\']+)\2/i', function ($m) use ($base, $root) {
+			$attr = strtolower($m[1]);
+			$quote = $m[2];
+			$raw = html_entity_decode(trim($m[3]), ENT_QUOTES, 'UTF-8');
+
+			// Map legacy /userfiles/, ../../userfiles/, /agae/userfiles/, karmickdev/164.100 userfiles images cleanly BEFORE route-prefix rewrite
+			if ($attr === 'src' && (stripos($raw, 'userfiles/') !== false || stripos($raw, 'extlink-icon.png') !== false)) {
+				if (preg_match('#userfiles/(.+)$#i', $raw, $um)) {
+					$rel = 'userfiles/' . ltrim(rawurldecode($um[1]), '/');
+					if ($root !== '' && is_file($root . $rel)) {
+						return 'src=' . $quote . htmlspecialchars($base . $rel, ENT_QUOTES, 'UTF-8') . $quote;
+					}
+				}
+				$lower = strtolower(basename(parse_url($raw, PHP_URL_PATH) ?: $raw));
+				if (strpos($lower, 'reena') !== false || strpos($lower, 'pag_copy') !== false || strpos($lower, 'pag_wb') !== false) {
+					$fallback = 'assets/images/dummy-female.png';
+				} elseif (strpos($lower, 'dag') !== false || strpos($lower, 'dummy-profile') !== false || strpos($lower, 'manoj') !== false || strpos($lower, 'kalyan') !== false || strpos($lower, 'vinod') !== false || strpos($lower, 'linga') !== false) {
+					$fallback = 'assets/images/dummy-profile-pic-male.jpg';
+				} elseif (strpos($lower, 'organ') !== false) {
+					$fallback = 'assets/images/cms/org_chart_fallback.svg';
+				} elseif (strpos($lower, 'pdf') !== false) {
+					$fallback = 'assets/images/cms/pdf_icon.svg';
+				} elseif (strpos($lower, 'doc') !== false) {
+					$fallback = 'assets/images/cms/doc_icon.svg';
+				} elseif (strpos($lower, 'xls') !== false) {
+					$fallback = 'assets/images/cms/xls_icon.svg';
+				} elseif (strpos($lower, 'arrow') !== false) {
+					$fallback = 'assets/images/cms/arrow_right.svg';
+				} else {
+					$fallback = 'assets/images/cms/report_cover_fallback.svg';
+				}
+				return 'src=' . $quote . htmlspecialchars($base . $fallback, ENT_QUOTES, 'UTF-8') . $quote;
+			}
+			if (preg_match('#^https?://localhost/(agae|gssa|ersa|home|pension|gpf|ddo|treasury|emp|gallery|feedback|survey)(/.*)?$#i', $raw, $lm)) {
+				return $attr . '=' . $quote . htmlspecialchars($base . $lm[1] . (isset($lm[2]) ? $lm[2] : ''), ENT_QUOTES, 'UTF-8') . $quote;
+			}
+			if (preg_match('#^/(agae|gssa|ersa)(/.*)?$#i', $raw, $lm)) {
+				return $attr . '=' . $quote . htmlspecialchars($base . $lm[1] . (isset($lm[2]) ? $lm[2] : ''), ENT_QUOTES, 'UTF-8') . $quote;
+			}
+			return $m[0];
+		}, $html);
+
+		// Convert missing local legacy /userfiles/ anchors into archival notice spans so zero broken 404 PDF links remain
+		$html = preg_replace_callback('/<a\b([^>]*)href\s*=\s*(["\'])([^"\']*userfiles\/[^"\']+)\2([^>]*)>(.*?)<\/a>/is', function ($m) use ($base, $root) {
+			$raw = html_entity_decode(trim($m[3]), ENT_QUOTES, 'UTF-8');
+			if (preg_match('#userfiles/(.+)$#i', $raw, $um)) {
+				$rel = 'userfiles/' . ltrim(rawurldecode($um[1]), '/');
+				if ($root !== '' && is_file($root . $rel)) {
+					return '<a' . $m[1] . 'href=' . $m[2] . htmlspecialchars($base . $rel, ENT_QUOTES, 'UTF-8') . $m[2] . $m[4] . '>' . $m[5] . '</a>';
+				}
+			}
+			return '<span class="cms-archived-doc" title="Legacy attachment is archived and unavailable locally">' . $m[5] . ' <span class="cms-archived-badge">Archived</span></span>';
+		}, $html);
+
 		return $html;
+	}
+}
+
+if (! function_exists('sanjog_rbac_config')) {
+	function sanjog_rbac_config() {
+		$CI =& get_instance();
+		if (isset($CI) && isset($CI->config)) {
+			$CI->config->load('sanjog_rbac', TRUE, TRUE);
+			$cfg = $CI->config->item('sanjog_rbac', 'sanjog_rbac');
+			if (is_array($cfg)) {
+				return $cfg;
+			}
+		}
+		return array();
+	}
+}
+
+if (! function_exists('sanjog_has_special_role')) {
+	function sanjog_has_special_role($empid, $roleKey) {
+		$empid = trim((string)$empid);
+		if ($empid === '') {
+			return false;
+		}
+		$cfg = sanjog_rbac_config();
+		$list = isset($cfg[$roleKey]) && is_array($cfg[$roleKey]) ? $cfg[$roleKey] : array();
+		return in_array($empid, $list, true);
+	}
+}
+
+if (! function_exists('sanjog_rbac_value')) {
+	function sanjog_rbac_value($key, $default = '') {
+		$cfg = sanjog_rbac_config();
+		return isset($cfg[$key]) ? (string)$cfg[$key] : (string)$default;
+	}
+}
+
+if (! function_exists('sanjog_employee_avatar_fallback')) {
+	function sanjog_employee_avatar_fallback($gender = 'MALE') {
+		$isFemale = (strtoupper(trim((string)$gender)) === 'FEMALE');
+		$base = defined('SITE_BASE_URL') ? SITE_BASE_URL : base_url();
+		return $base . 'assets/images/' . ($isFemale ? 'dummy-female.png' : 'dummy-profile-pic-male.jpg');
+	}
+}
+
+if (! function_exists('sanjog_employee_avatar_url')) {
+	function sanjog_employee_avatar_url($picture = '', $gender = 'MALE') {
+		$pic = trim((string)$picture);
+		if ($pic !== '') {
+			$file = basename($pic);
+			if ($file !== '' && $file !== '.' && $file !== '..') {
+				$diskPath = (defined('FCPATH') ? FCPATH : '') . 'files' . DIRECTORY_SEPARATOR . 'agae' . DIRECTORY_SEPARATOR . 'picture' . DIRECTORY_SEPARATOR . $file;
+				if ($diskPath !== '' && is_file($diskPath)) {
+					$base = defined('SITE_BASE_URL') ? SITE_BASE_URL : base_url();
+					return $base . 'files/agae/picture/' . rawurlencode($file);
+				}
+			}
+		}
+		return sanjog_employee_avatar_fallback($gender);
+	}
+}
+
+if (! function_exists('sanjog_employee_avatar_onerror')) {
+	function sanjog_employee_avatar_onerror($gender = 'MALE') {
+		$fallback = htmlspecialchars(sanjog_employee_avatar_fallback($gender), ENT_QUOTES, 'UTF-8');
+		return "this.onerror=null;this.src='{$fallback}';";
+	}
+}
+
+if (! function_exists('sanjog_portal_backbar')) {
+	function sanjog_portal_backbar($dashboardUrl, $portalTitle = 'Portal Dashboard', $sectionTitle = '') {
+		$dashEsc = htmlspecialchars((string)$dashboardUrl, ENT_QUOTES, 'UTF-8');
+		$portalEsc = htmlspecialchars((string)$portalTitle, ENT_QUOTES, 'UTF-8');
+		$secHtml = '';
+		if (trim((string)$sectionTitle) !== '') {
+			$secHtml = '<span class="portal-backbar-section"><i class="fa fa-angle-right" aria-hidden="true"></i> ' . htmlspecialchars((string)$sectionTitle, ENT_QUOTES, 'UTF-8') . '</span>';
+		}
+		return '<div class="portal-backbar" role="navigation" aria-label="Portal Dashboard Navigation">'
+			. '<a href="' . $dashEsc . '" class="btn btn-default btn-sm portal-backbar-btn">'
+			. '<i class="fa fa-arrow-left" aria-hidden="true"></i> Back to ' . $portalEsc
+			. '</a>'
+			. $secHtml
+			. '</div>';
+	}
+}
+
+if (! function_exists('sanjog_active_portal_session')) {
+	/**
+	 * Detect any authenticated stakeholder portal session so public top dropdowns
+	 * are hidden and full-width workspace chrome persists until logout.
+	 *
+	 * @return array<string, string|null>|null
+	 */
+	function sanjog_active_portal_session() {
+		if (!function_exists('get_instance')) {
+			return null;
+		}
+		$CI =& get_instance();
+		if (!isset($CI->session)) {
+			return null;
+		}
+		$sess = $CI->session;
+
+		if ($sess->userdata('emp_data')) {
+			$u = (array)$sess->userdata('emp_data');
+			return [
+				'prefix'        => 'emp',
+				'role'          => 'Employee Self-Service (AG A&E)',
+				'name'          => (string)($u['empname'] ?? ($u['empid'] ?? 'Employee')),
+				'id'            => (string)($u['empid'] ?? ''),
+				'dashboard_url' => base_url('emp/dashboard'),
+				'profile_url'   => base_url('emp/profile'),
+				'logout_url'    => base_url('emp/logout'),
+			];
+		}
+		if ($sess->userdata('emp_ersa_data')) {
+			$u = (array)$sess->userdata('emp_ersa_data');
+			return [
+				'prefix'        => 'emp_ersa',
+				'role'          => 'E&RSA Employee Portal',
+				'name'          => (string)($u['empname'] ?? ($u['empid'] ?? 'Employee')),
+				'id'            => (string)($u['empid'] ?? ''),
+				'dashboard_url' => base_url('emp_ersa/dashboard'),
+				'profile_url'   => base_url('emp_ersa/profile'),
+				'logout_url'    => base_url('emp_ersa/logout'),
+			];
+		}
+		if ($sess->userdata('emp_gssa_data')) {
+			$u = (array)$sess->userdata('emp_gssa_data');
+			return [
+				'prefix'        => 'emp_gssa',
+				'role'          => 'G&SSA Employee Portal',
+				'name'          => (string)($u['empname'] ?? ($u['empid'] ?? 'Employee')),
+				'id'            => (string)($u['empid'] ?? ''),
+				'dashboard_url' => base_url('emp_gssa/dashboard'),
+				'profile_url'   => base_url('emp_gssa/profile'),
+				'logout_url'    => base_url('emp_gssa/logout'),
+			];
+		}
+		if ($sess->userdata('emp_dacadre_data')) {
+			$u = (array)$sess->userdata('emp_dacadre_data');
+			return [
+				'prefix'        => 'emp_dacadre',
+				'role'          => 'DA Cadre Portal',
+				'name'          => (string)($u['empname'] ?? ($u['empid'] ?? 'DA Officer')),
+				'id'            => (string)($u['empid'] ?? ''),
+				'dashboard_url' => base_url('emp_dacadre/dashboard'),
+				'profile_url'   => base_url('emp_dacadre/profile'),
+				'logout_url'    => base_url('emp_dacadre/logout'),
+			];
+		}
+		if ($sess->userdata('subscribers_data')) {
+			$u = (array)$sess->userdata('subscribers_data');
+			$fullName = trim((string)($u['fst_nme'] ?? '') . ' ' . (string)($u['mid_nme'] ?? '') . ' ' . (string)($u['lst_nme'] ?? ''));
+			$gpfAc = trim((string)($u['series'] ?? '') . '/WB/' . (string)($u['ac_code'] ?? ''), '/');
+			return [
+				'prefix'        => 'subs',
+				'role'          => 'GPF Subscriber Portal',
+				'name'          => $fullName !== '' ? $fullName : ($gpfAc !== '' ? $gpfAc : 'GPF Subscriber'),
+				'id'            => $gpfAc,
+				'dashboard_url' => base_url('subs/dashboard'),
+				'profile_url'   => base_url('subs/profile'),
+				'logout_url'    => base_url('subs/logout'),
+			];
+		}
+		if ($sess->userdata('pension_otp_verified') === TRUE && $sess->userdata('pension_auth')) {
+			$appNo = (string)$sess->userdata('pension_auth');
+			return [
+				'prefix'        => 'pension',
+				'role'          => 'Pensioner Portal',
+				'name'          => 'Application #' . $appNo,
+				'id'            => $appNo,
+				'dashboard_url' => base_url('pension/dashboard'),
+				'profile_url'   => null,
+				'logout_url'    => base_url('pension/logout'),
+			];
+		}
+		if ($sess->userdata('ddo_data')) {
+			$u = (array)$sess->userdata('ddo_data');
+			return [
+				'prefix'        => 'ddo',
+				'role'          => 'DDO Portal',
+				'name'          => (string)($u['ddo_desc'] ?? ($u['ddo_cd'] ?? 'DDO Office')),
+				'id'            => (string)($u['ddo_cd'] ?? ''),
+				'dashboard_url' => base_url('ddo/dashboard'),
+				'profile_url'   => base_url('ddo/profile'),
+				'logout_url'    => base_url('ddo/logout'),
+			];
+		}
+		if ($sess->userdata('department_data')) {
+			$u = (array)$sess->userdata('department_data');
+			return [
+				'prefix'        => 'department',
+				'role'          => 'State Department Portal',
+				'name'          => (string)($u['user_name'] ?? 'Department User'),
+				'id'            => (string)($u['users'] ?? ''),
+				'dashboard_url' => base_url('department/dashboard'),
+				'profile_url'   => base_url('department/profile'),
+				'logout_url'    => base_url('department/logout'),
+			];
+		}
+		if ($sess->userdata('treasury_data')) {
+			$u = (array)$sess->userdata('treasury_data');
+			return [
+				'prefix'        => 'treasury',
+				'role'          => 'District Treasury Portal',
+				'name'          => (string)($u['tr_nm'] ?? ($u['user_name'] ?? 'Treasury Officer')),
+				'id'            => (string)($u['users'] ?? ''),
+				'dashboard_url' => base_url('treasury/dashboard'),
+				'profile_url'   => base_url('treasury/profile'),
+				'logout_url'    => base_url('treasury/logout'),
+			];
+		}
+		return null;
 	}
 }
 

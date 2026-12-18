@@ -71,34 +71,25 @@ function clickUpload(){
 function handleDrop(e) {
   let dt = e.dataTransfer;
   let files = dt.files;
-  let length = files.length;
-  let type = files[0].type;
-  var allowedTypes = ['text/x-comma-separated-values', 'text/comma-separated-values', 'application/vnd.ms-excel', 'application/x-csv', 'text/x-csv', 'text/csv', 'application/csv', 'application/excel', 'application/vnd.msexcel', 'text/plain'];
-  var file = this.files[0];
-  var fileType = file.type;
-  if(length > 1){
- 	alert('Multiple file not allowed');
-  }else if(!allowedTypes.includes(fileType)){
-  	alert('Only CSV files allowed');
-  }else{
-   handleFiles(files);
-  }
+  if (!files || !files.length) return;
+  validateAndUploadCsv(files);
 }
 function handleSelect(e) {
   let files = e.target.files;
-  console.log(files);
-  let length = files.length;
-  let type = files[0].type;
+  if (!files || !files.length) return;
+  validateAndUploadCsv(files);
+}
+function validateAndUploadCsv(files) {
   var allowedTypes = ['text/x-comma-separated-values', 'text/comma-separated-values', 'application/vnd.ms-excel', 'application/x-csv', 'text/x-csv', 'text/csv', 'application/csv', 'application/excel', 'application/vnd.msexcel', 'text/plain'];
-  var file = this.files[0];
-  var fileType = file.type;
-
-  if(length > 1){
- 	alert('Multiple file not allowed');
-  }else if(!allowedTypes.includes(fileType)){
-  	alert('Only CSV files allowed');
-  }else{
-   handleFiles(files);
+  var file = files[0];
+  var fileType = file.type || '';
+  var ext = (file.name || '').split('.').pop().toLowerCase();
+  if (files.length > 1) {
+    if(window.sanjogToast)sanjogToast('Multiple files are not allowed.','warning');else alert('Multiple file not allowed');
+  } else if (!allowedTypes.includes(fileType) && ext !== 'csv') {
+    if(window.sanjogToast)sanjogToast('Only CSV files are allowed.','error');else alert('Only CSV files allowed');
+  } else {
+    handleFiles(files);
   }
 }
 
@@ -113,19 +104,32 @@ function uploadFile(file) {
   var formData = new FormData();
   xhr.open('POST', url, true);
 
-  xhr.addEventListener('readystatechange', function(e) {
-    if (xhr.readyState == 4 && xhr.status == 200) {
-      // Done. Inform the user
-	  var response = JSON.parse(xhr.response);
-	  $('#loader_message').html('<p>'+response.message+'</p>');
-    }
-    else if (xhr.readyState == 4 && xhr.status != 200) {
-      // Error. Inform the user
-	   console.log(xhr.response);
+    xhr.addEventListener('readystatechange', function(e) {
+    if (xhr.readyState == 4) {
+      var hdrToken = xhr.getResponseHeader('X-CSRF-Hash');
+      if (hdrToken && window.sanjogUpdateCsrf) {
+        window.sanjogUpdateCsrf(hdrToken);
+      }
+      if (xhr.status == 200) {
+        try {
+          var response = JSON.parse(xhr.response);
+          if (response && response.csrf_hash && window.sanjogUpdateCsrf) {
+            window.sanjogUpdateCsrf(response.csrf_hash);
+          }
+          var cleanMsg = String((response && response.message) || 'Upload completed.').replace(/<[^>]+>/g, '');
+          $('#loader_message').empty().append($('<p>').text(cleanMsg));
+        } catch (err) {
+          $('#loader_message').empty().append($('<p class="text-error">').text('Unexpected server response.'));
+        }
+      } else {
+        $('#loader_message').empty().append($('<p class="text-error">').text('Upload failed (HTTP ' + xhr.status + '). Please refresh and retry.'));
+      }
     }
   });
-  formData.append('file', file);
-  formData.append('<?=$csrf['name'];?>', '<?=$csrf['hash'];?>');
+    formData.append('file', file);
+  var _csrfName = window.SANJOG_CSRF_NAME || '<?=$csrf['name'];?>';
+  var _csrfVal = (window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : '') || '<?=$csrf['hash'];?>';
+  formData.append(_csrfName, _csrfVal);
   xhr.send(formData)
 }
 </script>

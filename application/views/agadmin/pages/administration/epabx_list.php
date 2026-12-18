@@ -50,12 +50,12 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-									<td><?php echo $row['group_nm'] ?></td>
-									<td><?php echo $row['section'] ?></td>
-                                    <td><?php echo $row['emp_name'] ?></td>
-									<td><?php echo $row['extension_no'] ?></td>
+									<td><?php echo html_escape((string)($row['group_nm'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['section'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['emp_name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['extension_no'] ?? "")); ?></td>
                                     <td><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['exten_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['exten_id'] ?? "")); ?>')"><i
                                                 class="icon-pencil icon-white"></i> Edit</button></td>
                                 </tr>
                                 <?php

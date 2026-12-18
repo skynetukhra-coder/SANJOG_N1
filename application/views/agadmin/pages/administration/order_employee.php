@@ -44,14 +44,14 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-<!--								<td><?php echo $row['eord_id'] ?></td>   -->
-								<td><?php echo $row['emp_order_id'] ?></td>
-								<td><?php echo $row['details'] ?><br>(<?php echo get_datepicker_date($row['order_dt']) ?>)</br></td>
-								<td><?php echo $row['empid'] ?></td>
-								<td><?php echo $row['empname'] ?></td>
-								<td><?php echo $row['desig'] ?></td>
-								<td><button class="btn btn-mini btn-success" onclick="goOpen('<?php echo $row['emp_order_id'] ?>')"><i class="icon-pencil icon-white"></i>Order</button>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['eord_id'] ?>')"><i class="icon-pencil icon-white"></i> Delete</button>
+<!--								<td><?php echo html_escape((string)($row['eord_id'] ?? "")); ?></td>   -->
+								<td><?php echo html_escape((string)($row['emp_order_id'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['details'] ?? "")); ?><br>(<?php echo get_datepicker_date($row['order_dt']) ?>)</br></td>
+								<td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['empname'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+								<td><button class="btn btn-mini btn-success" onclick="goOpen('<?php echo html_escape((string)($row['emp_order_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>Order</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['eord_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Delete</button>
 								</td>
 							</tr>
 							<?php

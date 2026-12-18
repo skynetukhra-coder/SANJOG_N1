@@ -34,7 +34,7 @@
 									<input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" />
 								</div>
 								<div class="col-sm-3">
-									<input type="button" class="submit-btn" onclick="window.location.href='<?php echo base_url()?>emp/leave_details'" value="<?php echo $this->lang->line('clear'); ?>" />
+									<input type="button" class="submit-btn" onclick="window.location.href='<?php echo base_url()?>emp/leave_pending_clrh'" value="<?php echo $this->lang->line('clear'); ?>" />
 								</div>
 							</div>
 						</div>
@@ -69,7 +69,7 @@
 											<td><?php echo date('d-m-Y',strtotime($leaves['leave_to'])) ?></td>
 											<td><?php echo $leaves['leave_day_no'] ?></td>
 											<td><?php echo date('d-m-Y',strtotime($leaves['application_dt'])) ?></td>
-											<td id "leave_st"><?php echo $leaves['leave_status']?></td>
+											<td class="leave_st"><?php echo $leaves['leave_status']?></td>
 											<td>
 											<button id ="edit" class="btn btn-mini btn-primary" 
 											onclick="goEdit('<?php echo $leaves['leav_id'] ?>')" ><i 
@@ -107,14 +107,13 @@
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});
 });
 function goEdit(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/leave_sanction/' + id;
+        window.location.href = '<?php echo SITE_BASE_URL ?>emp/leave_sanction_clrh/' + id;
     }
 }
 /*

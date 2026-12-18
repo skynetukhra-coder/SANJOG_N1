@@ -58,7 +58,7 @@
 									<td>
 										<span>
 											<?php if($row['picture']!==''){ ?>
-												<span><img width="70" height="70" src="https://agwb.cag.gov.in/files/agae/picture/<?php echo $row['picture']?>" alt=""></span>
+												<span><img width="70" height="70" src="<?php echo html_escape(sanjog_employee_avatar_url($row['picture'] ?? '', $row['gender'] ?? 'MALE')); ?>" onerror="<?php echo sanjog_employee_avatar_onerror($row['gender'] ?? 'MALE'); ?>" alt="Employee Photo"></span>
 												<?php }else{ 
 													if($row['gender']=='MALE'){ ?>
 														<span><img width="70" height="70" src="<?php echo SITE_BASE_URL?>assets/images/dummy-profile-pic-male.jpg" alt=""></span>
@@ -68,14 +68,14 @@
 												} ?>
 										</span>
 									</td>
-                                    <td><?php echo $row['empid'] ?> / <br><?php echo $row['office_id'] ?></br></td>
-                                    <td><?php echo $row['empname'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-									<td><?php echo $row['group_name'] ?></td>
-									<td><?php echo $row['section'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?> / <br><?php echo html_escape((string)($row['office_id'] ?? "")); ?></br></td>
+                                    <td><?php echo html_escape((string)($row['empname'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['group_name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['section'] ?? "")); ?></td>
 									<td> <?php echo $row['mbno'].' <br>'.$row['nicmail'] .' <br>'.$row['email']?></td>
                                     <td style = "width : 7%">
-									<button class="btn btn-mini btn-primary" onclick="goAssign('<?php echo $row['empid'] ?>')"><!-- <i class="icon-pencil icon-white"> --></i>&nbsp;&nbsp; Assign &nbsp;&nbsp;</button>
+									<button class="btn btn-mini btn-primary" onclick="goAssign('<?php echo html_escape((string)($row['empid'] ?? "")); ?>')"><!-- <i class="icon-pencil icon-white"> --></i>&nbsp;&nbsp; Assign &nbsp;&nbsp;</button>
 								</td>
                                 </tr>
                                 <?php

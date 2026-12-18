@@ -39,7 +39,7 @@ class Administration extends MY_Controller {
 		$response = $this->wing_model->get_all_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/all_office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/all_office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -48,24 +48,22 @@ class Administration extends MY_Controller {
 		$this->load->view('agadmin/layout/footer');
 	}
 	public function all_office_order_flag(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$this->wing_model->all_office_order_flag_update($id);
 			$this->session->set_flashdata('success','The Star Icon is off successfully.');
 		}
-		$data['emp_data'] = $this->session->userdata('emp_data');
-		$data['header']['name'] = $data['emp_data']['empname'];		
 		redirect(ADMIN_BASE_URL.'administration/all_office_order');	
 	}
 	public function all_office_order_flagoff(){
+		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
 			$this->wing_model->all_office_order_flag_off($id);
 
 			$this->session->set_flashdata('success','The Star Icon is on successfully.');
 		}
-		$data['emp_data'] = $this->session->userdata('emp_data');
-		$data['header']['name'] = $data['emp_data']['empname'];		
 		redirect(ADMIN_BASE_URL.'administration/all_office_order');	
 	}
 	public function order_employee(){
@@ -80,7 +78,7 @@ class Administration extends MY_Controller {
 
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/order_employee';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/order_employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -99,7 +97,7 @@ class Administration extends MY_Controller {
 		$response = $this->wing_model->get_admin_all_circular($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/document_order';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/document_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -215,7 +213,7 @@ class Administration extends MY_Controller {
 //		echo $this->db->last_query();
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -426,7 +424,7 @@ class Administration extends MY_Controller {
 		$response = $this->wing_model->get_apar_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/apar_booklet';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/apar_booklet';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -536,7 +534,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_admin_employee_loggedIn($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/employee_login';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/employee_login';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -588,7 +586,7 @@ class Administration extends MY_Controller {
 		$data['examinations'] = $this->emp_model->get_all_employee_examinations();
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/employee';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -813,24 +811,16 @@ class Administration extends MY_Controller {
 			foreach($upload as $record){
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				$offic_id = isset($record['office_id']) ? $record['office_id'] : 0;
-				$empdetail = array (
-					'empid' => $empid,
-					'offic_id' => $offic_id
-				);
+				$record['offic_id'] = $offic_id;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('employee_master',array('empid'=>$empid,'office_code'=>'AGAE'));
+				$res = $this->db->get_where('employee_profiles',array('empid'=>$empid,'office_code'=>'AGAE'));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->update('employee_master',$record);
+					$this->db->where('empid',$empid)->where('office_code','AGAE')->update('employee_profiles',$record);
 				}else{
 					$record['office_code'] = 'AGAE';
 					$record['status'] = 'Active';
-					$this->db->insert('employee_master',$record);
-					$this->db->insert('employee_details',$empdetail);
-				}
-				$res_detail = $this->db->get_where('employee_details',array('empid'=>$empid));
-				if($res_detail->num_rows() <= 0){
-					$this->db->insert('employee_details',$empdetail);
+					$this->db->insert('employee_profiles',$record);
 				}
 				
 			}
@@ -1045,11 +1035,11 @@ class Administration extends MY_Controller {
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('employee_details',array('empid'=>$empid));
+				$res = $this->db->get_where('employee_profiles',array('empid'=>$empid));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->update('employee_details',$record);
+					$this->db->where('empid',$empid)->update('employee_profiles',$record);
 				}else{
-					$this->db->insert('employee_details',$record);
+					$this->db->insert('employee_profiles',$record);
 				}
 				
 			}
@@ -1085,7 +1075,7 @@ class Administration extends MY_Controller {
 		$response = $this->wing_model->get_admin_circular_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/circular_office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/circular_office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1235,6 +1225,7 @@ class Administration extends MY_Controller {
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['item_type'] = 'CIRCULAR';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -1242,10 +1233,10 @@ class Administration extends MY_Controller {
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('circular_office_order',$bulk);
+					$this->db->insert_batch('notices_bulletins_faq',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('circular_office_order',$upload);
+				$this->db->insert_batch('notices_bulletins_faq',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -1280,7 +1271,7 @@ class Administration extends MY_Controller {
 		$response = $this->wing_model->get_admin_tender_notice($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/tender_notice';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/tender_notice';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1376,7 +1367,7 @@ class Administration extends MY_Controller {
 		$response = $this->wing_model->get_exam_result($page_no);
 		$data['result'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/exam_result';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/exam_result';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1533,6 +1524,7 @@ class Administration extends MY_Controller {
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['emd_kind'] = 'INVOICE';
 				$upload[] = $up_arr;				
 			}
 
@@ -1542,20 +1534,10 @@ class Administration extends MY_Controller {
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-//					$this->db->insert_batch('exam_results',$bulk);
-//					$this->db->insert_batch('complaint_info',$bulk);
-//					$this->db->insert_batch('comp_inout_records',$bulk);
-//					$this->db->insert_batch('emd_bg_budget',$bulk);
-					$this->db->insert_batch('emd_bg_invoice_details',$bulk);
-					
+					$this->db->insert_batch('emd_finance_assets',$bulk);
 				}
 			}else{
-//				$this->db->insert_batch('exam_results',$upload);
-//				$this->db->insert_batch('complaint_info',$upload);
-//				$this->db->insert_batch('comp_inout_records',$upload);
-//				$this->db->insert_batch('emd_bg_budget',$upload);
-				$this->db->insert_batch('emd_bg_invoice_details',$upload);
-				
+				$this->db->insert_batch('emd_finance_assets',$upload);
 			}
 //uploading end.
 
@@ -1566,11 +1548,11 @@ class Administration extends MY_Controller {
 				$inv_no = isset($record['inv_no']) ? $record['inv_no'] : 0;
 				$bill_no = isset($record['bill_no']) ? $record['bill_no'] : 0;
 				// check records exists
-				$res = $this->db->get_where('emd_bg_invoice_details',array('fin_yr'=>$fin_yr,'inv_no'=>$inv_no,'bill_no'=>$bill_no));
+				$res = $this->db->get_where('emd_finance_assets',array('emd_kind'=>'INVOICE','fin_yr'=>$fin_yr,'inv_no'=>$inv_no,'bill_no'=>$bill_no));
 				if($res->num_rows() > 0){
-					$this->db->where('fin_yr',$fin_yr)->where('inv_no',$inv_no)->where('bill_no',$bill_no)->update('emd_bg_invoice_details',$record);
+					$this->db->where('emd_kind','INVOICE')->where('fin_yr',$fin_yr)->where('inv_no',$inv_no)->where('bill_no',$bill_no)->update('emd_finance_assets',$record);
 				}else{
-//					$this->db->insert('emd_bg_invoice_details',$record);
+//					$this->db->insert('emd_finance_assets',$record);
 				}
 				
 			}
@@ -1673,11 +1655,11 @@ class Administration extends MY_Controller {
 				$inv_no = isset($record['inv_no']) ? $record['inv_no'] : 0;
 				$bill_no = isset($record['bill_no']) ? $record['bill_no'] : 0;
 				// check records exists
-				$res = $this->db->get_where('emd_bg_invoice_details',array('fin_yr'=>$fin_yr,'inv_no'=>$inv_no,'bill_no'=>$bill_no));
+				$res = $this->db->get_where('emd_finance_assets',array('emd_kind'=>'INVOICE','fin_yr'=>$fin_yr,'inv_no'=>$inv_no,'bill_no'=>$bill_no));
 				if($res->num_rows() > 0){
-					$this->db->where('fin_yr',$fin_yr)->where('inv_no',$inv_no)->where('bill_no',$bill_no)->update('emd_bg_invoice_details',$record);
+					$this->db->where('emd_kind','INVOICE')->where('fin_yr',$fin_yr)->where('inv_no',$inv_no)->where('bill_no',$bill_no)->update('emd_finance_assets',$record);
 				}else{
-//					$this->db->insert('gpf_summary',$record);
+//					$this->db->insert('gpf_annual_ledger',$record);
 				}
 				
 			}
@@ -1717,7 +1699,7 @@ class Administration extends MY_Controller {
 		$data['training_ids'] = $this->emp_model->get_all_training_ids();
 		$data['training_types'] = $this->emp_model->get_all_training_types();
 		
-		$config['base_url'] = base_url().'/admin/administration/training';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/training';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1840,13 +1822,14 @@ class Administration extends MY_Controller {
 				$training_type = isset($record['training_type']) ? $record['training_type'] : 0;
 				$training_from = isset($record['training_from']) ? $record['training_from'] : 0;
 				// check records exists
-				$res = $this->db->get_where('employee_training',array('empid'=>$empid,'training_type'=>$training_type,'training_from'=>$training_from));
+				$res = $this->db->get_where('employee_training_records',array('trg_role'=>'PARTICIPANT','empid'=>$empid,'training_type'=>$training_type,'training_from'=>$training_from));
 				if($res->num_rows() > 0){
 //					'update_dt'	= date('Y-m-d H:i:s');
-					$this->db->where('empid',$empid)->where('training_type',$training_type)->where('training_from',$training_from)->update('employee_training',$record);
+					$this->db->where('trg_role','PARTICIPANT')->where('empid',$empid)->where('training_type',$training_type)->where('training_from',$training_from)->update('employee_training_records',$record);
 				}else{
 //					'update_dt'	= date('Y-m-d H:i:s')
-					$this->db->insert('employee_training',$record);
+					$record['trg_role'] = 'PARTICIPANT';
+					$this->db->insert('employee_training_records',$record);
 				}
 				
 			}
@@ -1960,13 +1943,14 @@ class Administration extends MY_Controller {
 			foreach($upload as $record){
 				$trang_id = isset($record['trang_id']) ? $record['trang_id'] : 0;
 				// check records exists
-				$res = $this->db->get_where('training_master',array('trang_id'=>$trang_id));
+				$res = $this->db->get_where('training_programs',array('prog_role'=>'MASTER','trang_id'=>$trang_id));
 				if($res->num_rows() > 0){
 //					'update_dt'	= date('Y-m-d H:i:s');
-					$this->db->where('trang_id',$trang_id)->update('training_master',$record);
+					$this->db->where('prog_role','MASTER')->where('trang_id',$trang_id)->update('training_programs',$record);
 				}else{
 //					'update_dt'	= date('Y-m-d H:i:s')
-					$this->db->insert('training_master',$record);
+					$record['prog_role'] = 'MASTER';
+					$this->db->insert('training_programs',$record);
 				}
 				
 			}
@@ -2003,7 +1987,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_all_trainings($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/training_program';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/training_program';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2152,7 +2136,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_employees_issued_training_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/training_employee';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/training_employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2334,7 +2318,7 @@ class Administration extends MY_Controller {
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/administration/feedback';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/feedback';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2549,7 +2533,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->all_asset_declarations($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/property_st_list';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/property_st_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2569,7 +2553,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->all_asset_declarations($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/property_st_admn';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/property_st_admn';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2615,7 +2599,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->all_asset_declarations_total($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/property_st_list_total';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/property_st_list_total';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2714,7 +2698,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_application_exam_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/application_exam_list';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/application_exam_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2773,7 +2757,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_application_exam_other_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/application_exam_other_list';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/application_exam_other_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2832,7 +2816,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_all_exam_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/application_invite';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/application_invite';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2896,7 +2880,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_all_invited_exam_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/application_invited';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/application_invited';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2966,7 +2950,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_epabx_extension_list_admin($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/epabx_list';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/epabx_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3017,7 +3001,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->employee_training_faculty_records($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/faculty';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/faculty';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3073,7 +3057,7 @@ class Administration extends MY_Controller {
 		$response = $this->wing_model->get_doc_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/service_book';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/service_book';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3169,7 +3153,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_admin_charge_records($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/charge_master';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/charge_master';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3310,7 +3294,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_all_signature_records($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/signature_master';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/signature_master';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3326,7 +3310,7 @@ class Administration extends MY_Controller {
 			$sign_id= $this->input->post('sign_id',true);
 		}else{
 			$sign_id= $data['max_id']+1;		
-			$this->db->insert('signature_master',array('sign_id'=>$sign_id));
+			$this->db->insert('admin_users',array('record_type'=>'SIGN_AUTHORITY','legacy_id'=>$sign_id));
 		}
 
 		$id = $sign_id;
@@ -3578,7 +3562,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_admin_all_sections($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/sections';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/sections';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3597,7 +3581,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_admin_all_sections($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/section';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/section';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3609,7 +3593,7 @@ class Administration extends MY_Controller {
 		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
-			$this->db->where('sect_idx',$id)->delete('section_master');
+			$this->db->where('sec_kind','SECTION_MASTER')->where('COALESCE(legacy_id, id) =', (int)$id, false)->delete('sections_and_transfers');
 			$this->session->set_flashdata('success','Successfully deleted.');
 		}
 		redirect(ADMIN_BASE_URL.'administration/section');
@@ -3625,7 +3609,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_admin_all_branches($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/section_br';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/section_br';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3783,7 +3767,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_transfer_master($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/section_transfer';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/section_transfer';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3807,7 +3791,11 @@ class Administration extends MY_Controller {
 			$ins_id= $this->input->post('trans_ord_id',true);
 		}else{
 			$ins_id= date('Y').date('m').$data['max_id']+1;		
-			$this->db->insert('section_transfer_master',array('transf_order_id'=>$ins_id));
+			$this->db->insert('sections_and_transfers',array('sec_kind'=>'TRANSFER_MASTER','transf_order_id'=>$ins_id));
+			$insTransId = (int)$this->db->insert_id();
+			if ($insTransId > 0) {
+				$this->db->where('id', $insTransId)->update('sections_and_transfers', array('legacy_id' => $insTransId));
+			}
 		}
 		
 		$data['employees'] = $this->emp_model->get_all_employee_list();
@@ -3977,7 +3965,7 @@ class Administration extends MY_Controller {
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->emp_model->get_employee_transfer_records($page_no,$t_id);
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/administration/section_transfer_record';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/section_transfer_record';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4079,7 +4067,7 @@ class Administration extends MY_Controller {
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->emp_model->get_employee_allotment_records($page_no);
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/administration/section_charge';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/section_charge';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4195,7 +4183,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_admin_section_allotted($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/section_allotment';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/section_allotment';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4249,7 +4237,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_admin_branch_officer_list($page_no);	
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/section_bo_incharge';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/section_bo_incharge';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4328,7 +4316,7 @@ class Administration extends MY_Controller {
 		$response = $this->emp_model->get_application_passport_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/application_passport_list';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/application_passport_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4440,7 +4428,7 @@ class Administration extends MY_Controller {
 		$response = $this->common_model->get_file_details();
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/administration/multi_upload';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/multi_upload';
 		$config['total_rows'] = $response['total'];
 		
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
@@ -4586,6 +4574,7 @@ class Administration extends MY_Controller {
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['item_type'] = 'EXAM_RESULT';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -4593,10 +4582,10 @@ class Administration extends MY_Controller {
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('exam_results',$bulk);
+					$this->db->insert_batch('notices_bulletins_faq',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('exam_results',$upload);
+				$this->db->insert_batch('notices_bulletins_faq',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -4634,7 +4623,7 @@ class Administration extends MY_Controller {
 		
 		$data['leave_types'] = $this->emp_model->get_all_leave_types();
 		
-		$config['base_url'] = base_url().'/admin/administration/hw_inventory';
+		$config['base_url'] = ADMIN_BASE_URL.'administration/hw_inventory';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4760,11 +4749,12 @@ class Administration extends MY_Controller {
 				}
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('emd_hw_inventory',array('unique_id_no'=>$unique_id_no));
+				$res = $this->db->get_where('emd_finance_assets',array('emd_kind'=>'HW_INVENTORY','unique_id_no'=>$unique_id_no));
 				if($res->num_rows() > 0){
-					$this->db->where('unique_id_no',$unique_id_no)->update('emd_hw_inventory',$record);
+					$this->db->where('emd_kind','HW_INVENTORY')->where('unique_id_no',$unique_id_no)->update('emd_finance_assets',$record);
 				}else{
-					$this->db->insert('emd_hw_inventory',$record);
+					$record['emd_kind'] = 'HW_INVENTORY';
+					$this->db->insert('emd_finance_assets',$record);
 				}
 				
 			}

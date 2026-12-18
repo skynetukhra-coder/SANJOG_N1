@@ -16,9 +16,12 @@ if($this->session->userdata('admin_details')){
 <?php
 $adminLangSession = strtolower((string) $this->session->userdata('site_lang'));
 $adminLangCode = ($adminLangSession === 'hindi') ? 'hi' : (($adminLangSession === 'bengali') ? 'bn' : 'en');
+$adminIsDark = ($this->session->userdata('site_theme') == 'black');
+$adminFontRaw = strtolower((string) $this->session->userdata('set_font'));
+$adminFontStep = ($adminFontRaw === 'increase' || $adminFontRaw === 'increse') ? 1 : (($adminFontRaw === 'decrease' || $adminFontRaw === 'decrese') ? -1 : (is_numeric($adminFontRaw) ? max(-3, min(3, (int)$adminFontRaw)) : 0));
 ?>
 <!DOCTYPE html>
-<html lang="<?php echo $adminLangCode; ?>">
+<html lang="<?php echo $adminLangCode; ?>" data-theme="<?php echo $adminIsDark ? 'dark' : 'light'; ?>" data-font-scale="<?php echo $adminFontStep; ?>" <?php if ($adminIsDark) echo 'class="theme-high-contrast"'; ?>>
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="origin">
@@ -33,19 +36,22 @@ $adminLangCode = ($adminLangSession === 'hindi') ? 'hi' : (($adminLangSession ==
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen">
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/css/styles.css" rel="stylesheet" media="screen">
 <link href="<?php echo SITE_BASE_URL ?>assets/admin/css/responsive.css" rel="stylesheet" media="screen">
+<link href="<?php echo SITE_BASE_URL ?>assets/admin/vendors/datatables/css/jquery.dataTables.css" rel="stylesheet" />
 <link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/font-awesome.css"/>
-<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/design-tokens.css?v=4.3"/>
-<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/modern_ui.css?v=4.3"/>
+<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/design-tokens.css?v=5.0"/>
+<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/modern_ui.css?v=5.5"/>
+<?php if ($adminIsDark): ?>
+<link id="high_contrast_theme_css" rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/theme.css?v=5.1"/>
+<?php endif; ?>
+<link rel="stylesheet" href="<?php echo SITE_BASE_URL ?>assets/css/sanjog_v2.css?v=2.9"/>
 <!--<link href="<?php echo SITE_BASE_URL ?>assets/admin/css/menu.css" rel="stylesheet">-->
 </head>
-<body>
+<body class="sanjog-admin-shell<?php if ($adminIsDark) echo ' theme-high-contrast black'; ?>">
 <script src="<?php echo SITE_BASE_URL ?>assets/js/jquery.min.js"></script>
 
 <script src="<?php echo SITE_BASE_URL ?>assets/admin/bootstrap/js/bootstrap.min.js"></script>
 <script src="<?php echo SITE_BASE_URL ?>assets/js/jquery-ui.min.js"></script>
 <script src="<?php echo SITE_BASE_URL ?>assets/admin/assets/scripts.js"></script>
-<!--<script src="<?php echo SITE_BASE_URL ?>assets/admin/assets/menu.js"></script>-->
-<script defer src="https://use.fontawesome.com/releases/v5.0.10/js/all.js" integrity="sha384-slN8GvtUJGnv6ca26v8EzVaR9DC58QEwsIk9q1QXdCU8Yu8ck/tL/5szYlBbqmS+" crossorigin="anonymous"></script>
 <div class="header">
 	<div class="logo">
 		<a href="javascript:void(0)"><img src="<?php echo SITE_BASE_URL ?>assets/images/logo.png"></a>
@@ -62,7 +68,16 @@ $adminLangCode = ($adminLangSession === 'hindi') ? 'hi' : (($adminLangSession ==
     <div class="container-fluid"> 
       <div class="navbar-wrap">
       <ul class="nav pull-right">
-          <li class="dropdown"> <a href="#" role="button" class="dropdown-toggle" data-toggle="dropdown"> <i class="icon-user"></i> <?php echo isset($admin_details['name']) ? $admin_details['name'] : '' ?> <i class="caret"></i> </a>
+          <li>
+            <div class="font-controls v2-admin-font-controls" aria-label="Font Resizer">
+              <button type="button" data-font-btn="lg" onclick="if(window.stepAdminFontScale)stepAdminFontScale(1);" title="Increase Font (up to +3)">A+</button>
+              <button type="button" data-font-btn="md" class="active" onclick="if(window.stepAdminFontScale)stepAdminFontScale(0);" title="Reset Default Font">A</button>
+              <button type="button" data-font-btn="sm" onclick="if(window.stepAdminFontScale)stepAdminFontScale(-1);" title="Decrease Font (down to -3)">A-</button>
+              <span class="font-step-badge" id="adminFontStepBadge" style="display:none;" aria-live="polite">0</span>
+            </div>
+          </li>
+          <li><a href="javascript:void(0)" onclick="if(window.toggleAdminContrastTheme)toggleAdminContrastTheme();" title="Toggle Dark Mode (Slate Grey)" aria-label="Toggle Dark Mode"><i class="fa fa-moon-o" aria-hidden="true"></i> Dark Mode</a></li>
+          <li class="dropdown"> <a href="#" role="button" class="dropdown-toggle" data-toggle="dropdown"> <i class="icon-user"></i> <?php echo isset($admin_details['name']) ? html_escape($admin_details['name']) : '' ?> <i class="caret"></i> </a>
             <ul class="dropdown-menu">
               <li> <a tabindex="-1" href="<?php echo ADMIN_BASE_URL.'profile'?>">Profile</a> </li>
 			  <li> <a tabindex="-1" href="<?php echo ADMIN_BASE_URL.'profile/change_password'?>">Change Password</a> </li>
@@ -661,12 +676,12 @@ $adminLangCode = ($adminLangSession === 'hindi') ? 'hi' : (($adminLangSession ==
 			?>
 			  <li class="dropdown-submenu"><a tabindex="-1"  href="javascript:void(0)" role="button" class="dropdown-toggle" data-toggle="dropdown"><?php echo $this->lang->line('agae'); ?></a>
 			  	 <ul class="dropdown-menu">
-					<li> <a href="<?php echo ADMIN_BASE_URL?>faq">FAQ</a>
-					<li> <a href="<?php //echo ADMIN_BASE_URL?>whats_new">Whats New</a>
-					<li> <a href="<?php echo ADMIN_BASE_URL?>feedback_active">Active Feedback</a>
-					<li> <a href="<?php echo ADMIN_BASE_URL?>feedback">All Feedback</a>
-					<li> <a href="<?php echo ADMIN_BASE_URL?>gallery">Image Gallery</a>
-					<li> <a href="<?php echo ADMIN_BASE_URL?>video">Video Gallery</a>
+					<li> <a href="<?php echo ADMIN_BASE_URL?>faq">FAQ</a></li>
+					<li> <a href="<?php echo ADMIN_BASE_URL?>whats_new">Whats New</a></li>
+					<li> <a href="<?php echo ADMIN_BASE_URL?>feedback_active">Active Feedback</a></li>
+					<li> <a href="<?php echo ADMIN_BASE_URL?>feedback">All Feedback</a></li>
+					<li> <a href="<?php echo ADMIN_BASE_URL?>gallery">Image Gallery</a></li>
+					<li> <a href="<?php echo ADMIN_BASE_URL?>video">Video Gallery</a></li>
 				 </ul>
 			  </li>
 			<?php
@@ -729,7 +744,7 @@ $adminLangCode = ($adminLangSession === 'hindi') ? 'hi' : (($adminLangSession ==
 			if($this->session->flashdata('success')){?>
 				<div class="alert alert-success">
 					<button class="close" data-dismiss="alert">x</button>
-					<strong>Success! </strong> <?php echo $this->session->flashdata('success'); ?>
+					<strong>Success! </strong> <?php echo html_escape($this->session->flashdata('success')); ?>
 				</div>
 			<?php
 			}else if(@validation_errors()){?>
@@ -742,40 +757,25 @@ $adminLangCode = ($adminLangSession === 'hindi') ? 'hi' : (($adminLangSession ==
 			}else if($this->session->flashdata('error')){?>
 				<div class="alert alert-error">
 					<button class="close" data-dismiss="alert">x</button>
-					<strong>Error! </strong> <?php echo $this->session->flashdata('error'); ?>
+					<strong>Error! </strong> <?php echo html_escape($this->session->flashdata('error')); ?>
 				</div>
 
 			<?php
 			}?>
 			<?php
-			if(isset($breadcrumb) && !empty($breadcrumb)){?>
-			<div class="navbar">
-				<div class="navbar-inner">
-					<ul class="breadcrumb">
-						<i class="icon-chevron-left hide-sidebar"><a href="#" title="Hide Sidebar" rel="tooltip">&nbsp;</a></i>
-						<i class="icon-chevron-right show-sidebar" style="display:none;"><a href="#" title="Show Sidebar" rel="tooltip">&nbsp;</a></i>
-						<li>
-							<a href="#">Dashboard</a> <span class="divider">/</span>	
-						</li>
-						<li>
-							<a href="#">Settings</a> <span class="divider">/</span>	
-						</li>
-						<li class="active">Tools</li>
-					</ul>
+			$adminSeg2 = strtolower((string)$this->uri->segment(2));
+			if ($adminSeg2 !== '' && $adminSeg2 !== 'dashboard') { ?>
+			<div class="navbar" style="margin-bottom: 14px;">
+				<div class="navbar-inner" style="min-height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 6px 14px;">
+					<a href="<?php echo ADMIN_BASE_URL; ?>dashboard" class="btn btn-primary btn-small" style="font-weight: 600;">
+						<i class="icon-arrow-left icon-white"></i> Back to Admin Dashboard
+					</a>
+					<span style="font-size: 12.5px; color: #64748b; font-weight: 600; text-transform: uppercase;">
+						Admin Module: <?php echo html_escape(str_replace('_', ' ', $adminSeg2)); ?>
+					</span>
 				</div>
-		</div>
-		<?php
-		}?>
+			</div>
+			<?php } ?>
 	</div>
-    
-<script>
-function myFunction() {
-    var x = document.getElementById("myTopnav");
-    if (x.className === "navbar-fixed-top") {
-        x.className += " responsive";
-    } else {
-        x.className = "topnav";
-    }
-}
-</script>
+
 

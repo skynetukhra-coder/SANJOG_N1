@@ -100,7 +100,7 @@ $is_dept_group = in_array($current_page, ['documents', 'reconciliation', 'warnin
 				</li>
 				<li class="sidebar-nav-item <?php echo ($current_page == 'loan_advance') ? 'active' : ''; ?>">
 					<a href="<?php echo SITE_BASE_URL?>department/loan_advance" class="sidebar-nav-link" style="font-size: 12.5px; padding: 7px 12px;">
-						<span class="nav-icon" style="width: 22px; height: 22px; font-size: 11px;"><i class="fa fa-handshake-o"></i></span>
+						<span class="nav-icon" style="width: 22px; height: 22px; font-size: 11px;"><i class="fa fa-briefcase"></i></span>
 						<span class="nav-label">Loans & Advances</span>
 					</a>
 				</li>
@@ -109,7 +109,7 @@ $is_dept_group = in_array($current_page, ['documents', 'reconciliation', 'warnin
 
 		<li class="sidebar-nav-item <?php echo ($current_page == 'profile') ? 'active' : ''; ?>">
 			<a href="<?php echo SITE_BASE_URL?>department/profile" class="sidebar-nav-link">
-				<span class="nav-icon"><i class="fa fa-user-circle"></i></span>
+				<span class="nav-icon"><i class="fa fa-user"></i></span>
 				<span class="nav-label"><?php echo $this->lang->line('update_profile') ?: 'Update Profile'; ?></span>
 				<span class="nav-caret"><i class="fa fa-chevron-right"></i></span>
 			</a>

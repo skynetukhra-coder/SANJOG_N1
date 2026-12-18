@@ -30,7 +30,7 @@
 			<div class="portal-card">
 				<div class="portal-card-header">
 					<h3 class="portal-card-title">
-						<i class="fa fa-user-circle"></i>
+						<i class="fa fa-user"></i>
 						Subscriber Registered Profile
 					</h3>
 				</div>

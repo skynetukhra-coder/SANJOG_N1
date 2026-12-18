@@ -107,7 +107,6 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});

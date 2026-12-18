@@ -324,7 +324,7 @@ $currently_with = isset($records['currently_with']) ? $records['currently_with']
 									<div class="col-md-12 col-sm-12">
 										<label class="control-label">View supporting documents.</span></label>
 										<input id="attachment" type="file" name="attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-									<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i>||</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/results/'.$attachment.'" target="_blank" rel="noopener noreferrer">'.$attachment.'</a>';}?></span>
+									<button type="button" class="" onclick="browse()"><i class="fa fa-upload" aria-hidden="true"></i>||</button><span id="up_file_display"><?php if($attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/results/'.$attachment.'" target="_blank" rel="noopener noreferrer">'.$attachment.'</a>';}?></span>
 									</div>
 								</div>
 							</div>
@@ -342,7 +342,7 @@ $currently_with = isset($records['currently_with']) ? $records['currently_with']
 									<div class="col-md-12 col-sm-12">
 										<label class="control-label">View Draft Certificate.</span></label>
 										<input id="" type="" name="draft_attachment" class="span12 m-wrap" style="display:none"/>
-									<button type="button" class="" ><i class="icon-arrow-up icon-white"></i>||</button><span id=""><?php echo '&nbsp;<a href="'.base_url().'files/agae/results/'.$records['draft_attachment'].'" target="_blank" rel="noopener noreferrer">'.$records['draft_attachment'].'</a>';?></span>
+									<button type="button" class="" ><i class="fa fa-upload" aria-hidden="true"></i>||</button><span id=""><?php echo '&nbsp;<a href="'.base_url().'files/agae/results/'.$records['draft_attachment'].'" target="_blank" rel="noopener noreferrer">'.$records['draft_attachment'].'</a>';?></span>
 									</div>
 								</div>
 							</div>
@@ -619,7 +619,6 @@ $currently_with = isset($records['currently_with']) ? $records['currently_with']
 
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 // Get the modal
 var modal = document.getElementById("myModal");

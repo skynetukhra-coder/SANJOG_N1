@@ -144,11 +144,11 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-									 <td><?php echo $row['trans_ord_id'] ?></br></td>
+									 <td><?php echo html_escape((string)($row['trans_ord_id'] ?? "")); ?></br></td>
 									<td>
 										<span>
 											<?php if($row['emp_pic']!==''){ ?>
-												<span><img width="70" height="70" src="https://agwb.cag.gov.in/files/agae/picture/<?php echo $row['emp_pic']?>" alt=""></span>
+												<span><img width="70" height="70" src="<?php echo html_escape(sanjog_employee_avatar_url($row['emp_pic'] ?? '', $row['gender'] ?? 'MALE')); ?>" onerror="<?php echo sanjog_employee_avatar_onerror($row['gender'] ?? 'MALE'); ?>" alt="Employee Photo"></span>
 												<?php }else{ 
 													if($row['emp_gender']=='MALE'){ ?>
 														<span><img width="70" height="70" src="<?php echo SITE_BASE_URL?>assets/images/dummy-profile-pic-male.jpg" alt=""></span>
@@ -158,15 +158,15 @@
 												} ?>
 										</span>
 									</td>
-                                    <td><?php echo $row['emp_id'] ?></br></td>
-                                    <td><?php echo $row['emp_name'] ?></td>
-									<td><?php echo $row['emp_desig'] ?></td>
-									<td><?php echo $row['trans_from_grp'] ?> <br><?php echo $row['trans_from_sec'] ?></br></td>
-									<td><?php echo $row['trans_to_grp'] ?> <br><?php echo $row['trans_to_sec'] ?></br></td>
-									<td><?php echo $row['trans_order_no'] ?><br>Dated <?php echo $row['trans_order_dt'] ?></br></td>
-									<td><?php echo $row['status'] ?></td>
+                                    <td><?php echo html_escape((string)($row['emp_id'] ?? "")); ?></br></td>
+                                    <td><?php echo html_escape((string)($row['emp_name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['trans_from_grp'] ?? "")); ?> <br><?php echo html_escape((string)($row['trans_from_sec'] ?? "")); ?></br></td>
+									<td><?php echo html_escape((string)($row['trans_to_grp'] ?? "")); ?> <br><?php echo html_escape((string)($row['trans_to_sec'] ?? "")); ?></br></td>
+									<td><?php echo html_escape((string)($row['trans_order_no'] ?? "")); ?><br>Dated <?php echo html_escape((string)($row['trans_order_dt'] ?? "")); ?></br></td>
+									<td><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
                                     <td style = "width : 13%">
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['sec_tnsf_id'] ?>')"><i class="icon-pencil icon-white"></i> Update &nbsp;</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['sec_tnsf_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Update &nbsp;</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['sec_tnsf_id'] ?>')"><i class="icon-remove icon-white"></i>&nbsp; Delete &nbsp;</button>
 									</td>
                                 </tr>

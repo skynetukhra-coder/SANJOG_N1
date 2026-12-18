@@ -62,28 +62,29 @@
 						foreach($results as $row){?>
 						 <tr>
 							<td><?php echo $sl++?></td>
-							<td><?php echo $row['page_name']?></td>
+							<td><?php echo html_escape($row['page_name'])?></td>
 							<td><?php 
 								if($row['type'] == 'LINK'){
-									if($row['filename'] != ''){
-										echo '<a href="'.$row['filename'].'" target="_blank" rel="noopener noreferrer">'.$row['filename'].'</a>';
+									$fn = trim((string)$row['filename']);
+									if($fn != '' && preg_match('#^(https?://|/)#i', $fn)){
+										echo '<a href="'.html_escape($fn).'" target="_blank" rel="noopener noreferrer">'.html_escape($fn).'</a>';
 									}
 								}else{
-									echo !empty($row['page_url']) ? '<a href="'.AGAE_BASE_URL.'page/'.$row['page_url'].'" target="_blank" rel="noopener noreferrer">'.AGAE_BASE_URL.'page/'.$row['page_url'].'</a>' : '';
+									echo !empty($row['page_url']) ? '<a href="'.html_escape(AGAE_BASE_URL.'page/'.ltrim((string)$row['page_url'], '/')).'" target="_blank" rel="noopener noreferrer">'.html_escape(AGAE_BASE_URL.'page/'.ltrim((string)$row['page_url'], '/')).'</a>' : '';
 								}
 								?></td>
-							<td><?php echo $row['type']?></td>
-							<td><?php echo $row['status']?></td>
-							<td><?php echo trim($row['wing']) == '' ? '' : ucfirst($row['wing'])?></td>
+							<td><?php echo html_escape($row['type'])?></td>
+							<td><?php echo html_escape($row['status'])?></td>
+							<td><?php echo trim((string)$row['wing']) == '' ? '' : html_escape(ucfirst((string)$row['wing']))?></td>
 							<td>
-								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['page_id'] ?>','<?php echo $row['type']?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['page_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo (int)$row['page_id'] ?>','<?php echo html_escape($row['type'])?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo (int)$row['page_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 				<?php
 						}
 					}else{
-						echo '<tr><td colspan="6">No data found!</td></tr>';
+						echo '<tr><td colspan="7">No data found!</td></tr>';
 					}
 				?>
             </tbody>

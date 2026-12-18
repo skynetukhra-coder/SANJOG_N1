@@ -11,8 +11,10 @@
 
 # Application logs & runtime JSON caches
 /application/logs/*.php
+/application/logs/*.jsonl
 !/application/logs/index.html
 /application/cache/*.json
+/application/cache/sanjog/
 /error_log
 
 # CodeIgniter 4 writable directories

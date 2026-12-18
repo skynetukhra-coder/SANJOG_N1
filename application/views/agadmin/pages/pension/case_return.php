@@ -44,10 +44,10 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['apr_appln_pk'] ?></td>
-							<td><?php echo $row['apr_reject_reason'] ?></td>
-							<td><?php echo $row['apr_rem'] ?></td>
-							<td><?php echo $row['apr_primary_reason'] ?></td>
+							<td><?php echo html_escape((string)($row['apr_appln_pk'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['apr_reject_reason'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['apr_rem'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['apr_primary_reason'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

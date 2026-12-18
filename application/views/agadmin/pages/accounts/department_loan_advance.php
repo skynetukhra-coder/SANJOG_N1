@@ -57,14 +57,14 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-								<td><?php echo $row['yr_ta'] ?></td>
-								<td><?php echo $row['tr_mn'] ?></td>
-								<td><?php echo $row['grnt_cd'] ?></td>
-								<td><?php echo $row['tr_cd'] ?></td>
-								<td><?php echo $row['ddo'] ?></td>
-								<td><?php echo $row['mjh_cd'] ?>-<?php echo $row['smjh_cd'] ?>-<?php echo $row['mih_cd'] ?>-<?php echo $row['sbh_cd'] ?>-<?php echo $row['dtlh_cd'] ?>-<?php echo $row['sdtlh_cd'] ?></td>
-								<td><?php echo $row['tv_tc_no'] ?></td>
-								<td><?php echo $row['n_amt_schd'] ?></td>
+								<td><?php echo html_escape((string)($row['yr_ta'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_mn'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['grnt_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['ddo'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['mjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['smjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['mih_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sbh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['dtlh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sdtlh_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tv_tc_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['n_amt_schd'] ?? "")); ?></td>
 								<td>
 								<?php
 									if(trim($row['dept_attachment']) != ''){
@@ -72,13 +72,13 @@
 									}
 								?>
 								</td>
-								<td><?php echo $row['dept_remark'] ?></td>
-								<td><?php echo $row['dept_old_remark'] ?></td>
-								<td><?php echo $row['dept_official_name'] ?></td>
-								<td><?php echo $row['dept_official_desig'] ?></td>
-								<td><?php echo $row['dept_official_contact'] ?></td>
+								<td><?php echo html_escape((string)($row['dept_remark'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dept_old_remark'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dept_official_name'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dept_official_desig'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dept_official_contact'] ?? "")); ?></td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['la_recd_id'] ?>')"><i class="icon-pencil icon-white"></i> Update</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['la_recd_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Update</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['la_recd_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>
@@ -116,37 +116,17 @@ function goDelete(id){
 function PgoEdit(id){
 	if(id == undefined){
 		alert('Wrong input!');
+		return;
 	}
-	type = $('#dept_remark'+id).html();
-	var html = '<div class="control-form">';
-	html += '<div class="controls">';
-	html += '<label class="control-label" style="font-weight:bold">Department Old Remark :</label>';
-	html += '<label><input type="text" name="dept_remark" value="<?php echo $row['dept_remark'] ?>" style="margin: 0 5px;"></label>';
-   	html += '</div>';
-	
-	html += '<div class="controls">';
-	html += '<label class="control-label" style="font-weight:bold">Department Old Remark :</label>';
-	html += '<label><input type="text" name="dept_old_remark" value="" style="margin: 0 5px;"></label>';
-   	html += '</div>';
-	
-   	html += '</div>';
-	html += '<br/>';
-	html += '<div class="control-form">';
-	html += '<div class="controls">';
-	html += '<input type="submit" value="Update" onclick="updateRecord('+id+')" />';
-	html += '</div>';
-	html += '</div>';
-	$('#row_details').html(html);
-	$("#myModal").modal("toggle");
+	goEdit(id);
 }
 function updateRecord(id){
 	var dept_remark= $('input[name=dept_remark]').val();
 	var dept_old_remark= $('input[name=dept_old_remark]').val();
-	$('#dept_remark_'+id).html(dept_remark);
-	$("#myModal").modal("toggle");
-	$.post('<?php echo base_url()?>admin/accounts/department_loan_advance_update/'+id,{'dept_remark':dept_remark, 'dept_old_remark':dept_old_remark,'<?php echo $csrf['name'];?>':'<?php echo $csrf['hash'];?>'},function(data){
-		var obj = $.parseJSON(data);
-		alert(obj.msg);
+	var token = window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : '<?php echo $csrf['hash'];?>';
+	$.post('<?php echo base_url()?>admin/accounts/department_loan_advance_edit/'+id,{'dept_remark':dept_remark, 'dept_old_remark':dept_old_remark,'<?php echo $csrf['name'];?>':token},function(data){
+		$('#dept_remark_'+id).text(dept_remark);
+		$("#myModal").modal("toggle");
 	});
 }
 

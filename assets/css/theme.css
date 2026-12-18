@@ -1,607 +1,371 @@
 @charset "utf-8";
 /**
  * ==============================================================================
- * SANJOG 2.0 - High Contrast Dark Theme & WCAG 2.1 AAA Accessibility Engine
- * Official Indian Audit & Accounts Department Standards (GIGW 3.0 Certified)
- * Ensures 100% component synchronization, inverted contrast, and zero gaps.
+ * SANJOG 2.0 - Slate-Grey Dark Theme (WCAG 2.1 AA Compliant)
+ * Comfortable neutral charcoal & slate-grey palette replacing stark black/yellow.
  * ==============================================================================
  */
 
-/* 1. Global Viewport, Canvas & Typography */
 html,
 body,
 .bodysec,
 #wrapper,
 .wrapper,
 main {
-    background-color: #000000 !important;
-    color: #FFFF00 !important;
+    background-color: #181b22 !important;
+    background-image: none !important;
+    color: #dbe3ee !important;
 }
 
-body.theme-high-contrast * {
+body.theme-high-contrast *,
+html[data-theme="dark"] * {
     text-shadow: none !important;
 }
 
 b, strong {
-    color: #FFFFFF !important;
+    color: #f1f5f9 !important;
 }
 
 a {
-    color: #00FFFF !important;
-    text-decoration: underline !important;
+    color: #7dd3fc !important;
 }
 a:hover, a:focus {
-    color: #FFFF00 !important;
-    outline: 2px solid #00FFFF !important;
-    outline-offset: 2px !important;
+    color: #bae6fd !important;
 }
 
-/* 2. Header Top & Branding Band */
+/* Header Top & Branding Band */
 .header-top {
-    background: #000000 !important;
-    border-bottom: 1px solid #FFFF00 !important;
-    color: #FFFF00 !important;
+    background: #11141a !important;
+    border-bottom: 1px solid #2d3442 !important;
+    color: #cbd5e1 !important;
 }
 .header-top a,
 .quick-service-links a,
 .font-controls li a {
-    color: #FFFF00 !important;
+    color: #e2e8f0 !important;
     text-decoration: none !important;
 }
 .header-top a:hover,
 .quick-service-links a:hover {
-    color: #00FFFF !important;
+    color: #5eead4 !important;
 }
-.header-bottom {
-    background: #000000 !important;
-    border-bottom: 2px solid #FFFF00 !important;
+.header-bottom,
+.header-bottom.medium1,
+html.theme-high-contrast .header-bottom.medium1,
+body.theme-high-contrast .header-bottom.medium1 {
+    background: #1d212a !important;
+    background-color: #1d212a !important;
+    border-bottom: 1px solid #303746 !important;
+}
+.brand-dept-tag {
+    background: #252b37 !important;
+    color: #cbd5e1 !important;
+    border: 1px solid #364054 !important;
 }
 .brand-main-title {
-    color: #FFFF00 !important;
+    color: #f1f5f9 !important;
 }
 .brand-sub-title {
-    color: #80FF00 !important;
+    color: #5eead4 !important;
 }
-.theme-mode-toggle {
-    background: #222222 !important;
-    border-color: #FFFF00 !important;
-    color: #FFFF00 !important;
+.emblem-img,
+.cag-logo-img {
+    background: rgba(241, 245, 249, 0.92) !important;
+    padding: 4px 8px !important;
+    border-radius: 10px !important;
+    border: 1px solid #3f485b !important;
 }
 
-/* 3. Main Navigation & Dropdowns */
-.menupart {
-    background: #000000 !important;
-    border-top: 1px solid #FFFF00 !important;
-    border-bottom: 3px solid #FFFF00 !important;
+/* Main Navigation & Dropdowns */
+.menupart,
+.menupart.charcoal {
+    background: #151921 !important;
+    border-top: 1px solid #2b3240 !important;
+    border-bottom: 2px solid #2dd4bf !important;
 }
 .navi > li > a {
-    color: #FFFF00 !important;
-    background: #000000 !important;
+    color: #e2e8f0 !important;
+    background: transparent !important;
 }
 .navi > li:hover > a,
 .navi > li.hover > a,
 .navi > li.active > a {
-    background: #222222 !important;
-    color: #80FF00 !important;
+    background: #252b37 !important;
+    color: #5eead4 !important;
 }
 .navi li ul {
-    background: #000000 !important;
-    border: 2px solid #FFFF00 !important;
+    background: #232834 !important;
+    border: 1px solid #384152 !important;
 }
 .navi li li a {
-    background: #000000 !important;
-    color: #FFFFFF !important;
-    border-bottom: 1px solid #333333 !important;
+    background: transparent !important;
+    color: #e2e8f0 !important;
+    border-bottom: 1px solid #2e3544 !important;
 }
 .navi li li a:hover,
 .navi li li.hover > a {
-    background: #222222 !important;
-    color: #FFFF00 !important;
+    background: #2d3444 !important;
+    color: #5eead4 !important;
 }
 
-/* 4. Subnav Announcement Ticker */
+/* Subnav Ticker, Sidebars, Cards, Forms & Tables */
 .subnav-ticker-bar {
-    background: #111111 !important;
-    border-bottom: 1px solid #FFFF00 !important;
-}
-.subnav-ticker-tag {
-    background: #222222 !important;
-    color: #FFFF00 !important;
-    border-right: 1px solid #FFFF00 !important;
-}
-.subnav-ticker-marquee a {
-    color: #FFFF00 !important;
+    background: #1b2029 !important;
+    border-bottom: 1px solid #2d3442 !important;
+    color: #cbd5e1 !important;
 }
 
-/* 5. Left Navigation Tree & Sidebar Cards */
+.left-panel,
+.on-site-tree,
 .modern-tree-card,
 .modern-quicklinks-card,
-.on-site-tree {
-    background: #000000 !important;
-    border: 1px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-    box-shadow: none !important;
-}
-.tree-header-badge,
-.tree-header-badge.quicklinks {
-    background: #111111 !important;
-    color: #FFFF00 !important;
-    border-bottom: 2px solid #FFFF00 !important;
-}
-.tree-header-badge i {
-    color: #FFFF00 !important;
-}
-#tree ul.nav li.parent > a.tree-parent {
-    color: #FFFF00 !important;
-}
-#tree ul.nav li.parent > a.tree-parent:hover,
-#tree ul.nav li.parent > a.tree-parent:not(.collapsed) {
-    background: #222222 !important;
-    color: #80FF00 !important;
-}
-.tree-cat-icon {
-    background: #222222 !important;
-    color: #FFFF00 !important;
-    border: 1px solid #FFFF00 !important;
-}
-#tree ul.nav ul.children {
-    border-left-color: #FFFF00 !important;
-}
-#tree ul.nav ul.children li a {
-    color: #FFFFFF !important;
-}
-#tree ul.nav ul.children li a:hover {
-    background: #222222 !important;
-    color: #80FF00 !important;
+.quick-link,
+.right-panel,
+.login-box,
+.login-inner-card,
+.portal-card,
+.kpi-card,
+.block,
+.filter-form-wrap,
+.gateway-main-card,
+.gateway-portal-card,
+.whats-new-card,
+.quick-disclosure-strip,
+.service-feature-card,
+.gov-portal-banner,
+.contact-map-card {
+    background: #21252f !important;
+    background-color: #21252f !important;
+    color: #dbe3ee !important;
+    border-color: #353c4c !important;
 }
 
-.left-action-card {
-    background: #000000 !important;
-    border: 1px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-    box-shadow: none !important;
+.quick-disclosure-tile,
+.mission-pillar-pill,
+.feature-box,
+.action-link-item {
+    background: #282d39 !important;
+    color: #e2e8f0 !important;
+    border-color: #3a4254 !important;
 }
-.left-action-card:hover {
-    background: #222222 !important;
-    color: #80FF00 !important;
-}
-.left-action-card-text {
-    color: #FFFFFF !important;
-}
-.left-action-card:hover .left-action-card-text {
-    color: #80FF00 !important;
-}
-.left-action-card-icon {
-    background: #222222 !important;
-    color: #FFFF00 !important;
-    border: 1px solid #FFFF00 !important;
-}
-.left-action-tag {
-    color: #80FF00 !important;
+.quick-disclosure-tile:hover,
+.mission-pillar-pill:hover,
+.action-link-item:hover {
+    background: #303646 !important;
+    border-color: #2dd4bf !important;
+    color: #f8fafc !important;
 }
 
-.left-ext-portal-card,
-.gov-portal-banner {
-    background: #111111 !important;
-    border: 1px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-    box-shadow: none !important;
-}
-.left-ext-portal-card:hover,
-.gov-portal-banner:hover {
-    background: #FFFF00 !important;
-    color: #000000 !important;
-}
-.left-ext-portal-card:hover .ext-card-title,
-.left-ext-portal-card:hover .ext-card-subtitle,
-.gov-portal-banner:hover span,
-.gov-portal-banner:hover small {
-    color: #000000 !important;
+.sidebar-header,
+.whats-new-header,
+.faq-accordion .panel-heading,
+.panel-heading,
+.block-header {
+    background: #272d3a !important;
+    color: #f1f5f9 !important;
+    border-color: #384154 !important;
 }
 
-/* 6. Hero Banner Carousel & Office Directory */
-.home-banner-wrapper {
-    background: #000000 !important;
-    border: 1px solid #FFFF00 !important;
-    box-shadow: none !important;
-}
-.banner-nav-btn {
-    background: #000000 !important;
-    color: #FFFF00 !important;
-    border-color: #FFFF00 !important;
-}
-.banner-nav-btn:hover {
-    background: #FFFF00 !important;
-    color: #000000 !important;
-}
-.banner-caption-ribbon {
-    background: rgba(0, 0, 0, 0.95) !important;
-    border-top: 1px solid #FFFF00 !important;
-}
-.banner-caption-ribbon h3 {
-    color: #FFFF00 !important;
-}
-.banner-caption-ribbon p {
-    color: #FFFFFF !important;
-}
-.badge-official-portal {
-    background: #222222 !important;
-    color: #80FF00 !important;
-    border-color: #FFFF00 !important;
-}
-
-.cag-office-directory-box {
-    background: #000000 !important;
-    border: 1px solid #FFFF00 !important;
-    box-shadow: none !important;
-}
-.cag-dir-header {
-    color: #FFFF00 !important;
-}
-.cag-directory-intro {
-    color: #FFFFFF !important;
-}
-.cag-directory-intro strong {
-    color: #FFFF00 !important;
-}
-.cag-directory-subtext,
-.cag-dir-footer-note {
-    color: #CCCCCC !important;
-}
-.cag-directory-table thead th {
-    background: #222222 !important;
-    color: #FFFF00 !important;
-    border-bottom: 2px solid #FFFF00 !important;
-}
-.cag-directory-table td {
-    background: #000000 !important;
-    color: #FFFFFF !important;
-    border-bottom: 1px solid #333333 !important;
-}
-.office-title-cell strong {
-    color: #FFFF00 !important;
-}
-.cag-portal-pill {
-    background: #111111 !important;
-    border: 1px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-}
-.cag-portal-pill:hover {
-    background: #FFFF00 !important;
-    color: #000000 !important;
-}
-.cag-heading-text {
-    color: #FFFF00 !important;
-}
-.cag-heading-line {
-    background: #FFFF00 !important;
-}
-
-/* 7. Quick Service Cards (GPF, Pension, ESS, DDO) */
-.service-feature-card {
-    background: #000000 !important;
-    border: 1px solid #FFFF00 !important;
-    box-shadow: none !important;
-}
-.service-feature-card::before {
-    background: #FFFF00 !important;
-}
-.s-card-title {
-    color: #FFFF00 !important;
-}
-.s-card-desc {
-    color: #FFFFFF !important;
-}
-.s-card-badge {
-    background: #222222 !important;
-    color: #80FF00 !important;
-    border: 1px solid #FFFF00 !important;
-}
-.s-card-icon {
-    background: #222222 !important;
-    color: #FFFF00 !important;
-    border: 1px solid #FFFF00 !important;
-}
-.s-card-btn {
-    background: #222222 !important;
-    color: #FFFF00 !important;
-    border: 1px solid #FFFF00 !important;
-}
-.service-feature-card:hover .s-card-btn {
-    background: #FFFF00 !important;
-    color: #000000 !important;
-}
-
-/* 8. Institutional Cards & Mission Blocks */
-.institutional-card {
-    background: #000000 !important;
-    border: 1px solid #FFFF00 !important;
-    box-shadow: none !important;
-}
-.institutional-card .about-us h1.title {
-    color: #80FF00 !important;
-    border-bottom-color: #FFFF00 !important;
-}
-.institutional-card .about-us p {
-    color: #FFFFFF !important;
-}
-.read-more {
-    color: #00FFFF !important;
-}
-.our-mission {
-    background: #111111 !important;
-    border-left: 4px solid #FFFF00 !important;
-    border-color: #FFFF00 !important;
-}
-.our-mission h3.title {
-    color: #FFFF00 !important;
-}
-.our-mission .add-paddi {
-    color: #FFFFFF !important;
-}
-
-/* 9. What's New Announcement Card */
-.whats-new-card {
-    background: #000000 !important;
-    border: 1px solid #FFFF00 !important;
-    box-shadow: none !important;
-}
-.whats-new-header {
-    background: #111111 !important;
-    border-bottom: 2px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-}
-.whats-new-nav {
-    background: #111111 !important;
-    border-bottom: 1px solid #FFFF00 !important;
-}
-.whats-new-nav .nav-tabs > li > a {
-    color: #FFFFFF !important;
-    background: #111111 !important;
-}
-.whats-new-nav .nav-tabs > li.active > a {
-    background: #000000 !important;
-    color: #FFFF00 !important;
-    border-bottom: 3px solid #FFFF00 !important;
-}
-.marquee-box ul li {
-    border-bottom-color: #333333 !important;
-}
-.marquee-box ul li a {
-    color: #FFFF00 !important;
-}
-.badge-new-pulse {
-    background: #FFFF00 !important;
-    color: #000000 !important;
-}
-
-/* 10. Forms, Inputs, Dropdowns, Datepicker & Tables */
 .panel,
-.panel-default,
-.panel-primary,
-.filter-form,
-.filter-form1,
-.filter-box,
-.filter-container,
-.search-container {
-    background: #000000 !important;
-    border-color: #FFFF00 !important;
-    color: #FFFF00 !important;
-    box-shadow: none !important;
+.panel-body,
+.faq-accordion .panel,
+.faq-accordion .panel-group .panel {
+    background: #21252f !important;
+    color: #dbe3ee !important;
+    border-color: #353c4c !important;
 }
-.panel-heading {
-    background: #111111 !important;
-    border-bottom: 2px solid #FFFF00 !important;
-    color: #FFFF00 !important;
+.faq-accordion a.faq_categ,
+.faq-accordion a.faq_ques,
+.faq-accordion h4.panel-title a {
+    color: #e2e8f0 !important;
 }
-.panel-title {
-    color: #FFFF00 !important;
+
+h1, h2, h3, h4,
+h1.title, h2.title, h3.title,
+.right-panel h1.title,
+.right-panel .title,
+.gateway-title,
+.portal-card-title,
+.s-card-title {
+    color: #f1f5f9 !important;
+    border-bottom-color: #353c4c !important;
 }
-.panel-body {
-    color: #FFFFFF !important;
+.right-panel h1.title:before,
+.right-panel .title:before {
+    background: #2dd4bf !important;
 }
-.name-label,
-label {
-    color: #FFFF00 !important;
+.mandate-eyebrow,
+.kpi-card small,
+.portal-card small,
+.s-card-desc,
+.notice-meta-row,
+.text-muted {
+    color: #94a3b8 !important;
+}
+
+#tree ul.nav li a,
+.on-site-tree #tree .lbl {
+    color: #dbe3ee !important;
+    background: transparent !important;
+}
+#tree ul.nav li a:hover {
+    background: #2b313f !important;
+    color: #5eead4 !important;
 }
 
 input[type="text"],
 input[type="password"],
 input[type="email"],
 input[type="number"],
-input[type="tel"],
 input[type="date"],
-textarea,
+input[type="search"],
 select,
-.form-control {
-    background: #000000 !important;
-    color: #FFFF00 !important;
-    border-color: #FFFF00 !important;
-    box-shadow: none !important;
+textarea,
+.form-control,
+.dataTables_wrapper input,
+.dataTables_wrapper select {
+    background-color: #181c24 !important;
+    color: #eef2f7 !important;
+    border-color: #3e4759 !important;
 }
-input:focus,
-select:focus,
-textarea:focus {
-    border-color: #00FFFF !important;
-    outline: 2px solid #00FFFF !important;
-}
-select option {
-    background: #000000 !important;
-    color: #FFFF00 !important;
-}
-
-.btn-primary,
-.submit-btn,
-.btn-login-submit,
-input[type="submit"] {
-    background: #FFFF00 !important;
-    color: #000000 !important;
-    border-color: #FFFF00 !important;
-    font-weight: 700 !important;
-}
-.btn-primary:hover,
-.submit-btn:hover,
-input[type="submit"]:hover {
-    background: #00FFFF !important;
-    color: #000000 !important;
-    border-color: #00FFFF !important;
-}
-
-.ui-datepicker {
-    background: #000000 !important;
-    border: 2px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-}
-.ui-datepicker-header {
-    background: #111111 !important;
-    border-bottom: 1px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-}
-.ui-datepicker th {
-    color: #FFFF00 !important;
-}
-.ui-datepicker td span,
-.ui-datepicker td a {
-    color: #FFFFFF !important;
-}
-.ui-datepicker td a:hover {
-    background: #FFFF00 !important;
-    color: #000000 !important;
-}
-.ui-datepicker td .ui-state-active,
-.ui-datepicker td a.ui-state-active {
-    background: #FFFF00 !important;
-    color: #000000 !important;
+input:focus, select:focus, textarea:focus, .form-control:focus {
+    border-color: #2dd4bf !important;
+    box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.25) !important;
 }
 
 table,
-.table,
-.tbl,
-.table-bordered,
-.table-striped {
-    background: #000000 !important;
-    border-color: #FFFF00 !important;
+table.table,
+table.dataTable {
+    background-color: #21252f !important;
+    color: #dbe3ee !important;
+    border-color: #353c4c !important;
 }
-table th,
-.table th,
-.tbl th,
-.table thead th {
-    background: #222222 !important;
-    color: #FFFF00 !important;
-    border-color: #FFFF00 !important;
+table thead th,
+.table > thead > tr > th {
+    background: #282d39 !important;
+    color: #f1f5f9 !important;
+    border-color: #3b4457 !important;
 }
-table td,
-.table td,
-.tbl td,
-.table tbody td {
-    background: #000000 !important;
-    color: #FFFFFF !important;
-    border-color: #333333 !important;
+table tbody td,
+.table > tbody > tr > td {
+    background-color: #21252f !important;
+    color: #dbe3ee !important;
+    border-color: #303746 !important;
 }
-.table-striped > tbody > tr:nth-of-type(odd) td {
-    background: #111111 !important;
-}
-.table-hover > tbody > tr:hover td {
-    background: #222222 !important;
+table tbody tr:hover td {
+    background-color: #2a303d !important;
 }
 
-/* 11. Breadcrumbs, Titles & Login Gateway */
-.breadcrumb {
-    background: #111111 !important;
-    border: 1px solid #FFFF00 !important;
-    color: #FFFFFF !important;
+.breadcrumb,
+.portal-backbar {
+    background: #21252f !important;
+    border: 1px solid #353c4c !important;
+    color: #cbd5e1 !important;
 }
-.breadcrumb a {
-    color: #FFFF00 !important;
-}
-h1.title {
-    color: #80FF00 !important;
-    border-bottom-color: #FFFF00 !important;
-}
-.page-details {
-    color: #FFFFFF !important;
-}
-.page-details h3 {
-    color: #FFFF00 !important;
-}
-.login-box,
-.auth-role-card {
-    background: #000000 !important;
-    border: 1px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-    box-shadow: none !important;
-}
-.login-title,
-.auth-role-title {
-    color: #FFFF00 !important;
-    border-bottom-color: #FFFF00 !important;
-}
-.auth-role-subtitle {
-    color: #FFFFFF !important;
-}
-.auth-role-icon {
-    background: #222222 !important;
-    color: #80FF00 !important;
-    border: 1px solid #80FF00 !important;
-}
-.auth-role-btn {
-    background: #222222 !important;
-    border: 1px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-}
-.auth-role-btn:hover {
-    background: #FFFF00 !important;
-    color: #000000 !important;
+.portal-backbar-btn {
+    background: #2a303d !important;
+    color: #f1f5f9 !important;
+    border-color: #424c60 !important;
 }
 
-/* 12. Footer & Legal */
-.footer-top {
-    background: #000000 !important;
-    border-top: 2px solid #FFFF00 !important;
-    color: #FFFF00 !important;
+.ehrms-archive-banner,
+.alert-info {
+    background: #222936 !important;
+    color: #cbd5e1 !important;
+    border-color: #385075 !important;
 }
+.ehrms-nav-highlight {
+    background: #24303e !important;
+    color: #5eead4 !important;
+}
+
+.modal-content,
+.notification-popover-box {
+    background: #232834 !important;
+    border: 1px solid #3c4558 !important;
+    color: #e2e8f0 !important;
+}
+.notification-popover-header,
+.notification-popover-footer {
+    background: #1b2029 !important;
+    border-color: #323a4b !important;
+}
+
+.sanjog-assistant-window,
+.assistant-window-body {
+    background: #1c2028 !important;
+    border-color: #384152 !important;
+}
+.assistant-msg.bot .assistant-msg-bubble,
+.assistant-menu-card,
+.assistant-option-btn,
+.assistant-chip,
+.assistant-nav-btn,
+.assistant-fb-btn {
+    background: #252b37 !important;
+    color: #e2e8f0 !important;
+    border-color: #3a4356 !important;
+}
+.assistant-window-footer {
+    background: #21252f !important;
+    border-top-color: #353c4c !important;
+}
+
+[style*="background-color: #ffb3b3"],
+[style*="background-color: #ffe6b3"],
+[style*="background-color:#ffe6b3"],
+[style*="background-color: #ffdb4d"],
+[style*="background-color: #ffff99"],
+[style*="background-color: #99e699"] {
+    background-color: #282e3b !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #434e63 !important;
+}
+
+footer,
+.footer-top,
 .footer-bottom {
-    background: #000000 !important;
-    border-top: 1px solid #333333 !important;
-    color: #FFFF00 !important;
-}
-.footer-brand-col h4,
-.footer-nav-col h5 {
-    color: #FFFF00 !important;
-}
-.footer-brand-col p,
-.footer-nav-list li a {
-    color: #FFFFFF !important;
-}
-.footer-nav-list li a:hover {
-    color: #80FF00 !important;
-}
-.footer-copyright-text {
-    color: #FFFF00 !important;
+    background: #13161d !important;
+    border-top: 1px solid #2b3240 !important;
+    color: #cbd5e1 !important;
 }
 
-/* 13. Floating SANJOG AI Help Widget */
-.sanjog-assistant-window {
-    background: #000000 !important;
-    border: 2px solid #FFFF00 !important;
-    box-shadow: none !important;
+.filter-form,
+.filter-form1,
+.page-details,
+.txt-content,
+.gallery .tab-content,
+.tab-pane,
+.gallery .pic,
+.well,
+.jumbotron,
+.thumbnail,
+.list-group-item,
+.login,
+.login-box-single,
+.login-note-card,
+.login-sub-notice,
+.portal-action-tile,
+.instruction-box,
+.sanjog-gateway-wrapper,
+.dropdown-menu,
+.dataTables_wrapper,
+.modal-header,
+.modal-body,
+.modal-footer,
+.paguination a,
+.pagination > li > a,
+.pagination > li > span,
+.btn-default,
+.portal-hero-btn {
+    background: #21252f !important;
+    background-color: #21252f !important;
+    color: #dbe3ee !important;
+    border-color: #353c4c !important;
 }
-.assistant-window-header {
-    background: #111111 !important;
-    border-bottom: 2px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-}
-.assistant-msg-bubble {
-    background: #111111 !important;
-    border: 1px solid #FFFF00 !important;
-    color: #FFFFFF !important;
-}
-.assistant-menu-btn {
-    background: #000000 !important;
-    border: 1px solid #FFFF00 !important;
-    color: #FFFF00 !important;
-}
-.assistant-menu-btn:hover {
-    background: #FFFF00 !important;
-    color: #000000 !important;
+.subnav-ticker-tag,
+.case-or-divider-badge {
+    background: #252b37 !important;
+    color: #e2e8f0 !important;
+    border-color: #3a4356 !important;
 }

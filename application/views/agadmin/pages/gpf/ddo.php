@@ -45,12 +45,12 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['ddo_cd'] ?></td>
-							<td><?php echo $row['ddo_desc'] ?></td>
-							<td><?php echo $row['tr_cd'] ?></td>
-							<td><?php echo $row['emailid'] ?></td>
-							<td><?php echo $row['mb_no'] ?></td>
-							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['ddo_cd'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
+							<td><?php echo html_escape((string)($row['ddo_cd'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ddo_desc'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['tr_cd'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['emailid'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['mb_no'] ?? "")); ?></td>
+							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['ddo_cd'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
 						</tr>
 				<?php
 						}

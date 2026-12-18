@@ -353,7 +353,7 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 									<div class="col-md-8 col-sm-8">
 										<label class="control-label">View supporting copies of medical certificates</label>
 										<input id="attachment" type="file" name="link_file" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i>:</button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank" rel="noopener noreferrer">'.$link_file.'</a>';}?></span>
+										<button type="button" class="" onclick="browse()"><i class="fa fa-upload" aria-hidden="true"></i>:</button><span id="up_file_display"><?php if($link_file != ''){echo '&nbsp;<a href="'.base_url().'files/agae/leave_documents/'.$link_file.'" target="_blank" rel="noopener noreferrer">'.$link_file.'</a>';}?></span>
 									</div>
 								</div>
 							</div>
@@ -529,7 +529,6 @@ $upload_dt = isset($leaves['upload_dt']) ? $leaves['upload_dt'] : '';
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy',minDate:'today'});

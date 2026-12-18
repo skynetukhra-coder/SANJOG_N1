@@ -51,7 +51,7 @@ $mb_no = isset($profile['mb_no']) ? $profile['mb_no'] : '';
 							</div>
 						<div class="col-sm-12">
 							<div class="top-box">
-							<label class="name" align=center>Action for OB Suspense</span></label>
+							<label class="name" align="center">Action for OB Suspense</label>
 								<div class="row">
 									<div id="other_exam_name" class="row" style="display:none;">
 										<div class="col-md-8 col-sm-6">
@@ -63,7 +63,6 @@ $mb_no = isset($profile['mb_no']) ? $profile['mb_no'] : '';
 								</div>
 							</div>
 						<div class="form-group row">
-							<div class="form-group row">
 							<div class="col-sm-12">
 								<div class="form-group row">
 									<div class="col-md-3 col-sm-12">
@@ -119,7 +118,7 @@ $mb_no = isset($profile['mb_no']) ? $profile['mb_no'] : '';
 									<div class="col-md-12 col-sm-12">
 										<label class="control-label">Upload Terms & Conditions(.pdf)<i style="color:red">[Please upload single pdf]</i></label>
 										<input id="attachment" type="file" name="dept_attachment" class="span12 m-wrap" onchange="previewImage(this,'up_file_display')" style="display:none"/>
-										<button type="button" class="" onclick="browse()"><i class="icon-arrow-up icon-white"></i> Browse</button><span id="up_file_display"><?php if($dept_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/department/'.$dept_attachment.'" target="_blank" rel="noopener noreferrer">'.$dept_attachment.'</a>';}?></span>
+										<button type="button" class="btn btn-default btn-sm" onclick="browse()"><i class="fa fa-upload" aria-hidden="true"></i> Browse</button><span id="up_file_display"><?php if($dept_attachment != ''){echo '&nbsp;<a href="'.base_url().'files/agae/department/'.$dept_attachment.'" target="_blank" rel="noopener noreferrer">'.$dept_attachment.'</a>';}?></span>
 									</div>
 								</div>
 							</div>
@@ -145,7 +144,8 @@ $mb_no = isset($profile['mb_no']) ? $profile['mb_no'] : '';
 												<input id="dept_date" name="dept_date" type="text" value= "<?php echo  date("d-m-Y");?>" class="form-control " readonly>
 											</div>
 										</div>
-								   </div>	
+								   </div>
+								</div>
 							</div>
 							
 							<div class="col-sm-12">

@@ -51,7 +51,7 @@ if (!class_exists('QRcode', false)) { $CI =& get_instance(); $CI->load->library(
 							<span lang="hi" class="label_text_hindi" style="font-size:12px; float:left; line-height:18px;">व्याज दर:</span> <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span lang="hi" class="label_text_hindi" style="font-size:12px; float:left; line-height:18px;">मूल वेटन:</span> <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span lang="hi" class="label_text_hindi" style="font-size:12px; float:left; line-height:18px;">नामांकन:</span> </td>
 					</tr>
 					<tr class="row-label" style="background-color:#f1afaf;">
-						<td colspan="3" style="width:100%;color:#275e93; border-right:1px solid #275e93;background-color:#f1afaf;border-bottom:1px solid #275e93border-top:1px solid #275e93"><div class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">DDO:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;&nbsp;&nbsp;&nbsp;<?php echo $part_1['ddo_name']?></span><br />
+						<td colspan="3" style="width:100%;color:#275e93; border-right:1px solid #275e93;background-color:#f1afaf;border-bottom:1px solid #275e93; border-top:1px solid #275e93"><div class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">DDO:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;&nbsp;&nbsp;&nbsp;<?php echo $part_1['ddo_name']?></span><br />
 								<span lang="hi" class="label_text_hindi">डी.डी.ओ:</span> </div>
 							</td>
 					</tr>
@@ -210,7 +210,7 @@ if (!class_exists('QRcode', false)) { $CI =& get_instance(); $CI->load->library(
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000; text-align:right; padding-right:15px;font-family:serif;font-weight:600;font-size:13px"><?php echo $part_3['obua'] ?></td>
 						<!-- missing credits -->
 						<!--part 4 -->
-						<td class="col-label" rowspan="5" style="background-color:#f1afaf;vertical-align:top; border-right:1px solid #275e93;color:#000;width:25%;word-wrap:break-word;overflow-wrap: break-word;font-weight:600;font-size:13px"><?php echo str_replace(',',', ',$part_4['month']) ?></td>
+						<td class="col-label" rowspan="5" style="background-color:#f1afaf;vertical-align:top; border-right:1px solid #275e93;color:#000;width:25%;word-wrap:break-word;overflow-wrap: break-word;font-weight:600;font-size:13px"><?php echo str_replace(',',', ',(string)($part_4['month'] ?? '')) ?></td>
 						<!-- missing credits -->
 					</tr>
 					<tr style="line-height:20px">
@@ -234,7 +234,7 @@ if (!class_exists('QRcode', false)) { $CI =& get_instance(); $CI->load->library(
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000"></td>
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000; text-align:right; padding-right:15px;"></td>
 					</tr>
-					<tr class="border-top" style="2line-height:20px">
+					<tr class="border-top" style="line-height:20px">
 						<td class="col-label" style="background-color:#f1afaf;color:#275e93;border-right:1px solid #275e93;border-top:1px solid #275e93;border-bottom:1px solid #275e93;line-height:20px;font-weight:bold;font-size:12px;"> Closing Balance **<span lang="hi" style="font-weight:normal;"> / आंतशेष</span></td>
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000;border-top:1px solid #275e93; text-align:right; padding-right:15px;font-family:serif;font-weight:600;font-size:13px"><?php echo $part_3['cb'] ?></td>
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000;border-top:1px solid #275e93;"></td>
@@ -452,7 +452,7 @@ function get_empty_transaction(){
 }
 function get_empty_transaction_info(){
 	$tr = '<tr class="row-label" style=" background-color:#ccdff1">
-				<td colspan="3" style="width:100%;color:#275e93; border-bottom:1px solid #275e93, border-top:1px solid #275e93"><div class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">Note :</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">Details for this year can not be viewed.</span></div></td>
+				<td colspan="3" style="width:100%;color:#275e93; border-bottom:1px solid #275e93; border-top:1px solid #275e93"><div class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">Note :</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">Details for this year can not be viewed.</span></div></td>
 			</tr>';
 	return $tr;
 }

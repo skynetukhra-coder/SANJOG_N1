@@ -27,14 +27,14 @@
 					foreach($results as $row){?>
 						 <tr>
 						  <td><?php echo $sl++ ?></td>
-						  <td><?php echo $row['admin_name'] ?></td>
-						  <td><?php echo $row['admin_username'] ?></td>
-						  <td><?php echo $row['admin_email'] ?></td>
-						  <td><?php echo $row['admin_type_name'] ?></td>
-						  <td><?php echo ucfirst(strtolower($row['admin_status'])) ?></td>
+						  <td><?php echo html_escape($row['admin_name']) ?></td>
+						  <td><?php echo html_escape($row['admin_username']) ?></td>
+						  <td><?php echo html_escape($row['admin_email']) ?></td>
+						  <td><?php echo html_escape($row['admin_type_name']) ?></td>
+						  <td><?php echo html_escape(ucfirst(strtolower((string)$row['admin_status']))) ?></td>
 						  <td>
-						  	<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['admin_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-							<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['admin_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+						  	<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo (int)$row['admin_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+							<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo (int)$row['admin_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 						  </td>
 						</tr>
 			<?php	}

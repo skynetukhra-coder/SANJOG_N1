@@ -23,9 +23,9 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['year'] ?></td>
-							<td><?php echo $row['quarter'] ?></td>
-							<td><?php echo $row['filename'] ?></td>
+							<td><?php echo html_escape((string)($row['year'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['quarter'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['filename'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

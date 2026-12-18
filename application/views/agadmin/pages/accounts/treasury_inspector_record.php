@@ -163,20 +163,20 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['name'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-									<td><?php echo $row['try_insp_prg_id'] ?></td>
-									<td><?php echo $row['try_insp_month'] ?>, <?php echo $row['try_insp_year'] ?></td>
-									<td><?php echo $row['treasury_nm'] ?></td>	
-									<td><?php echo $row['dist_nam'] ?></td>
-									<td><?php echo $row['insp_party_nos'] ?></td>
-                                    <td><?php echo $row['period_under_inspct'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['try_insp_prg_id'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['try_insp_month'] ?? "")); ?>, <?php echo html_escape((string)($row['try_insp_year'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['treasury_nm'] ?? "")); ?></td>	
+									<td><?php echo html_escape((string)($row['dist_nam'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['insp_party_nos'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['period_under_inspct'] ?? "")); ?></td>
 									<td><?php echo date('d-m-Y',strtotime($row['try_insp_from']))?> to <?php echo date('d-m-Y',strtotime($row['try_insp_to']))?></td>
-                                    <td><?php echo $row['insp_days'] ?></td>
-                                    <td><?php echo $row['bill_no'] ?></td>
+                                    <td><?php echo html_escape((string)($row['insp_days'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['bill_no'] ?? "")); ?></td>
                                     <td>
-										<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['insp_rec_id'] ?>')"><i class="icon-pencil icon-white"></i>Update</button>
+										<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['insp_rec_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>Update</button>
 										<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['insp_rec_id'] ?>')"><i class="icon-pencil icon-white"></i>Delete</button>
 									</td>
                                 </tr>

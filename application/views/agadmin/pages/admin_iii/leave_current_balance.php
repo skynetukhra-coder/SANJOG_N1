@@ -57,11 +57,11 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['empname'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-                                    <td><?php echo $row['leave_type'] ?></td>
-                                    <td><?php echo $row['leave_cb'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['empname'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_type'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_cb'] ?? "")); ?></td>
                                 </tr>
                                 <?php
 						}    

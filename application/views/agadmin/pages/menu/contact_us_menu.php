@@ -69,7 +69,7 @@
 						
 						foreach($results as $row){?>
 						 <tr class="small root-parent">
-							<td><?php echo $row['menu_name']?></td>
+							<td><?php echo html_escape((string)($row['menu_name'] ?? "")); ?></td>
 							<td><?php 
 									if(trim($row['url_link']) != ''){
 										echo '<a target="_blank" rel="noopener noreferrer" href="'.$row['url_link'].'">Click to Open Link</a>';
@@ -82,11 +82,11 @@
 									}
 								?>
 							</td>
-							<td><?php echo $row['sort']?></td>
-							<td><?php echo $row['status']?></td>
+							<td><?php echo html_escape((string)($row['sort'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
 							<td>
-								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['menu_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['menu_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['menu_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['menu_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 						<?php

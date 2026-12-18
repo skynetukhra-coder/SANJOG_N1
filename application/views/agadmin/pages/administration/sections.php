@@ -56,10 +56,10 @@
 						foreach($results as $row){?>
 							<tr>
 								<td style = "width : 15%" ><?php echo $sl++ ?></td>
-								<td style = "width : 15%"><?php echo $row['sec_index'] ?></td>
-								<td><?php echo $row['section'] ?></td>
-								<td><?php echo $row['bo_index'] ?></td>
-								<td><?php echo $row['link_bo_index'] ?></td>
+								<td style = "width : 15%"><?php echo html_escape((string)($row['sec_index'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['section'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['bo_index'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['link_bo_index'] ?? "")); ?></td>
 							</tr>
 							<?php
 						}

@@ -51,16 +51,16 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['users'] ?></td>
-							<td><?php echo $row['user_name'] ?></td>
-							<td><?php echo $row['user_desig'] ?></td>
-							<td><?php echo $row['tr_cd'] ?></td>
-							<td><?php echo $row['tr_nm'] ?></td>
-							<td><?php echo $row['emailid'] ?></td>
-							<td><?php echo $row['mb_no'] ?></td>
+							<td><?php echo html_escape((string)($row['users'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['user_name'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['user_desig'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['tr_cd'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['tr_nm'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['emailid'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['mb_no'] ?? "")); ?></td>
 							<td><?php echo get_datepicker_date($row['last_login']) ?></td>
 							<td><?php echo getTreasuryTotalFile($row['tr_cd']) ?></td>
-							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['users'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;
+							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['users'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>&nbsp;
 							    <button class="btn btn-mini btn-warning" onclick="goFiels('<?php //echo $row['tr_cd'] ?>')"><i class="icon-pencil icon-white"></i> Files</button></td>
 						</tr>
 				<?php

@@ -87,9 +87,9 @@ $(window).bind('resize orientationchange', function() {
 });
 
 var adjustMenu = function() {
-	var ww = document.body.clientWidth;
-	if (ww < 1023) {
-		$(".toggleMenu").css("display", "inline-block");
+	var isMobile = window.matchMedia ? window.matchMedia('(max-width: 1023px)').matches : (document.documentElement.clientWidth < 1024);
+	if (isMobile) {
+		$(".toggleMenu").css("display", "inline-flex");
 		if (!$(".toggleMenu").hasClass("active")) {
 			$(".navi").hide();
 		} else {
@@ -103,7 +103,7 @@ var adjustMenu = function() {
 			$(this).attr("aria-expanded", $li.hasClass("hover") ? "true" : "false");
 		});
 	}
-	else if (ww >= 1023) {
+	else {
 		$(".toggleMenu").css("display", "none");
 		$(".navi").show();
 		$(".navi li").removeClass("hover active-open");
@@ -267,12 +267,19 @@ function setTimer(minutes, sec, reset_tick) {
                // countdown(mins-1);   never reach �00? issue solved:Contributed by Victor Streithorst
 */
 function resendOTP() {
-	$.get(BASEPATH + 'ajax/resend_otp', '', function(res) {
+	var postData = {};
+	if (window.SANJOG_CSRF_NAME) {
+		postData[window.SANJOG_CSRF_NAME] = (window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : (window.SANJOG_CSRF_HASH || ''));
+	}
+	$.post(BASEPATH + 'ajax/resend_otp', postData, function(res) {
 		var res_obj = null;
 		try {
 			res_obj = (typeof res === 'string') ? JSON.parse(res) : res;
 		} catch (err) {
 			res_obj = null;
+		}
+		if (res_obj && res_obj.csrf_hash && window.sanjogUpdateCsrf) {
+			window.sanjogUpdateCsrf(res_obj.csrf_hash);
 		}
 		if (res_obj && res_obj.success) {
 			var r_min = res_obj.mint;
@@ -282,21 +289,55 @@ function resendOTP() {
 			$('.err').remove();
 		} else {
 			var $errHost = $('#timer').parent();
-			if ($errHost.length && !$errHost.find('.err-otp-live').length) {
-				$errHost.append('<span class="err err-otp-live" role="alert" style="display:block;color:#b91c1c;margin-top:4px;">Unable to resend OTP right now. Please try again.</span>');
+			var msg = (res_obj && res_obj.msg) ? res_obj.msg : 'Unable to resend OTP right now. Please try again.';
+			if ($errHost.length) {
+				$errHost.find('.err-otp-live').remove();
+				$errHost.append($('<span class="err err-otp-live" role="alert" style="display:block;color:#b91c1c;margin-top:4px;"></span>').text(msg));
 			}
 		}
-	}).fail(function() {
+	}).fail(function(xhr) {
 		var $errHost = $('#timer').parent();
-		if ($errHost.length && !$errHost.find('.err-otp-live').length) {
-			$errHost.append('<span class="err err-otp-live" role="alert" style="display:block;color:#b91c1c;margin-top:4px;">Network error while resending OTP.</span>');
+		if ($errHost.length) {
+			$errHost.find('.err-otp-live').remove();
+			var msg = 'Network error while resending OTP.';
+			if (xhr && xhr.responseJSON && xhr.responseJSON.msg) {
+				msg = xhr.responseJSON.msg;
+			}
+			$errHost.append($('<span class="err err-otp-live" role="alert" style="display:block;color:#b91c1c;margin-top:4px;"></span>').text(msg));
 		}
 	});
 }
+function _sanjogPostWithCsrf(url, extraData, onDone) {
+	var payload = extraData ? $.extend({}, extraData) : {};
+	if (window.SANJOG_CSRF_NAME && typeof window.sanjogGetCsrfToken === 'function') {
+		var tokVal = window.sanjogGetCsrfToken();
+		if (tokVal) {
+			payload[window.SANJOG_CSRF_NAME] = tokVal;
+		}
+	}
+	$.ajax({
+		url: url,
+		type: 'POST',
+		data: payload,
+		dataType: 'json'
+	}).done(function(res, _status, xhr) {
+		var nextHash = (res && res.csrf_hash) || (xhr && xhr.getResponseHeader && xhr.getResponseHeader('X-CSRF-Hash'));
+		if (nextHash && typeof window.sanjogUpdateCsrf === 'function') {
+			window.sanjogUpdateCsrf(nextHash);
+		}
+		if (typeof onDone === 'function') onDone(res);
+	}).fail(function(xhr) {
+		var nextHash = xhr && xhr.getResponseHeader && xhr.getResponseHeader('X-CSRF-Hash');
+		if (nextHash && typeof window.sanjogUpdateCsrf === 'function') {
+			window.sanjogUpdateCsrf(nextHash);
+		}
+		if (typeof onDone === 'function') onDone(null);
+	});
+}
 function change_site_lang(lang){
-	$.get(BASEPATH+'LanguageSwitcher/switchLang/'+lang,'',function(res){
+	_sanjogPostWithCsrf(BASEPATH + 'LanguageSwitcher/switchLang/' + encodeURIComponent(lang), { language: lang }, function() {
 		location.reload();
-	});	
+	});
 }
 function carousel() {
 	if ($('.home-banner-wrapper').length > 0 && typeof showBannerSlide === 'function') {
@@ -310,23 +351,64 @@ function carousel() {
 	x.eq(myIndex - 1).stop(true, true).fadeIn(800);
 	setTimeout(carousel, 4500);
 }
-function increseFont(){
-	$('body').css('font-size','17px');
-	$('.navi a').css('font-size','14px');
-	$.get(BASEPATH + 'ajax/increase_font');
+function _getSanjogFontStep() {
+	var raw = document.documentElement.getAttribute('data-font-scale');
+	if (raw === 'lg') return 1;
+	if (raw === 'sm') return -1;
+	var n = parseInt(raw, 10);
+	if (!isNaN(n)) return Math.max(-3, Math.min(3, n));
+	return 0;
+}
+function _applySanjogFontScale(scale) {
+	var step = 0;
+	if (scale === 'lg') step = 1;
+	else if (scale === 'sm') step = -1;
+	else if (scale === 'md' || scale === null || scale === undefined) step = 0;
+	else {
+		var parsed = parseInt(scale, 10);
+		step = isNaN(parsed) ? 0 : Math.max(-3, Math.min(3, parsed));
+	}
+	document.documentElement.setAttribute('data-font-scale', String(step));
+	try { localStorage.setItem('sanjog_font_scale', String(step)); } catch (e) {}
+	var items = document.querySelectorAll('.font-controls li[data-font-btn], .font-controls button[data-font-btn]');
+	for (var i = 0; i < items.length; i++) {
+		var el = items[i];
+		var btn = el.getAttribute('data-font-btn');
+		var isActive = (btn === 'lg' && step > 0) || (btn === 'md' && step === 0) || (btn === 'sm' && step < 0);
+		var isLimit = (btn === 'lg' && step >= 3) || (btn === 'sm' && step <= -3);
+		el.classList.toggle('active', isActive);
+		el.classList.toggle('is-at-limit', isLimit);
+	}
+	var badge = document.getElementById('fontStepBadge') || document.getElementById('adminFontStepBadge');
+	if (badge) {
+		if (step === 0) {
+			badge.style.display = 'none';
+			badge.textContent = '0';
+		} else {
+			badge.style.display = 'inline-flex';
+			badge.textContent = (step > 0 ? '+' : '') + step;
+		}
+	}
+	return step;
+}
+function increseFont(skipSync){
+	var current = _getSanjogFontStep();
+	var next = skipSync ? current : Math.min(3, current + 1);
+	_applySanjogFontScale(next);
+	if (!skipSync) _sanjogPostWithCsrf(BASEPATH + 'ajax/increase_font', { step: next });
 }
 var increaseFont = increseFont;
 
-function defaultFont(){
-	$('body').css('font-size','15px');
-	$('.navi a').css('font-size','12px');
-	$.get(BASEPATH + 'ajax/default_font');
+function defaultFont(skipSync){
+	_applySanjogFontScale(0);
+	if (!skipSync) _sanjogPostWithCsrf(BASEPATH + 'ajax/default_font', { step: 0 });
 }
 
-function decreseFont(){
-	$('body').css('font-size','12px');
-	$('.navi a').css('font-size','11px');
-	$.get(BASEPATH + 'ajax/decrese_font');
+function decreseFont(skipSync){
+	var current = _getSanjogFontStep();
+	var next = skipSync ? current : Math.max(-3, current - 1);
+	_applySanjogFontScale(next);
+	if (!skipSync) _sanjogPostWithCsrf(BASEPATH + 'ajax/decrese_font', { step: next });
 }
 var decreaseFont = decreseFont;
 
@@ -338,15 +420,18 @@ function linkTOPage(page_url){
 	console.log(page_url);
 }
 function selectTheam(theam){
-	$.get(BASEPATH + 'ajax/change_theam/'+theam,function(){
+	_sanjogPostWithCsrf(BASEPATH + 'ajax/change_theam/' + encodeURIComponent(theam), { theam: theam }, function() {
 		window.location.reload();
 	});
 }
 var selectTheme = selectTheam;
 
  $(document).on("click","#tree ul.nav li.parent > a.tree-parent", function(){          
-        $(this).find('i:first').toggleClass("fa-caret-right");  
-		$(this).find('i:first').toggleClass("fa-caret-down");    
+        var $arrow = $(this).find('.tree-action-arrow i');
+        if (!$arrow.length) {
+            $arrow = $(this).find('.sign i:first');
+        }
+        $arrow.toggleClass("fa-caret-right fa-caret-down");
     }); 
  $(window).scroll(function(){
 	if ($(this).scrollTop() > 100) {
@@ -454,34 +539,50 @@ $('.panel-group').on('shown.bs.collapse', toggleIcon);
 			}
 			$list.empty();
 			if (!items.length) {
-				$list.append('<div style="padding:14px; text-align:center; color:#64748B;">No new notifications.</div>');
+				$list.append('<div class="notification-empty">No new notifications.</div>');
 				return;
 			}
 			items.forEach(function(item) {
-				var $row = $('<a class="notification-item" style="display:block; padding:10px 12px; border-bottom:1px solid #f1f5f9; text-decoration:none; color:#0f172a;"></a>');
-				$row.attr('href', item.link || '#');
+				var rawHref = String(item.link || '#').trim();
+				var safeHref = /^(https?:\/\/|\/(?!\/)|#)/i.test(rawHref) ? rawHref : '#';
+				var $row = $('<a class="notification-item"></a>');
+				$row.attr('href', safeHref);
 				if (item.is_unread) {
-					$row.css('background', '#f8fafc');
+					$row.addClass('is-unread');
 				}
-				var $title = $('<div style="font-weight:600; font-size:12.5px; color:#1e293b;"></div>');
-				$title.append($('<i>').addClass('fa ' + (item.icon || 'fa-bell-o')).css('margin-right', '6px'));
-				$title.append(document.createTextNode($('<textarea/>').html(item.title || '').text()));
-				var $summary = $('<div style="font-size:12px; color:#475569; margin-top:2px;"></div>');
+				var $title = $('<div class="notification-item-title"></div>');
+				$title.append($('<i>').addClass('fa ' + String(item.icon || 'fa-bell-o').replace(/[^a-zA-Z0-9 _-]/g, '')));
+				$title.append(document.createTextNode(' ' + $('<textarea/>').html(item.title || '').text()));
+				var $summary = $('<div class="notification-item-summary"></div>');
 				$summary.text($('<textarea/>').html(item.summary || '').text());
-				var $time = $('<div style="font-size:11px; color:#94a3b8; margin-top:3px;"></div>').text(item.time || '');
+				var $time = $('<div class="notification-item-time"></div>').text(item.time || '');
 				$row.append($title, $summary, $time);
 				$row.on('click', function() {
-					if (item.type === 'message' && typeof item.id === 'string' && item.id.indexOf('msg_') === 0) {
-						var msgId = parseInt(item.id.slice(4), 10);
-						if (msgId > 0) {
-							var postData = { msg_id: msgId };
-							if (window.SANJOG_CSRF_NAME) {
-								postData[window.SANJOG_CSRF_NAME] = (window.sanjogGetCookie && window.SANJOG_CSRF_COOKIE)
-									? (window.sanjogGetCookie(window.SANJOG_CSRF_COOKIE) || window.SANJOG_CSRF_HASH || '')
-									: (window.SANJOG_CSRF_HASH || '');
-							}
-							$.post(BASEPATH + 'ajax/mark_notification_read', postData);
+					if (item.is_unread) {
+						item.is_unread = false;
+						$row.removeClass('is-unread');
+						var curCount = Math.max(0, (parseInt($badge.text(), 10) || 1) - 1);
+						if (curCount > 0) {
+							$badge.text(curCount > 99 ? '99+' : curCount).show();
+							$hdrCount.text(curCount + ' Unread');
+						} else {
+							$badge.hide();
+							$hdrCount.text(items.length ? items.length + ' Recent' : 'Recent');
 						}
+					}
+					if (typeof item.id === 'string' && item.id !== '') {
+						var postData = { notification_id: item.id };
+						if (item.type === 'message' && item.id.indexOf('msg_') === 0) {
+							postData.msg_id = parseInt(item.id.slice(4), 10) || 0;
+						}
+						if (window.SANJOG_CSRF_NAME) {
+							postData[window.SANJOG_CSRF_NAME] = (window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : (window.SANJOG_CSRF_HASH || ''));
+						}
+						$.post(BASEPATH + 'ajax/mark_notification_read', postData, function(r) {
+							if (r && r.csrf_hash && window.sanjogUpdateCsrf) {
+								window.sanjogUpdateCsrf(r.csrf_hash);
+							}
+						});
 					}
 				});
 				$list.append($row);

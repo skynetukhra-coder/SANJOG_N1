@@ -85,15 +85,15 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo '<b>Name:</b> '.$row['name'].'<br/><b>Email:</b> '.$row['email'].'<br/><b>Mobile:</b> '.$row['mobile'] ?></td>
+							<td><?php echo '<b>Name:</b> '.html_escape($row['name']).'<br/><b>Email:</b> '.html_escape($row['email']).'<br/><b>Mobile:</b> '.html_escape($row['mobile']) ?></td>
 							<td>
-								<?php echo '<b>Visit For:</b> <span id="visit_for_'.$row['feed_id'].'">'.trim($row['visit_for']).'</span>';
-									echo $row['ppo_no_file_id_application_no'] !='' ? '<br><b>PPO No./File Id/Application No.:</b> '.$row['ppo_no_file_id_application_no'] : '';
-									echo $row['gpf_no'] !='' ? '<br><b>GPF A/C No.:</b> '.$row['gpf_no'] : '';
-									echo $row['office'] !='' ? '<br><b>Office:</b> '.$row['office'] : '';
+								<?php echo '<b>Visit For:</b> <span id="visit_for_'.intval($row['feed_id']).'">'.html_escape(trim((string)$row['visit_for'])).'</span>';
+									echo $row['ppo_no_file_id_application_no'] !='' ? '<br><b>PPO No./File Id/Application No.:</b> '.html_escape($row['ppo_no_file_id_application_no']) : '';
+									echo $row['gpf_no'] !='' ? '<br><b>GPF A/C No.:</b> '.html_escape($row['gpf_no']) : '';
+									echo $row['office'] !='' ? '<br><b>Office:</b> '.html_escape($row['office']) : '';
 							   ?>
 							 </td>
-							<td><?php echo $row['details'] ?></td>
+							<td><?php echo html_escape($row['details']) ?></td>
 							<td>
 								<?php 
 									if(strtolower($row['interected_to_office']) == 'yes'){
@@ -107,18 +107,18 @@
 							</td>
 							<td>
 								<?php 
-									echo '<b>Receive SMS/Email: </b><em>'.$row['receive_sms_email'].'</em>';
+									echo '<b>Receive SMS/Email: </b><em>'.html_escape($row['receive_sms_email']).'</em>';
 									echo '<br><b>Service Rating: </b><img src="'.base_url().'assets/images/'.intval($row['service_rating']).'.png"/>';
 									echo '<br><b>Overall Rating: </b><img src="'.base_url().'assets/images/'.intval($row['overall_service_rating']).'.png"/>';
 								?>
 							</td>
 							<td><?php echo date('d-m-Y',strtotime($row['feed_date']))?></td>
-							<td><?php echo $row['status'] ?></td>
+							<td><?php echo html_escape($row['status']) ?></td>
 							<td style = "width: 7%; text-align: right">
-								<button class="btn btn-mini btn-warning" onclick="goClose('<?php echo $row['feed_id'] ?>')"><i class="icon-pencil icon-white"></i>Close&nbsp;</button></br>
-								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['feed_id'] ?>')"><i class="icon-pencil icon-white"></i>&nbsp;&nbsp;Edit&nbsp;&nbsp;</button>
+								<button class="btn btn-mini btn-warning" onclick="goClose('<?php echo html_escape((string)($row['feed_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>Close&nbsp;</button></br>
+								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['feed_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>&nbsp;&nbsp;Edit&nbsp;&nbsp;</button>
 <!-- 							<br>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['feed_id'] ?>')"><i class="icon-remove icon-white"></i>Delete</button>  -->
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['feed_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i>Delete</button>  -->
 							</td>
 						</tr>
 				<?php
@@ -158,8 +158,9 @@ function goDelete(id){
 function goEdit(id){
 	if(id == undefined){
 		alert('Wrong input!');
+		return;
 	}
-	type = $('#visit_for_'+id).html();
+	var type = $.trim($('#visit_for_'+id).text());
 	var html = '<div class="control-form">';
 	html += '<label class="control-label" style="font-weight:bold">Purpose of Visit :</label>';
 	html += '<div class="controls">';
@@ -181,10 +182,11 @@ function goEdit(id){
 }
 function updateFeedback(id){
 	var visit_for = $('input[name=visit_for]:checked').val();
-	$('#visit_for_'+id).html(visit_for);
-	$("#myModal").modal("toggle");
-	$.post('<?php echo base_url()?>admin/feedback/update/'+id,{'visit_for':visit_for,'<?php echo $csrf['name'];?>':'<?php echo $csrf['hash'];?>'},function(data){
-		var obj = $.parseJSON(data);
+	var token = window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : '<?php echo $csrf['hash'];?>';
+	$.post('<?php echo base_url()?>admin/feedback/update/'+id,{'visit_for':visit_for,'<?php echo $csrf['name'];?>':token},function(data){
+		var obj = (typeof data === 'string') ? $.parseJSON(data) : data;
+		$('#visit_for_'+id).text(visit_for);
+		$("#myModal").modal("toggle");
 		alert(obj.msg);
 	});
 	

@@ -270,7 +270,7 @@ function previewImage(file_obj,container_id){
 			};
 			reader.readAsDataURL(file_obj.files[0]);
 		}else{
-			$('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+			$('#'+container_id).empty().append($('<em>').text('  ' + filename));
 		}
 	}
 }

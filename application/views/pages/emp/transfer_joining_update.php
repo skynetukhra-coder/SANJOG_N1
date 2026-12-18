@@ -146,16 +146,6 @@ $joing_autho_pan = isset($row['joing_autho_pan']) ? $row['joing_autho_pan'] : ''
 				 <!--                  <input id="all-checked" type="checkbox" onclick="checkUncheckAll()" /> &nbsp; All		-->
 								  </div>
 								  <div class="filter" style="display: inline-block; margin: 0px 10px 0px 10px;">
-				<!--                
-									<select id="filter-groups" onchange="filterSectionsByGroupS(this.value)">
-									  <option value="all">Select Group</option>
-									  <?php
-										foreach($groups as $value){
-										  echo '<option value="'.$value.'">'.$value.'</option>';
-										}
-									  ?>
-									</select>
-				-->
 								  </div>
 								  <div class="filter" style="display: inline-block; margin: 0px 0px 0px 10px;">
 				<!--				<input id="selected-only3" type="checkbox" onclick="checkSelectedOnly3()" /> &nbsp; Selected Only		-->
@@ -247,7 +237,6 @@ $joing_autho_pan = isset($row['joing_autho_pan']) ? $row['joing_autho_pan'] : ''
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});

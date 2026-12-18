@@ -29,14 +29,14 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['empid'] ?></td>
-							<td><?php echo $row['empname'] ?></td>
-							<td><?php echo $row['mbno'] ?></td>
+							<td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['empname'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['mbno'] ?? "")); ?></td>
 							<td><?php echo $row['nicmail'] .' &nbsp; '.$row['email']?></td>
-							<td><?php echo $row['dob']?></td>
-							<td><?php echo $row['dor']?></td>
-							<td><?php echo $row['doapp']?></td>
-							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['empid'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
+							<td><?php echo html_escape((string)($row['dob'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['dor'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['doapp'] ?? "")); ?></td>
+							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['empid'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
 						</tr>
 				<?php
 						}

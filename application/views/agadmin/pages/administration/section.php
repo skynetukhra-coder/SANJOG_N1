@@ -58,14 +58,14 @@
 						foreach($results as $row){?>
 							<tr>
 								<td style = "width : 15%" ><?php echo $sl++ ?></td>
-								<td style = "width : 20%"><?php echo $row['sec_br_group'] ?></td>
-								<td style = "width : 15%"><?php echo $row['sec_index'] ?></td>
-								<td><?php echo $row['section'] ?></td>	
-								<td><?php echo $row['bo_index'] ?></td>
-								<td><?php echo $row['link_bo_index'] ?></td>
+								<td style = "width : 20%"><?php echo html_escape((string)($row['sec_br_group'] ?? "")); ?></td>
+								<td style = "width : 15%"><?php echo html_escape((string)($row['sec_index'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['section'] ?? "")); ?></td>	
+								<td><?php echo html_escape((string)($row['bo_index'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['link_bo_index'] ?? "")); ?></td>
 								<td style = "width : 12%">
-<!--									<button class="btn btn-mini btn-primary" onclick="goAssign('<?php echo $row['section_id'] ?>')"><i class="icon-pencil icon-white"></i>&nbsp; Assign &nbsp;</button>		-->
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['section_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit &nbsp;</button>
+<!--									<button class="btn btn-mini btn-primary" onclick="goAssign('<?php echo html_escape((string)($row['section_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>&nbsp; Assign &nbsp;</button>		-->
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['section_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit &nbsp;</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['section_id'] ?>')"><i class="icon-remove icon-white"></i>&nbsp; Delete &nbsp;</button>
 								</td>
 							</tr>

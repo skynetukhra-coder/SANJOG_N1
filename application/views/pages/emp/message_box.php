@@ -41,6 +41,8 @@
 									</div>
 								</div>
 							</div>
+						</div>
+						</div>
 					<div class="row">
 					<table class="table1" border="0" style="width:100%">
 						<tbody>
@@ -53,7 +55,7 @@
 													if(trim($row['receiver_id']) !== trim($profile['empid'])){ 
 													?>
 													<td class="chat-box-container darker">
-														<span class="time-right"><img width="40" height="40"  style = "border-radius:50%;" src="<?php echo base_url()?>/files/agae/picture/<?php echo rawurlencode((string)$row['picture'])?>" /></span>
+														<span class="time-right"><img width="40" height="40" style="border-radius:50%; object-fit:cover;" src="<?php echo html_escape(sanjog_employee_avatar_url($row['picture'] ?? '', $row['gender'] ?? 'MALE')); ?>" onerror="<?php echo sanjog_employee_avatar_onerror($row['gender'] ?? 'MALE'); ?>" alt="Sender Avatar" /></span>
 														<span class="time-right" style = "color: grey; font-size: 12px; padding-right: 5px;" >Sender : <?php echo html_escape($row['empname']) ?></span>
 														<span style = "color: grey; font-size: 12px">
 															<?php  if($row['read_unread'] =='Read'){?>
@@ -65,7 +67,7 @@
 													</td>																							
 													<?php }else{ ?>
 													<td class="chat-box-container">
-														<span class="left"><img width="40" height="40"  style = "border-radius:50%;" src="<?php echo base_url()?>/files/agae/picture/<?php echo rawurlencode((string)$row['picture'])?>" /></span>
+														<span class="left"><img width="40" height="40" style="border-radius:50%; object-fit:cover;" src="<?php echo html_escape(sanjog_employee_avatar_url($row['picture'] ?? '', $row['gender'] ?? 'MALE')); ?>" onerror="<?php echo sanjog_employee_avatar_onerror($row['gender'] ?? 'MALE'); ?>" alt="Recipient Avatar" /></span>
 														<span style = "color: grey; font-size: 12px">From : <?php echo html_escape($row['sent_by']) ?></span>
 														<span class="time-right" style = "color: grey; font-size: 12px">
 															<?php  if($row['read_unread'] =='Read'){?>
@@ -171,7 +173,16 @@ function checkSelectedOnly1(){
 }
 function goRead(id) {
     if (id != undefined) {
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/message_read/' + encodeURIComponent(id);
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '<?php echo SITE_BASE_URL ?>emp/message_read/' + encodeURIComponent(id);
+        var csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = '<?php echo html_escape($csrf['name']); ?>';
+        csrf.value = (window.sanjogGetCookie && window.SANJOG_CSRF_COOKIE) ? (window.sanjogGetCookie(window.SANJOG_CSRF_COOKIE) || '<?php echo html_escape($csrf['hash']); ?>') : '<?php echo html_escape($csrf['hash']); ?>';
+        form.appendChild(csrf);
+        document.body.appendChild(form);
+        form.submit();
     }
 }
 function goDelete(id){

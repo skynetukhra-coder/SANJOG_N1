@@ -110,7 +110,7 @@
 
             <!-- Compliance Footer Notice -->
             <div class="alert alert-info" style="font-size:12px; margin-top:10px; background:#F0FDF4; border-color:#BBF7D0; color:#166534;">
-                <i class="fa fa-check-shield"></i> <strong>Audit Compliance:</strong> This document view has been logged under audit trail ID with User ID: <strong><?php echo htmlspecialchars($watermark_user); ?></strong>, IP: <strong><?php echo htmlspecialchars($watermark_ip); ?></strong>, Timestamp: <strong><?php echo date('d-M-Y H:i:s'); ?></strong>.
+                <i class="fa fa-shield" aria-hidden="true"></i> <strong>Audit Compliance:</strong> This document view has been logged under audit trail ID with User ID: <strong><?php echo htmlspecialchars($watermark_user); ?></strong>, IP: <strong><?php echo htmlspecialchars($watermark_ip); ?></strong>, Timestamp: <strong><?php echo date('d-M-Y H:i:s'); ?></strong>.
             </div>
 
         </div>

@@ -60,6 +60,7 @@ class Audit_model extends CI_Model {
             }
 
             $data = [
+                'log_type'   => 'SECURITY_AUDIT',
                 'user_id'    => substr((string)$user_id, 0, 100),
                 'user_role'  => substr((string)$user_role, 0, 50),
                 'portal'     => substr((string)$portal, 0, 50),
@@ -72,7 +73,7 @@ class Audit_model extends CI_Model {
                 'created_at' => date('Y-m-d H:i:s')
             ];
 
-            return $this->db->insert('security_audit_log', $data);
+            return $this->db->insert('system_logs', $data);
         } catch (\Throwable $e) {
             // Fail silent in production so audit logging never breaks application flow
             log_message('error', 'Audit_model::log failure: ' . $e->getMessage());

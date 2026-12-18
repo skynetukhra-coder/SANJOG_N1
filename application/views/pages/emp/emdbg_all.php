@@ -81,7 +81,7 @@
 											  <input type="text" id="search" name="search" value="<?php echo html_escape((string)$this->input->get('search',true))?>" class="form-control" Placeholder ="Bank Name / DD No ..." />
 											</div>
 											<div class="col-sm-3"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>
-											<div class="col-sm-3"><input type="button" class="submit-btn btn-success" onclick = "PrintGo('<?php $this->input->get('vendor_nm', true) ?>')"  value="Print" style = "padding-left: 0px"/></div>
+											<div class="col-sm-3"><input type="button" class="submit-btn btn-success" onclick = "PrintGo('<?php echo html_escape((string)$this->input->get('vendor_nm', true)); ?>')"  value="Print" style = "padding-left: 0px"/></div>
 									</div>
 								</div>
 						</form>
@@ -145,7 +145,6 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});

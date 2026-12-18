@@ -92,7 +92,7 @@ function previewImage(file_obj,container_id){
       };
       reader.readAsDataURL(file_obj.files[0]);
     }else if(ext == 'doc' || ext == 'docx' || ext == 'csv' || ext == 'xls' || ext == 'xlsx' || ext == 'pdf'){
-      $('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+      $('#'+container_id).empty().append($('<em>').text('  ' + filename));
     }else{
       $('#attachment').val(''); 
       $('#'+container_id).html('');      

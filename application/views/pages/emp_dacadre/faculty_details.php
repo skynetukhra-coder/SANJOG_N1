@@ -31,7 +31,7 @@
 									<input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" />
 								</div>
 								<div class="col-sm-3">
-									<input type="button" class="submit-btn" onclick="window.location.href='<?php echo base_url()?>emp_dacadre/training_details'" value="<?php echo $this->lang->line('clear'); ?>" />
+									<input type="button" class="submit-btn" onclick="window.location.href='<?php echo base_url()?>emp_dacadre/faculty_details'" value="<?php echo $this->lang->line('clear'); ?>" />
 								</div>
 							</div>
 						</div>

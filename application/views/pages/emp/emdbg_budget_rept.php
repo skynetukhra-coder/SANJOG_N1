@@ -152,7 +152,6 @@ $machi_amt = isset($machi['machi_amt']) ? $machi['machi_amt'] : '0';
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});

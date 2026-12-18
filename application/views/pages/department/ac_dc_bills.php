@@ -5,7 +5,6 @@
 .table1 th{text-align:center;
 }
 </style>
-</style>
 <div class="row">
 	<div class="col-md-3 col-sm-4">
 		<div class="left-panel">
@@ -78,7 +77,7 @@
 											<input type="text" id="ddo" name="ddo" value="<?php echo html_escape((string)$this->input->get('ddo',true))?>" class="form-control"/>
 										</div>
 										<div class="col-sm-2">
-										 <label class="name-label"><?php echo $this->lang->line('descriptio'); ?>TV TC No :</label>
+										 <label class="name-label" for="tv_tc_no">TV / TC No :</label>
 										  <input type="text" id="tv_tc_no" name="tv_tc_no" value="<?php echo html_escape((string)$this->input->get('tv_tc_no',true))?>" class="form-control"/>
 										</div>
 										

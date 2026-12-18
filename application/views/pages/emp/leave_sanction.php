@@ -410,7 +410,7 @@ $desig = isset($leaves['desig']) ? $leaves['desig'] : '';
 											<input type="button" class="btn btn-success" onclick="window.location.reload();" value="Reset"  />
 										</div>
 										<div class="col-sm-4 col-xs-6">
-											<input id="send_btn" type="button" class="btn btn-primary" onclick="window.location.href = '<?php echo SITE_BASE_URL ?>emp/authority'" value="Send" />
+											<input id="send_btn" type="button" class="btn btn-primary" onclick="window.location.href = '<?php echo SITE_BASE_URL ?>emp/dashboard'" value="Back" />
 										</div>
 									</div>
 								</div>
@@ -425,7 +425,6 @@ $desig = isset($leaves['desig']) ? $leaves['desig'] : '';
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $('input.checkbx').on('change',function(){
 	$('input.checkbx').not(this).prop('checked', false);

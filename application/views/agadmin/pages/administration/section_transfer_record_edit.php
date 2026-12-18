@@ -173,7 +173,7 @@ $status = isset($row['status']) ? $row['status'] : '';
                   </div>
                   <div class="filter" style="display: inline-block; margin: 0px 10px 0px 10px;">
                 
-					<select id="filter-groups" onchange="filterSectionsByGroupS(this.value)">
+					<select id="filter-groups" onchange="filterSectionsByGroup(this.value)">
                       <option value="all">Select Group</option>
                       <?php
                         foreach($groups as $value){

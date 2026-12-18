@@ -65,9 +65,9 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo date('d-m-Y',strtotime($row['order_dt'])) ?></td>
-								<td><?php echo $row['wing'] ?></td>
-								<td><?php echo $row['title'] ?></td>
-								<td><?php echo $row['details'] ?></td>
+								<td><?php echo html_escape((string)($row['wing'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['title'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['details'] ?? "")); ?></td>
 								<td>
 								<?php
 									if(trim($row['attachment']) != '')	{
@@ -80,7 +80,7 @@
 								?>
 								</td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['order_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['order_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['order_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>

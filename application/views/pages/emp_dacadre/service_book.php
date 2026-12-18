@@ -11,6 +11,7 @@
 		<div class="right-panel">
 			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_g_ssa'); ?></a> &raquo; Employee &raquo; My Service Book </div>
 			<div class="login-box">
+				<?php echo $ehrms_archive_notice ?? ehrms_archive_banner('Service Book'); ?>
 				<h4><strong>My Service Book</strong></h4>
 				<hr />
 					<table class="table1" border="1" style="width:100%">

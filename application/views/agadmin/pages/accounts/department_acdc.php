@@ -52,18 +52,18 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-								<td><?php echo $row['fin_yr'] ?></td>
-								<td><?php echo $row['tr_mn'] ?></td>
-								<td><?php echo $row['grnt_cd'] ?></td>
-								<td><?php echo $row['tr_cd'] ?></td>
-								<td><?php echo $row['ddo'] ?></td>
-								<td><?php echo $row['mjh_cd'] ?>-<?php echo $row['smjh_cd'] ?>-<?php echo $row['mih_cd'] ?>-<?php echo $row['sbh_cd'] ?>-<?php echo $row['dtlh_cd'] ?>-<?php echo $row['sdtlh_cd'] ?></td>
-								<td><?php echo $row['tv_tc_no'] ?></td>
-								<td><?php echo $row['acbl_amt'] ?></td>
-								<td><?php echo $row['amt_bal'] ?></td>
+								<td><?php echo html_escape((string)($row['fin_yr'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_mn'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['grnt_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['ddo'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['mjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['smjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['mih_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sbh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['dtlh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sdtlh_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tv_tc_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['acbl_amt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['amt_bal'] ?? "")); ?></td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="PgoEdit('<?php echo $row['recd_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['recd_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+									<button class="btn btn-mini btn-primary" onclick="PgoEdit('<?php echo html_escape((string)($row['recd_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['recd_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>
 							<?php
@@ -84,7 +84,7 @@
 <script type="text/javascript">
 function goEdit(id,type){
 	if(id != undefined){
-		window.location.href = '<?php echo ADMIN_BASE_URL ?>accounts/department_acdc_edit/'+id;
+		window.location.href = '<?php echo ADMIN_BASE_URL ?>accounts/department_acdc_update/'+id;
 	}
 }
 function goDelete(id){
@@ -124,10 +124,11 @@ function PgoEdit(id){
 function updateRecord(id){
 	var acbl_amt= $('input[name=acbl_amt]').val();
 	var amt_bal= $('input[name=amt_bal]').val();
-	$('#acbl_amt_'+id).html(acbl_amt);
-	$("#myModal").modal("toggle");
-	$.post('<?php echo base_url()?>admin/accounts/department_acdc_update/'+id,{'acbl_amt':acbl_amt, 'amt_bal':amt_bal,'<?php echo $csrf['name'];?>':'<?php echo $csrf['hash'];?>'},function(data){
-		var obj = $.parseJSON(data);
+	var token = window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : '<?php echo $csrf['hash'];?>';
+	$.post('<?php echo base_url()?>admin/accounts/department_acdc_update/'+id,{'acbl_amt':acbl_amt, 'amt_bal':amt_bal,'<?php echo $csrf['name'];?>':token},function(data){
+		var obj = (typeof data === 'string') ? $.parseJSON(data) : data;
+		$('#acbl_amt_'+id).text(acbl_amt);
+		$("#myModal").modal("toggle");
 		alert(obj.msg);
 	});
 }

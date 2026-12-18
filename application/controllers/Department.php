@@ -89,8 +89,7 @@ class Department extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->accounts_model->department_registration();
@@ -138,8 +137,7 @@ class Department extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->accounts_model->department_forgot_password();
@@ -311,8 +309,7 @@ class Department extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$is_uopdate = $this->accounts_model->update_department_profile($data['department_data']['grnt_cd']);
@@ -329,27 +326,22 @@ class Department extends MY_Controller {
 		$this->load->view('layout/footer');
 	}
 	public function logout(){
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
-		);
-		$arr_feed['deptid'] 	= $this->session->userdata('department_data')['users'];
-		$arr_feed['name'] 	= $this->session->userdata('department_data')['user_name'];
-		$arr_feed['mobile'] = $this->session->userdata('department_data')['mb_no'];
-		$arr_feed['email']  = $this->session->userdata('department_data')['emailid'];
-		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
-		if(!$this->session->userdata('department_data')){
+		$dept = $this->session->userdata('department_data');
+		if(!$dept || !is_array($dept)){
 			redirect('department/login');
-		}else{
-			$this->session->unset_userdata('department_data');
-			$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
-			redirect('feedback');
+			return;
 		}
+		$arr_feed = array(
+			'deptid' => $dept['users'] ?? '',
+			'name'   => $dept['user_name'] ?? '',
+			'mobile' => $dept['mb_no'] ?? '',
+			'email'  => $dept['emailid'] ?? '',
+		);
+		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
+		$this->audit_model->log('LOGOUT', 'department', $arr_feed['deptid'] ?: null, 'department', null, 'SUCCESS');
+		$this->session->unset_userdata('department_data');
 		$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
 		redirect('feedback');
-		$this->load->view('layout/header');
-		$this->load->view('pages/department/login',$data);
-		$this->load->view('layout/footer');
 	}
 	
 	public function orders(){

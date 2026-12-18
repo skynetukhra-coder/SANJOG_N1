@@ -46,7 +46,7 @@ function previewImage(file_obj,container_id){
 		var filename =  url.substring(url.lastIndexOf('/') + 1);
 		filename =  filename.substring(filename.lastIndexOf('\\') + 1);
 		if(ext == 'mp4'){
-			$('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+			$('#'+container_id).empty().append($('<em>').text('  ' + filename));
 		}else{
 	      $('#attachment').val(''); 
 	      $('#'+container_id).html('');      

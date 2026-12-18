@@ -1,7 +1,4 @@
 <div class="row">
-<style>
-.col_1{font-weight:bold;}
-</style>
 	<div class="col-md-9 col-sm-8 col-md-push-3 col-sm-push-4">
 		<div class="right-panel">
 			<div class="breadcrumb"><a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_g_ssa'); ?></a> &raquo; <?php echo $this->lang->line('circular_office_order');?></div>
@@ -66,8 +63,8 @@
 															if (preg_match('#^(https?://|/)#i', $u)) { $filename_or_url = $u; }
 														}
 														?>
-														<a href="<?php echo html_escape($filename_or_url) ?>" target="_blank" rel="noopener noreferrer">
-															<img src="<?php echo SITE_BASE_URL?>assets/images/PDF.png" style="max-height:50px;"/>
+														<a href="<?php echo html_escape($filename_or_url) ?>" target="_blank" rel="noopener noreferrer" aria-label="Download PDF">
+															<img src="<?php echo SITE_BASE_URL?>assets/images/PDF.png" alt="Download PDF" style="max-height:50px;"/>
 														</a>
 													</td>
 												</tr>
@@ -85,7 +82,7 @@
 							</tbody>
 						</table>	
 				</div>
-				<div class="paguination"><?php echo $this->pagination->create_links();?></div>
+				<div class="pagination"><?php echo $this->pagination->create_links();?></div>
 				
 			</div>
 		</div>

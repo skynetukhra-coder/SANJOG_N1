@@ -36,8 +36,7 @@ class Subs extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$series = $this->input->post('series');
@@ -161,7 +160,7 @@ class Subs extends MY_Controller {
 						$this->session->unset_userdata('subs_login');
 						$this->session->set_userdata('subscribers_data',$login_details);
 						$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
-						redirect('subs/profile');
+						redirect('subs/dashboard');
 					} else {
 						$data['error'] = 'Invalid or expired OTP.';
 					}
@@ -482,11 +481,12 @@ class Subs extends MY_Controller {
 		$ac_code = $data['subscribers_data']['ac_code'];
 		$series = $data['subscribers_data']['series'];
 		$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
-		$latestRow = $this->db->select('fyear')
-			->from('gpf_summary')
+		$latestRow = $this->db->select('fyear_date AS fyear', false)
+			->from('gpf_annual_ledger')
 			->where('ac_code', $ac_code)
 			->where('series', $series)
-			->order_by('fyear', 'desc')
+			->where('legacy_summary_id IS NOT NULL', null, false)
+			->order_by('fyear_date', 'desc')
 			->limit(1)
 			->get()
 			->row_array();
@@ -510,23 +510,25 @@ class Subs extends MY_Controller {
 		$ac_code = $data['subscribers_data']['ac_code'];
 		$series = $data['subscribers_data']['series'];
 		$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
-		$data['subs_details'] = $this->db->select('fyear')
-			->from('gpf_summary')
+		$data['subs_details'] = $this->db->select('fyear_date AS fyear', false)
+			->from('gpf_annual_ledger')
 			->where('ac_code', $ac_code)
 			->where('series', $series)
-			->order_by('fyear', 'desc')
+			->where('legacy_summary_id IS NOT NULL', null, false)
+			->order_by('fyear_date', 'desc')
 			->limit(5)
 			->get()
 			->result_array();
 		$data['tax_details'] = array();
 		if (!empty($data['subs_details'])) {
 			$years = array_column($data['subs_details'], 'fyear');
-			$data['tax_details'] = $this->db->select('*')
-				->from('gpf_tax_nontax')
-				->where('accode', $ac_code)
+			$data['tax_details'] = $this->db->select('*, fyear, series, ac_code AS accode, tax_month AS month', false)
+				->from('gpf_annual_ledger')
+				->where('ac_code', $ac_code)
 				->where('series', $series)
-				->where_in('fyear', $years)
-				->order_by('fyear', 'desc')
+				->where('ob_nt IS NOT NULL', null, false)
+				->where_in('fyear_date', $years)
+				->order_by('fyear_date', 'desc')
 				->get()
 				->result_array();
 		}
@@ -566,11 +568,12 @@ class Subs extends MY_Controller {
 		$ac_code = $data['subscribers_data']['ac_code'];
 		$series = $data['subscribers_data']['series'];
 		$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
-		$latestRow = $this->db->select('fyear')
-			->from('gpf_summary')
+		$latestRow = $this->db->select('fyear_date AS fyear', false)
+			->from('gpf_annual_ledger')
 			->where('ac_code', $ac_code)
 			->where('series', $series)
-			->order_by('fyear', 'desc')
+			->where('legacy_summary_id IS NOT NULL', null, false)
+			->order_by('fyear_date', 'desc')
 			->limit(1)
 			->get()
 			->row_array();
@@ -594,23 +597,25 @@ class Subs extends MY_Controller {
 		$ac_code = $data['subscribers_data']['ac_code'];
 		$series = $data['subscribers_data']['series'];
 		$data['header']['name'] = $data['subscribers_data']['fst_nme'].' '.$data['subscribers_data']['mid_nme'].' '.$data['subscribers_data']['lst_nme'];
-		$data['subs_details'] = $this->db->select('fyear')
-			->from('gpf_summary')
+		$data['subs_details'] = $this->db->select('fyear_date AS fyear', false)
+			->from('gpf_annual_ledger')
 			->where('ac_code', $ac_code)
 			->where('series', $series)
-			->order_by('fyear', 'desc')
+			->where('legacy_summary_id IS NOT NULL', null, false)
+			->order_by('fyear_date', 'desc')
 			->limit(5)
 			->get()
 			->result_array();
 		$data['tax_details'] = array();
 		if (!empty($data['subs_details'])) {
 			$years = array_column($data['subs_details'], 'fyear');
-			$data['tax_details'] = $this->db->select('*')
-				->from('gpf_tax_nontax')
-				->where('accode', $ac_code)
+			$data['tax_details'] = $this->db->select('*, fyear, series, ac_code AS accode, tax_month AS month', false)
+				->from('gpf_annual_ledger')
+				->where('ac_code', $ac_code)
 				->where('series', $series)
-				->where_in('fyear', $years)
-				->order_by('fyear', 'desc')
+				->where('ob_nt IS NOT NULL', null, false)
+				->where_in('fyear_date', $years)
+				->order_by('fyear_date', 'desc')
 				->get()
 				->result_array();
 		}
@@ -704,9 +709,10 @@ class Subs extends MY_Controller {
 		if ($missing_id <= 0) {
 			return $this->output->set_status_header(400)->set_output(json_encode(array('success' => false, 'message' => 'Invalid missing credit record ID.', 'csrf_hash' => $this->security->get_csrf_hash())));
 		}
-		$orig = $this->db->select('id, series, accno')
-			->from('missingcr')
-			->where('id', $missing_id)
+		$orig = $this->db->select('COALESCE(legacy_id, id) AS id, series, accno', false)
+			->from('gpf_missing_credits_all')
+			->where('record_kind', 'ENTRY')
+			->where('(legacy_id = ' . (int)$missing_id . ' OR (legacy_id IS NULL AND id = ' . (int)$missing_id . '))', null, false)
 			->where('series', $series)
 			->where('accno', $accno)
 			->limit(1)
@@ -765,8 +771,13 @@ class Subs extends MY_Controller {
 			'ipaddress'     => (string)$this->input->ip_address(),
 			'datetime'      => $now
 		);
-		$ok = $this->db->insert('missingcr_reply', $insertData);
+		$insertData['record_kind'] = 'REPLY';
+		$ok = $this->db->insert('gpf_missing_credits_all', $insertData);
 		if ($ok) {
+			$insId = (int)$this->db->insert_id();
+			if ($insId > 0) {
+				$this->db->where('id', $insId)->update('gpf_missing_credits_all', ['legacy_id' => $insId]);
+			}
 			$this->audit_model->log('MISSING_CREDIT_REPLY', 'subs', $series . '/' . $accno, 'subscriber', (string)$missing_id, 'SUCCESS');
 		}
 		echo json_encode(array(
@@ -822,9 +833,10 @@ class Subs extends MY_Controller {
 		if ($missing_id <= 0) {
 			return $this->output->set_status_header(400)->set_output(json_encode(array('success' => false, 'message' => 'Invalid missing credit record ID.', 'csrf_hash' => $this->security->get_csrf_hash())));
 		}
-		$orig = $this->db->select('id, series, accno')
-			->from('missingcr')
-			->where('id', $missing_id)
+		$orig = $this->db->select('COALESCE(legacy_id, id) AS id, series, accno', false)
+			->from('gpf_missing_credits_all')
+			->where('record_kind', 'ENTRY')
+			->where('(legacy_id = ' . (int)$missing_id . ' OR (legacy_id IS NULL AND id = ' . (int)$missing_id . '))', null, false)
 			->where('series', $series)
 			->where('accno', $accno)
 			->limit(1)
@@ -883,8 +895,13 @@ class Subs extends MY_Controller {
 			'ipaddress'     => (string)$this->input->ip_address(),
 			'datetime'      => $now
 		);
-		$ok = $this->db->insert('missingcr_reply', $insertData);
+		$insertData['record_kind'] = 'REPLY';
+		$ok = $this->db->insert('gpf_missing_credits_all', $insertData);
 		if ($ok) {
+			$insId = (int)$this->db->insert_id();
+			if ($insId > 0) {
+				$this->db->where('id', $insId)->update('gpf_missing_credits_all', ['legacy_id' => $insId]);
+			}
 			$this->audit_model->log('MISSING_CREDIT_REPLY', 'subs', $series . '/' . $accno, 'subscriber', (string)$missing_id, 'SUCCESS');
 		}
 		echo json_encode(array(
@@ -976,27 +993,22 @@ class Subs extends MY_Controller {
 	}
 	//Hirani
 	public function logout(){
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
-		);
-		$arr_feed['id'] 	= $this->session->userdata('subscribers_data')['series'].'/WB/'.$this->session->userdata('subscribers_data')['ac_code'];
-		$arr_feed['name'] 	= $this->session->userdata('subscribers_data')['fst_nme'];
-		$arr_feed['mobile'] = $this->session->userdata('subscribers_data')['mobile_no'];
-		$arr_feed['email']  = $this->session->userdata('subscribers_data')['email_id'];
-		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
-				
-		if(!$this->session->userdata('subscribers_data')){
+		$sub = $this->session->userdata('subscribers_data');
+		if(!$sub || !is_array($sub)){
 			redirect('subs/login');
-		}else{
-			$this->audit_model->log('LOGOUT', 'subs', $arr_feed['id'] ?? null, 'subscriber', null, 'SUCCESS');
-			$this->session->unset_userdata('subscribers_data');
-			$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
-			redirect('feedback');
+			return;
 		}
-		$this->load->view('layout/header');
-		$this->load->view('pages/subs/login',$data);
-		$this->load->view('layout/footer');
+		$arr_feed = array(
+			'id'     => ($sub['series'] ?? '') . '/WB/' . ($sub['ac_code'] ?? ''),
+			'name'   => $sub['fst_nme'] ?? '',
+			'mobile' => $sub['mobile_no'] ?? '',
+			'email'  => $sub['email_id'] ?? '',
+		);
+		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
+		$this->audit_model->log('LOGOUT', 'subs', $arr_feed['id'] ?: null, 'subscriber', null, 'SUCCESS');
+		$this->session->unset_userdata('subscribers_data');
+		$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
+		redirect('feedback');
 	}
 	public function ddo_file_status(){
 		if(!$this->session->userdata('subscribers_data')){

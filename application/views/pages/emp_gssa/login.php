@@ -25,7 +25,7 @@
 			<div class="login-box">
 				<div class="portal-auth-header-band portal-band--blue">
 					<div class="band-left">
-						<div class="band-icon"><i class="fa fa-id-card"></i></div>
+						<div class="band-icon"><i class="fa fa-user"></i></div>
 						<div>
 							<h2>Audit-I (GSSA) Employee Portal</h2>
 							<p>Principal Accountant General (Audit-I), West Bengal &bull; Kolkata</p>
@@ -39,7 +39,7 @@
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">
 							<div class="heading">
-								<i class="fa fa-id-card"></i> GSSA Employee Login
+								<i class="fa fa-user"></i> GSSA Employee Login
 							</div>
 							<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 							<form id="login_form" method="post" onsubmit="return check_validation()">
@@ -103,7 +103,6 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 function check_validation(){
 	var error = false;

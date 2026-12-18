@@ -57,14 +57,14 @@
 						foreach($results as $row){?>
 							<tr>
 								<td style = "width : 10%" ><?php echo $sl++ ?></td>
-								<td style = "width : 10%"><?php echo $row['sec_index'] ?>  [<?php echo $row['bo_index'] ?>]</td>
-								<td style = "width : 29%"><?php echo $row['section'] ?></td>	
-								<td style = "width : 15%"><?php echo $row['sec_br_group'] ?></td>
-								<td style = "width : 24%"><?php echo $row['officer_nm'] ?></td>	
+								<td style = "width : 10%"><?php echo html_escape((string)($row['sec_index'] ?? "")); ?>  [<?php echo html_escape((string)($row['bo_index'] ?? "")); ?>]</td>
+								<td style = "width : 29%"><?php echo html_escape((string)($row['section'] ?? "")); ?></td>	
+								<td style = "width : 15%"><?php echo html_escape((string)($row['sec_br_group'] ?? "")); ?></td>
+								<td style = "width : 24%"><?php echo html_escape((string)($row['officer_nm'] ?? "")); ?></td>	
 								<td style = "width : 12%">
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['section_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit &nbsp;</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['section_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit &nbsp;</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['section_id'] ?>')"><i class="icon-remove icon-white"></i>Delete </button>
-									<button class="btn btn-mini btn-warning" onclick="goLink('<?php echo $row['section_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit Link Charge &nbsp;&nbsp;</button>
+									<button class="btn btn-mini btn-warning" onclick="goLink('<?php echo html_escape((string)($row['section_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit Link Charge &nbsp;&nbsp;</button>
 								</td>
 							</tr>
 							<?php

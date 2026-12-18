@@ -82,8 +82,8 @@
 															if (preg_match('#^(https?://|/)#i', $u)) { $filename_or_url = $u; }
 														}
 														?>
-														<a href="<?php echo html_escape($filename_or_url) ?>" target="_blank" rel="noopener noreferrer">															
-															<img src="<?php echo SITE_BASE_URL?>assets/images/PDF.png" style="max-height:50px;"/>
+														<a href="<?php echo html_escape($filename_or_url) ?>" target="_blank" rel="noopener noreferrer" aria-label="Download PDF">															
+															<img src="<?php echo SITE_BASE_URL?>assets/images/PDF.png" alt="Download PDF" style="max-height:50px;"/>
 														</a>
 													</td>
 												</tr>

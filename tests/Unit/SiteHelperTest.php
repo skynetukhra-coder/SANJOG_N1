@@ -59,4 +59,20 @@ final class SiteHelperTest extends SanjogTestCaseBase {
         $this->assertStringContainsString('https://e-hrms.gov.in', $banner);
         $this->assertStringContainsString('rel="noopener noreferrer"', $banner);
     }
+
+    public function testEmployeeAvatarFallbackHandlesNullAndMissingFiles(): void {
+        $maleUrl = sanjog_employee_avatar_url(null, 'MALE');
+        $this->assertStringContainsString('dummy-profile-pic-male.jpg', $maleUrl);
+
+        $femaleMissing = sanjog_employee_avatar_url('nonexistent_pic_123.jpg', 'FEMALE');
+        $this->assertStringContainsString('dummy-female.png', $femaleMissing);
+
+        $errAttr = sanjog_employee_avatar_onerror('FEMALE');
+        $this->assertStringContainsString('dummy-female.png', $errAttr);
+
+        $bar = sanjog_portal_backbar('/emp/dashboard', 'Employee Dashboard', 'Office Orders <2026>');
+        $this->assertStringContainsString('portal-backbar', $bar);
+        $this->assertStringContainsString('Back to Employee Dashboard', $bar);
+        $this->assertStringContainsString('Office Orders &lt;2026&gt;', $bar);
+    }
 }

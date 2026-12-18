@@ -7,12 +7,18 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 ?>
 <div class="portal-sidebar-tree on-site-tree">
 	<h3 class="sidebar-header">
-		<i class="fa fa-id-badge"></i>
+		<i class="fa fa-user"></i>
 		<span><?php echo isset($name) && !empty($name) ? htmlspecialchars($name) : "Employee Services"; ?></span>
 	</h3>
 	<div id="tree" class="span3">
 		<ul id="menu-group-1" class="nav menu">  
 			
+			<li class="item-direct">
+				<a class="tree-link" href="<?php echo SITE_BASE_URL?>emp/dashboard" style="font-weight:600;">
+					<span class="sign"><i class="fa fa-lg fa-tachometer"></i></span>
+					<span class="lbl"><?php echo $this->lang->line('my_dash') ?: 'My Dashboard'; ?></span>
+				</a>
+			</li>
 			<li class="item-direct">
 				<a class="tree-link" href="<?php echo SITE_BASE_URL?>emp/information">
 					<span class="sign"><i class="fa fa-lg fa-user"></i></span>
@@ -20,7 +26,7 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 				</a>
 			</li>
 			<li class="item-direct">
-				<a class="tree-link" href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer" style="background:#eff6ff; color:#1e3a8a; font-weight:600;">
+				<a class="tree-link ehrms-nav-highlight" href="<?php echo ehrms_portal_url(); ?>" target="_blank" rel="noopener noreferrer">
 					<span class="sign"><i class="fa fa-lg fa-external-link"></i></span>
 					<span class="lbl">e-HRMS 2.0 Portal (New HR)</span>
 				</a>
@@ -109,7 +115,22 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
                         </li>
 						<li>
                             <a href="<?php echo SITE_BASE_URL?>emp/service_book">
-								<span class="lbl">Service Book Documents</span>                      
+								<span class="lbl">Service Book (Archive)</span>                      
+							</a>
+                        </li>
+						<li>
+                            <a href="<?php echo SITE_BASE_URL?>emp/apar_booklet">
+								<span class="lbl">APAR Booklet (Archive)</span>                      
+							</a>
+                        </li>
+						<li>
+                            <a href="<?php echo SITE_BASE_URL?>emp/gpf_statement">
+								<span class="lbl">GPF Statement</span>                      
+							</a>
+                        </li>
+						<li>
+                            <a href="<?php echo SITE_BASE_URL?>emp/emp_form_sixteen">
+								<span class="lbl">Form-16 Certificates</span>                      
 							</a>
                         </li>
 						<li>
@@ -119,7 +140,22 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 						</li>
 						<li>
                             <a href="<?php echo SITE_BASE_URL?>emp/family">
-								<span class="lbl">Family Members</span>                      
+								<span class="lbl">Family Members (Archive)</span>                      
+							</a>
+						</li>
+						<li>
+                            <a href="<?php echo SITE_BASE_URL?>emp/loan_details">
+								<span class="lbl">Loans &amp; Advances (Archive)</span>                      
+							</a>
+						</li>
+						<li>
+                            <a href="<?php echo SITE_BASE_URL?>emp/bill_details">
+								<span class="lbl">HR / LTC Bills (Archive)</span>                      
+							</a>
+						</li>
+						<li>
+                            <a href="<?php echo SITE_BASE_URL?>emp/transfer_order">
+								<span class="lbl">Transfer Orders (Archive)</span>                      
 							</a>
 						</li>
 				</ul>
@@ -222,7 +258,7 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 							</li>
 						</ul>
 				</li>
-			<?php if($empid == 'ACIPN6392E' || $empid == 'BVOPB8179D' || $empid == 'AUMPB6168Q' ){ ?>				
+			<?php if(sanjog_has_special_role($empid, 'doc_verifiers')){ ?>				
 				<li class="deeper parent">
 						<a class="tree-parent" data-toggle="collapse" data-parent="#menu-group-1" href="#sub-7">
 							<span class="sign"><i class="fa fa-lg fa-caret-right"></i></span>
@@ -242,7 +278,7 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 						</ul>
 				</li>	
 			<?php } ?>
-			<?php if($level_pay >= 8 || $desig == 'PR. ACCOUNTANT GENERAL' || $desig == 'DY. ACCOUNTANT GENERAL' || $desig == 'SR.DY. ACCOUNTANT GENERAL' || $empid == 'SR. ACCOUNTS OFFICER' || $empid == 'ASSTT. ACCOUNTS OFFICER' || $empid == 'SUPERVISOR' ){ ?>
+			<?php if($level_pay >= 8 || $desig == 'PR. ACCOUNTANT GENERAL' || $desig == 'DY. ACCOUNTANT GENERAL' || $desig == 'SR.DY. ACCOUNTANT GENERAL' || $desig == 'SR. ACCOUNTS OFFICER' || $desig == 'ASSTT. ACCOUNTS OFFICER' || $desig == 'SUPERVISOR' ){ ?>
 				<li class="deeper parent">
                     <a class="tree-parent" data-toggle="collapse" data-parent="#menu-group-1" href="#sub-8">
                         <span class="sign"><i class="fa fa-lg fa-caret-right"></i></span>
@@ -302,7 +338,7 @@ $rol_st = isset($emp_data['rol_st']) ? $emp_data['rol_st']: 'N';
 								</a>
 							</li>
 							<?php } ?>
-							<?php if($desig == 'DY. ACCOUNTANT GENERAL' || $desig == 'SR.DY. ACCOUNTANT GENERAL' || in_array($empid, array('ABMPN8092N', 'AEJPM4439C', 'ABVPC6794M', 'AFGPP1627K', 'AUMPB6168Q')) || !empty($this->session->userdata('is_grievance_admin'))){ ?>
+							<?php if($desig == 'DY. ACCOUNTANT GENERAL' || $desig == 'SR.DY. ACCOUNTANT GENERAL' || sanjog_has_special_role($empid, 'grievance_monitors') || !empty($this->session->userdata('is_grievance_admin'))){ ?>
 							<li>
 								<a href="<?php echo SITE_BASE_URL?>emp/grievance_all">     
 									<span class="lbl">Grievance Process</span>                      

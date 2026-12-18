@@ -51,7 +51,7 @@
                 <div class="muted pull-left">List of Credit (CL / RH)</div>
                 <div class="header-btn-wrap">
                    <button class="btn btn-success"
-                        onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>administration/leave_debit_upload'">
+                        onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>admin_iii/leave_debit_upload'">
                         <i class="icon-plus icon-white"></i> Add or Update Leave</button>
                 </div>
             </div>
@@ -83,18 +83,18 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['empname'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-                                    <td><?php echo $row['leave_cr_year'] ?></td>
-                                    <td><?php echo $row['leave_type'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['empname'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_cr_year'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_type'] ?? "")); ?></td>
                                     <td><?php echo get_datepicker_date($row['cr_from_date'])?></td>.
 									<td><?php echo get_datepicker_date($row['cr_to_date'])?></td>
-                                    <td><?php echo $row['no_days']?></td>
-									<td><?php echo $row['leave_cb']?></td>
-									<td><?php echo $row['status'] ?></td>
+                                    <td><?php echo html_escape((string)($row['no_days'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['leave_cb'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
 									<td><button class="btn btn-mini btn-warning"
-                                            onclick="goEdit('<?php echo $row['leavcr_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['leavcr_id'] ?? "")); ?>')"><i
                                             class="icon-pencil icon-white"></i>Edit</button>
 									</td>
                                 </tr>

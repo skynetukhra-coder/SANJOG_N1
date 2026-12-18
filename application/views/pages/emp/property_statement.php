@@ -30,6 +30,7 @@
 				</div>
 			</div>
 			<div class="login-box">
+				<?php echo ehrms_archive_banner('Immovable Property / Asset Declarations'); ?>
 					<div class="new-cont medium whats-new">
 						<ul class="nav nav-tabs " style="background-color: ">
 							<li><a data-toggle="tab" href="#tab" onclick="mySBook()" >Service Book</a></li>
@@ -113,7 +114,6 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 function goPrint(id, type) {
     if (id != undefined) {

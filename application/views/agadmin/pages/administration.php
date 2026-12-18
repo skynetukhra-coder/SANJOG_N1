@@ -29,12 +29,12 @@
                   <tr>
                     <td><?php echo $sl++; ?></td>
                     <td><?php echo isset($row['page_name']) ? html_escape($row['page_name']) : '-'; ?></td>
-                    <td><?php echo (!empty($row['page_url'])) ? '<a href="'.AGAE_BASE_URL.'page/'.$row['page_url'].'" target="_blank" rel="noopener noreferrer">'.AGAE_BASE_URL.'page/'.$row['page_url'].'</a>' : '-'; ?></td>
+                    <td><?php echo (!empty($row['page_url'])) ? '<a href="'.AGAE_BASE_URL.'page/'.html_escape($row['page_url']).'" target="_blank" rel="noopener noreferrer">'.AGAE_BASE_URL.'page/'.html_escape($row['page_url']).'</a>' : '-'; ?></td>
                     <td><?php echo isset($row['type']) ? html_escape($row['type']) : '-'; ?></td>
                     <td><?php echo isset($row['status']) ? html_escape($row['status']) : '-'; ?></td>
                     <td>
                       <?php if(isset($row['page_id'])){ ?>
-                        <button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['page_id']; ?>','<?php echo isset($row['type']) ? $row['type'] : ''; ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+                        <button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape($row['page_id']); ?>','<?php echo isset($row['type']) ? html_escape($row['type']) : ''; ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
                       <?php } ?>
                     </td>
                   </tr>

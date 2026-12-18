@@ -313,11 +313,12 @@ class Accounts extends MY_Controller {
 				$users = isset($record['users']) ? $record['users'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('treasury_master',array('users'=>$users));
+				$res = $this->db->get_where('stakeholder_masters',array('entity_type'=>'TREASURY','users'=>$users));
 				if($res->num_rows() > 0){
-					$this->db->where('users',$users)->update('treasury_master',$record);
+					$this->db->where('entity_type','TREASURY')->where('users',$users)->update('stakeholder_masters',$record);
 				}else{
-					$this->db->insert('treasury_master',$record);
+					$record['entity_type'] = 'TREASURY';
+					$this->db->insert('stakeholder_masters',$record);
 				}
 				
 			}
@@ -353,7 +354,7 @@ class Accounts extends MY_Controller {
 		$response = $this->wing_model->get_treasury_obsuspense($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/treasury_obsuspense';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/treasury_obsuspense';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -453,17 +454,19 @@ class Accounts extends MY_Controller {
 				$record['action_status'] = 'Pending';
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('treasury_obsuspense',array('treasury_code'=>$treasury_code,'fin_year'=>$fin_year,'month_tr'=>$month_tr));
+				$res = $this->db->get_where('treasury_adjustments_ir',array('adj_type'=>'OB_SUSPENSE','treasury_code'=>$treasury_code,'fin_year'=>$fin_year,'month_tr'=>$month_tr));
 				if($res->num_rows() > 0){
-					$this->db->where('treasury_code',$treasury_code)
+					$this->db->where('adj_type','OB_SUSPENSE')
+							 ->where('treasury_code',$treasury_code)
 							 ->where('fin_year',$fin_year)
 							 ->where('month_tr',$month_tr)
 							 ->where('major_head',$major_head)
 							 ->where('lop_cac',$lop_cac)
 							 ->where('voucher_challan',$voucher_challan)
-					->update('treasury_obsuspense',$record);
+					->update('treasury_adjustments_ir',$record);
 				}else{
-					$this->db->insert('treasury_obsuspense',$record);
+					$record['adj_type'] = 'OB_SUSPENSE';
+					$this->db->insert('treasury_adjustments_ir',$record);
 				}
 				
 			}
@@ -503,7 +506,7 @@ class Accounts extends MY_Controller {
 		$response = $this->wing_model->get_treasury_treasury_correction_slips($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/treasury_currection_slip';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/treasury_currection_slip';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -527,7 +530,7 @@ class Accounts extends MY_Controller {
 		$response = $this->wing_model->get_treasury_misclassification($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/treasury_misclassification';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/treasury_misclassification';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -630,9 +633,10 @@ class Accounts extends MY_Controller {
 				$record['action_status'] = 'Pending';
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records existstr_mn
-				$res = $this->db->get_where('treasury_misclassification',array('yr_ta'=>$yr_ta,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'grnt_cd'=>$grnt_cd,'lop_cac'=>$lop_cac,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no,));
+				$res = $this->db->get_where('treasury_adjustments_ir',array('adj_type'=>'MISCLASSIFICATION','yr_ta'=>$yr_ta,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'grnt_cd'=>$grnt_cd,'lop_cac'=>$lop_cac,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no,));
 				if($res->num_rows() > 0){
-					$this->db->where('yr_ta',$yr_ta)
+					$this->db->where('adj_type','MISCLASSIFICATION')
+							 ->where('yr_ta',$yr_ta)
 							 ->where('tr_mn',$tr_mn)
 							 ->where('tr_cd',$tr_cd)
 							  ->where('grnt_cd',$grnt_cd)
@@ -640,9 +644,10 @@ class Accounts extends MY_Controller {
 							 ->where('ddo',$ddo)
 							 ->where('mjh_cd',$mjh_cd)
 							 ->where('tv_tc_no',$tv_tc_no)
-					->update('treasury_misclassification',$record);
+					->update('treasury_adjustments_ir',$record);
 				}else{
-					$this->db->insert('treasury_misclassification',$record);
+					$record['adj_type'] = 'MISCLASSIFICATION';
+					$this->db->insert('treasury_adjustments_ir',$record);
 				}
 				
 			}
@@ -796,11 +801,12 @@ class Accounts extends MY_Controller {
 				$users = isset($record['users']) ? $record['users'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('department_master',array('users'=>$users));
+				$res = $this->db->get_where('stakeholder_masters',array('entity_type'=>'DEPARTMENT','users'=>$users));
 				if($res->num_rows() > 0){
-					$this->db->where('users',$users)->update('department_master',$record);
+					$this->db->where('entity_type','DEPARTMENT')->where('users',$users)->update('stakeholder_masters',$record);
 				}else{
-					$this->db->insert('department_master',$record);
+					$record['entity_type'] = 'DEPARTMENT';
+					$this->db->insert('stakeholder_masters',$record);
 				}
 				
 			}
@@ -837,7 +843,7 @@ class Accounts extends MY_Controller {
 		$response = $this->emp_model->get_admin_da_cadare($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/da_cadare';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/da_cadare';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -959,12 +965,12 @@ class Accounts extends MY_Controller {
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('employee_master',array('empid'=>$empid,'da_cadare'=>1));
+				$res = $this->db->get_where('employee_profiles',array('empid'=>$empid,'da_cadare'=>1));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->where('da_cadare',1)->update('employee_master',$record);
+					$this->db->where('empid',$empid)->where('da_cadare',1)->update('employee_profiles',$record);
 				}else{
 					$record['da_cadare'] = 1;
-					$this->db->insert('employee_master',$record);
+					$this->db->insert('employee_profiles',$record);
 				}
 				
 			}
@@ -1078,11 +1084,11 @@ class Accounts extends MY_Controller {
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('employee_details',array('empid'=>$empid));
+				$res = $this->db->get_where('employee_profiles',array('empid'=>$empid));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->update('employee_details',$record);
+					$this->db->where('empid',$empid)->update('employee_profiles',$record);
 				}else{
-					$this->db->insert('employee_details',$record);
+					$this->db->insert('employee_profiles',$record);
 				}
 				
 			}
@@ -1197,6 +1203,7 @@ class Accounts extends MY_Controller {
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['doc_kind'] = 'ACCOUNTS_MONTHLY';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -1204,10 +1211,10 @@ class Accounts extends MY_Controller {
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('accounts_monthly',$bulk);
+					$this->db->insert_batch('accounts_reports_files',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('accounts_monthly',$upload);
+				$this->db->insert_batch('accounts_reports_files',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -1320,6 +1327,7 @@ class Accounts extends MY_Controller {
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['doc_kind'] = 'ACCOUNTS_QUARTERLY';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -1327,10 +1335,10 @@ class Accounts extends MY_Controller {
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('accounts_quarterly',$bulk);
+					$this->db->insert_batch('accounts_reports_files',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('accounts_quarterly',$upload);
+				$this->db->insert_batch('accounts_reports_files',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -1443,6 +1451,7 @@ class Accounts extends MY_Controller {
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['doc_kind'] = 'ACCOUNTS_YEARLY';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -1450,10 +1459,10 @@ class Accounts extends MY_Controller {
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('accounts_yearly',$bulk);
+					$this->db->insert_batch('accounts_reports_files',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('accounts_yearly',$upload);
+				$this->db->insert_batch('accounts_reports_files',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -1605,11 +1614,12 @@ class Accounts extends MY_Controller {
 				$ddo_cd = isset($record['ddo_cd']) ? $record['ddo_cd'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('ddo_master',array('ddo_cd'=>$ddo_cd));
+				$res = $this->db->get_where('stakeholder_masters',array('entity_type'=>'DDO','ddo_cd'=>$ddo_cd));
 				if($res->num_rows() > 0){
-					$this->db->where('ddo_cd',$ddo_cd)->update('ddo_master',$record);
+					$this->db->where('entity_type','DDO')->where('ddo_cd',$ddo_cd)->update('stakeholder_masters',$record);
 				}else{
-					$this->db->insert('ddo_master',$record);
+					$record['entity_type'] = 'DDO';
+					$this->db->insert('stakeholder_masters',$record);
 				}
 				
 			}
@@ -1645,7 +1655,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_accounts_circular_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/circular_office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/circular_office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1795,6 +1805,7 @@ public function circular_office_order(){
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['item_type'] = 'CIRCULAR';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -1802,10 +1813,10 @@ public function circular_office_order(){
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('circular_office_order',$bulk);
+					$this->db->insert_batch('notices_bulletins_faq',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('circular_office_order',$upload);
+				$this->db->insert_batch('notices_bulletins_faq',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -1852,7 +1863,7 @@ public function circular_office_order(){
 //		$response = $this->wing_model->get_accounts_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2044,7 +2055,7 @@ public function circular_office_order(){
 		$response = $this->emp_model->get_employees_issued_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/order_employee';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/order_employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2065,7 +2076,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_department_files($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/department_files';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/department_files';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2400,7 +2411,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_department_investment($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/department_investment';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/department_investment';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2542,18 +2553,20 @@ public function circular_office_order(){
 				$tv_tc_no = isset($record['tv_tc_no']) ? $record['tv_tc_no'] : 0;
 				
 				// check records exists
-				$res = $this->db->get_where('department_investment',array('yr_ta'=>$yr_ta,'grnt_cd'=>$grnt_cd,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no));
+				$res = $this->db->get_where('department_registers',array('reg_type'=>'INVESTMENT','yr_ta'=>$yr_ta,'grnt_cd'=>$grnt_cd,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no));
 				if($res->num_rows() > 0){
-					$this->db->where('yr_ta',$yr_ta)
+					$this->db->where('reg_type','INVESTMENT')
+							 ->where('yr_ta',$yr_ta)
 							 ->where('grnt_cd',$grnt_cd)
 							 ->where('tr_mn',$tr_mn)
 							 ->where('tr_cd',$tr_cd)
 							 ->where('ddo',$ddo)
 							 ->where('mjh_cd',$mjh_cd)
 							 ->where('tv_tc_no',$tv_tc_no)
-					->update('department_investment',$record);
+					->update('department_registers',$record);
 				}else{
-					$this->db->insert('department_investment',$record);
+					$record['reg_type'] = 'INVESTMENT';
+					$this->db->insert('department_registers',$record);
 				}
 				
 			}
@@ -2631,7 +2644,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_department_gia($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/department_gia';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/department_gia';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2661,7 +2674,7 @@ public function circular_office_order(){
 		$credit_to_bank = $this->input->post('credit_to_bank',true);
 		$gia_amt = $this->input->post('gia_amt',true);
 		$bal_amt = $this->input->post('bal_amt',true);
-		$this->db->where('recd_id',$id)->update('department_gia',array('credit_to_bank'=>$credit_to_bank,'gia_amt'=>$gia_amt,'bal_amt'=>$bal_amt));
+		$this->db->where('reg_type','GIA')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('department_registers',array('credit_to_bank'=>$credit_to_bank,'gia_amt'=>$gia_amt,'bal_amt'=>$bal_amt));
 
 		$res = array('msg'=>'Successfully updated');
 		echo json_encode($res);
@@ -2759,18 +2772,20 @@ public function circular_office_order(){
 				$gia_amt = isset($record['gia_amt']) ? $record['gia_amt'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('department_gia',array('fin_yr'=>$fin_yr,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no,'gia_amt'=>$gia_amt));
+				$res = $this->db->get_where('department_registers',array('reg_type'=>'GIA','fin_yr'=>$fin_yr,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no,'gia_amt'=>$gia_amt));
 				if($res->num_rows() > 0){
-					$this->db->where('fin_yr',$fin_yr)
+					$this->db->where('reg_type','GIA')
+							 ->where('fin_yr',$fin_yr)
 							 ->where('tr_mn',$tr_mn)
 							 ->where('tr_cd',$tr_cd)
 							 ->where('ddo',$ddo)
 							 ->where('mjh_cd',$mjh_cd)
 							 ->where('tv_tc_no',$tv_tc_no)
 							 ->where('gia_amt',$gia_amt)
-					->update('department_gia',$record);
+					->update('department_registers',$record);
 				}else{
-					$this->db->insert('department_gia',$record);
+					$record['reg_type'] = 'GIA';
+					$this->db->insert('department_registers',$record);
 				}
 				
 			}
@@ -2846,7 +2861,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_department_acdc($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/department_acdc';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/department_acdc';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -2857,7 +2872,7 @@ public function circular_office_order(){
 	public function department_acdc_update($id=''){
 		$acbl_amt = $this->input->post('acbl_amt',true);
 		$amt_bal = $this->input->post('amt_bal',true);
-		$this->db->where('recd_id',$id)->update('department_acdc',array('acbl_amt'=>$acbl_amt,'amt_bal'=>$amt_bal));
+		$this->db->where('reg_type','ACDC')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('department_registers',array('acbl_amt'=>$acbl_amt,'amt_bal'=>$amt_bal));
 		$res = array('msg'=>'Successfully updated');
 		echo json_encode($res);
 	}
@@ -2966,17 +2981,19 @@ public function circular_office_order(){
 				$tv_tc_no = isset($record['tv_tc_no']) ? $record['tv_tc_no'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('department_acdc',array('fin_yr'=>$fin_yr,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no));
+				$res = $this->db->get_where('department_registers',array('reg_type'=>'ACDC','fin_yr'=>$fin_yr,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no));
 				if($res->num_rows() > 0){
-					$this->db->where('fin_yr',$fin_yr)
+					$this->db->where('reg_type','ACDC')
+							 ->where('fin_yr',$fin_yr)
 							 ->where('tr_mn',$tr_mn)
 							 ->where('tr_cd',$tr_cd)
 							 ->where('ddo',$ddo)
 							 ->where('mjh_cd',$mjh_cd)
 							 ->where('tv_tc_no',$tv_tc_no)
-					->update('department_acdc',$record);
+					->update('department_registers',$record);
 				}else{
-					$this->db->insert('department_acdc',$record);
+					$record['reg_type'] = 'ACDC';
+					$this->db->insert('department_registers',$record);
 				}
 				
 			}
@@ -3012,7 +3029,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_department_loan_advance($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/department_loan_advance';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/department_loan_advance';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3153,18 +3170,20 @@ public function circular_office_order(){
 				$tv_tc_no = isset($record['tv_tc_no']) ? $record['tv_tc_no'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('department_loan_advance',array('yr_ta'=>$yr_ta,'grnt_cd'=>$grnt_cd,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no));
+				$res = $this->db->get_where('department_registers',array('reg_type'=>'LOAN_ADVANCE','yr_ta'=>$yr_ta,'grnt_cd'=>$grnt_cd,'tr_mn'=>$tr_mn,'tr_cd'=>$tr_cd,'ddo'=>$ddo,'mjh_cd'=>$mjh_cd,'tv_tc_no'=>$tv_tc_no));
 				if($res->num_rows() > 0){
-					$this->db->where('yr_ta',$yr_ta)
+					$this->db->where('reg_type','LOAN_ADVANCE')
+							 ->where('yr_ta',$yr_ta)
 							 ->where('grnt_cd',$grnt_cd)
 							 ->where('tr_mn',$tr_mn)
 							 ->where('tr_cd',$tr_cd)
 							 ->where('ddo',$ddo)
 							 ->where('mjh_cd',$mjh_cd)
 							 ->where('tv_tc_no',$tv_tc_no)
-					->update('department_loan_advance',$record);
+					->update('department_registers',$record);
 				}else{
-					$this->db->insert('department_loan_advance',$record);
+					$record['reg_type'] = 'LOAN_ADVANCE';
+					$this->db->insert('department_registers',$record);
 				}
 				
 			}
@@ -3202,7 +3221,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_accounts_all_circular($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/document_order';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/document_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3310,7 +3329,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_all_treasury_orders($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/treasury_orders';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/treasury_orders';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3329,7 +3348,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_treasury_concerned_orders($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/treasury_document';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/treasury_document';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3608,7 +3627,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_treasury_outstanding_paras($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/treasury_outsttanding_paras';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/treasury_outsttanding_paras';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3756,11 +3775,12 @@ public function circular_office_order(){
 				$record['para_status'] = 'Pending';
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records existstr_mn
-				$res = $this->db->get_where('treasury_ir_paras',array('tr_cd'=>$tr_cd,'para_year'=>$para_year,'para_month'=>$para_month));
+				$res = $this->db->get_where('treasury_adjustments_ir',array('adj_type'=>'IR_PARA','tr_cd'=>$tr_cd,'para_year'=>$para_year,'para_month'=>$para_month));
 				if($res->num_rows() > 0){
-					$this->db->where('tr_cd',$tr_cd)->where('para_year',$para_year)->where('para_month',$para_month)->update('treasury_ir_paras',$record);
+					$this->db->where('adj_type','IR_PARA')->where('tr_cd',$tr_cd)->where('para_year',$para_year)->where('para_month',$para_month)->update('treasury_adjustments_ir',$record);
 				}else{
-					$this->db->insert('treasury_ir_paras',$record);
+					$record['adj_type'] = 'IR_PARA';
+					$this->db->insert('treasury_adjustments_ir',$record);
 				}
 				
 			}
@@ -3800,7 +3820,7 @@ public function circular_office_order(){
 		$response = $this->wing_model->get_treasury_reports($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/treasury_reports';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/treasury_reports';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -3985,7 +4005,7 @@ public function exam_result(){
 		$response = $this->wing_model->get_exam_result($page_no);
 		$data['result'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/exam_result';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/exam_result';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4134,6 +4154,7 @@ public function exam_result(){
 						$up_arr[$headers[$key]]	= $val;
 					}
 				}
+				$up_arr['item_type'] = 'EXAM_RESULT';
 				$upload[] = $up_arr;				
 			}
 			$bulk_elem = 10;
@@ -4141,10 +4162,10 @@ public function exam_result(){
 			if( count($upload) > $bulk_elem ){
 				$bulk_upload = array_chunk($upload,$bulk_elem);
 				foreach($bulk_upload as $bulk){
-					$this->db->insert_batch('exam_results',$bulk);
+					$this->db->insert_batch('notices_bulletins_faq',$bulk);
 				}
 			}else{
-				$this->db->insert_batch('exam_results',$upload);
+				$this->db->insert_batch('notices_bulletins_faq',$upload);
 			}
 			
 			$db_error = $this->db->error();
@@ -4184,7 +4205,7 @@ public function exam_result(){
 		
 		$data['all_groups'] = $this->common_model->get_all_groups();
 		
-		$config['base_url'] = base_url().'/admin/accounts/feedback';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/feedback';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4296,7 +4317,7 @@ public function exam_result(){
 		$response = $this->emp_model->get_epabx_extension_list_accounts($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/epabx_list';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/epabx_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4342,7 +4363,7 @@ public function exam_result(){
 		$response = $this->accounts_model->get_all_treasury_insp_records($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/treasury_inspection';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/treasury_inspection';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4358,7 +4379,11 @@ public function exam_result(){
 			$ins_id= $this->input->post('try_insp_id',true);
 		}else{
 			$ins_id= date('Y').date('m').$data['max_id']+1;		
-			$this->db->insert('treasury_inspection_master',array('try_insp_id'=>$ins_id));
+			$this->db->insert('treasury_adjustments_ir',array('adj_type'=>'INSPECTION_MASTER','try_insp_id'=>$ins_id));
+			$insTryId = (int)$this->db->insert_id();
+			if ($insTryId > 0) {
+				$this->db->where('id', $insTryId)->update('treasury_adjustments_ir', array('legacy_id' => $insTryId));
+			}
 		}
 			
 		$data['employees'] = $this->emp_model->get_all_employee_list();
@@ -4555,14 +4580,14 @@ public function exam_result(){
 				$training_from = isset($record['training_from']) ? $record['training_from'] : 0;
 				$record['update_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('treasury_inspection_master',array('try_insp_id'=>$try_insp_id,'insp_year'=>$insp_year));
+				$res = $this->db->get_where('treasury_adjustments_ir',array('adj_type'=>'INSPECTION_MASTER','try_insp_id'=>$try_insp_id,'insp_year'=>$insp_year));
 				if($res->num_rows() > 0){
 					
-					$this->db->where('try_insp_id',$try_insp_id)->where('insp_year',$insp_year)->update('treasury_inspection_master',$record);
+					$this->db->where('adj_type','INSPECTION_MASTER')->where('try_insp_id',$try_insp_id)->where('insp_year',$insp_year)->update('treasury_adjustments_ir',$record);
 				}else{					
-					$this->db->insert('treasury_inspection_master',$record);
+					$record['adj_type'] = 'INSPECTION_MASTER';
+					$this->db->insert('treasury_adjustments_ir',$record);
 				}
-				$this->db->insert('commutation_factors',$record);
 			}
 			$db_error = $this->db->error();
 			if(!empty($db_error) && $db_error['code'] != 0 && trim($db_error['message']) != ''){
@@ -4674,7 +4699,7 @@ public function exam_result(){
 		$data['training_ids'] = $this->accounts_model->get_all_inspection_ids();
 		$data['training_types'] = $this->accounts_model->get_all_treasuries_inspected();
 		
-		$config['base_url'] = base_url().'/admin/accounts/treasury_inspector_record';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/treasury_inspector_record';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4712,7 +4737,7 @@ public function exam_result(){
 		$this->_require_post_method();
 		$id = $this->uri->segment(4);
 		if(!empty($id)){
-			$this->db->where('try_insp_id',$id)->delete('treasury_inspection_master');
+			$this->db->where('adj_type','INSPECTION_MASTER')->where('try_insp_id',$id)->delete('treasury_adjustments_ir');
 			$this->session->set_flashdata('success','Successfully deleted.');
 		}
 		redirect(ADMIN_BASE_URL.'accounts/treasury_inspection');
@@ -4799,7 +4824,7 @@ public function exam_result(){
 		$response = $this->accounts_model->employee_trainings($page_no);
 		$data['results'] = $response['results'];
 				
-		$config['base_url'] = base_url().'/admin/accounts/training';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/training';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4819,7 +4844,7 @@ public function exam_result(){
 		$response = $this->accounts_model->get_transfer_master($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/section_transfer';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/section_transfer';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -4843,7 +4868,11 @@ public function exam_result(){
 			$ins_id= $this->input->post('trans_ord_id',true);
 		}else{
 			$ins_id= date('Y').date('m').$data['max_id']+1;		
-			$this->db->insert('section_transfer_master',array('transf_order_id'=>$ins_id));
+			$this->db->insert('sections_and_transfers',array('sec_kind'=>'TRANSFER_MASTER','transf_order_id'=>$ins_id));
+			$insTransId = (int)$this->db->insert_id();
+			if ($insTransId > 0) {
+				$this->db->where('id', $insTransId)->update('sections_and_transfers', array('legacy_id' => $insTransId));
+			}
 		}
 		
 		$data['employees'] = $this->emp_model->get_all_employee_list();
@@ -5012,7 +5041,7 @@ public function exam_result(){
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->accounts_model->get_employee_transfer_records($page_no,$t_id);
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/accounts/section_transfer_record';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/section_transfer_record';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -5114,7 +5143,7 @@ public function exam_result(){
 		$response = $this->accounts_model->get_admin_section_allotted($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/accounts/section_allotment';
+		$config['base_url'] = ADMIN_BASE_URL.'accounts/section_allotment';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);

@@ -115,9 +115,9 @@
 							<td><?php echo date('d-m-Y',strtotime($row['feed_date']))?></td>
 							<td><?php echo html_escape($row['status']) ?></td>
 							<td style = "width: 7%; text-align: right">
-								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['feed_id'] ?>')"><i class="icon-pencil icon-white"></i>&nbsp;&nbsp;Edit&nbsp;&nbsp;</button><br>
-								<button class="btn btn-mini btn-warning" onclick="goClose('<?php echo $row['feed_id'] ?>')"><i class="icon-pencil icon-white"></i>Close&nbsp;</button></br>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['feed_id'] ?>')"><i class="icon-remove icon-white"></i>Delete</button>
+								<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['feed_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>&nbsp;&nbsp;Edit&nbsp;&nbsp;</button><br>
+								<button class="btn btn-mini btn-warning" onclick="goClose('<?php echo html_escape((string)($row['feed_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>Close&nbsp;</button></br>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['feed_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i>Delete</button>
 							</td>
 						</tr>
 				<?php
@@ -157,8 +157,9 @@ function goDelete(id){
 function goEdit(id){
 	if(id == undefined){
 		alert('Wrong input!');
+		return;
 	}
-	type = $('#visit_for_'+id).html();
+	var type = $.trim($('#visit_for_'+id).text());
 	var html = '<div class="control-form">';
 	html += '<label class="control-label" style="font-weight:bold">Purpose of Visit :</label>';
 	html += '<div class="controls">';
@@ -180,10 +181,11 @@ function goEdit(id){
 }
 function updateFeedback(id){
 	var visit_for = $('input[name=visit_for]:checked').val();
-	$('#visit_for_'+id).html(visit_for);
-	$("#myModal").modal("toggle");
-	$.post('<?php echo base_url()?>admin/feedback/update/'+id,{'visit_for':visit_for,'<?php echo $csrf['name'];?>':'<?php echo $csrf['hash'];?>'},function(data){
-		var obj = $.parseJSON(data);
+	var token = window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : '<?php echo $csrf['hash'];?>';
+	$.post('<?php echo base_url()?>admin/feedback/update/'+id,{'visit_for':visit_for,'<?php echo $csrf['name'];?>':token},function(data){
+		var obj = (typeof data === 'string') ? $.parseJSON(data) : data;
+		$('#visit_for_'+id).text(visit_for);
+		$("#myModal").modal("toggle");
 		alert(obj.msg);
 	});
 	

@@ -63,18 +63,18 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['name'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-									<td><?php echo $row['training_id'] ?></td>
-									<td><?php echo $row['fin_year'] ?></td>
-									<td><?php echo $row['training_mode'] ?></td>	
-									<td><?php echo $row['training_type'] ?></td>
-                                    <td><?php echo $row['description'] ?></td>
-									<td><?php echo $row['location'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['training_id'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['fin_year'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['training_mode'] ?? "")); ?></td>	
+									<td><?php echo html_escape((string)($row['training_type'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['description'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['location'] ?? "")); ?></td>
 									<td><?php echo date('d-m-Y',strtotime($row['training_from']))?></td>
 									<td><?php echo date('d-m-Y',strtotime($row['training_to']))?></td>
-                                    <td><?php echo $row['training_days'] ?></td>
+                                    <td><?php echo html_escape((string)($row['training_days'] ?? "")); ?></td>
                                    
                                 </tr>
                                 <?php

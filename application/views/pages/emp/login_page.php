@@ -66,7 +66,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
                     <div>
                         <div class="portal-badge-row">
                             <div class="portal-icon-chip portal-icon--blue">
-                                <i class="fa fa-id-card" aria-hidden="true"></i>
+                                <i class="fa fa-user" aria-hidden="true"></i>
                             </div>
                             <span class="portal-status-pill pill-blue">A&amp;E Main &amp; Branch</span>
                         </div>

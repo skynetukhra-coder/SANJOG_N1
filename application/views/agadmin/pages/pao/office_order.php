@@ -37,7 +37,7 @@
 			<div class="navbar navbar-inner block-header">
 				<div class="muted pull-left">List of Order / Documents</div>
 				<div class="pull-right block-header-btn">
-					<button class="btn btn-success" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>pao/office_order_add'"><i class="icon-plus icon-white"></i> Add document to Employee</button>
+					<button class="btn btn-success" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>admin_ii/office_order_add'"><i class="icon-plus icon-white"></i> Add document to Employee</button>
 				</div>
 			</div>
 			<div class="block-content collapse in">
@@ -62,8 +62,8 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo date('d-m-Y',strtotime($row['order_dt'])) ?></td> 
-								<td><?php echo $row['title'] ?></td>
-								<td><?php echo $row['details'] ?></td>
+								<td><?php echo html_escape((string)($row['title'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['details'] ?? "")); ?></td>
 								<td>
 								<?php
 									if(trim($row['attachment']) != '')	{
@@ -76,8 +76,8 @@
 								?>
 								</td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['order_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['order_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['order_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['order_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>
 							<?php
@@ -98,14 +98,14 @@
 <script type="text/javascript">
 function goEdit(id,type){
 	if(id != undefined){
-		window.location.href = '<?php echo ADMIN_BASE_URL ?>pao/office_order_edit/'+id;
+		window.location.href = '<?php echo ADMIN_BASE_URL ?>admin_ii/office_order_edit/'+id;
 	}
 }
 function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete?');
 		if(conf){
-			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>pao/office_order_delete/' + encodeURIComponent(id));
+			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>admin_ii/office_order_delete/' + encodeURIComponent(id));
 		}
 		
 	}

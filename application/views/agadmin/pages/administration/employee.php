@@ -151,7 +151,7 @@
                                     <th>Application</th>
 									<th>Remark</th>
 									<th>Login</th>
-                                    <th class="action" Action>Action</th>
+                                    <th class="action">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -164,21 +164,21 @@
 									<td>
 										<span>
 											<?php if($row['picture']!==''){ ?>
-												<span><img width="70" height="70" src="https://agwb.cag.gov.in/files/agae/picture/<?php echo $row['picture']?>" alt=""></span>
+												<span><img width="70" height="70" src="<?php echo html_escape(sanjog_employee_avatar_url($row['picture'] ?? '', $row['gender'] ?? 'MALE')); ?>" onerror="<?php echo sanjog_employee_avatar_onerror($row['gender'] ?? 'MALE'); ?>" alt="Employee Photo"></span>
 												<?php }else{ 
 													if($row['gender']=='MALE'){ ?>
-														<span><img width="70" height="70" src="<?php echo SITE_BASE_URL?>assets/images/dummy-profile-pic-male.jpg" alt=""></span>
+														<span><img width="70" height="70" src="<?php echo SITE_BASE_URL?>assets/images/dummy-profile-pic-male.jpg" alt="Male Placeholder"></span>
 													<?php }else{ ?>
-														<span><img width="70" height="70" src="<?php echo SITE_BASE_URL?>assets/images/dummy-female.png" alt=""></span>
+														<span><img width="70" height="70" src="<?php echo SITE_BASE_URL?>assets/images/dummy-female.png" alt="Female Placeholder"></span>
 													<?php } 
 												} ?>
 										</span>
 									</td>
-                                    <td><?php echo $row['empid'] ?> / <br><?php echo $row['office_id'] ?></br></td>
-                                    <td><?php echo $row['empname'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-									<td><?php echo $row['section'] ?></td>
-                                    <td> <?php echo $row['mbno'].' <br>'.$row['nicmail'] .' <br>'.$row['email']?></td>
+                                    <td><?php echo html_escape($row['empid']); ?> / <br><?php echo html_escape($row['office_id']); ?></td>
+                                    <td><?php echo html_escape($row['empname']); ?></td>
+									<td><?php echo html_escape($row['desig']); ?></td>
+									<td><?php echo html_escape($row['section']); ?></td>
+                                    <td><?php echo html_escape($row['mbno']) . ' <br>' . html_escape($row['nicmail']) . ' <br>' . html_escape($row['email']); ?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['dob']))?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['dor']))?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['doapp']))?></td>
@@ -186,24 +186,24 @@
                                         <?php 
 									$is_applied =  is_employee_applied_form($row['empid']);
 									if($is_applied){
-										echo '<a href="'.ADMIN_BASE_URL.'administration/employee_application?id='.$row['empid'].'" target="_blank" rel="noopener noreferrer"><img src="'.base_url().'assets/images/xlsx.png"></a>';
+										echo '<a href="'.ADMIN_BASE_URL.'administration/employee_application?id='.rawurlencode((string)$row['empid']).'" target="_blank" rel="noopener noreferrer"><img src="'.base_url().'assets/images/xlsx.png" alt="Download Excel"></a>';
 									}else{
 										echo 'Not Applied';
 									}
 								?>
                                     </td>
-									<td><?php echo $row['remark'] ?></td>
-									<td><?php echo $row['status'] ?></td>
+									<td><?php echo html_escape($row['remark']); ?></td>
+									<td><?php echo html_escape($row['status']); ?></td>
                                     <td style = "width : 7%">
-										<button style = "height: 30px" class="btn btn-mini btn-primary" onclick="goUpdate('<?php echo $row['empid'] ?>')"><i class="icon-pencil icon-white"></i>&nbsp; Update</button>
-										<button style = "height: 30px" class="btn btn-mini btn-warning" onclick="goPdf('<?php echo $row['empid'] ?>')"><i class="icon-pencil icon-white"></i> Add Pdf</button>
-										<button style = "height: 30px" class="btn btn-mini btn-success" onclick="goEdit('<?php echo $row['empid'] ?>')"><i class="icon-pencil icon-white"></i>&nbsp; Section</button>
+										<button style = "height: 30px" class="btn btn-mini btn-primary" onclick="goUpdate('<?php echo html_escape($row['empid']); ?>')"><i class="icon-pencil icon-white"></i>&nbsp; Update</button>
+										<button style = "height: 30px" class="btn btn-mini btn-warning" onclick="goPdf('<?php echo html_escape($row['empid']); ?>')"><i class="icon-pencil icon-white"></i> Add Pdf</button>
+										<button style = "height: 30px" class="btn btn-mini btn-success" onclick="goEdit('<?php echo html_escape($row['empid']); ?>')"><i class="icon-pencil icon-white"></i>&nbsp; Section</button>
 									</td>
                                 </tr>
                                 <?php
 						}
 					}else{
-						echo '<tr><td colspan="11">No data found!</td></tr>';
+						echo '<tr><td colspan="14">No data found!</td></tr>';
 					}
 				?>
                             </tbody>

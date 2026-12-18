@@ -7,7 +7,7 @@
 	</div>
 	<div class="col-md-9 col-sm-8">
 		<div class="right-panel">
-			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('ddo'); ?> &raquo;  <?php echo $this->lang->line('try_repor'); ?>Subscriber's DDO</div>
+			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('ddo'); ?> &raquo; Subscriber's DDO</div>
 			<div class="msg_cont">
 					<div class="success">
 						<?php if(isset($success) && !empty($success)){
@@ -33,20 +33,20 @@
 							<div class="filter-form1">
 									<div class="form-group row">
 										<div class="col-sm-4">
-											 <label class="name-label"><?php echo $this->lang->line('mont'); ?> Series:</label>
+											 <label class="name-label">Series:</label>
 												<select class="form-control" id="series_code" name="series">
 													<option value="">--- <?php echo $this->lang->line('choose_series_code'); ?> ---</option>
 													<?php
 														if(isset($series_codes)){
 															foreach($series_codes as $code){
-																echo '<option value="'.$code['series'].'">'.$code['series'].'</option>';
+																echo '<option value="'.html_escape($code['series']).'">'.html_escape($code['series']).'</option>';
 															}
 														}
 													?>
 												</select>
 										</div>
 										<div class="col-sm-4">
-											<label class="name-label"><?php echo $this->lang->line('yea'); ?>GPF No :</label>
+											<label class="name-label">GPF No :</label>
 												<input  name ="ac_code" value="" class="form-control"  >
 										</div>
 										<div class="col-sm-4"><input type="submit" class="submit-btn" value="<?php echo $this->lang->line('search'); ?>" /></div>
@@ -71,20 +71,20 @@
 									foreach($subs_details as $details){?>
 										<tr>
 											<td><?php echo $sl++ ?></td>
-											<td><?php echo $details['emp_code'] ?></td>
-											<td><?php echo $details['fst_nme'] ?> <?php echo $details['mid_nme'] ?> <?php echo $details['lst_nme'] ?></td>
-											<td><?php echo $details['series'] ?> / WB/ <?php echo $details['ac_code'] ?></td>
-											<td><?php echo $details['cur_ddo'] ?></td>
+											<td><?php echo html_escape($details['emp_code']) ?></td>
+											<td><?php echo html_escape($details['fst_nme']) ?> <?php echo html_escape($details['mid_nme']) ?> <?php echo html_escape($details['lst_nme']) ?></td>
+											<td><?php echo html_escape($details['series']) ?> / WB/ <?php echo html_escape($details['ac_code']) ?></td>
+											<td><?php echo html_escape($details['cur_ddo']) ?></td>
 											<td align="center">
 												<button class="btn btn-sm btn-primary" id ="edit" 
-												onclick="goEdit('<?php echo $details['subs_id'] ?>')" style="display:inline-block; padding:5px; margin:2px; width:auto"><i 
-												class="icon-pencil icon-white"></i> Update</button>
+												onclick="goEdit('<?php echo (int)$details['subs_id'] ?>')" style="display:inline-block; padding:5px; margin:2px; width:auto"><i 
+												class="fa fa-pencil"></i> Update</button>
 												&nbsp;
 											</td>
 										</tr>
 								<?php	}
 								}else{
-									echo '<tr><td colspan="7">No documents found!</td></tr>';
+									echo '<tr><td colspan="6">No documents found!</td></tr>';
 								}
 							?>
 						</tbody>

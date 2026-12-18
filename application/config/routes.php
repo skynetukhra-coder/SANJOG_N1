@@ -50,7 +50,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 |		my-controller/my-method	-> my_controller/my_method
 */
 $request_uri = $_SERVER['REQUEST_URI'] ?? '';
-if(substr_count($request_uri, "/".ADMIN_BASE) > 0 ){
+if (preg_match('#/' . preg_quote(ADMIN_BASE, '#') . '(?:/|$|\?)#', $request_uri)) {
   $route[ADMIN_BASE] = "agadmin/Adminlogin";
   $route['404_override'] = "pagenotfound/admin";
 }else{
@@ -83,7 +83,7 @@ $route[AGERSA_BASE.'/page/(:any)'] = "ersa/page/$1";
 $route[AGGSSA_BASE.'/circular_office_order'] = "gssa/circular_office_order";
 $route[AGERSA_BASE.'/circular_office_order'] = "ersa/circular_office_order";
 $route['content/(:any)'] = "content/index/$1";
-$route[AGAE_BASE.'/*'] = "agae/*";
+$route[AGAE_BASE.'/(:any)'] = "agae/$1";
 $route['emp/form-16'] = 'emp/form_sixteen';
 $route['screen_reader_access'] = 'home/screen_reader_access';
 $route['pension/login'] = 'pension/final_payment_cases';
@@ -97,11 +97,14 @@ $route['healthz'] = 'health/index';
 ************************/
 
 $route[ADMIN_BASE.'/adminlogin'] = "agadmin/adminlogin";
+$route[ADMIN_BASE.'/mfa-verify'] = "agadmin/adminlogin/mfa_verify";
 $route[ADMIN_BASE.'/adminlogin/(:any)'] = "agadmin/adminlogin/$1";
 $route[ADMIN_BASE.'/adminlogin/(:any)/(:any)'] = "agadmin/adminlogin/$1/$2";
 $route[ADMIN_BASE.'/forgot-password'] = "agadmin/adminlogin/forgotpassword";
 $route[ADMIN_BASE.'/profile'] = "agadmin/profile";
 $route[ADMIN_BASE.'/profile/change_password'] = "agadmin/profile/change_password";
+$route[ADMIN_BASE.'/profile/enable_mfa'] = "agadmin/profile/enable_mfa";
+$route[ADMIN_BASE.'/profile/disable_mfa'] = "agadmin/profile/disable_mfa";
 $route[ADMIN_BASE.'/members'] = "agadmin/members";
 $route[ADMIN_BASE.'/members/add'] = "agadmin/members/add";
 $route[ADMIN_BASE.'/members/edit/(:any)'] = "agadmin/members/add/$1";
@@ -111,10 +114,14 @@ $route[ADMIN_BASE.'/dashboard'] = "agadmin/dashboard";
 
 #$route[ADMIN_BASE.'/test1'] = "agadmin/pages/test1";
 
+$route[ADMIN_BASE.'/contents'] = "agadmin/pages";
 $route[ADMIN_BASE.'/contents/agae'] = "agadmin/pages";
 $route[ADMIN_BASE.'/pages/add_agae'] = "agadmin/pages/add";
+$route[ADMIN_BASE.'/pages/edit/(:any)'] = "agadmin/pages/add/$1";
 $route[ADMIN_BASE.'/pages/edit_agae/(:any)'] = "agadmin/pages/add/$1";
 $route[ADMIN_BASE.'/pages/delete_agae/(:any)'] = "agadmin/pages/delete/$1";
+$route[ADMIN_BASE.'/blogs/edit/(:any)'] = "agadmin/blogs/add/$1";
+$route[ADMIN_BASE.'/blogs/edit_agae/(:any)'] = "agadmin/blogs/add/$1";
 
 $route[ADMIN_BASE.'/contents/aggssa'] = "agadmin/pages/aggssa";
 $route[ADMIN_BASE.'/pages/add_aggssa'] = "agadmin/pages/add_aggssa";
@@ -132,6 +139,8 @@ $route[ADMIN_BASE.'/footer_pages'] = "agadmin/cms";
 $route[ADMIN_BASE.'/footer_pages/add'] = "agadmin/cms/add";
 $route[ADMIN_BASE.'/footer_pages/edit/(:any)'] = "agadmin/cms/add/$1";
 $route[ADMIN_BASE.'/footer_pages/delete/(:any)'] = "agadmin/cms/delete/$1";
+$route[ADMIN_BASE.'/footer_pages/check_url_exists'] = "agadmin/cms/check_url_exists";
+$route[ADMIN_BASE.'/footer_pages/check_url_exists/(:any)'] = "agadmin/cms/check_url_exists/$1";
 
 $route[ADMIN_BASE.'/blocks'] = "agadmin/blocks";
 $route[ADMIN_BASE.'/blocks/add'] = "agadmin/blocks/add";
@@ -147,7 +156,13 @@ $route[ADMIN_BASE.'/links/edit_aggssa/(:any)'] = "agadmin/links/add_aggssa/$1";
 
 $route[ADMIN_BASE.'/links_agersa'] = "agadmin/links/add_agersa";
 $route[ADMIN_BASE.'/links/add_agersa'] = "agadmin/links/add_agersa";
+$route[ADMIN_BASE.'/links/edit/(:any)'] = "agadmin/links/add_agae/$1";
 $route[ADMIN_BASE.'/links/edit_agersa/(:any)'] = "agadmin/links/add_agersa/$1";
+
+$route[ADMIN_BASE.'/office/ag-ae'] = "agadmin/office/ag_ae";
+$route[ADMIN_BASE.'/office/ag-ae-add'] = "agadmin/office/ag_ae_add";
+$route[ADMIN_BASE.'/office/ag-ae-edit/(:any)'] = "agadmin/office/ag_ae_add/$1";
+$route[ADMIN_BASE.'/office/ag-ae-delete/(:any)'] = "agadmin/office/ag_ae_delete/$1";
 
 $route[ADMIN_BASE.'/menu/ag-ae'] = "agadmin/menu/ag_ae";
 $route[ADMIN_BASE.'/menu/ag-ae-add'] = "agadmin/menu/ag_ae_add";

@@ -1,0 +1,2418 @@
+@charset "utf-8";
+/**
+ * ==============================================================================
+ * SANJOG 2.0 - Unanimous Sovereign Navy & Civic Slate-Teal UI/UX System
+ * Unified Visual Identity across Public Site, All 9 Stakeholder Portals,
+ * Admin Panel, SANJOG AI Widget, Greyish Charcoal Dark Mode & Global Font Scaling.
+ * ==============================================================================
+ */
+
+:root {
+    --v2-canvas: #f3f6fa;
+    --v2-surface: #ffffff;
+    --v2-surface-subtle: #f7f9fc;
+    --v2-surface-muted: #ebf0f7;
+    --v2-surface-elevated: #ffffff;
+    --v2-border: #dce4ef;
+    --v2-border-strong: #c3cfdf;
+
+    --v2-navy-950: #061428;
+    --v2-navy-900: #0a1f3c;
+    --v2-navy-800: #0f294a;
+    --v2-navy-700: #163b68;
+    --v2-sapphire: #1d5fa7;
+    --v2-teal-700: #0f766e;
+    --v2-teal-600: #0d9488;
+    --v2-teal-400: #2dd4bf;
+    --v2-gold-600: #b45309;
+    --v2-gold-500: #d97706;
+
+    --v2-text: #0f1d30;
+    --v2-text-2: #2c3e55;
+    --v2-text-muted: #5c6f84;
+    --v2-link: #12588c;
+    --v2-link-hover: #0f766e;
+
+    --v2-shadow-xs: 0 1px 2px rgba(10, 31, 60, 0.04);
+    --v2-shadow-sm: 0 3px 10px rgba(10, 31, 60, 0.05);
+    --v2-shadow-md: 0 10px 26px -4px rgba(10, 31, 60, 0.08);
+    --v2-shadow-lg: 0 18px 40px -8px rgba(10, 31, 60, 0.14);
+
+    --v2-radius-sm: 8px;
+    --v2-radius-md: 12px;
+    --v2-radius-lg: 16px;
+    --v2-font-scale: 1;
+}
+
+/* ==============================================================================
+   1. NEUTRAL CHARCOAL / SLATE-GREY DARK MODE (ZERO HARSH BLACK / NEON YELLOW)
+   ============================================================================== */
+html[data-theme="dark"],
+html.theme-high-contrast,
+body.theme-high-contrast,
+body.black,
+[data-theme="dark"] {
+    --v2-canvas: #181b22;
+    --v2-surface: #21252f;
+    --v2-surface-subtle: #1c2028;
+    --v2-surface-muted: #2a303d;
+    --v2-surface-elevated: #282d39;
+    --v2-border: #353c4c;
+    --v2-border-strong: #485266;
+
+    --v2-navy-950: #101319;
+    --v2-navy-900: #14171f;
+    --v2-navy-800: #1d222c;
+    --v2-navy-700: #252b37;
+    --v2-sapphire: #60a5fa;
+    --v2-teal-700: #2dd4bf;
+    --v2-teal-600: #14b8a6;
+    --v2-teal-400: #5eead4;
+    --v2-gold-600: #f59e0b;
+    --v2-gold-500: #fbbf24;
+
+    --v2-text: #eef2f7;
+    --v2-text-2: #cbd5e1;
+    --v2-text-muted: #94a3b8;
+    --v2-link: #7dd3fc;
+    --v2-link-hover: #5eead4;
+
+    --v2-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.28);
+    --v2-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.34);
+    --v2-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.44);
+    --v2-shadow-lg: 0 22px 44px rgba(0, 0, 0, 0.56);
+}
+
+/* ==============================================================================
+   2. GLOBAL FONT SCALING SYSTEM (A+ / A / A- ACTUALLY SCALES ALL UI TEXT)
+   ============================================================================== */
+html {
+    font-size: 16px;
+}
+html[data-font-scale="-3"] {
+    font-size: 13.1px !important;
+    --v2-font-scale: 0.82;
+}
+html[data-font-scale="-2"] {
+    font-size: 14.1px !important;
+    --v2-font-scale: 0.88;
+}
+html[data-font-scale="-1"],
+html[data-font-scale="sm"] {
+    font-size: 15px !important;
+    --v2-font-scale: 0.94;
+}
+html[data-font-scale="0"],
+html[data-font-scale="md"] {
+    font-size: 16px !important;
+    --v2-font-scale: 1;
+}
+html[data-font-scale="1"],
+html[data-font-scale="lg"] {
+    font-size: 17.3px !important;
+    --v2-font-scale: 1.08;
+}
+html[data-font-scale="2"] {
+    font-size: 18.6px !important;
+    --v2-font-scale: 1.16;
+}
+html[data-font-scale="3"] {
+    font-size: 20px !important;
+    --v2-font-scale: 1.25;
+}
+
+/* Unified proportional typography scale (-3 to +3) across all non-default states */
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) body,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) p,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .bodysec li,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) td,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) th,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) label,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .bodysec input,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .bodysec select,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .bodysec textarea,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .bodysec .btn,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .cms-article,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .s-card-desc,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .whats-new-feed-item a,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) #tree ul.nav li a .lbl,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .block-content,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .block-content input,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .block-content select,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .block-content .btn {
+    font-size: calc(14.5px * var(--v2-font-scale)) !important;
+    line-height: 1.56 !important;
+}
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) h1,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .right-panel h1.title,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .gateway-title {
+    font-size: calc(24px * var(--v2-font-scale)) !important;
+}
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .brand-main-title {
+    font-size: calc(26px * var(--v2-font-scale)) !important;
+}
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) h2,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .cag-heading-text {
+    font-size: calc(21px * var(--v2-font-scale)) !important;
+}
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) h3,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) h4,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .s-card-title,
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .portal-card-title {
+    font-size: calc(16.5px * var(--v2-font-scale)) !important;
+}
+html[data-font-scale]:not([data-font-scale="0"]):not([data-font-scale="md"]) .navi > li > a {
+    font-size: calc(12.5px * var(--v2-font-scale)) !important;
+}
+
+/* Active font control highlight & step badge */
+.font-controls li.active a,
+.font-controls button[data-font-btn].active {
+    background: var(--v2-teal-600) !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) !important;
+}
+.font-controls li.is-at-limit a,
+.font-controls button[data-font-btn].is-at-limit {
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+}
+.font-step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    padding: 1px 5px;
+    margin: 0 2px;
+    border-radius: 999px;
+    background: rgba(45, 212, 191, 0.2);
+    border: 1px solid rgba(45, 212, 191, 0.45);
+    color: #5eead4;
+    font-size: 10px !important;
+    font-weight: 700;
+    line-height: 1.3 !important;
+}
+.v2-admin-font-controls {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    margin: 7px 6px 0 0 !important;
+    padding: 2px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 6px !important;
+}
+.v2-admin-font-controls button {
+    background: transparent;
+    border: none;
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    line-height: 1.2;
+}
+.v2-admin-font-controls button:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+/* ==============================================================================
+   3. BASE CANVAS, TYPOGRAPHY & LINKS (LIGHT + CHARCOAL GREY DARK)
+   ============================================================================== */
+body {
+    background-color: var(--v2-canvas) !important;
+    color: var(--v2-text) !important;
+}
+#wrapper,
+.wrapper,
+.bodysec {
+    background-color: var(--v2-canvas) !important;
+    background-image:
+        radial-gradient(ellipse at 12% 0%, rgba(15, 118, 110, 0.06) 0%, transparent 48%),
+        radial-gradient(ellipse at 88% 4%, rgba(29, 95, 167, 0.06) 0%, transparent 45%) !important;
+    background-size: 100% 100% !important;
+    color: var(--v2-text) !important;
+}
+html[data-theme="dark"] #wrapper,
+html.theme-high-contrast #wrapper,
+body.theme-high-contrast #wrapper {
+    background-color: var(--v2-canvas) !important;
+    background-image: none !important;
+}
+
+a {
+    color: var(--v2-link);
+}
+a:hover {
+    color: var(--v2-link-hover);
+}
+b, strong {
+    color: var(--v2-text);
+}
+
+/* ==============================================================================
+   4. HEADER TOP, THEME TOGGLE & MASTHEAD 2.0
+   ============================================================================== */
+.header-top,
+.header-top.medium {
+    background: var(--v2-navy-950) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 5px 0 !important;
+}
+.quick-service-links a {
+    color: #d6e1f0 !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+}
+.quick-service-links a:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #5eead4 !important;
+}
+.quick-service-links a.admin-login-pill {
+    background: linear-gradient(135deg, var(--v2-teal-700) 0%, var(--v2-sapphire) 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 4px 12px !important;
+    font-weight: 600 !important;
+}
+.screen-reader-pill {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 999px !important;
+    padding: 3px 10px !important;
+    color: #e2e8f0 !important;
+    font-size: 11px !important;
+}
+.theme-switch-box {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 999px !important;
+    padding: 2px 9px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+.theme-switch-box .colorbox.blue {
+    background: linear-gradient(135deg, #f8fafc 0%, #3b82f6 100%) !important;
+}
+.theme-switch-box .colorbox.black {
+    background: linear-gradient(135deg, #4b5563 0%, #1f242d 100%) !important;
+}
+.theme-switch-box .colorbox.active {
+    box-shadow: 0 0 0 2px var(--v2-teal-400) !important;
+}
+
+.header-bottom,
+.header-bottom.medium1 {
+    background: var(--v2-surface) !important;
+    background-color: var(--v2-surface) !important;
+    border-bottom: 2px solid var(--v2-border) !important;
+    padding: 14px 0 !important;
+    box-shadow: var(--v2-shadow-xs) !important;
+}
+.brand-main-title {
+    color: var(--v2-navy-900) !important;
+    font-family: 'Outfit', sans-serif !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+}
+html[data-theme="dark"] .brand-main-title,
+html.theme-high-contrast .brand-main-title {
+    color: #f1f5f9 !important;
+}
+.brand-sub-title {
+    color: var(--v2-gold-600) !important;
+}
+html[data-theme="dark"] .brand-sub-title,
+html.theme-high-contrast .brand-sub-title {
+    color: var(--v2-teal-400) !important;
+}
+.brand-dept-tag {
+    display: inline-block !important;
+    margin-top: 5px !important;
+    padding: 2px 12px !important;
+    border-radius: 999px !important;
+    background: var(--v2-surface-subtle) !important;
+    border: 1px solid var(--v2-border) !important;
+    color: var(--v2-text-muted) !important;
+    font-size: 11.5px !important;
+}
+
+/* Navigation Bar 2.0 */
+.menupart,
+.menupart.charcoal {
+    background: linear-gradient(90deg, var(--v2-navy-900) 0%, var(--v2-navy-800) 55%, var(--v2-navy-700) 100%) !important;
+    border-bottom: 3px solid var(--v2-teal-600) !important;
+    box-shadow: 0 6px 18px rgba(10, 31, 60, 0.14) !important;
+}
+@media (min-width: 1024px) {
+    .navi > li > a {
+        color: #f1f5f9 !important;
+        padding: 12px 13px !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.02em !important;
+        border-radius: 6px !important;
+        margin: 4px 1px !important;
+    }
+    .navi > li:hover > a,
+    .navi > li.hover > a,
+    .navi > li.active > a {
+        background: rgba(45, 212, 191, 0.14) !important;
+        color: #5eead4 !important;
+    }
+    .navi > li:not(:last-child)::after {
+        color: rgba(255, 255, 255, 0.18) !important;
+    }
+    .navi li ul {
+        background: var(--v2-surface-elevated) !important;
+        border: 1px solid var(--v2-border) !important;
+        border-radius: 12px !important;
+        box-shadow: var(--v2-shadow-lg) !important;
+        padding: 6px !important;
+    }
+    .navi li li a {
+        color: var(--v2-text) !important;
+        border-radius: 8px !important;
+        border-bottom: none !important;
+        padding: 8px 12px !important;
+    }
+    .navi li li a:hover {
+        background: var(--v2-surface-muted) !important;
+        color: var(--v2-teal-700) !important;
+    }
+    .navi li li a .nav-menu-icon {
+        background: var(--v2-surface-muted) !important;
+        color: var(--v2-teal-700) !important;
+    }
+}
+
+.subnav-ticker-bar {
+    background: var(--v2-surface) !important;
+    border-bottom: 1px solid var(--v2-border) !important;
+    padding: 8px 0 !important;
+}
+.ticker-badge {
+    background: linear-gradient(135deg, var(--v2-navy-800) 0%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    padding: 3px 11px !important;
+    font-size: 11px !important;
+}
+
+/* ==============================================================================
+   5. HOMEPAGE 2.0 REMODEL (CAROUSEL, SERVICE STRIP, PORTAL CARDS, WHAT'S NEW)
+   ============================================================================== */
+.home-banner-wrapper {
+    border-radius: var(--v2-radius-lg) !important;
+    overflow: hidden !important;
+    border: 1px solid var(--v2-border) !important;
+    box-shadow: var(--v2-shadow-md) !important;
+    margin-bottom: 20px !important;
+}
+.banner-caption-ribbon {
+    background: rgba(10, 31, 60, 0.78) !important;
+    backdrop-filter: blur(10px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+.badge-official-portal {
+    background: rgba(45, 212, 191, 0.2) !important;
+    border: 1px solid rgba(45, 212, 191, 0.45) !important;
+    color: #99f6e4 !important;
+    border-radius: 999px !important;
+}
+
+/* Citizen Service & Disclosure Strip */
+.quick-disclosure-strip {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-lg) !important;
+    padding: 16px 18px !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+    margin-bottom: 24px !important;
+}
+.quick-disclosure-header {
+    color: var(--v2-text-muted) !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    margin-bottom: 12px !important;
+}
+.quick-disclosure-tile {
+    background: var(--v2-surface-subtle) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-md) !important;
+    color: var(--v2-text) !important;
+    padding: 12px 14px !important;
+    font-weight: 600 !important;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+.quick-disclosure-tile i.fa {
+    color: var(--v2-teal-700) !important;
+    background: rgba(15, 118, 110, 0.1) !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.quick-disclosure-tile:hover {
+    transform: translateY(-2px) !important;
+    border-color: var(--v2-teal-600) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+    color: var(--v2-link-hover) !important;
+}
+
+/* Section Heading */
+.cag-heading-text {
+    color: var(--v2-text) !important;
+    font-family: 'Outfit', sans-serif !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.015em !important;
+}
+.cag-heading-line {
+    background: linear-gradient(90deg, transparent, var(--v2-teal-600), transparent) !important;
+    height: 2px !important;
+}
+
+/* Bento Service Cards 2.0 */
+.service-feature-card {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-lg) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+    overflow: hidden !important;
+    position: relative !important;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
+.service-feature-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--v2-teal-600);
+}
+.service-feature-card.card-pension::before { background: var(--v2-sapphire); }
+.service-feature-card.card-emp::before { background: var(--v2-navy-700); }
+.service-feature-card.card-ddo::before { background: var(--v2-gold-500); }
+
+.service-feature-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: var(--v2-shadow-md) !important;
+    border-color: var(--v2-teal-600) !important;
+}
+.service-feature-card .s-card-title {
+    color: var(--v2-text) !important;
+    font-family: 'Outfit', sans-serif !important;
+    font-weight: 700 !important;
+}
+.service-feature-card .s-card-desc {
+    color: var(--v2-text-muted) !important;
+}
+.service-feature-card .s-card-badge {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-text-2) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+}
+.service-feature-card .s-card-btn,
+.service-feature-card .s-card-btn:link,
+.service-feature-card .s-card-btn:visited {
+    background: var(--v2-surface-subtle) !important;
+    color: var(--v2-link) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-sm) !important;
+    font-weight: 600 !important;
+}
+.service-feature-card .s-card-btn span,
+.service-feature-card .s-card-btn i {
+    color: inherit !important;
+}
+.service-feature-card:hover .s-card-btn,
+.service-feature-card .s-card-btn:hover,
+.service-feature-card .s-card-btn:focus {
+    background: linear-gradient(135deg, var(--v2-navy-800) 0%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+}
+
+/* Mandate & What's New Cards 2.0 */
+.home-mandate-card,
+.whats-new-card,
+.portal-card,
+.login-box,
+.login-inner-card,
+.gateway-main-card,
+.gateway-portal-card {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-lg) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+    color: var(--v2-text) !important;
+}
+.mandate-eyebrow {
+    color: var(--v2-teal-700) !important;
+}
+.mission-pillar-pill {
+    background: var(--v2-surface-subtle) !important;
+    border: 1px solid var(--v2-border) !important;
+    color: var(--v2-text) !important;
+    border-radius: 999px !important;
+}
+.mission-pillar-pill:hover {
+    background: var(--v2-navy-800) !important;
+    color: #ffffff !important;
+    border-color: var(--v2-navy-800) !important;
+}
+.whats-new-header {
+    background: linear-gradient(135deg, var(--v2-navy-900) 0%, var(--v2-navy-700) 100%) !important;
+    color: #ffffff !important;
+    border-bottom: 2px solid var(--v2-teal-600) !important;
+}
+.whats-new-header h4,
+.whats-new-header h4 i {
+    color: #ffffff !important;
+}
+.whats-new-header h4 i.text-warning {
+    color: #fde68a !important;
+}
+.whats-new-nav {
+    background: var(--v2-surface-subtle) !important;
+    border-bottom: 1px solid var(--v2-border) !important;
+}
+.whats-new-nav .nav-tabs > li.active > a {
+    background: var(--v2-surface) !important;
+    color: var(--v2-teal-700) !important;
+    border-bottom: 2px solid var(--v2-teal-600) !important;
+    font-weight: 700 !important;
+}
+.whats-new-nav .nav-tabs > li > a {
+    color: var(--v2-text-muted) !important;
+}
+.whats-new-feed-item {
+    border-bottom: 1px solid var(--v2-border) !important;
+}
+.whats-new-feed-item a {
+    color: var(--v2-text) !important;
+}
+.whats-new-feed-item a:hover {
+    color: var(--v2-link-hover) !important;
+}
+.whats-new-footer {
+    background: var(--v2-surface-subtle) !important;
+    border-top: 1px solid var(--v2-border) !important;
+}
+
+/* Official Gateways 2.0 */
+.gov-portal-banner {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-md) !important;
+    color: var(--v2-text) !important;
+    box-shadow: var(--v2-shadow-xs) !important;
+}
+.gov-portal-banner span {
+    color: var(--v2-text) !important;
+}
+.gov-portal-banner small {
+    color: var(--v2-text-muted) !important;
+}
+.gov-portal-banner:hover {
+    border-color: var(--v2-teal-600) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* ==============================================================================
+   6. SIDEBARS, PORTAL AUTH, HERO BANNERS, TABLES & FORMS (UNIFIED 2.0)
+   ============================================================================== */
+.on-site-tree,
+.modern-tree-card,
+.modern-quicklinks-card,
+.quick-link {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-lg) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+    overflow: hidden !important;
+}
+.sidebar-header,
+.modern-tree-card .sidebar-header,
+.on-site-tree .sidebar-header,
+.left-panel .sidebar-header,
+.tree-header-badge,
+.modern-tree-card .tree-header-badge,
+.on-site-tree .tree-header-badge {
+    background: linear-gradient(135deg, var(--v2-navy-900) 0%, var(--v2-navy-700) 62%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+    border-bottom: 2px solid var(--v2-teal-600) !important;
+}
+.tree-cat-icon {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-teal-700) !important;
+}
+html[data-theme="dark"] .tree-cat-icon,
+html.theme-high-contrast .tree-cat-icon {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-teal-400) !important;
+}
+#tree ul.nav li a,
+.on-site-tree #tree .lbl {
+    color: var(--v2-text-2) !important;
+}
+#tree ul.nav li a:hover {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-teal-700) !important;
+}
+.ehrms-nav-highlight {
+    background: rgba(15, 118, 110, 0.08) !important;
+    border-left: 3px solid var(--v2-teal-600) !important;
+    color: var(--v2-teal-700) !important;
+}
+html[data-theme="dark"] .ehrms-nav-highlight {
+    background: rgba(45, 212, 191, 0.12) !important;
+    color: var(--v2-teal-400) !important;
+}
+
+/* Breadcrumbs & Backbar */
+.breadcrumb,
+.portal-backbar {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-md) !important;
+    box-shadow: var(--v2-shadow-xs) !important;
+    color: var(--v2-text-2) !important;
+}
+.portal-backbar-btn {
+    background: var(--v2-surface-subtle) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+    color: var(--v2-text) !important;
+    border-radius: var(--v2-radius-sm) !important;
+}
+
+/* Portal Hero & Auth Header Bands */
+.portal-hero-banner,
+.portal-auth-header-band,
+.portal-auth-header-band.portal-band--sapphire,
+.portal-auth-header-band.portal-band--blue {
+    background: linear-gradient(135deg, var(--v2-navy-900) 0%, var(--v2-navy-700) 58%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+    border-radius: var(--v2-radius-lg) !important;
+    box-shadow: var(--v2-shadow-md) !important;
+    border: none !important;
+}
+.portal-auth-header-band.portal-band--emerald {
+    background: linear-gradient(135deg, #0b3b3c 0%, #0f766e 100%) !important;
+}
+.portal-auth-header-band.portal-band--amber {
+    background: linear-gradient(135deg, var(--v2-navy-900) 0%, #7c4a12 65%, #b45309 100%) !important;
+}
+.portal-auth-header-band h2,
+.portal-hero-banner .portal-hero-title {
+    color: #ffffff !important;
+}
+.btn-login-submit {
+    background: linear-gradient(135deg, var(--v2-navy-800) 0%, var(--v2-teal-700) 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    border-radius: var(--v2-radius-sm) !important;
+    font-weight: 600 !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+}
+.btn-login-submit:hover {
+    background: linear-gradient(135deg, var(--v2-navy-900) 0%, var(--v2-sapphire) 100%) !important;
+    color: #ffffff !important;
+}
+
+/* Page Headings inside Content */
+.right-panel h1.title,
+.right-panel h2.title,
+.right-panel .title {
+    color: var(--v2-text) !important;
+    font-family: 'Outfit', sans-serif !important;
+    border-bottom-color: var(--v2-border) !important;
+}
+.right-panel h1.title::before,
+.right-panel .title::before {
+    background: linear-gradient(90deg, var(--v2-navy-800), var(--v2-teal-600)) !important;
+}
+
+/* Form Controls & Buttons */
+.form-control,
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="search"],
+select,
+textarea {
+    background-color: var(--v2-surface) !important;
+    color: var(--v2-text) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+    border-radius: var(--v2-radius-sm) !important;
+}
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: var(--v2-surface-subtle) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border-strong) !important;
+}
+.form-control:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--v2-teal-600) !important;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16) !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--v2-navy-800) 0%, var(--v2-sapphire) 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    border-radius: var(--v2-radius-sm) !important;
+    font-weight: 600 !important;
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--v2-navy-900) 0%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+}
+.btn-success {
+    background: linear-gradient(135deg, #0f766e 0%, #059669 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    border-radius: var(--v2-radius-sm) !important;
+}
+
+/* Tables & DataTables 2.0 */
+.table-responsive {
+    border-radius: var(--v2-radius-md) !important;
+    border: 1px solid var(--v2-border) !important;
+    background: var(--v2-surface) !important;
+}
+table.dataTable thead th,
+.table > thead > tr > th,
+table thead th {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-text) !important;
+    border-bottom: 2px solid var(--v2-border-strong) !important;
+    font-weight: 700 !important;
+}
+table tbody td,
+.table > tbody > tr > td {
+    background-color: var(--v2-surface) !important;
+    color: var(--v2-text-2) !important;
+    border-color: var(--v2-border) !important;
+}
+table tbody tr:hover td {
+    background-color: var(--v2-surface-subtle) !important;
+}
+
+/* ==============================================================================
+   7. ADMIN PANEL & ADMIN LOGIN 2.0 (UNIFIED SHELL + CHARCOAL DARK MODE)
+   ============================================================================== */
+body .navbar-inner,
+body.black .navbar-inner {
+    background: linear-gradient(90deg, var(--v2-navy-900) 0%, var(--v2-navy-800) 100%) !important;
+    border: none !important;
+    border-bottom: 3px solid var(--v2-teal-600) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+}
+.header {
+    background: var(--v2-surface) !important;
+    border-bottom: 1px solid var(--v2-border) !important;
+    color: var(--v2-text) !important;
+}
+.header .admin-type {
+    color: var(--v2-text) !important;
+    font-family: 'Outfit', sans-serif !important;
+}
+.navbar .nav > li > a {
+    color: #e2e8f0 !important;
+    text-shadow: none !important;
+    font-weight: 500 !important;
+}
+.navbar .nav > li.active > a,
+.navbar .nav > li > a:hover {
+    background: rgba(45, 212, 191, 0.16) !important;
+    color: #5eead4 !important;
+    border-radius: 6px !important;
+}
+.block {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-md) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+    overflow: hidden !important;
+}
+.block-header,
+.block .navbar.navbar-inner.block-header {
+    background: linear-gradient(135deg, var(--v2-navy-800) 0%, var(--v2-navy-700) 100%) !important;
+    color: #ffffff !important;
+    border-bottom: 2px solid var(--v2-teal-600) !important;
+}
+.block-header div,
+.block-header .muted {
+    color: #ffffff !important;
+}
+.kpi-card {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-md) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+    color: var(--v2-text) !important;
+}
+
+/* Admin Charcoal Grey Dark Mode */
+html[data-theme="dark"] .header,
+body.black .header {
+    background: #1d222b !important;
+    border-bottom-color: #353c4c !important;
+}
+html[data-theme="dark"] .kpi-card *,
+body.black .kpi-card * {
+    color: var(--v2-text) !important;
+}
+html[data-theme="dark"] .sidebar-nav,
+body.black .sidebar-nav,
+html[data-theme="dark"] #sidebar ul.nav-list li a,
+body.black #sidebar ul.nav-list li a {
+    background: var(--v2-surface) !important;
+    color: var(--v2-text-2) !important;
+    border-color: var(--v2-border) !important;
+}
+html[data-theme="dark"] #sidebar ul.nav-list li.active a,
+body.black #sidebar ul.nav-list li.active a,
+html[data-theme="dark"] #sidebar ul.nav-list li a:hover,
+body.black #sidebar ul.nav-list li a:hover {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-teal-400) !important;
+}
+html[data-theme="dark"] .modal,
+body.black .modal {
+    background: var(--v2-surface-elevated) !important;
+    border-color: var(--v2-border-strong) !important;
+    color: var(--v2-text) !important;
+}
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer,
+body.black .modal-header,
+body.black .modal-footer {
+    background: var(--v2-surface-subtle) !important;
+    border-color: var(--v2-border) !important;
+}
+
+/* ==============================================================================
+   8. SANJOG AI HELP DESK WIDGET 2.0 & FOOTER 2.0
+   ============================================================================== */
+.sanjog-assistant-toggle {
+    background: linear-gradient(135deg, var(--v2-navy-900) 0%, var(--v2-teal-700) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 10px 26px rgba(10, 31, 60, 0.28) !important;
+}
+.sanjog-assistant-window {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+    border-radius: var(--v2-radius-lg) !important;
+    box-shadow: var(--v2-shadow-lg) !important;
+}
+.assistant-window-header {
+    background: linear-gradient(135deg, var(--v2-navy-900) 0%, var(--v2-navy-700) 58%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+}
+.assistant-window-header .assistant-header-title strong {
+    color: #ffffff !important;
+}
+.assistant-window-header .assistant-status {
+    color: #dbeafe !important;
+}
+.assistant-msg.bot .assistant-msg-bubble code {
+    background: rgba(15, 76, 92, 0.1) !important;
+    color: #0b4f6c !important;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-weight: 600;
+}
+.assistant-window-body {
+    background: var(--v2-surface-subtle) !important;
+}
+.assistant-msg.bot .assistant-msg-bubble {
+    background: var(--v2-surface) !important;
+    color: var(--v2-text) !important;
+    border: 1px solid var(--v2-border) !important;
+}
+.assistant-msg.user .assistant-msg-bubble {
+    background: linear-gradient(135deg, var(--v2-navy-800) 0%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+}
+.assistant-menu-card,
+.assistant-chip,
+.assistant-option-btn,
+.assistant-nav-btn,
+.assistant-fb-btn {
+    background: var(--v2-surface) !important;
+    color: var(--v2-text) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: 10px !important;
+}
+.assistant-menu-card:hover,
+.assistant-chip:hover,
+.assistant-option-btn:hover {
+    border-color: var(--v2-teal-600) !important;
+    background: var(--v2-surface-muted) !important;
+}
+.assistant-window-footer {
+    background: var(--v2-surface) !important;
+    border-top: 1px solid var(--v2-border) !important;
+}
+.assistant-action-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+}
+.assistant-action-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--v2-navy-800) 0%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.assistant-action-link span {
+    flex: 1 1 auto;
+    text-align: left;
+}
+.assistant-action-link:hover,
+.assistant-action-link:focus {
+    opacity: 0.92;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+.assistant-suggestions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+.assistant-feedback-bar {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--v2-border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--v2-text-muted);
+}
+.assistant-feedback-bar .assistant-fb-btn {
+    padding: 2px 9px !important;
+    font-size: 11px !important;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+footer,
+.footer-top {
+    background: var(--v2-navy-950) !important;
+    border-top: 3px solid var(--v2-teal-700) !important;
+}
+.footer-bottom {
+    background: #040d1b !important;
+}
+html[data-theme="dark"] footer,
+html[data-theme="dark"] .footer-top,
+html[data-theme="dark"] .footer-bottom {
+    background: #12151c !important;
+    border-top-color: #2d3442 !important;
+}
+
+/* Explicit high-specificity neutral charcoal overrides defeating any legacy black/yellow rules */
+html.theme-high-contrast .header-bottom,
+html.theme-high-contrast .header-bottom.medium1,
+body.theme-high-contrast .header-bottom,
+body.theme-high-contrast .header-bottom.medium1,
+html.theme-high-contrast .modern-tree-card,
+body.theme-high-contrast .modern-tree-card,
+html.theme-high-contrast .modern-quicklinks-card,
+body.theme-high-contrast .modern-quicklinks-card,
+html.theme-high-contrast .quick-link,
+body.theme-high-contrast .quick-link,
+html.theme-high-contrast .on-site-tree,
+body.theme-high-contrast .on-site-tree,
+html.theme-high-contrast .right-panel,
+body.theme-high-contrast .right-panel,
+html.theme-high-contrast .login-inner-card,
+body.theme-high-contrast .login-inner-card,
+html.theme-high-contrast .action-link-item,
+body.theme-high-contrast .action-link-item,
+html.theme-high-contrast .panel,
+body.theme-high-contrast .panel,
+html.theme-high-contrast .panel-body,
+body.theme-high-contrast .panel-body,
+html.theme-high-contrast .faq-accordion .panel,
+body.theme-high-contrast .faq-accordion .panel,
+html.theme-high-contrast .contact-map-card,
+body.theme-high-contrast .contact-map-card {
+    background: var(--v2-surface) !important;
+    background-color: var(--v2-surface) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border) !important;
+}
+
+html.theme-high-contrast .brand-dept-tag,
+body.theme-high-contrast .brand-dept-tag,
+html.theme-high-contrast .panel-heading,
+body.theme-high-contrast .panel-heading,
+html.theme-high-contrast .faq-accordion .panel-heading,
+body.theme-high-contrast .faq-accordion .panel-heading,
+html.theme-high-contrast .cms-archived-badge,
+body.theme-high-contrast .cms-archived-badge,
+html.theme-high-contrast .notification-popover-header,
+body.theme-high-contrast .notification-popover-header,
+html.theme-high-contrast .notification-popover-footer,
+body.theme-high-contrast .notification-popover-footer {
+    background: var(--v2-surface-elevated) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border-strong) !important;
+}
+
+html.theme-high-contrast .modal-content,
+body.theme-high-contrast .modal-content,
+html.theme-high-contrast .notification-popover-box,
+body.theme-high-contrast .notification-popover-box,
+html.theme-high-contrast .ui-datepicker,
+body.theme-high-contrast .ui-datepicker {
+    background: var(--v2-surface-elevated) !important;
+    color: var(--v2-text) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+}
+
+html.theme-high-contrast .faq-accordion h4.panel-title a,
+body.theme-high-contrast .faq-accordion h4.panel-title a,
+html.theme-high-contrast .notification-item-title,
+body.theme-high-contrast .notification-item-title,
+html.theme-high-contrast .control-label,
+body.theme-high-contrast .control-label,
+html.theme-high-contrast .notification-popover-header h5,
+body.theme-high-contrast .notification-popover-header h5,
+html.theme-high-contrast .sanjog-confirm-msg,
+body.theme-high-contrast .sanjog-confirm-msg {
+    color: var(--v2-text) !important;
+}
+
+html.theme-high-contrast .portal-auth-header-band,
+body.theme-high-contrast .portal-auth-header-band,
+html.theme-high-contrast .portal-hero-banner,
+body.theme-high-contrast .portal-hero-banner {
+    background: linear-gradient(135deg, #162235 0%, #1d3549 58%, #0f4c54 100%) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+    color: #f1f5f9 !important;
+}
+
+html.theme-high-contrast .emblem-img,
+body.theme-high-contrast .emblem-img,
+html.theme-high-contrast .cag-logo-img,
+body.theme-high-contrast .cag-logo-img {
+    background: rgba(241, 245, 249, 0.92) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+}
+
+html.theme-high-contrast .btn-login-submit,
+body.theme-high-contrast .btn-login-submit {
+    background: linear-gradient(135deg, #0d9488 0%, #1d5fa7 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+}
+
+html.theme-high-contrast select,
+body.theme-high-contrast select,
+html[data-theme="dark"] select,
+body.black select {
+    background-color: var(--v2-surface-subtle) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border-strong) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+html[data-theme="dark"] .navbar .nav > li > a,
+body.black .navbar .nav > li > a,
+html[data-theme="dark"] .nav-collapse .nav > li > a,
+body.black .nav-collapse .nav > li > a {
+    color: #e2e8f0 !important;
+    border-bottom-color: var(--v2-border) !important;
+}
+html[data-theme="dark"] .navbar .nav > li > a:hover,
+body.black .navbar .nav > li > a:hover {
+    color: #5eead4 !important;
+}
+
+/* Complete Grey Dark Mode parity for AI Help Desk internals & header utility controls */
+html[data-theme="dark"] .sanjog-assistant-window,
+html.theme-high-contrast .sanjog-assistant-window,
+body.theme-high-contrast .sanjog-assistant-window {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+    color: var(--v2-text) !important;
+}
+html[data-theme="dark"] .assistant-window-body,
+html.theme-high-contrast .assistant-window-body,
+body.theme-high-contrast .assistant-window-body {
+    background: var(--v2-canvas) !important;
+}
+html[data-theme="dark"] .assistant-window-footer,
+html.theme-high-contrast .assistant-window-footer,
+body.theme-high-contrast .assistant-window-footer {
+    background: var(--v2-surface) !important;
+    border-top: 1px solid var(--v2-border) !important;
+}
+html[data-theme="dark"] .assistant-msg.bot .assistant-msg-bubble code,
+html.theme-high-contrast .assistant-msg.bot .assistant-msg-bubble code,
+body.theme-high-contrast .assistant-msg.bot .assistant-msg-bubble code {
+    background: #2c3342 !important;
+    color: #7dd3fc !important;
+    border: 1px solid rgba(125, 211, 252, 0.2);
+}
+html[data-theme="dark"] .assistant-input,
+html.theme-high-contrast .assistant-input,
+body.theme-high-contrast .assistant-input {
+    background: var(--v2-surface-subtle) !important;
+    color: var(--v2-text) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+}
+html[data-theme="dark"] .assistant-send-btn,
+html.theme-high-contrast .assistant-send-btn,
+body.theme-high-contrast .assistant-send-btn {
+    background: linear-gradient(135deg, #1b365d 0%, #0f766e 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+html[data-theme="dark"] .assistant-suggestions,
+html.theme-high-contrast .assistant-suggestions,
+body.theme-high-contrast .assistant-suggestions {
+    background: var(--v2-surface-subtle) !important;
+    border-color: var(--v2-border) !important;
+}
+html[data-theme="dark"] .assistant-menu-card .menu-card-badge,
+html.theme-high-contrast .assistant-menu-card .menu-card-badge,
+body.theme-high-contrast .assistant-menu-card .menu-card-badge {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-teal-400) !important;
+    border: 1px solid var(--v2-border) !important;
+}
+html[data-theme="dark"] .assistant-menu-card .menu-card-title,
+html.theme-high-contrast .assistant-menu-card .menu-card-title,
+body.theme-high-contrast .assistant-menu-card .menu-card-title,
+html[data-theme="dark"] .assistant-author-name,
+html.theme-high-contrast .assistant-author-name,
+body.theme-high-contrast .assistant-author-name,
+html[data-theme="dark"] .assistant-option-btn .option-title,
+html.theme-high-contrast .assistant-option-btn .option-title,
+body.theme-high-contrast .assistant-option-btn .option-title,
+html[data-theme="dark"] .assistant-feedback-bar,
+html.theme-high-contrast .assistant-feedback-bar,
+body.theme-high-contrast .assistant-feedback-bar {
+    color: var(--v2-text) !important;
+}
+html[data-theme="dark"] .assistant-wing-badge,
+html.theme-high-contrast .assistant-wing-badge,
+body.theme-high-contrast .assistant-wing-badge {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-teal-400) !important;
+    border: 1px solid var(--v2-border) !important;
+}
+html[data-theme="dark"] .assistant-menu-card .menu-card-desc,
+html.theme-high-contrast .assistant-menu-card .menu-card-desc,
+body.theme-high-contrast .assistant-menu-card .menu-card-desc,
+html[data-theme="dark"] .assistant-msg-time,
+html.theme-high-contrast .assistant-msg-time,
+body.theme-high-contrast .assistant-msg-time {
+    color: var(--v2-text-muted) !important;
+}
+html[data-theme="dark"] .assistant-header-btn,
+html.theme-high-contrast .assistant-header-btn,
+body.theme-high-contrast .assistant-header-btn {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #eef2f7 !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+html[data-theme="dark"] .font-controls,
+html.theme-high-contrast .font-controls,
+body.theme-high-contrast .font-controls {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+html[data-theme="dark"] .font-controls li a,
+html.theme-high-contrast .font-controls li a,
+body.theme-high-contrast .font-controls li a {
+    color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .font-controls li.active a,
+html.theme-high-contrast .font-controls li.active a,
+body.theme-high-contrast .font-controls li.active a {
+    background: var(--v2-teal-600) !important;
+    color: #ffffff !important;
+}
+html[data-theme="dark"] .quick-disclosure-header i.fa,
+html.theme-high-contrast .quick-disclosure-header i.fa,
+body.theme-high-contrast .quick-disclosure-header i.fa,
+html[data-theme="dark"] .quick-disclosure-tile i.fa,
+html.theme-high-contrast .quick-disclosure-tile i.fa,
+body.theme-high-contrast .quick-disclosure-tile i.fa {
+    color: var(--v2-teal-400) !important;
+    background: rgba(45, 212, 191, 0.12) !important;
+}
+
+/* ==============================================================================
+   SANJOG 2.0 UNIFIED SHELL: CENTERED NAV, AUTH WORKSPACE, CONSISTENT PAGES
+   & ZERO WHITE PATCHES IN SLATE-GREY DARK MODE
+   ============================================================================== */
+
+/* 1. Center Desktop Main Navbar & Ticker Pill Symmetry */
+.menupart > nav {
+    width: 100% !important;
+    max-width: 1440px !important;
+    margin: 0 auto !important;
+}
+@media (min-width: 1024px) {
+    .menupart .navi {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        padding: 0 12px !important;
+    }
+}
+.subnav-ticker-tag {
+    background: var(--v2-surface-subtle) !important;
+    color: var(--v2-navy-800) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+    border-radius: 8px !important;
+    padding: 4px 10px !important;
+    font-weight: 700 !important;
+    font-size: 11.5px !important;
+}
+
+/* 2. Authenticated Full-Coverage Workspace Shell (Hides Public Nav Dropdowns Until Logout) */
+.auth-header-session-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.auth-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(45, 212, 191, 0.16);
+    border: 1px solid rgba(94, 234, 212, 0.35);
+    color: #99f6e4;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+.auth-user-label {
+    color: #f1f5f9;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+.auth-workspace-bar {
+    background: linear-gradient(90deg, var(--v2-navy-900) 0%, var(--v2-navy-800) 55%, var(--v2-teal-700) 100%) !important;
+    border-bottom: 3px solid var(--v2-teal-600) !important;
+    box-shadow: 0 6px 18px rgba(10, 31, 60, 0.14) !important;
+    padding: 9px 0;
+}
+.auth-workspace-inner {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.auth-workspace-left,
+.auth-workspace-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.auth-workspace-office {
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+}
+.auth-ws-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+    color: #f1f5f9 !important;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+.auth-ws-btn:hover,
+.auth-ws-btn:focus {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff !important;
+}
+.auth-ws-btn--primary {
+    background: rgba(13, 148, 136, 0.34);
+    border-color: rgba(94, 234, 212, 0.45);
+    color: #ffffff !important;
+}
+.auth-ws-btn--logout {
+    background: rgba(220, 38, 38, 0.85);
+    border-color: rgba(248, 113, 113, 0.65);
+    color: #ffffff !important;
+}
+.auth-ws-btn--logout:hover,
+.auth-ws-btn--logout:focus {
+    background: #b91c1c !important;
+}
+
+body.sanjog-authenticated-shell .header-bottom.medium1 {
+    padding: 8px 0 !important;
+}
+body.sanjog-authenticated-shell .bodysec.main-content > .container {
+    width: 100% !important;
+    max-width: 1520px !important;
+    padding: 20px 26px 40px !important;
+}
+@media (min-width: 992px) {
+    body.sanjog-authenticated-shell .bodysec.main-content > .container > .row {
+        display: flex !important;
+        align-items: stretch !important;
+        margin-left: -12px !important;
+        margin-right: -12px !important;
+    }
+    body.sanjog-authenticated-shell .bodysec.main-content > .container > .row > .col-md-3 {
+        flex: 0 0 280px !important;
+        max-width: 280px !important;
+        width: 280px !important;
+    }
+    body.sanjog-authenticated-shell .bodysec.main-content > .container > .row > .col-md-9 {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+    body.sanjog-authenticated-shell .bodysec.main-content > .container > .row > .col-md-12 {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+}
+
+/* 3. Unanimous SANJOG 2.0 Surface, Table, Filter & Portal Styling Across All Outlier Pages */
+.right-panel > .breadcrumb {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: 10px !important;
+    padding: 9px 15px !important;
+    font-size: 12.5px !important;
+    color: var(--v2-text-muted) !important;
+    box-shadow: var(--v2-shadow-xs) !important;
+    margin-bottom: 18px !important;
+}
+.right-panel > .breadcrumb a {
+    color: var(--v2-link) !important;
+    font-weight: 600 !important;
+}
+.right-panel > div > h1.title,
+.right-panel h1.title {
+    color: var(--v2-navy-900) !important;
+    border-bottom: 2px solid var(--v2-border) !important;
+    padding-bottom: 10px !important;
+    margin-top: 4px !important;
+    margin-bottom: 18px !important;
+}
+.right-panel .page-details {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: var(--v2-radius-md) !important;
+    padding: 22px 24px !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+    color: var(--v2-text-2) !important;
+}
+.portal-card .page-details {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+.right-panel .page-details table,
+.right-panel table[border="1"],
+.modern-datatable {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+    background: var(--v2-surface) !important;
+    margin-top: 14px !important;
+}
+.right-panel .page-details table thead th,
+.right-panel table[border="1"] thead th {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-text) !important;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    padding: 11px 12px !important;
+    border-bottom: 1px solid var(--v2-border-strong) !important;
+    border-right: 1px solid var(--v2-border) !important;
+}
+.right-panel .page-details table tbody td,
+.right-panel table[border="1"] tbody td {
+    padding: 10px 12px !important;
+    border-top: 1px solid var(--v2-border) !important;
+    border-right: 1px solid var(--v2-border) !important;
+    border-left: none !important;
+    border-bottom: none !important;
+    color: var(--v2-text-2) !important;
+    vertical-align: middle !important;
+}
+.filter-form,
+.filter-form1 {
+    background: var(--v2-surface-subtle) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: 12px !important;
+    padding: 16px 18px !important;
+    margin-bottom: 18px !important;
+}
+.submit-btn {
+    background: linear-gradient(135deg, var(--v2-navy-800) 0%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 9px 18px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    margin-top: 22px;
+}
+.submit-btn:hover {
+    opacity: 0.92;
+}
+.gallery .nav-tabs {
+    border-bottom: 2px solid var(--v2-border) !important;
+    margin-bottom: 16px !important;
+    background: transparent !important;
+}
+.gallery .nav-tabs > li > a {
+    border-radius: 8px 8px 0 0 !important;
+    font-weight: 700 !important;
+    margin-right: 6px !important;
+    color: #ffffff !important;
+    border: 1px solid transparent !important;
+}
+.gallery .nav-tabs > li.active > a {
+    background: var(--v2-teal-700) !important;
+    color: #ffffff !important;
+}
+.gallery .tab-content,
+.gallery .pic {
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    border-radius: 12px !important;
+    padding: 14px !important;
+}
+.gallery .pic-title {
+    margin-top: 8px;
+    font-weight: 600;
+    color: var(--v2-text) !important;
+}
+.paguination,
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px !important;
+}
+.paguination a,
+.paguination strong,
+.pagination > li > a,
+.pagination > li > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px !important;
+    background: var(--v2-surface) !important;
+    border: 1px solid var(--v2-border) !important;
+    color: var(--v2-text) !important;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+.paguination strong,
+.pagination > .active > a,
+.pagination > .active > span {
+    background: var(--v2-teal-700) !important;
+    border-color: var(--v2-teal-700) !important;
+    color: #ffffff !important;
+}
+
+/* Unified Hero Banner & Action Button Tokens Across All 9 Portals */
+.portal-hero-banner,
+.portal-hero-banner--ddo,
+.portal-hero-banner--treasury,
+.portal-hero-banner--unified {
+    background: linear-gradient(135deg, var(--v2-navy-900) 0%, var(--v2-navy-700) 58%, var(--v2-teal-700) 100%) !important;
+    color: #ffffff !important;
+    border-radius: 14px !important;
+    padding: 22px 24px !important;
+    margin-bottom: 20px !important;
+    box-shadow: var(--v2-shadow-md) !important;
+}
+.portal-hero-btn {
+    background: rgba(255, 255, 255, 0.94) !important;
+    color: var(--v2-navy-900) !important;
+    border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    font-weight: 700 !important;
+    padding: 8px 16px !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16) !important;
+}
+.portal-badge-code {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-sapphire) !important;
+    border: 1px solid var(--v2-border-strong) !important;
+    font-size: 12.5px !important;
+    padding: 5px 10px !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+}
+
+/* 4. EXHAUSTIVE ZERO-WHITE-PATCH SLATE-GREY DARK MODE OVERRIDES */
+html[data-theme="dark"] .subnav-ticker-tag,
+html.theme-high-contrast .subnav-ticker-tag,
+body.theme-high-contrast .subnav-ticker-tag,
+html[data-theme="dark"] .auth-workspace-bar,
+html.theme-high-contrast .auth-workspace-bar,
+body.theme-high-contrast .auth-workspace-bar {
+    background: #171b24 !important;
+    color: #e2e8f0 !important;
+    border-color: #353c4c !important;
+}
+
+html[data-theme="dark"] .right-panel,
+html.theme-high-contrast .right-panel,
+body.theme-high-contrast .right-panel,
+html[data-theme="dark"] .left-panel,
+html.theme-high-contrast .left-panel,
+body.theme-high-contrast .left-panel,
+html[data-theme="dark"] .page-details,
+html.theme-high-contrast .page-details,
+body.theme-high-contrast .page-details,
+html[data-theme="dark"] .txt-content,
+html.theme-high-contrast .txt-content,
+body.theme-high-contrast .txt-content,
+html[data-theme="dark"] .filter-form,
+html.theme-high-contrast .filter-form,
+body.theme-high-contrast .filter-form,
+html[data-theme="dark"] .filter-form1,
+html.theme-high-contrast .filter-form1,
+body.theme-high-contrast .filter-form1,
+html[data-theme="dark"] .portal-action-tile,
+html.theme-high-contrast .portal-action-tile,
+body.theme-high-contrast .portal-action-tile,
+html[data-theme="dark"] .instruction-box,
+html.theme-high-contrast .instruction-box,
+body.theme-high-contrast .instruction-box,
+html[data-theme="dark"] .login,
+html.theme-high-contrast .login,
+body.theme-high-contrast .login,
+html[data-theme="dark"] .login-box,
+html.theme-high-contrast .login-box,
+body.theme-high-contrast .login-box,
+html[data-theme="dark"] .login-box-single,
+html.theme-high-contrast .login-box-single,
+body.theme-high-contrast .login-box-single,
+html[data-theme="dark"] .login-inner-card,
+html.theme-high-contrast .login-inner-card,
+body.theme-high-contrast .login-inner-card,
+html[data-theme="dark"] .login-note-card,
+html.theme-high-contrast .login-note-card,
+body.theme-high-contrast .login-note-card,
+html[data-theme="dark"] .login-sub-notice,
+html.theme-high-contrast .login-sub-notice,
+body.theme-high-contrast .login-sub-notice,
+html[data-theme="dark"] .gallery .tab-content,
+html.theme-high-contrast .gallery .tab-content,
+body.theme-high-contrast .gallery .tab-content,
+html[data-theme="dark"] .tab-content,
+html.theme-high-contrast .tab-content,
+body.theme-high-contrast .tab-content,
+html[data-theme="dark"] .tab-pane,
+html.theme-high-contrast .tab-pane,
+body.theme-high-contrast .tab-pane,
+html[data-theme="dark"] .gallery .pic,
+html.theme-high-contrast .gallery .pic,
+body.theme-high-contrast .gallery .pic,
+html[data-theme="dark"] .well,
+html.theme-high-contrast .well,
+body.theme-high-contrast .well,
+html[data-theme="dark"] .jumbotron,
+html.theme-high-contrast .jumbotron,
+body.theme-high-contrast .jumbotron,
+html[data-theme="dark"] .thumbnail,
+html.theme-high-contrast .thumbnail,
+body.theme-high-contrast .thumbnail,
+html[data-theme="dark"] .list-group-item,
+html.theme-high-contrast .list-group-item,
+body.theme-high-contrast .list-group-item,
+html[data-theme="dark"] .block,
+html.theme-high-contrast .block,
+body.theme-high-contrast .block,
+html[data-theme="dark"] .block-content,
+html.theme-high-contrast .block-content,
+body.theme-high-contrast .block-content,
+html[data-theme="dark"] .sanjog-gateway-wrapper,
+html.theme-high-contrast .sanjog-gateway-wrapper,
+body.theme-high-contrast .sanjog-gateway-wrapper,
+html[data-theme="dark"] .captcha-control-wrap,
+html.theme-high-contrast .captcha-control-wrap,
+body.theme-high-contrast .captcha-control-wrap {
+    background: var(--v2-surface) !important;
+    background-color: var(--v2-surface) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border) !important;
+}
+
+html[data-theme="dark"] .dropdown-menu,
+html.theme-high-contrast .dropdown-menu,
+body.theme-high-contrast .dropdown-menu,
+html[data-theme="dark"] .dataTables_wrapper,
+html.theme-high-contrast .dataTables_wrapper,
+body.theme-high-contrast .dataTables_wrapper,
+html[data-theme="dark"] .modal-header,
+html.theme-high-contrast .modal-header,
+body.theme-high-contrast .modal-header,
+html[data-theme="dark"] .modal-body,
+html.theme-high-contrast .modal-body,
+body.theme-high-contrast .modal-body,
+html[data-theme="dark"] .modal-footer,
+html.theme-high-contrast .modal-footer,
+body.theme-high-contrast .modal-footer,
+html[data-theme="dark"] .case-or-divider-badge,
+html.theme-high-contrast .case-or-divider-badge,
+body.theme-high-contrast .case-or-divider-badge {
+    background: var(--v2-surface-elevated) !important;
+    background-color: var(--v2-surface-elevated) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border-strong) !important;
+}
+
+html[data-theme="dark"] .dropdown-menu > li > a,
+html.theme-high-contrast .dropdown-menu > li > a,
+body.theme-high-contrast .dropdown-menu > li > a {
+    color: var(--v2-text) !important;
+}
+html[data-theme="dark"] .dropdown-menu > li > a:hover,
+html.theme-high-contrast .dropdown-menu > li > a:hover,
+body.theme-high-contrast .dropdown-menu > li > a:hover {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-teal-400) !important;
+}
+
+html[data-theme="dark"] .btn-default,
+html.theme-high-contrast .btn-default,
+body.theme-high-contrast .btn-default,
+html[data-theme="dark"] .portal-hero-btn,
+html.theme-high-contrast .portal-hero-btn,
+body.theme-high-contrast .portal-hero-btn,
+html[data-theme="dark"] .btn-refresh-captcha,
+html.theme-high-contrast .btn-refresh-captcha,
+body.theme-high-contrast .btn-refresh-captcha,
+html[data-theme="dark"] .paguination a,
+html.theme-high-contrast .paguination a,
+body.theme-high-contrast .paguination a,
+html[data-theme="dark"] .pagination > li > a,
+html.theme-high-contrast .pagination > li > a,
+body.theme-high-contrast .pagination > li > a,
+html[data-theme="dark"] .pagination > li > span,
+html.theme-high-contrast .pagination > li > span,
+body.theme-high-contrast .pagination > li > span {
+    background: var(--v2-surface-muted) !important;
+    background-color: var(--v2-surface-muted) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border-strong) !important;
+}
+
+html[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd),
+html.theme-high-contrast .table-striped > tbody > tr:nth-of-type(odd),
+body.theme-high-contrast .table-striped > tbody > tr:nth-of-type(odd),
+html[data-theme="dark"] table.dataTable tbody tr,
+html.theme-high-contrast table.dataTable tbody tr,
+body.theme-high-contrast table.dataTable tbody tr,
+html[data-theme="dark"] table tbody tr:nth-of-type(even) td,
+html.theme-high-contrast table tbody tr:nth-of-type(even) td,
+body.theme-high-contrast table tbody tr:nth-of-type(even) td {
+    background-color: #242934 !important;
+    color: var(--v2-text-2) !important;
+}
+
+html[data-theme="dark"] .alert-success,
+html.theme-high-contrast .alert-success,
+body.theme-high-contrast .alert-success {
+    background: #17332b !important;
+    color: #a7f3d0 !important;
+    border-color: #256352 !important;
+}
+html[data-theme="dark"] .alert-danger,
+html.theme-high-contrast .alert-danger,
+body.theme-high-contrast .alert-danger {
+    background: #361e23 !important;
+    color: #fecaca !important;
+    border-color: #6b2e38 !important;
+}
+html[data-theme="dark"] .alert-warning,
+html.theme-high-contrast .alert-warning,
+body.theme-high-contrast .alert-warning {
+    background: #342919 !important;
+    color: #fde68a !important;
+    border-color: #684f26 !important;
+}
+
+html[data-theme="dark"] .nav-tabs > li.active > a,
+html.theme-high-contrast .nav-tabs > li.active > a,
+body.theme-high-contrast .nav-tabs > li.active > a {
+    background: var(--v2-teal-700) !important;
+    color: #ffffff !important;
+    border-color: var(--v2-border-strong) !important;
+}
+html[data-theme="dark"] .nav-tabs > li > a,
+html.theme-high-contrast .nav-tabs > li > a,
+body.theme-high-contrast .nav-tabs > li > a {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border) !important;
+}
+
+html[data-theme="dark"] .sanjog-admin-shell .header,
+html.theme-high-contrast .sanjog-admin-shell .header,
+body.sanjog-admin-shell.theme-high-contrast .header,
+html[data-theme="dark"] .sanjog-admin-shell .navbar-inner,
+html.theme-high-contrast .sanjog-admin-shell .navbar-inner,
+body.sanjog-admin-shell.theme-high-contrast .navbar-inner,
+html[data-theme="dark"] .sanjog-admin-shell #sidebar,
+html.theme-high-contrast .sanjog-admin-shell #sidebar,
+body.sanjog-admin-shell.theme-high-contrast #sidebar {
+    background: var(--v2-surface) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border) !important;
+}
+html[data-theme="dark"] .sanjog-admin-shell #sidebar > li > a,
+html.theme-high-contrast .sanjog-admin-shell #sidebar > li > a,
+body.sanjog-admin-shell.theme-high-contrast #sidebar > li > a {
+    background: var(--v2-surface) !important;
+    color: var(--v2-text) !important;
+    border-color: var(--v2-border) !important;
+}
+html[data-theme="dark"] .sanjog-admin-shell #sidebar > li.active > a,
+html.theme-high-contrast .sanjog-admin-shell #sidebar > li.active > a,
+body.sanjog-admin-shell.theme-high-contrast #sidebar > li.active > a {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-teal-400) !important;
+}
+
+/* Override Legacy Inline White Backgrounds & Hardcoded Dark Text in CMS / Older Views */
+html[data-theme="dark"] [bgcolor="#fff" i],
+html[data-theme="dark"] [bgcolor="#ffffff" i],
+html[data-theme="dark"] [bgcolor="white" i],
+html[data-theme="dark"] [style*="background:#fff" i],
+html[data-theme="dark"] [style*="background: #fff" i],
+html[data-theme="dark"] [style*="background:#ffffff" i],
+html[data-theme="dark"] [style*="background: #ffffff" i],
+html[data-theme="dark"] [style*="background-color:#fff" i],
+html[data-theme="dark"] [style*="background-color: #fff" i],
+html[data-theme="dark"] [style*="background-color:#ffffff" i],
+html[data-theme="dark"] [style*="background-color: #ffffff" i],
+html[data-theme="dark"] [style*="background:#f8fafc" i],
+html[data-theme="dark"] [style*="background: #f8fafc" i],
+html[data-theme="dark"] [style*="background-color:#f8fafc" i],
+html[data-theme="dark"] [style*="background-color: #f8fafc" i],
+html[data-theme="dark"] [style*="background:#f1f5f9" i],
+html[data-theme="dark"] [style*="background: #f1f5f9" i],
+html[data-theme="dark"] [style*="background:#eff6ff" i],
+html[data-theme="dark"] [style*="background: #eff6ff" i],
+html[data-theme="dark"] [style*="background:#ebebe0" i],
+html.theme-high-contrast [bgcolor="#fff" i],
+html.theme-high-contrast [bgcolor="#ffffff" i],
+html.theme-high-contrast [style*="background:#fff" i],
+html.theme-high-contrast [style*="background: #fff" i],
+html.theme-high-contrast [style*="background-color:#fff" i],
+html.theme-high-contrast [style*="background-color: #fff" i],
+html.theme-high-contrast [style*="background-color: #ffffff" i],
+html.theme-high-contrast [style*="background:#f8fafc" i],
+html.theme-high-contrast [style*="background-color:#f8fafc" i],
+html.theme-high-contrast [style*="background:#f1f5f9" i],
+html.theme-high-contrast [style*="background:#eff6ff" i],
+body.theme-high-contrast [style*="background:#fff" i],
+body.theme-high-contrast [style*="background: #fff" i],
+body.theme-high-contrast [style*="background-color: #fff" i],
+body.theme-high-contrast [style*="background-color: #ffffff" i],
+body.theme-high-contrast [style*="background:#f8fafc" i],
+body.theme-high-contrast [style*="background:#f1f5f9" i] {
+    background: var(--v2-surface-subtle) !important;
+    background-color: var(--v2-surface-subtle) !important;
+    color: var(--v2-text) !important;
+}
+
+html[data-theme="dark"] [style*="color:#000" i],
+html[data-theme="dark"] [style*="color: #000" i],
+html[data-theme="dark"] [style*="color:#333" i],
+html[data-theme="dark"] [style*="color: #333" i],
+html[data-theme="dark"] [style*="color:#334155" i],
+html[data-theme="dark"] [style*="color: #334155" i],
+html[data-theme="dark"] [style*="color:#0f172a" i],
+html[data-theme="dark"] [style*="color: #0f172a" i],
+html[data-theme="dark"] [style*="color:#1e293b" i],
+html[data-theme="dark"] [style*="color: #1e293b" i],
+html[data-theme="dark"] [style*="color:#475569" i],
+html[data-theme="dark"] [style*="color: #475569" i],
+html[data-theme="dark"] [style*="color:#1e3a8a" i],
+html[data-theme="dark"] [style*="color: #1e3a8a" i],
+html[data-theme="dark"] [style*="color:#0a2540" i],
+html[data-theme="dark"] [style*="color: #0a2540" i],
+html[data-theme="dark"] [style*="color:black" i],
+html.theme-high-contrast [style*="color:#000" i],
+html.theme-high-contrast [style*="color: #334155" i],
+html.theme-high-contrast [style*="color: #0f172a" i],
+html.theme-high-contrast [style*="color:#1e293b" i],
+html.theme-high-contrast [style*="color:#1e3a8a" i],
+html.theme-high-contrast [style*="color:#0a2540" i],
+body.theme-high-contrast [style*="color:#000" i],
+body.theme-high-contrast [style*="color: #334155" i],
+body.theme-high-contrast [style*="color: #0f172a" i],
+body.theme-high-contrast [style*="color:#1e3a8a" i] {
+    color: var(--v2-text) !important;
+}
+
+/* Muted slate backing for emblems & logos in Dark Mode (avoids stark white rectangle glare) */
+html[data-theme="dark"] .emblem-img,
+html.theme-high-contrast .emblem-img,
+body.theme-high-contrast .emblem-img,
+html[data-theme="dark"] .cag-logo-img,
+html.theme-high-contrast .cag-logo-img,
+body.theme-high-contrast .cag-logo-img,
+html[data-theme="dark"] .captcha-img-holder,
+html.theme-high-contrast .captcha-img-holder,
+body.theme-high-contrast .captcha-img-holder {
+    background: #cfd6e2 !important;
+    border-color: var(--v2-border-strong) !important;
+    border-radius: 10px !important;
+    padding: 4px 6px !important;
+}
+
+/* Portal Sidebar Trees & Profile Summary Cards in Slate-Grey Dark Mode */
+html[data-theme="dark"] .portal-sidebar-tree,
+html.theme-high-contrast .portal-sidebar-tree,
+body.theme-high-contrast .portal-sidebar-tree {
+    background: var(--v2-surface) !important;
+    border-color: var(--v2-border) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+}
+html[data-theme="dark"] .portal-sidebar-tree .sidebar-header,
+html.theme-high-contrast .portal-sidebar-tree .sidebar-header,
+body.theme-high-contrast .portal-sidebar-tree .sidebar-header {
+    background: linear-gradient(135deg, #1b2230 0%, #273244 100%) !important;
+    color: #f8fafc !important;
+    border-bottom-color: var(--v2-teal-600) !important;
+}
+html[data-theme="dark"] .portal-sidebar-tree .sidebar-user-card,
+html.theme-high-contrast .portal-sidebar-tree .sidebar-user-card,
+body.theme-high-contrast .portal-sidebar-tree .sidebar-user-card {
+    background: var(--v2-surface-subtle) !important;
+    border-bottom-color: var(--v2-border) !important;
+    color: var(--v2-text-2) !important;
+}
+html[data-theme="dark"] .portal-sidebar-tree .sidebar-nav-link,
+html.theme-high-contrast .portal-sidebar-tree .sidebar-nav-link,
+body.theme-high-contrast .portal-sidebar-tree .sidebar-nav-link {
+    color: var(--v2-text) !important;
+}
+html[data-theme="dark"] .portal-sidebar-tree .sidebar-nav-link .nav-icon,
+html.theme-high-contrast .portal-sidebar-tree .sidebar-nav-link .nav-icon,
+body.theme-high-contrast .portal-sidebar-tree .sidebar-nav-link .nav-icon {
+    background: var(--v2-surface-muted) !important;
+    color: var(--v2-teal-400) !important;
+}
+html[data-theme="dark"] .portal-sidebar-tree .sidebar-nav-link:hover,
+html.theme-high-contrast .portal-sidebar-tree .sidebar-nav-link:hover,
+body.theme-high-contrast .portal-sidebar-tree .sidebar-nav-link:hover,
+html[data-theme="dark"] .portal-sidebar-tree .sidebar-nav-item.active .sidebar-nav-link,
+html.theme-high-contrast .portal-sidebar-tree .sidebar-nav-item.active .sidebar-nav-link,
+body.theme-high-contrast .portal-sidebar-tree .sidebar-nav-item.active .sidebar-nav-link {
+    background: var(--v2-surface-muted) !important;
+    color: #ffffff !important;
+    border-left-color: var(--v2-teal-400) !important;
+}
+html[data-theme="dark"] .portal-sidebar-tree .sidebar-nav-link:hover .nav-icon,
+html.theme-high-contrast .portal-sidebar-tree .sidebar-nav-link:hover .nav-icon,
+body.theme-high-contrast .portal-sidebar-tree .sidebar-nav-link:hover .nav-icon,
+html[data-theme="dark"] .portal-sidebar-tree .sidebar-nav-item.active .sidebar-nav-link .nav-icon,
+html.theme-high-contrast .portal-sidebar-tree .sidebar-nav-item.active .sidebar-nav-link .nav-icon,
+body.theme-high-contrast .portal-sidebar-tree .sidebar-nav-item.active .sidebar-nav-link .nav-icon {
+    background: var(--v2-teal-600) !important;
+    color: #ffffff !important;
+}
+
+/* Complete High-Specificity Slate-Grey Dark Mode Overrides for Bento, Gateway, Mandate & Headings */
+html[data-theme="dark"] .service-feature-card,
+html.theme-high-contrast .service-feature-card,
+body.theme-high-contrast .service-feature-card,
+html[data-theme="dark"] .service-feature-card.card-gpf,
+html.theme-high-contrast .service-feature-card.card-gpf,
+body.theme-high-contrast .service-feature-card.card-gpf,
+html[data-theme="dark"] .service-feature-card.card-pension,
+html.theme-high-contrast .service-feature-card.card-pension,
+body.theme-high-contrast .service-feature-card.card-pension,
+html[data-theme="dark"] .service-feature-card.card-emp,
+html.theme-high-contrast .service-feature-card.card-emp,
+body.theme-high-contrast .service-feature-card.card-emp,
+html[data-theme="dark"] .service-feature-card.card-ddo,
+html.theme-high-contrast .service-feature-card.card-ddo,
+body.theme-high-contrast .service-feature-card.card-ddo,
+html[data-theme="dark"] .home-mandate-card,
+html.theme-high-contrast .home-mandate-card,
+body.theme-high-contrast .home-mandate-card,
+html[data-theme="dark"] .missionsec .portal-card,
+html.theme-high-contrast .missionsec .portal-card,
+body.theme-high-contrast .missionsec .portal-card,
+html[data-theme="dark"] .modern-tree-card.on-site-tree,
+html.theme-high-contrast .modern-tree-card.on-site-tree,
+body.theme-high-contrast .modern-tree-card.on-site-tree,
+html[data-theme="dark"] .whats-new-card,
+html.theme-high-contrast .whats-new-card,
+body.theme-high-contrast .whats-new-card,
+html[data-theme="dark"] .portal-card,
+html.theme-high-contrast .portal-card,
+body.theme-high-contrast .portal-card,
+html[data-theme="dark"] .portal-card-body,
+html.theme-high-contrast .portal-card-body,
+body.theme-high-contrast .portal-card-body,
+html[data-theme="dark"] .gateway-main-card,
+html.theme-high-contrast .gateway-main-card,
+body.theme-high-contrast .gateway-main-card,
+html[data-theme="dark"] .gateway-portal-card,
+html.theme-high-contrast .gateway-portal-card,
+body.theme-high-contrast .gateway-portal-card,
+html[data-theme="dark"] .gateway-portal-card .portal-card-body,
+html.theme-high-contrast .gateway-portal-card .portal-card-body,
+body.theme-high-contrast .gateway-portal-card .portal-card-body {
+    background: var(--v2-surface) !important;
+    border-color: var(--v2-border) !important;
+    color: var(--v2-text) !important;
+    box-shadow: var(--v2-shadow-sm) !important;
+}
+
+html[data-theme="dark"] .portal-card-header,
+html.theme-high-contrast .portal-card-header,
+body.theme-high-contrast .portal-card-header {
+    background: #272d3a !important;
+    border-bottom-color: #384154 !important;
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] .portal-card-title,
+html.theme-high-contrast .portal-card-title,
+body.theme-high-contrast .portal-card-title,
+html[data-theme="dark"] .portal-card-header h3,
+html.theme-high-contrast .portal-card-header h3,
+body.theme-high-contrast .portal-card-header h3,
+html[data-theme="dark"] .portal-card-header h4,
+html.theme-high-contrast .portal-card-header h4,
+body.theme-high-contrast .portal-card-header h4 {
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] .portal-card-title i,
+html.theme-high-contrast .portal-card-title i,
+body.theme-high-contrast .portal-card-title i {
+    color: #5eead4 !important;
+}
+
+html[data-theme="dark"] .gateway-trust-strip .trust-chip,
+html.theme-high-contrast .gateway-trust-strip .trust-chip,
+body.theme-high-contrast .gateway-trust-strip .trust-chip,
+html[data-theme="dark"] .gateway-intelligence-strip,
+html.theme-high-contrast .gateway-intelligence-strip,
+body.theme-high-contrast .gateway-intelligence-strip,
+html[data-theme="dark"] .login-box .instruction-box,
+html.theme-high-contrast .login-box .instruction-box,
+body.theme-high-contrast .login-box .instruction-box,
+html[data-theme="dark"] .login-box .instruction-list li,
+html.theme-high-contrast .login-box .instruction-list li,
+body.theme-high-contrast .login-box .instruction-list li,
+html[data-theme="dark"] ul.instruction-list li,
+html.theme-high-contrast ul.instruction-list li,
+body.theme-high-contrast ul.instruction-list li,
+html[data-theme="dark"] .portal-backbar,
+html.theme-high-contrast .portal-backbar,
+body.theme-high-contrast .portal-backbar,
+html[data-theme="dark"] .portal-backbar-btn,
+html.theme-high-contrast .portal-backbar-btn,
+body.theme-high-contrast .portal-backbar-btn,
+html[data-theme="dark"] .assistant-submenu-btn,
+html.theme-high-contrast .assistant-submenu-btn,
+body.theme-high-contrast .assistant-submenu-btn,
+html[data-theme="dark"] .ehrms-nav-highlight,
+html.theme-high-contrast .ehrms-nav-highlight,
+body.theme-high-contrast .ehrms-nav-highlight {
+    background: var(--v2-surface-subtle) !important;
+    border-color: var(--v2-border) !important;
+    color: var(--v2-text-2) !important;
+}
+html[data-theme="dark"] .gateway-brand-badge,
+html.theme-high-contrast .gateway-brand-badge,
+body.theme-high-contrast .gateway-brand-badge {
+    background: rgba(45, 212, 191, 0.14) !important;
+    border-color: rgba(45, 212, 191, 0.38) !important;
+    color: #5eead4 !important;
+}
+
+html[data-theme="dark"] .service-feature-card .s-card-icon,
+html.theme-high-contrast .service-feature-card .s-card-icon,
+body.theme-high-contrast .service-feature-card .s-card-icon {
+    background: var(--v2-surface-muted) !important;
+    color: #5eead4 !important;
+}
+html[data-theme="dark"] .service-feature-card .s-card-badge,
+html.theme-high-contrast .service-feature-card .s-card-badge,
+body.theme-high-contrast .service-feature-card .s-card-badge {
+    background: var(--v2-surface-elevated) !important;
+    color: #e2e8f0 !important;
+    border-color: var(--v2-border-strong) !important;
+}
+html[data-theme="dark"] .service-feature-card .s-card-title,
+html.theme-high-contrast .service-feature-card .s-card-title,
+body.theme-high-contrast .service-feature-card .s-card-title,
+html[data-theme="dark"] .home-mandate-card .about-us h2.title,
+html.theme-high-contrast .home-mandate-card .about-us h2.title,
+body.theme-high-contrast .home-mandate-card .about-us h2.title,
+html[data-theme="dark"] .our-mission-block h3.title,
+html.theme-high-contrast .our-mission-block h3.title,
+body.theme-high-contrast .our-mission-block h3.title,
+html[data-theme="dark"] .gateway-title,
+html.theme-high-contrast .gateway-title,
+body.theme-high-contrast .gateway-title {
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] .service-feature-card .s-card-desc,
+html.theme-high-contrast .service-feature-card .s-card-desc,
+body.theme-high-contrast .service-feature-card .s-card-desc,
+html[data-theme="dark"] .home-mandate-card .about-us p,
+html.theme-high-contrast .home-mandate-card .about-us p,
+body.theme-high-contrast .home-mandate-card .about-us p,
+html[data-theme="dark"] .our-mission-block .add-paddi,
+html.theme-high-contrast .our-mission-block .add-paddi,
+body.theme-high-contrast .our-mission-block .add-paddi,
+html[data-theme="dark"] .gateway-desc,
+html.theme-high-contrast .gateway-desc,
+body.theme-high-contrast .gateway-desc,
+html[data-theme="dark"] .intel-col,
+html.theme-high-contrast .intel-col,
+body.theme-high-contrast .intel-col,
+html[data-theme="dark"] .portal-backbar-section,
+html.theme-high-contrast .portal-backbar-section,
+body.theme-high-contrast .portal-backbar-section,
+html[data-theme="dark"] .assistant-fb-btn,
+html.theme-high-contrast .assistant-fb-btn,
+body.theme-high-contrast .assistant-fb-btn {
+    color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .service-feature-card .s-card-btn,
+html.theme-high-contrast .service-feature-card .s-card-btn,
+body.theme-high-contrast .service-feature-card .s-card-btn,
+html[data-theme="dark"] .service-feature-card .s-card-btn:link,
+html.theme-high-contrast .service-feature-card .s-card-btn:link,
+body.theme-high-contrast .service-feature-card .s-card-btn:link,
+html[data-theme="dark"] .service-feature-card .s-card-btn:visited,
+html.theme-high-contrast .service-feature-card .s-card-btn:visited,
+body.theme-high-contrast .service-feature-card .s-card-btn:visited {
+    background: var(--v2-surface-muted) !important;
+    color: #5eead4 !important;
+    border-color: var(--v2-border-strong) !important;
+}
+html[data-theme="dark"] .service-feature-card:hover .s-card-btn,
+html.theme-high-contrast .service-feature-card:hover .s-card-btn,
+body.theme-high-contrast .service-feature-card:hover .s-card-btn,
+html[data-theme="dark"] .service-feature-card .s-card-btn:hover,
+html.theme-high-contrast .service-feature-card .s-card-btn:hover,
+body.theme-high-contrast .service-feature-card .s-card-btn:hover {
+    background: linear-gradient(135deg, #0f766e 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+}
+html[data-theme="dark"] .home-mandate-card .read-more,
+html.theme-high-contrast .home-mandate-card .read-more,
+body.theme-high-contrast .home-mandate-card .read-more,
+html[data-theme="dark"] .our-mission-block h3.title span,
+html.theme-high-contrast .our-mission-block h3.title span,
+body.theme-high-contrast .our-mission-block h3.title span,
+html[data-theme="dark"] .mandate-eyebrow,
+html.theme-high-contrast .mandate-eyebrow,
+body.theme-high-contrast .mandate-eyebrow,
+html[data-theme="dark"] .intel-label,
+html.theme-high-contrast .intel-label,
+body.theme-high-contrast .intel-label,
+html[data-theme="dark"] .right-panel > .breadcrumb a,
+html.theme-high-contrast .right-panel > .breadcrumb a,
+body.theme-high-contrast .right-panel > .breadcrumb a,
+html[data-theme="dark"] .breadcrumb a,
+html.theme-high-contrast .breadcrumb a,
+body.theme-high-contrast .breadcrumb a {
+    color: #5eead4 !important;
+}
+html[data-theme="dark"] .gateway-trilingual-sub,
+html.theme-high-contrast .gateway-trilingual-sub,
+body.theme-high-contrast .gateway-trilingual-sub {
+    color: #fbbf24 !important;
+}
+html[data-theme="dark"] .our-mission-block,
+html.theme-high-contrast .our-mission-block,
+body.theme-high-contrast .our-mission-block {
+    border-top-color: var(--v2-border) !important;
+}
+
+/* Crisp Bright Headings & Table Headers Across All Pages in Dark Mode */
+html[data-theme="dark"] .right-panel > div > h1.title,
+html.theme-high-contrast .right-panel > div > h1.title,
+body.theme-high-contrast .right-panel > div > h1.title,
+html[data-theme="dark"] .right-panel h1.title,
+html.theme-high-contrast .right-panel h1.title,
+body.theme-high-contrast .right-panel h1.title,
+html[data-theme="dark"] .right-panel .title,
+html.theme-high-contrast .right-panel .title,
+body.theme-high-contrast .right-panel .title,
+html[data-theme="dark"] .page-details h1,
+html.theme-high-contrast .page-details h1,
+body.theme-high-contrast .page-details h1,
+html[data-theme="dark"] .page-details h2,
+html.theme-high-contrast .page-details h2,
+body.theme-high-contrast .page-details h2,
+html[data-theme="dark"] .page-details h3,
+html.theme-high-contrast .page-details h3,
+body.theme-high-contrast .page-details h3,
+html[data-theme="dark"] .page-details h4,
+html.theme-high-contrast .page-details h4,
+body.theme-high-contrast .page-details h4,
+html[data-theme="dark"] .filter-form h3,
+html.theme-high-contrast .filter-form h3,
+body.theme-high-contrast .filter-form h3,
+html[data-theme="dark"] .filter-form1 h3,
+html.theme-high-contrast .filter-form1 h3,
+body.theme-high-contrast .filter-form1 h3,
+html[data-theme="dark"] .login-inner-card .heading,
+html.theme-high-contrast .login-inner-card .heading,
+body.theme-high-contrast .login-inner-card .heading,
+html[data-theme="dark"] .login-box .instruction-box .subheading,
+html.theme-high-contrast .login-box .instruction-box .subheading,
+body.theme-high-contrast .login-box .instruction-box .subheading,
+html[data-theme="dark"] .login-box h2,
+html.theme-high-contrast .login-box h2,
+body.theme-high-contrast .login-box h2,
+html[data-theme="dark"] .login-box h3,
+html.theme-high-contrast .login-box h3,
+body.theme-high-contrast .login-box h3,
+html[data-theme="dark"] .form-title,
+html.theme-high-contrast .form-title,
+body.theme-high-contrast .form-title,
+html[data-theme="dark"] .subheading,
+html.theme-high-contrast .subheading,
+body.theme-high-contrast .subheading,
+html[data-theme="dark"] .quick-disclosure-header,
+html.theme-high-contrast .quick-disclosure-header,
+body.theme-high-contrast .quick-disclosure-header {
+    color: #f8fafc !important;
+    border-color: var(--v2-border) !important;
+}
+
+html[data-theme="dark"] table.table1 th,
+html.theme-high-contrast table.table1 th,
+body.theme-high-contrast table.table1 th,
+html[data-theme="dark"] .right-panel table th,
+html.theme-high-contrast .right-panel table th,
+body.theme-high-contrast .right-panel table th,
+html[data-theme="dark"] table#results th,
+html.theme-high-contrast table#results th,
+body.theme-high-contrast table#results th,
+html[data-theme="dark"] .modern-datatable thead th,
+html.theme-high-contrast .modern-datatable thead th,
+body.theme-high-contrast .modern-datatable thead th {
+    background: #272d3a !important;
+    color: #f1f5f9 !important;
+    border-color: #384154 !important;
+}
+html[data-theme="dark"] .whats-new-nav .nav-tabs,
+html.theme-high-contrast .whats-new-nav .nav-tabs,
+body.theme-high-contrast .whats-new-nav .nav-tabs {
+    background: var(--v2-surface-subtle) !important;
+    border-bottom-color: var(--v2-border) !important;
+}
+html[data-theme="dark"] .whats-new-live-badge,
+html.theme-high-contrast .whats-new-live-badge,
+body.theme-high-contrast .whats-new-live-badge {
+    background: rgba(22, 163, 74, 0.22) !important;
+    color: #86efac !important;
+    border-color: rgba(74, 222, 128, 0.35) !important;
+}
+html[data-theme="dark"] .banner .btn-prev,
+html.theme-high-contrast .banner .btn-prev,
+body.theme-high-contrast .banner .btn-prev,
+html[data-theme="dark"] .banner .btn-next,
+html.theme-high-contrast .banner .btn-next,
+body.theme-high-contrast .banner .btn-next,
+html[data-theme="dark"] .banner .btn-pause,
+html.theme-high-contrast .banner .btn-pause,
+body.theme-high-contrast .banner .btn-pause {
+    background: rgba(33, 37, 47, 0.88) !important;
+    color: #f8fafc !important;
+    border-color: var(--v2-border-strong) !important;
+}
+
+/* Employee & Cadre Gateway (/emp/login_page) Zero-White-Patch Dark Mode */
+html[data-theme="dark"] .gateway-portal-card.portal-card--ae,
+html.theme-high-contrast .gateway-portal-card.portal-card--ae,
+body.theme-high-contrast .gateway-portal-card.portal-card--ae,
+html[data-theme="dark"] .gateway-portal-card.portal-card--da,
+html.theme-high-contrast .gateway-portal-card.portal-card--da,
+body.theme-high-contrast .gateway-portal-card.portal-card--da {
+    background: var(--v2-surface) !important;
+    border-color: var(--v2-border-strong) !important;
+    color: var(--v2-text) !important;
+}
+html[data-theme="dark"] .gateway-portal-card.portal-card--ae .feature-box-blue,
+html.theme-high-contrast .gateway-portal-card.portal-card--ae .feature-box-blue,
+body.theme-high-contrast .gateway-portal-card.portal-card--ae .feature-box-blue,
+html[data-theme="dark"] .gateway-portal-card.portal-card--da .feature-box-amber,
+html.theme-high-contrast .gateway-portal-card.portal-card--da .feature-box-amber,
+body.theme-high-contrast .gateway-portal-card.portal-card--da .feature-box-amber,
+html[data-theme="dark"] .feature-box,
+html.theme-high-contrast .feature-box,
+body.theme-high-contrast .feature-box,
+html[data-theme="dark"] .feature-box:hover,
+html.theme-high-contrast .feature-box:hover,
+body.theme-high-contrast .feature-box:hover {
+    background: var(--v2-surface-subtle) !important;
+    border-color: var(--v2-border-strong) !important;
+    color: var(--v2-text-2) !important;
+}
+html[data-theme="dark"] .feature-box-blue i,
+html.theme-high-contrast .feature-box-blue i,
+body.theme-high-contrast .feature-box-blue i {
+    color: #60a5fa !important;
+}
+html[data-theme="dark"] .feature-box-amber i,
+html.theme-high-contrast .feature-box-amber i,
+body.theme-high-contrast .feature-box-amber i {
+    color: #fbbf24 !important;
+}
+html[data-theme="dark"] .feature-box-text,
+html.theme-high-contrast .feature-box-text,
+body.theme-high-contrast .feature-box-text,
+html[data-theme="dark"] .portal-card-audience,
+html.theme-high-contrast .portal-card-audience,
+body.theme-high-contrast .portal-card-audience,
+html[data-theme="dark"] .intel-ticker-text,
+html.theme-high-contrast .intel-ticker-text,
+body.theme-high-contrast .intel-ticker-text {
+    color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .feature-box-text strong,
+html.theme-high-contrast .feature-box-text strong,
+body.theme-high-contrast .feature-box-text strong,
+html[data-theme="dark"] .gateway-portal-card .portal-card-title,
+html.theme-high-contrast .gateway-portal-card .portal-card-title,
+body.theme-high-contrast .gateway-portal-card .portal-card-title {
+    color: #f8fafc !important;
+}
+html[data-theme="dark"] .portal-status-pill.pill-blue,
+html.theme-high-contrast .portal-status-pill.pill-blue,
+body.theme-high-contrast .portal-status-pill.pill-blue,
+html[data-theme="dark"] .quick-chip--blue,
+html.theme-high-contrast .quick-chip--blue,
+body.theme-high-contrast .quick-chip--blue {
+    background: rgba(59, 130, 246, 0.16) !important;
+    color: #93c5fd !important;
+    border-color: rgba(96, 165, 250, 0.38) !important;
+}
+html[data-theme="dark"] .portal-status-pill.pill-amber,
+html.theme-high-contrast .portal-status-pill.pill-amber,
+body.theme-high-contrast .portal-status-pill.pill-amber,
+html[data-theme="dark"] .quick-chip--amber,
+html.theme-high-contrast .quick-chip--amber,
+body.theme-high-contrast .quick-chip--amber {
+    background: rgba(245, 158, 11, 0.16) !important;
+    color: #fcd34d !important;
+    border-color: rgba(251, 191, 36, 0.38) !important;
+}
+html[data-theme="dark"] .quick-chip--blue:hover,
+html.theme-high-contrast .quick-chip--blue:hover,
+body.theme-high-contrast .quick-chip--blue:hover {
+    background: #2563eb !important;
+    color: #ffffff !important;
+}
+html[data-theme="dark"] .quick-chip--amber:hover,
+html.theme-high-contrast .quick-chip--amber:hover,
+body.theme-high-contrast .quick-chip--amber:hover {
+    background: #d97706 !important;
+    color: #ffffff !important;
+}
+html[data-theme="dark"] .intel-val.text-success,
+html.theme-high-contrast .intel-val.text-success,
+body.theme-high-contrast .intel-val.text-success {
+    color: #6ee7b7 !important;
+}
+html[data-theme="dark"] .intel-link,
+html.theme-high-contrast .intel-link,
+body.theme-high-contrast .intel-link {
+    color: #5eead4 !important;
+}
+html[data-theme="dark"] .gateway-footer-advisory,
+html.theme-high-contrast .gateway-footer-advisory,
+body.theme-high-contrast .gateway-footer-advisory {
+    background: var(--v2-surface-subtle) !important;
+    border-color: var(--v2-border) !important;
+    border-left-color: #38bdf8 !important;
+}
+html[data-theme="dark"] .advisory-text,
+html.theme-high-contrast .advisory-text,
+body.theme-high-contrast .advisory-text {
+    color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .advisory-text strong,
+html.theme-high-contrast .advisory-text strong,
+body.theme-high-contrast .advisory-text strong {
+    color: #f8fafc !important;
+}
+
+
+

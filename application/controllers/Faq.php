@@ -3,8 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Faq extends MY_Controller {
 	function __construct() {
-       parent::__construct();
-		$this->lang->load('main','english');
+        parent::__construct();
 		$this->load->model('faq_model');
 		if($this->session->userdata('language_id')){
 			$this->language_id = $this->session->userdata('language_id');
@@ -17,7 +16,7 @@ class Faq extends MY_Controller {
 		$data['results'] = array();
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$data['results'] = $this->faq_model->get_FAQs($page_no);
-		$config['base_url'] = base_url().'/faq/index';
+		$config['base_url'] = base_url().'faq/index';
 		$config['total_rows'] = $this->faq_model->get_TotalFAQs();
 		$this->pagination->initialize($config);
 		// redirect('https://agwb.cag.gov.in');
@@ -63,6 +62,9 @@ class Faq extends MY_Controller {
 		$this->load->view('layout/header');
 		$this->load->view('pages/faq',$data);
 		$this->load->view('layout/footer');
+	}
+	public function administration(){
+		return $this->administrator();
 	}
 	public function administrator(){
 		$this->load->library('pagination');

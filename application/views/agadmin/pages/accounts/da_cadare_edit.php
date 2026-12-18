@@ -147,7 +147,7 @@ $do_exp = isset($row['do_exp']) ? $row['do_exp'] : '';
             </div>
           </div>
 		  <div class="control-group">
-            <label class="control-label">doj_off</label>
+            <label class="control-label">Date of Joining (Office)</label>
             <div class="controls">
               <input type="text" name="doj_off" value="<?php echo set_value('doj_off',$doj_off)?>" class="span12 m-wrap" >
             </div>
@@ -159,7 +159,7 @@ $do_exp = isset($row['do_exp']) ? $row['do_exp'] : '';
             </div>
           </div>
 		  <div class="control-group">
-            <label class="control-label">Blood Gruop</label>
+            <label class="control-label">Blood Group</label>
             <div class="controls">
               <input type="text" name="blodd_grp" value="<?php echo set_value('blodd_grp',$blodd_grp)?>" class="span12 m-wrap" >
             </div>
@@ -278,7 +278,7 @@ function previewImage(file_obj,container_id){
 			};
 			reader.readAsDataURL(file_obj.files[0]);
 		}else{
-			$('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+			$('#'+container_id).empty().append($('<em>').text('  ' + filename));
 		}
 	}
 }

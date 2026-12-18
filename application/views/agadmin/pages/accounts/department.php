@@ -50,15 +50,15 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['users'] ?></td>
-							<td><?php echo $row['grnt_cd'] ?></td>
-							<td><?php echo $row['grnt_d'] ?> <br>/ <?php echo $row['grnt_code'] ?> </br></td>
-							<td><?php echo $row['user_name'] ?></td>
-							<td><?php echo $row['user_desig'] ?></td>
-							<td><?php echo $row['emailid'] ?></td>
-							<td><?php echo $row['mb_no'] ?></td>
+							<td><?php echo html_escape((string)($row['users'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['grnt_cd'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['grnt_d'] ?? "")); ?> <br>/ <?php echo html_escape((string)($row['grnt_code'] ?? "")); ?> </br></td>
+							<td><?php echo html_escape((string)($row['user_name'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['user_desig'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['emailid'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['mb_no'] ?? "")); ?></td>
 							<td><?php echo get_datepicker_date($row['last_login']) ?></td>
-							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['users'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
+							<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['users'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button></td>
 						</tr>
 				<?php
 						}

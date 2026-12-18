@@ -22,15 +22,15 @@ $from_date = isset($row['from_date']) ? $row['from_date'] : '';
 $to_date = isset($row['to_date']) ? $row['to_date'] : '';
 $block = isset($row['block']) ? $row['block'] : '';
 $child_no = isset($row['child_no']) ? $row['child_no'] : '';
-$child_select = isset($row['child_select']) ? $row['child_select'] : '';
-$location = isset($row['location']) ? $row['location'] : '';
+$child_select = isset($row['child_name']) ? $row['child_name'] : (isset($row['child_select']) ? $row['child_select'] : '');
+$location = isset($row['loc_inst_hosp']) ? $row['loc_inst_hosp'] : (isset($row['location']) ? $row['location'] : '');
 $treatment_type = isset($row['treatment_type']) ? $row['treatment_type'] : '';
 $doctor = isset($row['doctor']) ? $row['doctor'] : '';
 $fit_unfit = isset($row['fit_unfit']) ? $row['fit_unfit'] : '';
 $amount_paid = isset($row['amount_paid']) ? $row['amount_paid'] : '';
 $payment_date = isset($row['payment_date']) ? $row['payment_date'] : '';
 $advance_bill_no = isset($row['advance_bill_no']) ? $row['advance_bill_no'] : '';
-$status = isset($row['status']) ? $row['status'] : '';
+$status = isset($row['appli_status']) ? $row['appli_status'] : (isset($row['status']) ? $row['status'] : '');
 ?>
 
 <div class="row-fluid">
@@ -229,7 +229,7 @@ function previewImage(file_obj,container_id){
 			};
 			reader.readAsDataURL(file_obj.files[0]);
 		}else{
-			$('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+			$('#'+container_id).empty().append($('<em>').text('  ' + filename));
 		}
 	}
 }

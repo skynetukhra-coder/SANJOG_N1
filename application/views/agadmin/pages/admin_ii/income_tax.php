@@ -80,10 +80,10 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['name'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
-									<td><?php echo $row['empsection'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['empsection'] ?? "")); ?></td>
 									<td><?php echo date('d-m-Y',strtotime($row['applied_on']))?></td>
                                     <td><button class="btn btn-mini btn-primary"
                                             onclick="goEdit('<?php //echo $row['itax_id'] ?>')"><i

@@ -55,7 +55,7 @@
 							<td><?php echo $sl++ ?></td>
 							<td><?php echo date(DATE_FORMAT,strtotime($row['intrst_from']))?></td>
 							<td><?php echo date(DATE_FORMAT,strtotime($row['intrst_to']))?></td>
-							<td><?php echo $row['intrst_rate']?></td>
+							<td><?php echo html_escape((string)($row['intrst_rate'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}
@@ -146,20 +146,32 @@ function uploadFile(file) {
   var formData = new FormData();
   xhr.open('POST', url, true);
 
-  xhr.addEventListener('readystatechange', function(e) {
-    if (xhr.readyState == 4 && xhr.status == 200) {
-      // Done. Inform the user
-	  var response = JSON.parse(xhr.response);
-	  $('#loader_message').html('<p>'+response.message+'</p>');
-	  location.reload();
-    }
-    else if (xhr.readyState == 4 && xhr.status != 200) {
-      // Error. Inform the user
-	   console.log(xhr.response);
+      xhr.addEventListener('readystatechange', function(e) {
+    if (xhr.readyState == 4) {
+      var hdrToken = xhr.getResponseHeader('X-CSRF-Hash');
+      if (hdrToken && window.sanjogUpdateCsrf) {
+        window.sanjogUpdateCsrf(hdrToken);
+      }
+      if (xhr.status == 200) {
+        try {
+          var response = JSON.parse(xhr.response);
+          if (response && response.csrf_hash && window.sanjogUpdateCsrf) {
+            window.sanjogUpdateCsrf(response.csrf_hash);
+          }
+          var cleanMsg = String((response && response.message) || 'Upload completed.').replace(/<[^>]+>/g, '');
+          $('#loader_message').empty().append($('<p>').text(cleanMsg));
+        } catch (err) {
+          $('#loader_message').empty().append($('<p class="text-error">').text('Unexpected server response.'));
+        }
+      } else {
+        $('#loader_message').empty().append($('<p class="text-error">').text('Upload failed (HTTP ' + xhr.status + '). Please refresh and retry.'));
+      }
     }
   });
-  formData.append('file', file);
-  formData.append('<?=$csrf['name'];?>', '<?=$csrf['hash'];?>');
+    formData.append('file', file);
+  var _csrfName = window.SANJOG_CSRF_NAME || '<?=$csrf['name'];?>';
+  var _csrfVal = (window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : '') || '<?=$csrf['hash'];?>';
+  formData.append(_csrfName, _csrfVal);
   xhr.send(formData)
 }
 </script>

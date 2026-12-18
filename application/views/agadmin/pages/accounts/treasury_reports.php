@@ -112,10 +112,10 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo get_datepicker_date($row['upload_dt']) ?></td>
-								<td><?php echo $row['report_year'] ?></td>
-								<td><?php echo $row['report_month'] ?></td>
-								<td><?php echo $row['report_type'] ?></td>
-								<td><?php echo $row['report_desc'] ?></td>
+								<td><?php echo html_escape((string)($row['report_year'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['report_month'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['report_type'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['report_desc'] ?? "")); ?></td>
 								<td><?php echo get_datepicker_date($row['report_due_date']) ?></td>
 								<td>
 									<?php 
@@ -127,9 +127,9 @@
 										}
 									?>
 								</td>
-								<td><?php echo $row['try_official_name'] ?></td>
-								<td><?php echo $row['try_official_desig'] ?></td>
-								<td><?php echo $row['try_official_contact'] ?></td>
+								<td><?php echo html_escape((string)($row['try_official_name'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_official_desig'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_official_contact'] ?? "")); ?></td>
 								<td>
 									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php //echo $row['report_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['report_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>

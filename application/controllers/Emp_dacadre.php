@@ -16,7 +16,7 @@ class Emp_dacadre extends MY_Controller {
 	}
 	public function login(){
 		if($this->session->has_userdata('emp_dacadre_data')){
-			redirect('emp_dacadre/information');
+			redirect('emp_dacadre/dashboard');
 		}
 		$this->load->helper('security');
 		
@@ -57,7 +57,7 @@ class Emp_dacadre extends MY_Controller {
 							$this->session->set_userdata('emp_dacadre_data',$login_details);
 							$is_uopdate = $this->emp_model->update_employee_last_login($emp_id);
 							$this->session->set_flashdata('success',$this->lang->line('successfully_logged_in'));
-							redirect('emp_dacadre/information');
+							redirect('emp_dacadre/dashboard');
 						}
 					}
 				}
@@ -71,7 +71,7 @@ class Emp_dacadre extends MY_Controller {
 	
 	public function registration(){
 		if($this->session->has_userdata('emp_dacadre_data')){
-			redirect('emp_dacadre/information');
+			redirect('emp_dacadre/dashboard');
 		}
 		$this->load->helper('security');
 		
@@ -122,7 +122,7 @@ class Emp_dacadre extends MY_Controller {
 	}
 	public function forgot_password(){
 		if($this->session->has_userdata('emp_dacadre_data')){
-			redirect('emp_dacadre/information');
+			redirect('emp_dacadre/dashboard');
 		}
 		$this->load->helper('security');
 		
@@ -173,7 +173,7 @@ class Emp_dacadre extends MY_Controller {
 	}
 	public function otp(){
 		if($this->session->has_userdata('emp_dacadre_data')){
-			redirect('emp_dacadre/information');
+			redirect('emp_dacadre/dashboard');
 		}
 		if(!$this->session->userdata('emp_dacadre_reg')){
 			show_404();
@@ -211,7 +211,7 @@ class Emp_dacadre extends MY_Controller {
 	}
 	public function reset_password(){
 		if($this->session->has_userdata('emp_dacadre_data')){
-			redirect('emp_dacadre/information');
+			redirect('emp_dacadre/dashboard');
 		}
 		if(!$this->session->userdata('emp_dacadre_reg')){
 			show_404();
@@ -258,7 +258,13 @@ class Emp_dacadre extends MY_Controller {
 			redirect('emp_dacadre/login');
 		}
 		$data['emp_data'] = $this->session->userdata('emp_dacadre_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['header'] = array(
+			'name'    => $data['emp_data']['empname'] ?? 'DA Cadre Officer',
+			'empid'   => $data['emp_data']['empid'] ?? '',
+			'desig'   => $data['emp_data']['desig'] ?? '',
+			'section' => $data['emp_data']['section'] ?? '',
+		);
+		$data['ehrms_archive_notice'] = ehrms_archive_banner('DA Cadre HR Records');
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp_dacadre/dashboard',$data);
 		$this->load->view('layout/footer');
@@ -273,7 +279,12 @@ class Emp_dacadre extends MY_Controller {
 				'hash' => $this->security->get_csrf_hash()
 		);
 		$data['emp_data'] = $this->session->userdata('emp_dacadre_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['header'] = array(
+			'name'    => $data['emp_data']['empname'] ?? 'DA Cadre Officer',
+			'empid'   => $data['emp_data']['empid'] ?? '',
+			'desig'   => $data['emp_data']['desig'] ?? '',
+			'section' => $data['emp_data']['section'] ?? '',
+		);
 		$data['profile'] = $this->emp_model->employee_details($data['emp_data']['empid'],'AGAE');
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp_dacadre/information',$data);
@@ -289,7 +300,12 @@ class Emp_dacadre extends MY_Controller {
 		);
 		$this->load->helper('security');
 		$data['emp_data'] = $this->session->userdata('emp_dacadre_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['header'] = array(
+			'name'    => $data['emp_data']['empname'] ?? 'DA Cadre Officer',
+			'empid'   => $data['emp_data']['empid'] ?? '',
+			'desig'   => $data['emp_data']['desig'] ?? '',
+			'section' => $data['emp_data']['section'] ?? '',
+		);
 		$data['profile'] = $this->emp_model->employee_details($data['emp_data']['empid'],'AGAE');
 		if($this->input->post()){
 			//$this->form_validation->set_rules('email', 'Email Id', 'required|valid_email|xss_clean');
@@ -337,7 +353,12 @@ class Emp_dacadre extends MY_Controller {
 				'hash' => $this->security->get_csrf_hash()
 		);
 		$data['emp_data'] = $this->session->userdata('emp_dacadre_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['header'] = array(
+			'name'    => $data['emp_data']['empname'] ?? 'DA Cadre Officer',
+			'empid'   => $data['emp_data']['empid'] ?? '',
+			'desig'   => $data['emp_data']['desig'] ?? '',
+			'section' => $data['emp_data']['section'] ?? '',
+		);
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->emp_model->get_dacadre_employee_circular($page_no);
 		$data['results'] = $response['results'];
@@ -358,7 +379,12 @@ class Emp_dacadre extends MY_Controller {
 			redirect('emp_dacadre/login');
 		}
 		$data['emp_data'] = $this->session->userdata('emp_dacadre_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['header'] = array(
+			'name'    => $data['emp_data']['empname'] ?? 'DA Cadre Officer',
+			'empid'   => $data['emp_data']['empid'] ?? '',
+			'desig'   => $data['emp_data']['desig'] ?? '',
+			'section' => $data['emp_data']['section'] ?? '',
+		);
 		$data['office_orders'] = $this->emp_model->get_dacadare_employee_office_orders($data['emp_data']['empid']);
 		$this->load->view('layout/header');
 		$this->load->view('pages/emp_dacadre/documents',$data);
@@ -369,8 +395,14 @@ class Emp_dacadre extends MY_Controller {
 		if(!$this->session->userdata('emp_dacadre_data')){
 			redirect('emp_dacadre/login');
 		}
+		ehrms_block_new_submission($this, 'Service Book', 'emp_dacadre/service_book');
 		$data['emp_data'] = $this->session->userdata('emp_dacadre_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['header'] = array(
+			'name'    => $data['emp_data']['empname'] ?? 'DA Cadre Officer',
+			'empid'   => $data['emp_data']['empid'] ?? '',
+			'desig'   => $data['emp_data']['desig'] ?? '',
+			'section' => $data['emp_data']['section'] ?? '',
+		);
 		$data['ehrms_archive_notice'] = ehrms_archive_banner('Service Book');
 		$data['office_orders'] = $this->emp_model->get_employee_service_book($data['emp_data']['empid']);
 		$this->load->view('layout/header');
@@ -389,7 +421,12 @@ class Emp_dacadre extends MY_Controller {
 		);
 		$data['error'] = '';
 		$data['emp_data'] = $this->session->userdata('emp_dacadre_data');
-		$data['header']['name'] = $data['emp_data']['empname'];
+		$data['header'] = array(
+			'name'    => $data['emp_data']['empname'] ?? 'DA Cadre Officer',
+			'empid'   => $data['emp_data']['empid'] ?? '',
+			'desig'   => $data['emp_data']['desig'] ?? '',
+			'section' => $data['emp_data']['section'] ?? '',
+		);
 		$data['profile'] = $this->emp_model->employee_details($data['emp_data']['empid']);
 		$data['application'] = $this->emp_model->get_employee_application($data['emp_data']['empid']);
 		if($this->input->post()){
@@ -398,11 +435,10 @@ class Emp_dacadre extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
-					$reg_status = $this->emp_model->employee_application($data['emp_data']['empid']);
+					$reg_status = $this->emp_model->add_employee_application($data['emp_data']['empid']);
 					$this->session->set_flashdata('success','Your application successfully sent.');
 					redirect('emp_dacadre/application');
 				}
@@ -416,28 +452,22 @@ class Emp_dacadre extends MY_Controller {
 
 	
 	public function logout(){
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
-		);
-		$arr_feed['id'] 	= $this->session->userdata('emp_dacadre_data')['empid'];
-		$arr_feed['name'] 	= $this->session->userdata('emp_dacadre_data')['empname'];
-		$arr_feed['mobile'] = $this->session->userdata('emp_dacadre_data')['mbno'];
-		$arr_feed['email']  = trim($this->session->userdata('emp_dacadre_data')['nicmail']) == '' ? $this->session->userdata('emp_dacadre_data')['email'] : $this->session->userdata('emp_dacadre_data')['nicmail'];
-		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
-		if(!$this->session->userdata('emp_dacadre_data')){
+		$emp = $this->session->userdata('emp_dacadre_data');
+		if(!$emp || !is_array($emp)){
 			redirect('emp_dacadre/login');
-		}else{
-			$this->audit_model->log('LOGOUT', 'emp_dacadre', $arr_feed['id'] ?? null, 'dacadre', null, 'SUCCESS');
-			$this->session->unset_userdata('emp_dacadre_data');
-			$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
-			redirect('feedback');
+			return;
 		}
+		$arr_feed = array(
+			'id'     => $emp['empid'] ?? '',
+			'name'   => $emp['empname'] ?? '',
+			'mobile' => $emp['mbno'] ?? '',
+			'email'  => trim((string)($emp['nicmail'] ?? '')) === '' ? ($emp['email'] ?? '') : $emp['nicmail'],
+		);
+		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
+		$this->audit_model->log('LOGOUT', 'emp_dacadre', $arr_feed['id'] ?: null, 'dacadre', null, 'SUCCESS');
+		$this->session->unset_userdata('emp_dacadre_data');
 		$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
 		redirect('feedback');
-		$this->load->view('layout/header');
-		$this->load->view('pages/emp_dacadre/login',$data);
-		$this->load->view('layout/footer');
 	}
 	
 	public function training_details(){
@@ -501,8 +531,7 @@ class Emp_dacadre extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$this->emp_model->add_employee_training_feedback($id);

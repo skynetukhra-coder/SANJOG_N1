@@ -58,11 +58,11 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo get_datepicker_date($row['order_date']) ?></td>
-								<td><?php echo $row['dept_cd'] ?></td>
-								<td><?php echo $row['order_type'] ?></td>
-								<td><?php echo $row['dmonth'] ?> <?php echo $row['dyear'] ?></td>
-								<td><?php echo $row['title'] ?></td>
-								<td><?php echo $row['details'] ?></td>
+								<td><?php echo html_escape((string)($row['dept_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['order_type'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dmonth'] ?? "")); ?> <?php echo html_escape((string)($row['dyear'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['title'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['details'] ?? "")); ?></td>
 								<td>
 								<?php
 									if(trim($row['url_link']) != ''){
@@ -73,7 +73,7 @@
 									}
 								?>
 								</td>
-								<td><?php echo $row['dept_remark'] ?></td>
+								<td><?php echo html_escape((string)($row['dept_remark'] ?? "")); ?></td>
 								<td>
 								<?php
 									if(trim($row['dept_attachment']) != ''){
@@ -81,16 +81,16 @@
 									}
 								?>
 								</td>
-								<td><?php echo $row['dept_official_name'] ?></td>
-								<td><?php echo $row['dept_official_desig'] ?></td>
-								<td><?php echo $row['dept_official_contact'] ?></td>
-								<td><?php echo $row['action_status'] ?></td>
+								<td><?php echo html_escape((string)($row['dept_official_name'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dept_official_desig'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dept_official_contact'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['action_status'] ?? "")); ?></td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['file_id'] ?>')"><i class="icon-pencil icon-white"></i>&nbsp;Edit</button>
-									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['file_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['file_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>&nbsp;Edit</button>
+									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['file_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 									<?php
 									if(trim($row['order_type']) == 'Reconciliation'){ ?>
-									<button class="btn btn-mini btn-warning" onclick="goPdf('<?php echo $row['file_id'] ?>')"><i class="icon-pencil icon-white"></i>PDF</button>
+									<button class="btn btn-mini btn-warning" onclick="goPdf('<?php echo html_escape((string)($row['file_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>PDF</button>
 									<?php } ?>
 								</td>
 							</tr>

@@ -34,7 +34,7 @@ class Cli_maintenance extends CI_Controller {
 
     public function index_docs() {
         $count = $this->indexDocs();
-        echo "Indexed {$count} circular/document record(s) into agb_document_index." . PHP_EOL;
+        echo "Indexed {$count} circular/document record(s) into agb_notices_bulletins_faq." . PHP_EOL;
     }
 
     protected function pruneSessions(int $ttlSeconds = 86400): int {
@@ -47,10 +47,10 @@ class Cli_maintenance extends CI_Controller {
     }
 
     protected function pruneRateLimits(): int {
-        if (!$this->db->table_exists('rate_limits')) {
+        if (!$this->db->table_exists('system_logs')) {
             return 0;
         }
-        $this->db->where('reset_at <', time())->delete('rate_limits');
+        $this->db->where('log_type', 'RATE_LIMIT')->where('reset_at <', time())->delete('system_logs');
         return (int)$this->db->affected_rows();
     }
 
@@ -59,6 +59,7 @@ class Cli_maintenance extends CI_Controller {
             require_once APPPATH . 'services/RagSearchService.php';
         }
         $rag = new RagSearchService($this);
-        return $rag->indexRecentCirculars(200);
+        $counts = $rag->indexInstitutionalCorpus(500);
+        return (int)array_sum($counts);
     }
 }

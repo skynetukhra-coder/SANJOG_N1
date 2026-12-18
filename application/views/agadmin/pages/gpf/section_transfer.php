@@ -57,16 +57,16 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['transf_order_id'] ?> </td>
-									<td><?php echo $row['transf_month'] ?>, <?php //echo $row['transf_year'] ?></td>
-                                    <td><?php echo $row['transf_order_no'] ?></td>
+                                    <td><?php echo html_escape((string)($row['transf_order_id'] ?? "")); ?> </td>
+									<td><?php echo html_escape((string)($row['transf_month'] ?? "")); ?>, <?php //echo $row['transf_year'] ?></td>
+                                    <td><?php echo html_escape((string)($row['transf_order_no'] ?? "")); ?></td>
 									<td><?php echo get_datepicker_date($row['transf_order_dt']) ?></td>
-									<td><?php echo $row['transf_type'] ?></td>
-									<td><?php echo $row['transf_group'] ?></td>
+									<td><?php echo html_escape((string)($row['transf_type'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['transf_group'] ?? "")); ?></td>
 									<td> <?php //echo $row['mbno'].' <br>'.$row['nicmail'] .' <br>'.$row['email']?></td>
                                     <td style = "width : 13%">
 									
-									<button class="btn btn-mini btn-primary" onclick="goAssign('<?php echo $row['transf_order_id'] ?>')"><i class="icon-pencil icon-white"></i>Update &nbsp;&nbsp;</button>
+									<button class="btn btn-mini btn-primary" onclick="goAssign('<?php echo html_escape((string)($row['transf_order_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>Update &nbsp;&nbsp;</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['transf_order_id'] ?>')"><i class="icon-remove icon-white"></i>Delete &nbsp;&nbsp;&nbsp;</button
 								</td>
                                 </tr>

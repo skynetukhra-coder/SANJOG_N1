@@ -60,12 +60,12 @@
 						 <tr>
 							<td><?php echo $sl++ ?></td>
 							<td><?php echo date(DATE_FORMAT,strtotime($row['fyear']))?></td>
-							<td><?php echo $row['series']?></td>
-							<td><?php echo $row['ac_code']?></td>
-							<td><?php echo $row['sub_name']?></td>
-							<td><?php echo $row['basic_pay']?></td>
-							<td><?php echo $row['int_rate']?></td>
-							<td><?php echo $row['nomination']?></td>
+							<td><?php echo html_escape((string)($row['series'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ac_code'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['sub_name'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['basic_pay'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['int_rate'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['nomination'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

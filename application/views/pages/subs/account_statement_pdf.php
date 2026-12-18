@@ -28,13 +28,13 @@ tr.transaction td{padding:0px}
 					<tr class="row-label" style="background-color:#f1afaf;border-bottom:1px solid #275e93">
 						<td style="width:22%;color:#275e93; border-right:1px solid #275e93;background-color:#f1afaf;border-bottom:1px solid #275e93"><span class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">DOB:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;&nbsp;<?php echo get_date($subscribers_data['dob'])?></span><br />
 							<span lang="hi" class="label_text_hindi">जन्मा की तारीख:</span> </span> </td>
-						<td style="width:36%;color:#275e93; border-right:1px solid #275e93;background-color:#f1afaf;border-bottom:1px solid #275e93"><span class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">Treasury:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;&nbsp;<?php echo $part_1['try']?></span></span><br />
+						<td style="width:36%;color:#275e93; border-right:1px solid #275e93;background-color:#f1afaf;border-bottom:1px solid #275e93"><span class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">Treasury:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;&nbsp;<?php echo $part_1['try']?></span><br />
 							<span lang="hi" class="label_text_hindi">खजाना:</span> </span> </td>
 						<td style="width:42%;color:#275e93; border-right:1px solid #275e93;background-color:#f1afaf;border-bottom:1px solid #275e93"><span class="label_text" style="font-size:12px; float:left; line-height:18px;">Int Rate:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;<?php echo trim($part_1['int_rate']) != '' ? number_format($part_1['int_rate'],2): '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' ?></span> <span>&nbsp;&nbsp;</span> <span class="label_text" style="font-size:12px; float:left; line-height:18px;">Basic Pay:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;<?php echo trim($part_1['basic_pay']) != '' ? $part_1['basic_pay']: '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'?></span> <span>&nbsp;&nbsp;&nbsp;&nbsp;</span> <span class="label_text" style="font-size:12px; float:left; line-height:18px;">Nomination:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;<?php echo ($part_1['nomination']) == 'N' ? 'No': 'Yes' ?></span> <br />
 							<span lang="hi" class="label_text_hindi" style="font-size:12px; float:left; line-height:18px;">व्याज दर:</span> <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span lang="hi" class="label_text_hindi" style="font-size:12px; float:left; line-height:18px;">मूल वेटन:</span> <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span lang="hi" class="label_text_hindi" style="font-size:12px; float:left; line-height:18px;">नामांकन:</span> </td>
 					</tr>
 					<tr class="row-label" style="background-color:#f1afaf;">
-						<td colspan="3" style="width:100%;color:#275e93; border-right:1px solid #275e93;background-color:#f1afaf;border-bottom:1px solid #275e93border-top:1px solid #275e93"><div class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">DDO:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;&nbsp;&nbsp;&nbsp;<?php echo $part_1['ddo_name']?></span><br />
+						<td colspan="3" style="width:100%;color:#275e93; border-right:1px solid #275e93;background-color:#f1afaf;border-bottom:1px solid #275e93; border-top:1px solid #275e93"><div class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">DDO:</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">&nbsp;&nbsp;&nbsp;&nbsp;<?php echo $part_1['ddo_name']?></span><br />
 								<span lang="hi" class="label_text_hindi">डी.डी.ओ:</span> </div>
 							</td>
 					</tr>
@@ -172,7 +172,7 @@ tr.transaction td{padding:0px}
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000; text-align:right; padding-right:15px;font-family:serif;font-weight:600;font-size:13px"><?php echo $part_3['obua'] ?></td>
 						<!-- missing credits -->
 						<!--part 4 -->
-						<td class="col-label" rowspan="5" style="background-color:#f1afaf;vertical-align:top; border-right:1px solid #275e93;color:#000;width:25%;word-wrap:break-word;overflow-wrap: break-word;font-weight:600;font-size:13px"><?php echo str_replace(',',', ',$part_4['month']) ?></td>
+						<td class="col-label" rowspan="5" style="background-color:#f1afaf;vertical-align:top; border-right:1px solid #275e93;color:#000;width:25%;word-wrap:break-word;overflow-wrap: break-word;font-weight:600;font-size:13px"><?php echo str_replace(',',', ',(string)($part_4['month'] ?? '')) ?></td>
 						<!-- missing credits -->
 					</tr>
 					<tr style="line-height:20px">
@@ -196,7 +196,7 @@ tr.transaction td{padding:0px}
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000"></td>
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000; text-align:right; padding-right:15px;"></td>
 					</tr>
-					<tr class="border-top" style="2line-height:20px">
+					<tr class="border-top" style="line-height:20px">
 						<td class="col-label" style="background-color:#f1afaf;color:#275e93;border-right:1px solid #275e93;border-top:1px solid #275e93;border-bottom:1px solid #275e93;line-height:20px;font-weight:bold;font-size:12px;"> Closing Balance **<span lang="hi" style="font-weight:normal;"> / आंतशेष</span></td>
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000;border-top:1px solid #275e93; text-align:right; padding-right:15px;font-family:serif;font-weight:600;font-size:13px"><?php echo $part_3['cb'] ?></td>
 						<td class="whitebg right" style="background-color:#ccdff1;text-align:right; border-right:1px solid #275e93;color:#000;border-top:1px solid #275e93;"></td>
@@ -245,10 +245,10 @@ tr.transaction td{padding:0px}
 								<span>&nbsp;</span><span class="print_txt" style="color:#000;font-family:serif;font-weight:600;font-size:13px"> <?php echo $sign['officer_name']?> </span><span lang="hi" style="color:#000;font-size:13px">/ <?php echo $sign['officer_name_hindi']?> </span><br />
 								<span>Accounts Officer / Sr. Accounts Officer <span lang="hi" style="font-size:10px;">लौखा अधिकारी / वरिष्ट लेखा अधिकारी</span></span> </div></td>
 						<td class="bottom_guide_details"style="width:25%;color:#275e93;padding-bottom:1px;background-color: #ccdff1;font-size: 12px;line-height: 15px;letter-spacing: .3px;border-bottom:1px solid #275e93;font-family:arial; text-align:center"><div>
-								<span><img src="<?php echo FCPATH; ?>files/agae/signature/<?php echo $sign['sign_tag']?>" /></span><br />	
-<!--							<span><img src="<?php echo SITE_BASE_URL?>assets/images/no_signature.jpg" /></span><br />	src="http://localhost/assets/images/MILAN-png.png" 				
-								<span>Section's Name .....................</span><br />
-								<span lang="hi" style="font-size:10px">अनुमाग का नाम  ...................................</span> </div></td>		-->	
+								<?php if (!empty($sign['sign_tag']) && is_file(FCPATH . 'files/agae/signature/' . basename((string)$sign['sign_tag']))): ?>
+								<span><img src="<?php echo FCPATH . 'files/agae/signature/' . basename((string)$sign['sign_tag']); ?>" /></span><br />
+								<?php endif; ?>
+							</div></td>
 					</tr>
 					<tr style="background-color: #ccdff1">
 						<td>&nbsp;</td>
@@ -303,7 +303,7 @@ function get_empty_transaction(){
 }
 function get_empty_transaction_info(){
 	$tr = '<tr class="row-label" style=" background-color:#ccdff1">
-				<td colspan="3" style="width:100%;color:#275e93; border-bottom:1px solid #275e93, border-top:1px solid #275e93"><div class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">Note :</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">Details for this year can not be viewed.</span></div></td>
+				<td colspan="3" style="width:100%;color:#275e93; border-bottom:1px solid #275e93; border-top:1px solid #275e93"><div class="label_text" style="font-size:12px; float:left; line-height:18px;"> <span class="label_text_eng">Note :</span><span class="data_text" style="font-size:12px; float:left; line-height:18px;font-family:serif;color:black;font-weight:600;">Details for this year can not be viewed.</span></div></td>
 			</tr>';
 	return $tr;
 }

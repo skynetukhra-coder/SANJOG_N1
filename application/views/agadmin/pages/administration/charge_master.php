@@ -48,10 +48,10 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-								<td><?php echo $row['section_nm'] ?></td>
-								<td><?php echo $row['charge_desc'] ?></td>
+								<td><?php echo html_escape((string)($row['section_nm'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['charge_desc'] ?? "")); ?></td>
 								<td style = "width: 7%">
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['chrg_id'] ?>')"><i class="icon-pencil icon-white"></i> Update</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['chrg_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Update</button>
 <!--									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['tinsp_id'] ?>')"><i class="icon-remove icon-white"></i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Delete &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</button>		-->
 								</td>
 							</tr>

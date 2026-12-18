@@ -63,16 +63,16 @@
 						 <tr>
 							<td><?php echo $sl++ ?></td>
 							<td><?php echo date(DATE_FORMAT,strtotime($row['fyear']))?></td>
-							<td><?php echo $row['series']?></td>
-							<td><?php echo $row['accode']?></td>
-							<td><?php echo $row['ob_nt']?></td>
-							<td><?php echo $row['cb_nt']?></td>
-							<td><?php echo $row['ob_t']?></td>
-							<td><?php echo $row['cb_t']?></td>
-							<td><?php echo $row['ua_ob']?></td>
-							<td><?php echo $row['ua_cb']?></td>
+							<td><?php echo html_escape((string)($row['series'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['accode'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ob_nt'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['cb_nt'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ob_t'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['cb_t'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ua_ob'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ua_cb'] ?? "")); ?></td>
 							<td>
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['gpf_tax_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['gpf_tax_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 				<?php

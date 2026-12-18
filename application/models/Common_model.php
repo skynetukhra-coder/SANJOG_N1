@@ -11,8 +11,9 @@ class Common_model extends CI_Model {
 	}
 	
 	public function getAllLang(){
-		$res = $this->db->select('*')
-						->from('language')
+		$res = $this->db->select('*, COALESCE(legacy_id, id) AS language_id', false)
+						->from('cms_content_nav')
+						->where('item_kind','LANGUAGE')
 						->get()
 						->result_array();
 		return $res;
@@ -42,6 +43,7 @@ class Common_model extends CI_Model {
 			'allowed_types' => $allowed,
 			'max_size'      => (strpos($allowed, 'mp4') !== false) ? 51200 : 10240,
 			'remove_spaces' => TRUE,
+			'encrypt_name'  => TRUE,
 		);
 		$this->load->library('upload');
 		$this->upload->initialize($config, true);
@@ -66,6 +68,7 @@ class Common_model extends CI_Model {
 			'allowed_types' => $allowed,
 			'max_size'      => 10240,
 			'remove_spaces' => TRUE,
+			'encrypt_name'  => TRUE,
 		);
 		$this->load->library('upload');
 		$return_arr = array();
@@ -144,6 +147,9 @@ class Common_model extends CI_Model {
 	public function upload_multiple_order_cicular($input_name='up_file',$type="*",$path = ''){
 		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_CIRCULAR_ORDER);
 	}
+	public function upload_office_order($input_name='up_file',$type="*",$path = ''){
+		return $this->upload_multiple_order_cicular($input_name, $type, $path);
+	}
 	public function upload_multiple_form_sixteen($input_name='up_file',$type="*",$path = ''){
 		return $this->_do_multi_upload($input_name, $type, $path, UPLOAD_FORM_SIXTEEN);
 	}
@@ -221,9 +227,10 @@ class Common_model extends CI_Model {
 	}
 	
 	public function get_whats_new($office=''){
-		$results =  $this->db->select('*')
-							 ->from('whats_new')
-							 ->order_by('whtn_id','desc');
+		$results =  $this->db->select('*, COALESCE(legacy_id, id) AS whtn_id', false)
+							 ->from('notices_bulletins_faq')
+							 ->where('item_type','WHATS_NEW')
+							 ->order_by('id','desc');
 		if($office!=''){
 			$this->db->where('office',$office);
 		}
@@ -232,10 +239,11 @@ class Common_model extends CI_Model {
 		return $results;
 	}
 	public function get_whats_new_display($office=''){
-		$results =  $this->db->select('*')
-							 ->from('whats_new')
+		$results =  $this->db->select('*, COALESCE(legacy_id, id) AS whtn_id', false)
+							 ->from('notices_bulletins_faq')
+							 ->where('item_type','WHATS_NEW')
 							 ->where('display', 'yes')
-							 ->order_by('whtn_id','desc');
+							 ->order_by('id','desc');
 		if($office!=''){
 			$this->db->where('office',$office);
 		}
@@ -245,9 +253,10 @@ class Common_model extends CI_Model {
 	}
 	
 	public function get_whats_new_by_id($id,$office=''){
-		$results =  $this->db->select('*')
-							 ->from('whats_new')
-							 ->where('whtn_id',$id);
+		$results =  $this->db->select('*, COALESCE(legacy_id, id) AS whtn_id', false)
+							 ->from('notices_bulletins_faq')
+							 ->where('item_type','WHATS_NEW')
+							 ->where('COALESCE(legacy_id, id) =', (int)$id, false);
 		if($office!=''){
 			$this->db->where('office',$office);
 		}
@@ -255,17 +264,38 @@ class Common_model extends CI_Model {
 							 ->row_array();
 		return $results;
 	}
+	private function _syncWhatsNewRag(int $id, bool $delete = false): void {
+		if ($id <= 0) return;
+		try {
+			require_once APPPATH . 'services/RagSearchService.php';
+			$rag = new RagSearchService($this);
+			if ($delete) {
+				$rag->deleteDocumentIndex('whats_new', $id);
+			} else {
+				$rag->syncWhatsNewById($id);
+			}
+		} catch (\Throwable $e) {
+			log_message('error', 'Auto-RAG whats_new sync error: ' . $e->getMessage());
+		}
+	}
 	public function add_whats_new($update_data = array()){
-		$res = $this->db->insert('whats_new',$update_data);
-		$id = $this->db->insert_id();
+		$update_data['item_type'] = 'WHATS_NEW';
+		$res = $this->db->insert('notices_bulletins_faq',$update_data);
+		$id = (int)$this->db->insert_id();
+		if ($id > 0) {
+			$this->db->where('id', $id)->update('notices_bulletins_faq', ['legacy_id' => $id]);
+		}
+		$this->_syncWhatsNewRag($id);
 		return $id;
 	}
 	public function update_whats_new($id='', $update_data = array()){
-		$res = $this->db->where('whtn_id',$id)->update('whats_new',$update_data);
+		$res = $this->db->where('item_type','WHATS_NEW')->where('COALESCE(legacy_id, id) =', (int)$id, false)->update('notices_bulletins_faq',$update_data);
+		$this->_syncWhatsNewRag((int)$id);
 		return $id;
 	}
 	public function delete_whats_new($id=''){
-		$res = $this->db->where('whtn_id',$id)->delete('whats_new');
+		$res = $this->db->where('item_type','WHATS_NEW')->where('COALESCE(legacy_id, id) =', (int)$id, false)->delete('notices_bulletins_faq');
+		$this->_syncWhatsNewRag((int)$id, true);
 		return $id;
 	}
 	public function delete_feedback($id=''){
@@ -741,6 +771,9 @@ class Common_model extends CI_Model {
 	}
 	
 	public function get_file_details_by_id($id,$office=''){
+		if (!$this->db->table_exists('upload_file')) {
+			return array();
+		}
 		$results =  $this->db->select('*')
 							 ->from('upload_file')
 							 ->where('upload_file_id',$id);
@@ -752,20 +785,32 @@ class Common_model extends CI_Model {
 		return $results;
 	}
 	public function add_file_details($update_data = array()){
+		if (!$this->db->table_exists('upload_file')) {
+			return 0;
+		}
 		$res = $this->db->insert('upload_file',$update_data);
 		$id = $this->db->insert_id();
 		return $id;
 	}
 	public function update_file_details($id='', $update_data = array()){
+		if (!$this->db->table_exists('upload_file')) {
+			return $id;
+		}
 		$res = $this->db->where('upload_file_id',$id)->update('upload_file',$update_data);
 		return $id;
 	}
 	public function delete_file_details($id=''){
+		if (!$this->db->table_exists('upload_file')) {
+			return $id;
+		}
 		$res = $this->db->where('upload_file_id',$id)->delete('upload_file');
 		return $id;
 	}
 	
 	public function get_file_details($limit_to=0,$office='AGAE'){
+		if (!$this->db->table_exists('upload_file')) {
+			return array('total' => 0, 'results' => array());
+		}
 		$results =  $this->db->select('*')
 					->from('upload_file');
 		$total_records = $this->db->count_all_results('', FALSE);

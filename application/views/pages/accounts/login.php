@@ -10,17 +10,18 @@
 				<span class="breadcrumb-active"><?php echo $this->lang->line('user_login') ?: 'Department &amp; Treasury Gateway'; ?></span>
 			</div>
 
-			<div class="employee-gateway-wrapper">
-				<div class="gateway-header-card">
-					<div class="gateway-header-badge">
-						<i class="fa fa-university" aria-hidden="true"></i>
-						<span><?php echo $this->lang->line('gateway_trust_gigw') ?: 'GIGW 3.0 Certified'; ?></span>
+			<div class="sanjog-gateway-wrapper">
+				<div class="gateway-main-card">
+					<div class="gateway-header">
+						<div class="gateway-brand-badge">
+							<i class="fa fa-university" aria-hidden="true"></i>
+							<span><?php echo $this->lang->line('gateway_trust_gigw') ?: 'GIGW 3.0 Certified'; ?></span>
+						</div>
+						<h1 class="gateway-title"><?php echo $this->lang->line('accounts_entitlement') ?: 'Accounts &amp; Entitlement'; ?> &mdash; <?php echo $this->lang->line('user_login') ?: 'Stakeholder Portals'; ?></h1>
+						<p class="gateway-subtitle"><?php echo $this->lang->line('gateway_sub_integrated') ?: 'Integrated State Department, Treasury &amp; Drawing Disbursing Officer (DDO) Gateway'; ?></p>
 					</div>
-					<h1 class="gateway-main-title"><?php echo $this->lang->line('accounts_entitlement') ?: 'Accounts &amp; Entitlement'; ?> &mdash; <?php echo $this->lang->line('user_login') ?: 'Stakeholder Portals'; ?></h1>
-					<p class="gateway-subtitle"><?php echo $this->lang->line('gateway_sub_integrated') ?: 'Integrated State Department, Treasury &amp; Drawing Disbursing Officer (DDO) Gateway'; ?></p>
-				</div>
 
-				<div class="gateway-cards-grid">
+					<div class="gateway-cards-grid">
 					<div class="gateway-portal-card portal-card--ae">
 						<div class="portal-card-body">
 							<div>
@@ -42,8 +43,8 @@
 						<div class="portal-card-body">
 							<div>
 								<div class="portal-badge-row">
-									<div class="portal-icon-chip portal-icon--saffron"><i class="fa fa-landmark fa-bank" aria-hidden="true"></i></div>
-									<span class="portal-status-pill pill-saffron"><?php echo $this->lang->line('footer_ddo_treasury') ?: 'Treasuries &amp; DDOs'; ?></span>
+									<div class="portal-icon-chip portal-icon--amber"><i class="fa fa-university" aria-hidden="true"></i></div>
+									<span class="portal-status-pill pill-amber"><?php echo $this->lang->line('footer_ddo_treasury') ?: 'Treasuries &amp; DDOs'; ?></span>
 								</div>
 								<h3 class="portal-card-title"><?php echo $this->lang->line('treasury_login') ?: 'Treasury Login'; ?></h3>
 								<p class="portal-card-audience">Access Treasury Inspection Reports, Correction Slips, OB Suspense, and Account Audit Compliance.</p>

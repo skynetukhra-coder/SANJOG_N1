@@ -36,13 +36,11 @@
 								<div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
 									<a href="javascript:void(0)" id="resend_otp" style="font-size:12.5px; font-weight:600; color:var(--cag-blue-600);"><i class="fa fa-refresh"></i> <?php echo $this->lang->line('re-send'); ?> OTP</a>
 									<?php 
-										$otp_time = $this->session->userdata('count_time');
-										$now = time();
-										$seconds = $now - $otp_time;
-										$min = intval($seconds / 60);
-										$sec = ($seconds - (($min) * 60));
-										$remaining_min = (2 - $min) >= 0 ? (2 - $min): 0;
-										$remaining_sec = (60 - $sec) >= 0 ? (60 - $sec): 0;
+										$otp_time = (int) $this->session->userdata('count_time');
+										$elapsed = max(0, time() - $otp_time);
+										$remaining_total = max(0, 120 - $elapsed);
+										$remaining_min = (int) floor($remaining_total / 60);
+										$remaining_sec = (int) ($remaining_total % 60);
 									?>
 									<span style="font-size:12.5px; color:#64748b;"><i class="fa fa-clock-o"></i> <?php echo $this->lang->line('time_left'); ?>: <strong id="timer" style="color:#dc2626;" data-minute="<?php echo $remaining_min ?>" data-seconds="<?php echo $remaining_sec ?>"><?php echo sprintf('%02d:%02d', $remaining_min, $remaining_sec); ?></strong></span>
 								</div>

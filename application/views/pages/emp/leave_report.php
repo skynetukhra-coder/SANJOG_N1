@@ -111,11 +111,11 @@
 						</div>
 					</form>
 				</div>
+			</div>
 		</div>
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});
@@ -127,7 +127,7 @@ function goEdit(id, type) {
 }
 function goPrint(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/leave_report_print/';
+        window.location.href = '<?php echo SITE_BASE_URL ?>emp/leave_report/';
     }
 }
 function goJoining(id, type) {

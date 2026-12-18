@@ -13,33 +13,49 @@
 <div class="row">
 	<div class="col-xs-12">
 	<div class="right-panel">
-			<div class="breadcrumb"> <a href="<?php echo base_url()?>" role="link"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a> &raquo; <?php echo $this->lang->line('feedback'); ?> </div>
+			<div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+				<a href="<?php echo base_url()?>"><i class="fa fa-home" aria-hidden="true"></i> <?php echo $this->lang->line('home') ?: 'Home'; ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator" aria-hidden="true"></i>
+				<a href="<?php echo base_url()?>"><?php echo $this->lang->line('principal_accountant_general_A_E'); ?></a>
+				<i class="fa fa-angle-right breadcrumb-separator" aria-hidden="true"></i>
+				<span class="breadcrumb-active"><?php echo $this->lang->line('feedback'); ?></span>
+			</div>
 			<div class="msg_cont">
 				<div class="success">
 					<?php if(isset($success) && !empty($success)){
-						echo '<div class="msg">'.$success.'</div>';
+						echo '<div class="msg alert alert-success">'.$success.'</div>';
 					  }else if($this->session->flashdata('success')){
-					  	echo '<div class="msg">'.$this->session->flashdata('success').'</div>';
+					  	echo '<div class="msg alert alert-success">'.$this->session->flashdata('success').'</div>';
 					  }
 				 ?>
 				</div>
 				<div class="err">
 					<?php if(isset($error) && !empty($error)){
-						echo '<div class="msg">'.$error.'</div>';
+						echo '<div class="msg alert alert-danger">'.$error.'</div>';
 					  }else if($this->session->flashdata('error')){
-					  	echo '<div class="msg">'.$this->session->flashdata('error').'</div>';
+					  	echo '<div class="msg alert alert-danger">'.$this->session->flashdata('error').'</div>';
 					  }
 				 ?>
 				</div>
 			</div>
 			<div class="login-box">
+				<div class="portal-auth-header-band portal-band--blue">
+					<div class="band-left">
+						<div class="band-icon"><i class="fa fa-commenting-o" aria-hidden="true"></i></div>
+						<div>
+							<h2><?php echo $this->lang->line('feedback_title'); ?></h2>
+							<p>Official Public Feedback &amp; Grievance Redressal Desk &bull; O/o Pr. AG (A&amp;E), WB</p>
+						</div>
+					</div>
+					<div class="band-right hidden-xs">
+						<span class="band-badge"><i class="fa fa-shield" aria-hidden="true"></i> Citizen Desk</span>
+					</div>
+				</div>
 				<div class="row">
 					<div class="col-sm-12">
-						<div class="login">
-							<div class="heading"><?php echo $this->lang->line('feedback_title'); ?></div>
-							<div class="error" style="color:red; margin-bottom:5px;">
-								
-							</div>
+						<div class="login-inner-card">
+							<div class="heading"><i class="fa fa-commenting-o" aria-hidden="true"></i> <?php echo $this->lang->line('feedback_title'); ?></div>
+							<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 							<form id="feedback_form" onsubmit="return check_validation_feed()" action="<?php echo base_url()?>feedback" method="post">
 								<div class="form-group row">
 									<div class="col-sm-4">
@@ -102,8 +118,7 @@
 										<label for="gpf_no" class="input-label"><?php echo $this->lang->line('gpf_ac_no'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
-<!--                                    <input  id="gpf_no" type="text" name="gpf_no" class="form-control" value="<?php echo html_escape((string)$this->input->post('gpf_no',true))?>">		-->
-										<input id="gpf_no" type="text" name="gpf_no" class="form-control" value="<?php echo set_value('id',$id)?>" readonly >
+										<input id="gpf_no" type="text" name="gpf_no" class="form-control" value="<?php echo html_escape((string)set_value('gpf_no', $id)); ?>" placeholder="<?php echo html_escape($this->lang->line('gpf_ac_no')); ?>" <?php echo $id !== '' ? 'readonly' : ''; ?> >
 										<span id="gpf_no_err" class="error"></span>
 									</div>
 								</div>
@@ -115,22 +130,12 @@
 									<div class="col-sm-8">
 										<div class='rating-widget'>
                                               <div class='rating-stars'>
-                                                <ul id='stars' class="stars">
-                                                  <li class='star' title='Poor' data-value='1'>
-                                                    <i class='fa fa-star fa-fw'></i>
-                                                  </li>
-                                                  <li class='star' title='Fair' data-value='2'>
-                                                    <i class='fa fa-star fa-fw'></i>
-                                                  </li>
-                                                  <li class='star' title='Good' data-value='3'>
-                                                    <i class='fa fa-star fa-fw'></i>
-                                                  </li>
-                                                  <li class='star' title='Excellent' data-value='4'>
-                                                    <i class='fa fa-star fa-fw'></i>
-                                                  </li>
-                                                  <li class='star' title='WOW!!!' data-value='5'>
-                                                    <i class='fa fa-star fa-fw'></i>
-                                                  </li>
+                                                <ul id='stars-service' class="stars">
+                                                  <li class='star' title='Poor' data-value='1'><i class='fa fa-star fa-fw'></i></li>
+                                                  <li class='star' title='Fair' data-value='2'><i class='fa fa-star fa-fw'></i></li>
+                                                  <li class='star' title='Good' data-value='3'><i class='fa fa-star fa-fw'></i></li>
+                                                  <li class='star' title='Excellent' data-value='4'><i class='fa fa-star fa-fw'></i></li>
+                                                  <li class='star' title='WOW!!!' data-value='5'><i class='fa fa-star fa-fw'></i></li>
                                                 </ul>
 												<input type="hidden" class="input_rating" name="service_rating" />
                                               </div> 
@@ -158,7 +163,7 @@
                                           <div class="col-sm-7">
                                             <div class='rating-widget'>
                                               <div class='rating-stars'>
-                                                <ul id='stars' class="stars">
+                                                <ul id='stars-email' class="stars">
                                                   <li class='star' title='Poor' data-value='1'>
                                                     <i class='fa fa-star fa-fw'></i>
                                                   </li>
@@ -186,7 +191,7 @@
                                           <div class="col-sm-7">
                                             <div class='rating-widget'>
                                               <div class='rating-stars'>
-                                                <ul id='stars' class="stars">
+                                                <ul id='stars-phone' class="stars">
                                                   <li class='star' title='Poor' data-value='1'>
                                                     <i class='fa fa-star fa-fw'></i>
                                                   </li>
@@ -213,7 +218,7 @@
                                           <div class="col-sm-7">
                                             <div class='rating-widget'>
                                               <div class='rating-stars'>
-                                                <ul id='stars' class="stars">
+                                                <ul id='stars-direct' class="stars">
                                                   <li class='star' title='Poor' data-value='1'>
                                                     <i class='fa fa-star fa-fw'></i>
                                                   </li>
@@ -254,7 +259,7 @@
 									<div class="col-sm-8">
 									  	<div class='rating-widget'>
                                               <div class='rating-stars'>
-                                                <ul id='stars' class="stars">
+                                                <ul id='stars-overall' class="stars">
                                                   <li class='star' title='Poor' data-value='1'>
                                                     <i class='fa fa-star fa-fw'></i>
                                                   </li>
@@ -281,7 +286,7 @@
 										<label for="feed" class="textbox-label"><?php echo $this->lang->line('comments_suggestion_to_improve'); ?>  <span class="required_star">*</span>:</label>
 									</div>
 									<div class="col-sm-8">
-										<textarea  id="feed" type="text" name="feed" class="form-control" maxlength="250" placeholder="<?php echo $this->lang->line('limit_100_words'); ?>" ><?php echo set_value('feed')?></textarea>
+										<textarea  id="feed" name="feed" class="form-control" maxlength="500" placeholder="<?php echo $this->lang->line('comments_suggestion_to_improve'); ?> (max 500 characters)" ><?php echo set_value('feed')?></textarea>
 										<span id="feed_err" class="error"></span>
 									</div>
 								</div>
@@ -289,8 +294,11 @@
 									<div class="col-sm-4">
 										<label class="input-label"><?php echo $this->lang->line('write_image_code'); ?>  <span class="required_star">*</span>:</label>
 									</div>
-									<div class="col-sm-8"> <?php echo $cap['image'];?>
-										<button type="button" style="width:40px;height:40px" onclick="reload_captcha()" title="Re-Generate"><i class="fa fa-refresh" style="font-size:20px" aria-hidden="true"></i></button>
+									<div class="col-sm-8">
+										<div class="captcha-control-wrap">
+											<div class="captcha-img-holder"><?php echo $cap['image'];?></div>
+											<button type="button" class="btn btn-default btn-refresh-captcha captcha-reload-btn" onclick="reload_captcha()" title="Re-Generate" aria-label="Re-Generate Captcha"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+										</div>
 									</div>
 								</div>
 								<div class="form-group row">
@@ -424,6 +432,8 @@ function check_validation_feed(){
 <script>
 window.addEventListener('DOMContentLoaded', function() {
 if (typeof jQuery === 'undefined') return;
+if (typeof check_visit === 'function') check_visit();
+if (typeof check_interected === 'function') check_interected();
 jQuery(function($){
   
   /* 1. Visualizing things on Hover - See next part for action on click */

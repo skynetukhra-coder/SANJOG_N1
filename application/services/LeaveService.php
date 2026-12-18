@@ -106,7 +106,8 @@ class LeaveService {
     public function getAvailableBalance($empId, $leaveType, $year = null) {
         if (isset($this->CI->db)) {
             $row = $this->CI->db->select('*')
-                ->from('agb_employee_current_leave_balance')
+                ->from('employee_leaves')
+                ->where('leave_kind', 'CURRENT_BALANCE')
                 ->where('empid', $empId)
                 ->where('leave_type', strtoupper($leaveType))
                 ->get()

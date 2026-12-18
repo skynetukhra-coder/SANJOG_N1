@@ -121,23 +121,23 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-								<td><?php echo $row['yr_ta'] ?></td>
-								<td><?php echo $row['tr_mn'] ?></td>
-								<td><?php echo $row['grnt_cd'] ?></td>
-								<td><?php echo $row['tr_cd'] ?></td>
-								<td><?php echo $row['ddo'] ?></td>
-								<td><?php echo $row['mjh_cd'] ?>-<?php echo $row['smjh_cd'] ?>-<?php echo $row['mih_cd'] ?>-<?php echo $row['sbh_cd'] ?>-<?php echo $row['dtlh_cd'] ?>-<?php echo $row['sdtlh_cd'] ?></td>
-								<td><?php echo $row['tv_tc_no'] ?></td>
-								<td><?php echo $row['g_paymt'] ?></td>
-								<td><?php echo $row['invst_category'] ?></td>
-								<td><?php echo $row['share_no'] ?></td>
-								<td><?php echo $row['share_face_val'] ?></td>
-								<td><?php echo $row['govt_percentagee'] ?></td>
-								<td><?php echo $row['dividend_recpt'] ?></td>
-								<td><?php echo $row['interest_recpt'] ?></td>
+								<td><?php echo html_escape((string)($row['yr_ta'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_mn'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['grnt_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['ddo'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['mjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['smjh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['mih_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sbh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['dtlh_cd'] ?? "")); ?>-<?php echo html_escape((string)($row['sdtlh_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tv_tc_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['g_paymt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['invst_category'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['share_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['share_face_val'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['govt_percentagee'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dividend_recpt'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['interest_recpt'] ?? "")); ?></td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['recd_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
-									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['recd_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['recd_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['recd_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>
 							<?php
@@ -210,10 +210,11 @@ function PgoEdit(id){
 }
 function updateRecord(id){
 	var invst_category = $('input[name=invst_category]').val();
-	$('#visit_for_'+id).html(invst_category);
-	$("#myModal").modal("toggle");
-	$.post('<?php echo base_url()?>admin/accounts/department_investment/'+id,{'invst_category':invst_category,'<?php echo $csrf['name'];?>':'<?php echo $csrf['hash'];?>'},function(data){
-		var obj = $.parseJSON(data);
+	var token = window.sanjogGetCsrfToken ? window.sanjogGetCsrfToken() : '<?php echo $csrf['hash'];?>';
+	$.post('<?php echo base_url()?>admin/accounts/department_investment/'+id,{'invst_category':invst_category,'<?php echo $csrf['name'];?>':token},function(data){
+		var obj = (typeof data === 'string') ? $.parseJSON(data) : data;
+		$('#visit_for_'+id).text(invst_category);
+		$("#myModal").modal("toggle");
 		alert(obj.msg);
 	});
 }

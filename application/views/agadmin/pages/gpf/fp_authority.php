@@ -47,14 +47,14 @@
 						$sl = intval($this->input->get('per_page',true)) + 1;
 						foreach($results as $row){?>
 						 <tr>
-						 	<td style="width:10px"><button class="btn btn-small btn-primary" onclick="get_details('<?php echo $row['request_no'] ?>')"><i class="icon-plus icon-white"></i></button></td>
+						 	<td style="width:10px"><button class="btn btn-small btn-primary" onclick="get_details('<?php echo html_escape((string)($row['request_no'] ?? "")); ?>')"><i class="icon-plus icon-white"></i></button></td>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['authority_no'] ?></td>
+							<td><?php echo html_escape((string)($row['authority_no'] ?? "")); ?></td>
 							<td><?php echo $row['series'].'/WB/'.$row['ac_code'] ?></td>
-							<td><?php echo $row['subscriber_name'] ?></td>
-							<td><?php echo $row['amt_topay'] ?></td>
-							<td><?php echo $row['letter_no'] ?></td>
-							<td><?php echo $row['try_name'] ?></td>
+							<td><?php echo html_escape((string)($row['subscriber_name'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['amt_topay'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['letter_no'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['try_name'] ?? "")); ?></td>
 							<td>
 								<?php 
 								if(trim($row['nominee_name']) != ''){
@@ -83,41 +83,33 @@
 function get_details(id){
 	if(id == undefined){
 		alert('Wrong input!');
+		return;
 	}
-	$.get('<?php echo base_url()?>admin/gpf/fp_authority_details/'+id,function(data){
-		 var obj = $.parseJSON(data);
-		 if(obj.success == false){
-		 	alert(obj.msg);
+	var esc = function(s){ return $('<div/>').text(s == null ? '' : String(s)).html(); };
+	$.get('<?php echo base_url()?>admin/gpf/fp_authority_details/'+encodeURIComponent(id),function(data){
+		 var obj = (typeof data === 'string') ? $.parseJSON(data) : data;
+		 if(!obj || obj.success == false){
+		 	alert((obj && obj.msg) ? obj.msg : 'Failed to load details');
+			return;
 		 }
-		 var details = obj.details;
-		 var html = '<table>';
-		 var i = 0;
-		 for(row in details[0]){
+		 var details = obj.details || [];
+		 if(!details[0]){
+			alert('No details found');
+			return;
+		 }
+		 var html = '<table class="table table-bordered">';
+		 for(var row in details[0]){
 		 	if(row != 'fp_a_id'){
-				var value = details[0][row];
-				if(row == 'authority_no'){
-					if(details[1][row] != undefined){
-						value += '<br/>'+details[1][row];
+				var value = esc(details[0][row]);
+				if(row == 'authority_no' || row == 'nominee_name' || row == 'nominee_guardian_name'){
+					if(details[1] && details[1][row] != undefined){
+						value += '<br/>'+esc(details[1][row]);
 					}
-					if(details[2][row] != undefined){
-						value += '<br/>'+details[2][row];
-					}
-				}else if(row == 'nominee_name'){
-					if(details[1][row] != undefined){
-						value += '<br/>'+details[1][row];
-					}
-					if(details[2][row] != undefined){
-						value += '<br/>'+details[2][row];
-					}
-				}else if(row == 'nominee_guardian_name'){
-					if(details[1][row] != undefined){
-						value += '<br/>'+details[1][row];
-					}
-					if(details[2][row] != undefined){
-						value += '<br/>'+details[2][row];
+					if(details[2] && details[2][row] != undefined){
+						value += '<br/>'+esc(details[2][row]);
 					}
 				}
-		 	 	html += '<tr><td>'+row.toUpperCase()+'</td><td>'+value+'</td><tr>';
+		 	 	html += '<tr><td>'+esc(row.toUpperCase())+'</td><td>'+value+'</td></tr>';
 			}
 		 }
 		 html += '</table>';

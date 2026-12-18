@@ -5,14 +5,14 @@ function __construct(){
     parent::__construct();
 }
 function my_activity($id){
-	$res = $this->db->select('admin_login_time as login_time,admin_login_ip as login_ip')->from('admin')->where('admin_id',$id)->get()->row_array();
+	$res = $this->db->select('admin_login_time as login_time,admin_login_ip as login_ip')->from('admin_users')->where('record_type','ADMIN')->where('COALESCE(legacy_id, id) =', (int)$id, false)->get()->row_array();
 	return $res;
 }
 function all_admin_activity($id){
 	$res = $this->db->select('admin_name as name,base_super_admin,admin_type_name as wing, admin_login_time as login_time,admin_login_ip as login_ip')
-					->from('admin a')
-					->join('admin_type t','t.admin_type_id = a.admin_type_id','left')
-					->where('admin_id !=',$id)
+					->from('admin_users')
+					->where('record_type','ADMIN')
+					->where('COALESCE(legacy_id, id) !=', (int)$id, false)
 					->where('base_super_admin',0)
 					->get()
 					->result_array();
@@ -20,7 +20,8 @@ function all_admin_activity($id){
 }
 function latest_contents($wing=''){
 	$this->db->select('page_id,page_url,page_name,page_office_code,type,filename,status,is_static_page_link')
-			 ->from('page')
+			 ->from('cms_content_nav')
+			 ->where('item_kind','PAGE')
 			 ->order_by('page_id','desc');
 	if($wing != ''){
 		$this->db->where('wing',$wing);
@@ -100,17 +101,19 @@ function latest_feedback($limit_to =15,$office='AGAE'){
 			return $results;
 }
 function total_visitors(){
-	$res = $this->db->select('*')->from('visitor_tracker')->get();
+	$res = $this->db->select('id')->from('system_logs')->where('log_type','VISITOR')->get();
 	return $res->num_rows();
 }
 function visitors_current_month(){
-	$res = $this->db->select('*')->from('visitor_tracker')
+	$res = $this->db->select('id')->from('system_logs')
+								 ->where('log_type','VISITOR')
 								 ->where('MONTH(last_visit)','MONTH(CURRENT_DATE)',false)								 
 								 ->get();
 	return $res->num_rows();
 }
 function visitors_last_7_day(){
-	$res = $this->db->select('*')->from('visitor_tracker')
+	$res = $this->db->select('id')->from('system_logs')
+								 ->where('log_type','VISITOR')
 								 ->where('date(last_visit) > ','(now() - interval 7 day)',false)								 
 								 ->get();
 	return $res->num_rows();
@@ -118,7 +121,8 @@ function visitors_last_7_day(){
 
 function visitors_monthly_trend(){
 	$res = $this->db->select("DATE_FORMAT(last_visit, '%b %Y') as month_label, COUNT(*) as visit_count")
-					->from('visitor_tracker')
+					->from('system_logs')
+					->where('log_type','VISITOR')
 					->group_by("DATE_FORMAT(last_visit, '%b %Y'), YEAR(last_visit), MONTH(last_visit)")
 					->order_by("YEAR(last_visit) DESC, MONTH(last_visit) DESC")
 					->limit(6)

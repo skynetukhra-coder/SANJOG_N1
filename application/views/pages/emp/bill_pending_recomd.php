@@ -112,7 +112,7 @@ function goEdit(id, type) {
 }
 function goPrint(id, type) {
     if (id != undefined) {
-        window.location.href = '<?php echo SITE_BASE_URL ?>emp/bill_process_download/' + id;
+        window.location.href = '<?php echo SITE_BASE_URL ?>emp/employee_bill_download/' + encodeURIComponent(id);
     }
 }
 /*
@@ -140,6 +140,6 @@ function Pass(id, type) {
    window.location.href = '<?php echo SITE_BASE_URL ?>emp/application_pending_pr/';
 }
 function Reimb(id, type) {
-   window.location.href = '<?php echo SITE_BASE_URL ?>emp/bill_pending_recomd/';
+   window.location.href = '<?php echo SITE_BASE_URL ?>emp/bill_pending_sanction/';
 }
 </script>

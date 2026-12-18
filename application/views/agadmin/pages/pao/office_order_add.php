@@ -91,7 +91,7 @@ $attachment = isset($row['attachment']) ? $row['attachment'] : '';
 				</div>
           <div class="form-actions">
             <button type="submit" class="btn btn-success"><?php echo $this->uri->segment(4) > 0 ? 'Update' : 'Submit' ?></button>
-            <button type="button" class="btn" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>pao/office_order'">Cancel</button>
+            <button type="button" class="btn" onclick="window.location.href = '<?php echo ADMIN_BASE_URL ?>admin_ii/office_order'">Cancel</button>
           </div>
           </fieldset>
         </form>

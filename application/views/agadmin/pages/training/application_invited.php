@@ -1,4 +1,4 @@
-<iv class="row-fluid">
+<div class="row-fluid">
     <div class="span12" id="filter-content">
         <div class="block">
             <div class="block-content">
@@ -51,12 +51,12 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-									<td><?php echo $row['exam_name'] ?></td>
-									<td style = "text-align:center "><?php echo $row['off_on'] ?></td>
+									<td><?php echo html_escape((string)($row['exam_name'] ?? "")); ?></td>
+									<td style = "text-align:center "><?php echo html_escape((string)($row['off_on'] ?? "")); ?></td>
                                     <td><?php echo get_datepicker_date($row['exam_start_dt']) ?></td>
 									<td><?php echo get_datepicker_date($row['exam_end_dt']) ?></td>
-									<td><?php echo $row['status'] ?></td>
-									<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['exam_nm_id'] ?>')"><i class="icon-pencil icon-white"></i> Update </button>&nbsp;
+									<td><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
+									<td><button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['exam_nm_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Update </button>&nbsp;
 <!--								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['exam_nm_id'] ?>')"><i class="icon-pencil icon-white"></i> Delete</button></td>	-->
                                 </tr>
                                 <?php

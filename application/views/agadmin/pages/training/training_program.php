@@ -20,7 +20,7 @@
 		</div>
 	</div>
 		<div class="block">
-			<<div class="navbar navbar-inner block-header">
+			<div class="navbar navbar-inner block-header">
                 <div class="muted pull-left">List of Training</div>
 				<div class="header-btn-wrap">
                     <button class="btn btn-success"
@@ -62,16 +62,16 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-								<td><?php echo $row['fin_year'] ?></td>	
+								<td><?php echo html_escape((string)($row['fin_year'] ?? "")); ?></td>	
 								<td><?php echo date('d-m-Y',strtotime($row['order_date'])) ?></td>
-								<td><?php echo $row['training_order'] ?></td>
-								<td><?php echo $row['training_mode'] ?></td>								
-								<td><?php echo $row['training_type'] ?></td>
-								<td><b><?php echo $row['trang_id'] ?></b>--<?php echo $row['title'] ?></td>
-								<td><?php echo $row['description'] ?></td>
-								<td><?php echo $row['location'] ?></td>
+								<td><?php echo html_escape((string)($row['training_order'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['training_mode'] ?? "")); ?></td>								
+								<td><?php echo html_escape((string)($row['training_type'] ?? "")); ?></td>
+								<td><b><?php echo html_escape((string)($row['trang_id'] ?? "")); ?></b>--<?php echo html_escape((string)($row['title'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['description'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['location'] ?? "")); ?></td>
 								<td><?php echo date('d-m-Y',strtotime($row['training_from'])) ?> to <?php echo date('d-m-Y',strtotime($row['training_to'])) ?></td> 
-								<td><?php echo $row['trg_time'] ?></td> 
+								<td><?php echo html_escape((string)($row['trg_time'] ?? "")); ?></td> 
 <!--								<td>
 								<?php 
 									if(trim($row['attachment']) != '')	{
@@ -85,9 +85,9 @@
 								</td>
 -->								
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goAllot('<?php echo $row['trang_id'] ?>')"><i class="icon-pencil icon-white"></i> Allot ( Trainees )</button>
-									<button class="btn btn-mini btn-success" onclick="goAssign('<?php echo $row['trang_id'] ?>')"><i class="icon-pencil icon-white"></i> Assign (Faculty)</button>
-									<button class="btn btn-mini btn-warning" onclick="goEdit('<?php echo $row['trang_id'] ?>')"><i class="icon-pencil icon-white"></i>&nbsp; Edit ( Master ) &nbsp;</button>
+									<button class="btn btn-mini btn-primary" onclick="goAllot('<?php echo html_escape((string)($row['trang_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Allot ( Trainees )</button>
+									<button class="btn btn-mini btn-success" onclick="goAssign('<?php echo html_escape((string)($row['trang_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Assign (Faculty)</button>
+									<button class="btn btn-mini btn-warning" onclick="goEdit('<?php echo html_escape((string)($row['trang_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>&nbsp; Edit ( Master ) &nbsp;</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['trang_id'] ?>')"><i class="icon-remove icon-white"></i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Delete &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</button>
 								</td>
 							</tr>
@@ -132,7 +132,7 @@ function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete?');
 		if(conf){
-			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>training/training_program_delete/' + encodeURIComponent(id));
+			window.sanjogPostAction('<?php echo ADMIN_BASE_URL ?>training/training_delete/' + encodeURIComponent(id));
 		}
 		
 	}

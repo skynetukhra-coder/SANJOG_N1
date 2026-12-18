@@ -58,7 +58,6 @@
                </form>
 		</div>
 	</div>
-</div>
     <div class="block">
       <div class="navbar navbar-inner block-header">
         <div class="muted pull-left">List of Subscribers</div>
@@ -92,27 +91,27 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['year_from'] ?></td>
-							<td><?php echo $row['year_to'] ?></td>
-							<td><?php echo $row['series'] ?></td>
-							<td><?php echo $row['ac_code'] ?></td>
-							<td><?php echo $row['mhcd'] ?></td>
-							<td><?php echo $row['fst_nme'] ?></td>
+							<td><?php echo html_escape($row['year_from']); ?></td>
+							<td><?php echo html_escape($row['year_to']); ?></td>
+							<td><?php echo html_escape($row['series']); ?></td>
+							<td><?php echo html_escape($row['ac_code']); ?></td>
+							<td><?php echo html_escape($row['mhcd']); ?></td>
+							<td><?php echo html_escape($row['fst_nme']); ?></td>
 							<td><?php echo get_datepicker_date($row['dob']) ?></td>
-							<td><?php echo $row['basic_pay'] ?></td>
-							<td><?php echo $row['nomination'] ?></td>
-							<td><?php echo $row['ac_status'] ?></td>
-							<td><?php echo $row['account_active'] ?> - [<?php echo get_datepicker_date($row['last_login']) ?>]</td>
+							<td><?php echo html_escape($row['basic_pay']); ?></td>
+							<td><?php echo html_escape($row['nomination']); ?></td>
+							<td><?php echo html_escape($row['ac_status']); ?></td>
+							<td><?php echo html_escape($row['account_active']); ?> - [<?php echo get_datepicker_date($row['last_login']) ?>]</td>
 							<td>
-							<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['series'] ?>','<?php echo $row['ac_code'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+							<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape($row['series']); ?>','<?php echo html_escape($row['ac_code']); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
 								<?php if ($row['account_active'] == 'Y'){ ?>
 										<span><button id ="updt" class="btn-mini btn-warning" 
-										onclick="goDeactive('<?php echo $row['subs_id'] ?>')" ><i 
+										onclick="goDeactive('<?php echo html_escape($row['subs_id']); ?>')" ><i 
 										class=""></i>Deactivate</button></span>
 								<?php } 
 									else { ?>
 										<span><button id ="close" class="btn-mini btn-success" 
-										onclick="goActive('<?php echo $row['subs_id'] ?>')" ><i 
+										onclick="goActive('<?php echo html_escape($row['subs_id']); ?>')" ><i 
 										class=""></i>Activate</button></span>
 								<?php } ?>
 							</td>
@@ -120,7 +119,7 @@
 				<?php
 						}
 					}else{
-						echo '<tr><td colspan="10">No data found!</td></tr>';
+						echo '<tr><td colspan="13">No data found!</td></tr>';
 					}
 				?>
             </tbody>

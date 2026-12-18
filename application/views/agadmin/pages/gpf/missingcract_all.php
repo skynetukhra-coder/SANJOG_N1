@@ -163,25 +163,25 @@
 							
 							?>
 						 <tr>
-						 	<!--<td style="width:10px"><button class="btn btn-small btn-primary" onclick="get_details('<?php echo $row['request_no'] ?>')"><i class="icon-plus icon-white"></i></button></td>-->
+						 	<!--<td style="width:10px"><button class="btn btn-small btn-primary" onclick="get_details('<?php echo html_escape((string)($row['request_no'] ?? "")); ?>')"><i class="icon-plus icon-white"></i></button></td>-->
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo get_datepicker_date($row['reply_date']) ?></td>
-							<td><?php echo $row['series'] ?></td>
-							<td><?php echo $row['accno'] ?></td>
-							<td><?php //echo $row['misscdmnth'] ?><?php echo $row['misscrdr'] ?></td>
-							<td><a href="<?php echo $fl; ?>" target="_blank"><i class="glyphicon glyphicon-zoom-in text-green"></i><?php //echo $ppath ?><img src="https://agwb.cag.gov.in/assets/images/PDF.png" style="max-height:35px;"/></a></td>
-							<td><?php echo $row['mcode'] ?></td>
-							<td><?php echo $row['payhead'] ?></td>
-							<td><?php echo $row['tcode'] ?></td>
-							<td><?php echo $row['treasury'] ?></td>
-							<td><?php echo $row['dcode'] ?></td>
-							<td><?php echo $row['ddo'] ?></td>
-							<td><?php echo $row['samt'] ?></td>
-							<td><?php echo $row['tvno'] ?></td>
-							<td><?php echo $row['tvdt'] ?></td>
-							<td><?php echo $row['remarks'] ?></td>
-							<td><?php echo $st ?></td>
-							<td><?php echo get_datepicker_date($row['clear_date']) ?></td>
+							<td><?php echo html_escape(get_datepicker_date($row['reply_date'])) ?></td>
+							<td><?php echo html_escape($row['series']) ?></td>
+							<td><?php echo html_escape($row['accno']) ?></td>
+							<td><?php echo html_escape($row['misscrdr']) ?></td>
+							<td><a href="<?php echo html_escape($fl); ?>" target="_blank" rel="noopener noreferrer" aria-label="Download PDF"><i class="glyphicon glyphicon-zoom-in text-green"></i><img src="<?php echo SITE_BASE_URL; ?>assets/images/PDF.png" alt="Download PDF" style="max-height:35px;"/></a></td>
+							<td><?php echo html_escape($row['mcode']) ?></td>
+							<td><?php echo html_escape($row['payhead']) ?></td>
+							<td><?php echo html_escape($row['tcode']) ?></td>
+							<td><?php echo html_escape($row['treasury']) ?></td>
+							<td><?php echo html_escape($row['dcode']) ?></td>
+							<td><?php echo html_escape($row['ddo']) ?></td>
+							<td><?php echo html_escape($row['samt']) ?></td>
+							<td><?php echo html_escape($row['tvno']) ?></td>
+							<td><?php echo html_escape($row['tvdt']) ?></td>
+							<td><?php echo html_escape($row['remarks']) ?></td>
+							<td><?php echo html_escape($st) ?></td>
+							<td><?php echo html_escape(get_datepicker_date($row['clear_date'])) ?></td>
 <!--						<td><?php echo $udt ?></td>		-->
 							<td style="text-align:right"><button style="font-size:24px" onclick="get_details('<?php echo $id ?>,<?php echo $missing_id ?>,<?php echo $series ?>,<?php echo $accno ?>,<?php echo $misscrdr ?>,<?php echo $misscdmnth ?>,<?php echo $samt ?>,<?php echo $ramt ?>')"><i class="fa fa-edit" style="font-size:18px;color:#275E93" aria-hidden="true"></i></button></td>
 						</tr>
@@ -212,7 +212,8 @@
 				<h5 class="modal-title" id="UpdateModal">Update Information for Missing Credit</h5>
 			</div>
 			<div class="modal-body">
-				<form class="control-form" id="updmiss" name="updmiss" method="post" class="was-validated">
+				<form class="control-form" id="updmiss" name="updmiss" method="post" onsubmit="return submitReplyForm();">
+						<input type="hidden" name="<?php echo html_escape($csrf['name']); ?>" value="<?php echo html_escape($csrf['hash']); ?>" />
 						<div >
 							<div class="form-group">
 								<table class="table table-striped table-bordered table-hover">
@@ -283,7 +284,7 @@
 						<div class="modal-footer">
 							<div class="form-group" align="center" >
 								<div class="input-group" >
-									<div class="col-md-12 col-xs-12 text-center"><input type="submit" class="btn btn-primary" data-toggle="modal" name="Update" value="Update" onclick="submitReplyForm(); ReLoadWindow()"></div>
+									<div class="col-md-12 col-xs-12 text-center"><input type="button" class="btn btn-primary" name="Update" value="Update" onclick="submitReplyForm()"></div>
 								</div>
 							</div>
 						</div>
@@ -310,8 +311,7 @@ function get_details(id){
 	var misscdmnth = fields[5];
 	var samt = fields[6];
 	var ramt = fields[7];
-	var uid =(id);
-	var sess = "<?php $_SESSION['unid']="+id+"; ?>";
+	var uid = id;
 	$("#id").val(id);
 	$("#unid").val(id);
 	$("#mid").val(mid);
@@ -330,14 +330,15 @@ function submitReplyForm(){
 			url: "<?php echo ADMIN_BASE_URL?>gpf/missreplyqry" ,
 			cache:false,
 			data: $('form#updmiss').serialize(),
-			success: function(response){
-				$("#Updt_Rec").html(response)
+			success: function(){
 				$("#Updt_Rec").modal('hide');
+				ReLoadWindow();
 			},
 			error: function(){
 				$("#Updt_Rec").modal('hide');
 			}
 		});
+		return false;
 	}	
 
 function ReLoadWindow(){

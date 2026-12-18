@@ -57,9 +57,9 @@
 						 <tr>
 							<td><?php echo $sl++ ?></td>
 							<td><?php echo date(DATE_FORMAT,strtotime($row['fyear']))?></td>
-							<td><?php echo $row['series']?></td>
-							<td><?php echo $row['ac_code']?></td>
-							<td><?php echo $row['month']?></td>
+							<td><?php echo html_escape((string)($row['series'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['ac_code'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['month'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

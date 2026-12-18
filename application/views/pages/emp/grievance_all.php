@@ -77,28 +77,28 @@
 									foreach($results as $row){?>
 										<tr>
 												<td><?php echo $sl++ ?></td>
-												<td><span style=" font-size:13px; font-weight: bold"><?php echo $row['feed_id'] ?></span><br><?php echo get_datepicker_date($row['feed_date']) ?></td>
-												<td><?php echo $row['name'] ?><br><?php echo $row['mobile'] ?></td>
-												<td><?php echo $row['visit_for'] ?><br><?php echo $row['gpf_no'] ?></br></td>
-												<td style="font-size:11px;text-align:left; color: ">Description:<?php echo $row['details'] ?><br>
+												<td><span style=" font-size:13px; font-weight: bold"><?php echo html_escape($row['feed_id'] ?? '') ?></span><br><?php echo get_datepicker_date($row['feed_date'] ?? '') ?></td>
+												<td><?php echo html_escape($row['name'] ?? '') ?><br><?php echo html_escape($row['mobile'] ?? '') ?></td>
+												<td><?php echo html_escape($row['visit_for'] ?? '') ?><br><?php echo html_escape($row['gpf_no'] ?? '') ?><br></td>
+												<td style="font-size:11px;text-align:left;">Description: <?php echo html_escape($row['details'] ?? '') ?><br>
 												<i>
 												<?php if(!empty($row['administration_action_taken'])){ ?>
-												Administration:-- <?php echo $row['administration_action_taken'] ?><br> 
+												Administration:-- <?php echo html_escape($row['administration_action_taken']) ?><br> 
 												<?php }
 												if(!empty($row['accounts_action_taken'])){
 												?>
-												Accounts:-- <?php echo $row['accounts_action_taken'] ?></br>
+												Accounts:-- <?php echo html_escape($row['accounts_action_taken']) ?><br>
 												<?php }
 												if(!empty($row['fund_action_taken'])){
 												?>
-												Fund:-- <?php echo $row['fund_action_taken'] ?></br>
+												Fund:-- <?php echo html_escape($row['fund_action_taken']) ?><br>
 												<?php }
 												if(!empty($row['pension_action_taken'])){
 												?>
-												Pension:-- <?php echo $row['pension_action_taken'] ?></i>
+												Pension:-- <?php echo html_escape($row['pension_action_taken']) ?></i>
 												<?php }												?>
 												</td>
-												<td id "leave_st"><?php echo $row['status']?>
+												<td id="leave_st"><?php echo html_escape($row['status'] ?? '') ?>
 												<?php 
 												$date1=date_create(date('Y-m-d',strtotime($row['feed_date'])));
 												$date2=date_create(date('Y-m-d',strtotime($row['due_date'])));
@@ -106,17 +106,17 @@
 												$diffDays= intval($diff->format("%d"));
 												if($diffDays < 6 ){
 												?>
-												<img width="20" height="20" title="Less than 5 days" src="<?php echo base_url()?>assets/images/flag_red.png" alt="">
+												<img width="20" height="20" title="Less than 5 days" src="<?php echo base_url()?>assets/images/flag_red.png" alt="Due soon">
 												<?php } ?>
 												</td>
 												<td>
-												<button id ="edit" class="btn-mini btn-primary" 
-												onclick="goEdit('<?php echo $row['feed_id'] ?>')" ><i 
+												<button class="btn-mini btn-primary" 
+												onclick="goEdit('<?php echo html_escape($row['feed_id'] ?? '') ?>')" ><i 
 													class="icon-pencil icon-white"></i>Action</button>
 												<br><span>&nbsp;</span>
-												<button id ="edit" class="btn-mini btn-warning" 
-												onclick="goClose('<?php echo $row['feed_id'] ?>')" ><i 
-													class="icon-pencil icon-white"></i>&nbsp;Close&nbsp;</button></br>
+												<button class="btn-mini btn-warning" 
+												onclick="goClose('<?php echo html_escape($row['feed_id'] ?? '') ?>')" ><i 
+													class="icon-pencil icon-white"></i>&nbsp;Close&nbsp;</button><br>
 												</td>
 										</tr>
 								<?php	}
@@ -133,7 +133,6 @@
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'});

@@ -268,7 +268,6 @@ $upload_dt = isset($row['upload_dt']) ? $row['upload_dt'] : '';
               <input type="text" name="leave_status" value="<?php echo set_value('leave_status',$leave_status)?>" class="span12 m-wrap" readonly>
             </div>
           </div>	  
-		  <div>
 		  <div class="control-group">
             <label class="control-label">Service Book Entry</label>
             <div class="controls">
@@ -279,7 +278,6 @@ $upload_dt = isset($row['upload_dt']) ? $row['upload_dt'] : '';
 				</select>
             </div>
           </div>	  
-		  <div>
 		  <div class="control-group">
             <label class="control-label">Entry Date</label>
             <div class="controls">
@@ -324,7 +322,7 @@ function previewImage(file_obj,container_id){
 			};
 			reader.readAsDataURL(file_obj.files[0]);
 		}else{
-			$('#'+container_id).html('<em>&nbsp;&nbsp;' + filename + '</em>');
+			$('#'+container_id).empty().append($('<em>').text('  ' + filename));
 		}
 	}
 }

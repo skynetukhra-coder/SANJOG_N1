@@ -59,15 +59,15 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['member_name'] ?></td>
-                                    <td><?php echo $row['family_relation'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['member_name'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['family_relation'] ?? "")); ?></td>
                                     <td><?php echo date('d-m-Y',strtotime($row['member_dob']))?></td>
-                                    <td><?php echo $row['first_second_child']?></td>
-									<td><?php echo $row['ph_status']?></td>
-									<td><?php echo $row['ph_percentage']?></td>
+                                    <td><?php echo html_escape((string)($row['first_second_child'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['ph_status'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['ph_percentage'] ?? "")); ?></td>
                                     <td><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['family_member_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['family_member_id'] ?? "")); ?>')"><i
                                                 class="icon-pencil icon-white"></i> Edit</button></td>
                                 </tr>
                                 <?php

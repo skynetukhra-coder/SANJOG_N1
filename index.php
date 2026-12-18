@@ -68,7 +68,9 @@ if (file_exists($dotenvFile)) {
             list($envKey, $envVal) = explode('=', $envLine, 2);
             $envKey = trim($envKey);
             $envVal = trim($envVal, " \t\n\r\0\x0B\"'");
-            putenv("{$envKey}={$envVal}");
+            if (PHP_SAPI === 'cli' || getenv($envKey) !== $envVal) {
+                putenv("{$envKey}={$envVal}");
+            }
             $_ENV[$envKey] = $envVal;
             $_SERVER[$envKey] = $envVal;
         }

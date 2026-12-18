@@ -1,16 +1,18 @@
 <div class="row-fluid">
   <!-- block -->
-  <div class="logo-block"><img src="<?php echo SITE_BASE_URL ?>assets/images/logo.png" /></div>
+  <div class="logo-block"><img src="<?php echo SITE_BASE_URL ?>assets/images/logo.png" alt="SANJOG Portal Logo" /></div>
   
   <div class="block">
     <div class="navbar navbar-inner block-header">
-      <div class="muted pull-left"><img src="<?php echo SITE_BASE_URL ?>assets/images/key-icon.png" style="height:25px" />&nbsp;Member Login</div>
+      <div class="muted pull-left"><img src="<?php echo SITE_BASE_URL ?>assets/images/key-icon.png" alt="" style="height:25px" />&nbsp;Member Login</div>
     </div>
     <div class="block-content collapse in">
       <div class="span12">
+<?php if (!empty(trim((string) $errors))) : ?>
 	  	<div class="error">
 			<?php echo $errors ?>
 		</div>
+<?php endif; ?>
         <!-- BEGIN FORM-->
         <form autocomplete="off" method="post" class="form-horizontal">
           <fieldset>

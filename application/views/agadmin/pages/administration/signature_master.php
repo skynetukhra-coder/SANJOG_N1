@@ -20,7 +20,7 @@
 		</div>
 	</div>
 		<div class="block">
-			<<div class="navbar navbar-inner block-header">
+			<div class="navbar navbar-inner block-header">
                 <div class="muted pull-left">List of Officers' Signatures</div>
 <!--
 				<div class="header-btn-wrap">
@@ -57,9 +57,9 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-								<td><?php echo $row['desig_code'] ?></td>
-								<td><?php echo $row['officer_desig'] ?></td>	
-								<td><?php echo $row['officer_name'] ?></td>
+								<td><?php echo html_escape((string)($row['desig_code'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['officer_desig'] ?? "")); ?></td>	
+								<td><?php echo html_escape((string)($row['officer_name'] ?? "")); ?></td>
 								<td>
 								<?php
 									if(trim($row['sign_tag']) != '')	{
@@ -72,7 +72,7 @@
 								?>
 								</td>							
 								<td style = "width: 7%">
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['sign_id'] ?>')"><i class="icon-pencil icon-white"></i> Update</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['sign_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Update</button>
 <!--									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['tinsp_id'] ?>')"><i class="icon-remove icon-white"></i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Delete &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</button>		-->
 								</td>
 							</tr>

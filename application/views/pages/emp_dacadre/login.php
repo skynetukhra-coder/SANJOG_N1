@@ -45,7 +45,7 @@
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">
 							<div class="heading">
-								<i class="fa fa-id-card"></i> <?php echo $this->lang->line('da_cadre_portal_title') ?: 'DA Cadre Employee Login'; ?>
+								<i class="fa fa-user"></i> <?php echo $this->lang->line('da_cadre_portal_title') ?: 'DA Cadre Employee Login'; ?>
 							</div>
 							<div class="error text-danger" style="margin-bottom:10px; font-weight:600;"></div>
 							<form id="login_form" method="post" onsubmit="return check_validation()">
@@ -120,7 +120,6 @@
 		</div>
 	</div>
 </div>
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 function check_validation(){
 	var error = false;

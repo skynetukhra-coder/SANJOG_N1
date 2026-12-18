@@ -51,7 +51,7 @@ $status = isset($row['admin_status']) ? $row['admin_status'] : '';
 			  	<?php
 				if(!empty($wings)){
 					foreach($wings as $row){?>
-						<option value="<?php echo $row['admin_type_id'] ?>" <?php echo set_select('wing', $row['admin_type_id'], ($wing == $row['admin_type_id'] ? true : false)); ?>><?php echo $row['admin_type_name'] ?></option>
+						<option value="<?php echo html_escape((string)($row['admin_type_id'] ?? "")); ?>" <?php echo set_select('wing', $row['admin_type_id'], ($wing == $row['admin_type_id'] ? true : false)); ?>><?php echo html_escape((string)($row['admin_type_name'] ?? "")); ?></option>
 				<?php
 					}
 				}?>

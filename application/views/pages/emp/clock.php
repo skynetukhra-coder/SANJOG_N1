@@ -25,10 +25,9 @@
 </div>
 
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script>
 function myFunction() {
-  window.location.href = '<?php echo SITE_BASE_URL ?>emp/notice_board/';
+  window.location.href = '<?php echo SITE_BASE_URL ?>emp/dashboard';
 }
 </script>
 

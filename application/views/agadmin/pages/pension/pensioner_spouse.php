@@ -43,9 +43,9 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['apf_appln_pk'] ?></td>
-							<td><?php echo $row['spouse_name'] ?></td>
-							<td><?php echo $row['relationship'] ?></td>
+							<td><?php echo html_escape((string)($row['apf_appln_pk'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['spouse_name'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['relationship'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

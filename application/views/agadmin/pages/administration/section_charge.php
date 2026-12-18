@@ -55,15 +55,15 @@
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
 									<td><?php echo get_datepicker_date($row['allotment_dt']) ?></td>
-                                    <td><?php echo $row['empid'] ?> </br></td>
-                                    <td><?php echo $row['emp_name'] ?></td>
-									<td><?php echo $row['emp_desig'] ?></td>
-									<td><?php echo $row['allot_group'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?> </br></td>
+                                    <td><?php echo html_escape((string)($row['emp_name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['allot_group'] ?? "")); ?></td>
 									<td><?php echo get_datepicker_date($row['charge_from_dt']) ?></td>
 									<td><?php echo get_datepicker_date($row['charge_to_dt']) ?></td>
-									<td><?php echo $row['status'] ?></td>
+									<td><?php echo html_escape((string)($row['status'] ?? "")); ?></td>
                                     <td style = "width : 11%">
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['sallt_id'] ?>')"><i class="icon-pencil icon-white"> </i>Edit &nbsp;&nbsp;&nbsp;</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['sallt_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"> </i>Edit &nbsp;&nbsp;&nbsp;</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['transf_order_id'] ?>')"><i class="icon-remove icon-white"></i>Delete </button>
 								</td>
                                 </tr>

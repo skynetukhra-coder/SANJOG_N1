@@ -43,7 +43,7 @@ class Training extends MY_Controller {
 		$data['training_ids'] = $this->emp_model->get_all_training_ids();
 		$data['training_types'] = $this->emp_model->get_all_training_types();
 		
-		$config['base_url'] = base_url().'/admin/training/training';
+		$config['base_url'] = ADMIN_BASE_URL.'training/training';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -230,13 +230,14 @@ class Training extends MY_Controller {
 				$training_from = isset($record['training_from']) ? $record['training_from'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('employee_training',array('empid'=>$empid,'training_type'=>$training_type,'training_from'=>$training_from));
+				$res = $this->db->get_where('employee_training_records',array('trg_role'=>'PARTICIPANT','empid'=>$empid,'training_type'=>$training_type,'training_from'=>$training_from));
 				if($res->num_rows() > 0){
 //					'update_dt'	= date('Y-m-d H:i:s');
-					$this->db->where('empid',$empid)->where('training_type',$training_type)->where('training_from',$training_from)->update('employee_training',$record);
+					$this->db->where('trg_role','PARTICIPANT')->where('empid',$empid)->where('training_type',$training_type)->where('training_from',$training_from)->update('employee_training_records',$record);
 				}else{
 //					'update_dt'	= date('Y-m-d H:i:s')
-					$this->db->insert('employee_training',$record);
+					$record['trg_role'] = 'PARTICIPANT';
+					$this->db->insert('employee_training_records',$record);
 				}
 				
 			}
@@ -351,13 +352,14 @@ class Training extends MY_Controller {
 				$training_from = isset($record['training_from']) ? $record['training_from'] : 0;
 				$record['upload_dt'] = date('Y-m-d H:i:s');
 				// check records exists
-				$res = $this->db->get_where('training_master',array('trang_id'=>$trang_id));
+				$res = $this->db->get_where('training_programs',array('prog_role'=>'MASTER','trang_id'=>$trang_id));
 				if($res->num_rows() > 0){
 //					'update_dt'	= date('Y-m-d H:i:s');
-					$this->db->where('trang_id',$trang_id)->where('training_type',$training_type)->where('training_from',$training_from)->update('training_master',$record);
+					$this->db->where('prog_role','MASTER')->where('trang_id',$trang_id)->where('training_type',$training_type)->where('training_from',$training_from)->update('training_programs',$record);
 				}else{
 //					'update_dt'	= date('Y-m-d H:i:s')
-					$this->db->insert('training_master',$record);
+					$record['prog_role'] = 'MASTER';
+					$this->db->insert('training_programs',$record);
 				}
 				
 			}
@@ -394,7 +396,7 @@ class Training extends MY_Controller {
 		$response = $this->emp_model->get_all_trainings($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/training/training_program';
+		$config['base_url'] = ADMIN_BASE_URL.'training/training_program';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -633,7 +635,7 @@ class Training extends MY_Controller {
 		$response = $this->emp_model->get_employees_issued_training_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/training/training_employee';
+		$config['base_url'] = ADMIN_BASE_URL.'training/training_employee';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -738,7 +740,7 @@ class Training extends MY_Controller {
 		
 		
 		
-		$config['base_url'] = base_url().'/admin/training/faculty';
+		$config['base_url'] = ADMIN_BASE_URL.'training/faculty';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -913,7 +915,7 @@ class Training extends MY_Controller {
 		$response = $this->emp_model->get_application_exam_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/training/application_exam_list';
+		$config['base_url'] = ADMIN_BASE_URL.'training/application_exam_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -972,7 +974,7 @@ class Training extends MY_Controller {
 		$response = $this->emp_model->get_application_exam_other_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/training/application_exam_other_list';
+		$config['base_url'] = ADMIN_BASE_URL.'training/application_exam_other_list';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1031,7 +1033,7 @@ class Training extends MY_Controller {
 		$response = $this->emp_model->get_all_exam_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/training/application_invite';
+		$config['base_url'] = ADMIN_BASE_URL.'training/application_invite';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1095,7 +1097,7 @@ class Training extends MY_Controller {
 		$response = $this->emp_model->get_all_invited_exam_list($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/training/application_invited';
+		$config['base_url'] = ADMIN_BASE_URL.'training/application_invited';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1240,7 +1242,7 @@ class Training extends MY_Controller {
 		$response = $this->wing_model->get_admin_all_circular($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/training/document_order';
+		$config['base_url'] = ADMIN_BASE_URL.'training/document_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -1402,7 +1404,7 @@ class Training extends MY_Controller {
 		$response = $this->wing_model->get_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/training/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'training/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);

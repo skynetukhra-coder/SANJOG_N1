@@ -39,7 +39,7 @@ class Admin_ii extends MY_Controller {
 		$response = $this->wing_model->get_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_ii/document_order';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_ii/document_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -142,7 +142,7 @@ class Admin_ii extends MY_Controller {
 		$response = $this->wing_model->get_office_order($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_ii/office_order';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_ii/office_order';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -313,7 +313,7 @@ class Admin_ii extends MY_Controller {
 			}
 			$this->session->set_flashdata('success','Successfully deleted.');
 		}
-		redirect(ADMIN_BASE_URL.'pao/office_order');
+		redirect(ADMIN_BASE_URL.'admin_ii/office_order');
 	}
 	public function form_sixteen(){
 		$this->load->model('emp_model');
@@ -326,7 +326,7 @@ class Admin_ii extends MY_Controller {
 		$response = $this->emp_model->get_all_form_sixteen($page_no);
 		$data['results'] = $response['results'];
 		
-		$config['base_url'] = base_url().'/admin/admin_ii/form_sixteen';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_ii/form_sixteen';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -359,10 +359,12 @@ class Admin_ii extends MY_Controller {
 		}
 		$error = '';
 		if($this->input->post()){
-			
-			$emp_concerned =  $this->input->post('emp_concerned');
-				foreach($emp_concerned as $empid=>$mobile){
-					$update['ord_empid']=$empid;
+			$ord_empid = '';
+			$emp_concerned = $this->input->post('emp_concerned');
+			if (is_array($emp_concerned)) {
+				foreach ($emp_concerned as $empid => $mobile) {
+					$ord_empid = $empid;
+				}
 			}
 			
 			$this->form_validation->set_rules('title', 'Title', 'required');
@@ -438,7 +440,7 @@ public function bills(){
 		$response = $this->emp_model->get_employee_bills($page_no);
 		$data['results'] = $response['results'];
 		$data['bill_types'] = $this->emp_model->get_all_bill_types();
-		$config['base_url'] = base_url().'/admin/admin_ii/bills';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_ii/bills';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -561,12 +563,12 @@ public function bills(){
 				$bill_no = isset($record['bill_no']) ? $record['bill_no'] : 0;
 				$bill_date = isset($record['bill_date']) ? $record['bill_date'] : 0;
 				// check records exists
-				$res = $this->db->get_where('employee_bills',array('empid'=>$empid,'bill_no'=>$bill_no,'bill_date'=>$bill_date));
+				$res = $this->db->get_where('employee_bills_property',array('claim_kind'=>'EMP_BILL','empid'=>$empid,'bill_no'=>$bill_no,'bill_date'=>$bill_date));
 				if($res->num_rows() > 0){
-					$this->db->where('empid',$empid)->where('bill_no',$bill_no)->where('bill_date',$bill_date)->update('employee_bills',$record);
+					$this->db->where('claim_kind','EMP_BILL')->where('empid',$empid)->where('bill_no',$bill_no)->where('bill_date',$bill_date)->update('employee_bills_property',$record);
 				}else{
-					
-					$this->db->insert('employee_bills',$record);
+					$record['claim_kind'] = 'EMP_BILL';
+					$this->db->insert('employee_bills_property',$record);
 				}
 				
 			}
@@ -642,7 +644,7 @@ public function bills(){
 		$response = $this->emp_model->employee_loan($page_no);
 		$data['results'] = $response['results'];
 		$data['loan_types'] = $this->emp_model->get_all_loan_types();
-		$config['base_url'] = base_url().'/admin/admin_ii/loan';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_ii/loan';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -797,6 +799,11 @@ public function bills(){
 				//			}else{
 				//				$this->db->insert_batch('employee_loan',$upload);
 				//			}
+			if (!$this->db->table_exists('employee_loan')) {
+				echo json_encode(array('is_success' => false, 'message' => 'Employee loan table is archived/unavailable in local schema.'));
+				@unlink($file_name);
+				return;
+			}
 			foreach($upload as $record){
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				$loan_type = isset($record['loan_type']) ? $record['loan_type'] : 0;
@@ -846,7 +853,7 @@ public function bills(){
 		$response = $this->emp_model->employee_encashment($page_no);
 		$data['results'] = $response['results'];
 		$data['encashments'] = $this->emp_model->get_all_encashment_types();
-		$config['base_url'] = base_url().'/admin/admin_ii/encashment';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_ii/encashment';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);
@@ -964,6 +971,11 @@ public function bills(){
 				//			}else{
 				//				$this->db->insert_batch('employee_leave_encashment',$upload);
 				//			}
+			if (!$this->db->table_exists('employee_leave_encashment')) {
+				echo json_encode(array('is_success' => false, 'message' => 'Leave encashment table is archived/unavailable in local schema.'));
+				@unlink($file_name);
+				return;
+			}
 			foreach($upload as $record){
 				$empid = isset($record['empid']) ? $record['empid'] : 0;
 				$ltc_htc = isset($record['ltc_htc']) ? $record['ltc_htc'] : 0;
@@ -1048,7 +1060,7 @@ public function bills(){
 		$page_no = $this->input->get('per_page') ? intval($this->input->get('per_page',true)) : 0;
 		$response = $this->emp_model->get_income_tax_particulars($page_no);
 		$data['results'] = $response['results'];
-		$config['base_url'] = base_url().'/admin/admin_ii/income_tax';
+		$config['base_url'] = ADMIN_BASE_URL.'admin_ii/income_tax';
 		$config['total_rows'] = $response['total'];
 		$config['per_page'] = ADMIN_PAGINATION_DATA_PER_PAGE;
 		$this->pagination->initialize($config);

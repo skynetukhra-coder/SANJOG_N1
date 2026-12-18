@@ -123,20 +123,20 @@
 							<tr>
 								<td><?php echo $sl++ ?></td>
 								<td><?php echo get_datepicker_date($row['upload_dt']) ?></td>
-								<td><?php echo $row['tr_cd'] ?></td>
-								<td><?php echo $row['tr_nm'] ?></td>
-								<td><?php echo $row['para_year'] ?></td>
-								<td><?php echo $row['para_month'] ?></td>
-								<td><?php echo $row['para_no'] ?></td>
-								<td><?php echo $row['para_desc'] ?></td>
-								<td><?php echo $row['ir_ref_no'] ?></td>
+								<td><?php echo html_escape((string)($row['tr_cd'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_nm'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['para_year'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['para_month'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['para_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['para_desc'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['ir_ref_no'] ?? "")); ?></td>
 								<td><?php echo get_datepicker_date($row['ir_ref_date']) ?></td>
-								<td><?php echo $row['try_ref_no'] ?></td>
+								<td><?php echo html_escape((string)($row['try_ref_no'] ?? "")); ?></td>
 								<td><?php echo get_datepicker_date($row['try_ref_date']) ?></td>
-								<td><?php echo $row['try_ir_remark'] ?></td>
-								<td><?php echo $row['para_status'] ?></td>
+								<td><?php echo html_escape((string)($row['try_ir_remark'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['para_status'] ?? "")); ?></td>
 								<td>
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['para_id'] ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['para_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i> Edit</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['report_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 								</td>
 							</tr>

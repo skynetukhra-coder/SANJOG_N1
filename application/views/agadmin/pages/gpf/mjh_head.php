@@ -56,8 +56,8 @@
 						 <tr>
 						 	<!--<td style="width:10px"><button class="btn btn-small btn-primary" onclick="get_details( echo $row['request_no'] ?>')"><i class="icon-plus icon-white"></i></button></td>-->
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['mjrhd'] ?></td>
-							<td><?php echo $row['mjrhddesc'] ?></td>
+							<td><?php echo html_escape((string)($row['mjrhd'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['mjrhddesc'] ?? "")); ?></td>
 							<!--<td>ACTION</td>-->
 						</tr>
 				<?php
@@ -85,35 +85,22 @@ function get_details(id){
 		 if(obj.success == false){
 		 	alert(obj.msg);
 		 }
-		 var details = obj.details;
-		 var html = '<table>';
-		 var i = 0;
-		 for(row in details[0]){
+		 var esc = function(s){ return $('<div>').text(s == null ? '' : String(s)).html(); };
+		 var details = obj.details || [{}];
+		 var html = '<table class="table table-bordered">';
+		 for(var row in details[0]){
+		 	if(!Object.prototype.hasOwnProperty.call(details[0], row)) continue;
 		 	if(row != 'fp_a_id'){
-				var value = details[0][row];
-				if(row == 'authority_no'){
-					if(details[1][row] != undefined){
-						value += '<br/>'+details[1][row];
+				var value = esc(details[0][row]);
+				if(row == 'authority_no' || row == 'nominee_name' || row == 'nominee_guardian_name'){
+					if(details[1] && details[1][row] != undefined){
+						value += '<br/>'+esc(details[1][row]);
 					}
-					if(details[2][row] != undefined){
-						value += '<br/>'+details[2][row];
-					}
-				}else if(row == 'nominee_name'){
-					if(details[1][row] != undefined){
-						value += '<br/>'+details[1][row];
-					}
-					if(details[2][row] != undefined){
-						value += '<br/>'+details[2][row];
-					}
-				}else if(row == 'nominee_guardian_name'){
-					if(details[1][row] != undefined){
-						value += '<br/>'+details[1][row];
-					}
-					if(details[2][row] != undefined){
-						value += '<br/>'+details[2][row];
+					if(details[2] && details[2][row] != undefined){
+						value += '<br/>'+esc(details[2][row]);
 					}
 				}
-		 	 	html += '<tr><td>'+row.toUpperCase()+'</td><td>'+value+'</td><tr>';
+		 	 	html += '<tr><td>'+esc(row.toUpperCase())+'</td><td>'+value+'</td></tr>';
 			}
 		 }
 		 html += '</table>';

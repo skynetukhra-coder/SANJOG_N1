@@ -12,9 +12,9 @@
 				}
 				?>
 				<?php echo html_escape($row['page_title'])?></div>
-			<div>
-				<h1 class="title"><?php echo html_escape($row['page_title'])?></h1>
-				<div class="page-details"><?php echo sanitize_cms_html($row['page_desc'])?></div>
+			<div class="portal-card" style="padding: 26px; margin-bottom: 24px;">
+				<h1 class="title" style="margin-top: 0;"><?php echo html_escape($row['page_title'])?></h1>
+				<div class="page-details" style="line-height: 1.75; font-size: 14px;"><?php echo sanitize_cms_html($row['page_desc'])?></div>
 			</div>
 		</div>
 	</div>

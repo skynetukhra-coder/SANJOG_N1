@@ -61,17 +61,17 @@
 								?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-                                    <td><?php echo $row['empid'] ?></td>
-									<td><?php echo $row['empname'] ?></td>
-									<td><?php echo $row['desig'] ?></td>
+                                    <td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['empname'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['desig'] ?? "")); ?></td>
 									<td><?php echo date('d-m-Y',strtotime($row['as_on']))?></td>
-                                    <td><?php echo $row['leave_type'] ?></td>
-                                    <td><?php echo $row['leave_ob'] ?></td>
-                                    <td><?php echo $row['leave_cr'] ?></td>
-                                    <td><?php echo $row['leave_dr'] ?></td>
-                                    <td><?php echo $row['leave_cb'] ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_type'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_ob'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_cr'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_dr'] ?? "")); ?></td>
+                                    <td><?php echo html_escape((string)($row['leave_cb'] ?? "")); ?></td>
                                     <td><button class="btn btn-mini btn-primary"
-                                            onclick="goEdit('<?php echo $row['leavb_id'] ?>')"><i
+                                            onclick="goEdit('<?php echo html_escape((string)($row['leavb_id'] ?? "")); ?>')"><i
                                                 class="icon-pencil icon-white"></i> Edit</button></td>
                                 </tr>
                                 <?php

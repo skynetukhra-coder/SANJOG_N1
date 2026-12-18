@@ -67,17 +67,17 @@
 						foreach($results as $row){?>
 							<tr>
 								<td><?php echo $sl++ ?></td>
-								<td><?php echo $row['try_insp_id'] ?></td>
-								<td><?php echo $row['insp_month'] ?>, <?php echo $row['insp_year'] ?></td>	
-								<td><?php echo $row['insp_party_no'] ?></td>
-								<td><?php echo $row['tr_nm'] ?></td>
-								<td><?php echo $row['period_under_insp'] ?></td>
-								<td><?php echo $row['insp_from'] ?></b> to <?php echo $row['insp_to'] ?></td>
-								<td><?php echo $row['insp_days'] ?></td>
-								<td><?php echo $row['dist_nm'] ?></td>
-								<td><?php echo $row['try_ir_no'] ?></td> 
+								<td><?php echo html_escape((string)($row['try_insp_id'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['insp_month'] ?? "")); ?>, <?php echo html_escape((string)($row['insp_year'] ?? "")); ?></td>	
+								<td><?php echo html_escape((string)($row['insp_party_no'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['tr_nm'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['period_under_insp'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['insp_from'] ?? "")); ?></b> to <?php echo html_escape((string)($row['insp_to'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['insp_days'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['dist_nm'] ?? "")); ?></td>
+								<td><?php echo html_escape((string)($row['try_ir_no'] ?? "")); ?></td> 
 								<td><?php echo get_datepicker_date($row['try_ir_date']) ?></td> 
-								<td><?php echo $row['nos_ir_paras'] ?></td> 
+								<td><?php echo html_escape((string)($row['nos_ir_paras'] ?? "")); ?></td> 
 								<td>
 								<?php 
 									if(trim($row['ir_file_link']) != '')	{
@@ -91,7 +91,7 @@
 								</td>							
 								<td style = "width : 13%">
 									
-									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo $row['try_insp_id'] ?>')"><i class="icon-pencil icon-white"></i>Update &nbsp;</button>
+									<button class="btn btn-mini btn-primary" onclick="goEdit('<?php echo html_escape((string)($row['try_insp_id'] ?? "")); ?>')"><i class="icon-pencil icon-white"></i>Update &nbsp;</button>
 									<button class="btn btn-mini btn-danger" onclick="goDelete('<?php //echo $row['try_insp_id'] ?>')"><i class="icon-remove icon-white"></i>Delete &nbsp;&nbsp;</button>
 								</td>
 							</tr>

@@ -24,10 +24,10 @@
 						foreach($results as $row){?>
 						 <tr>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['dac_code'] ?></td>
-							<td><?php echo $row['dac_name'] ?></td>
-							<td><?php echo $row['email'] ?></td>
-							<td><?php echo $row['mobile'] ?></td>
+							<td><?php echo html_escape((string)($row['dac_code'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['dac_name'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['email'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['mobile'] ?? "")); ?></td>
 						</tr>
 				<?php
 						}

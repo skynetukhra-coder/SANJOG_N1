@@ -47,10 +47,10 @@
 						$sl = intval($this->input->get('per_page',true)) + 1;
 						foreach($results as $row){?>
 						 <tr>
-						 	<td style="width:10px"><button class="btn btn-small btn-primary" onclick="get_details('<?php echo $row['inout_appln_pk'] ?>','<?php echo $row['inout_out_type']?>')"><i class="icon-plus icon-white"></i></button></td>
+						 	<td style="width:10px"><button class="btn btn-small btn-primary" onclick="get_details('<?php echo html_escape((string)($row['inout_appln_pk'] ?? "")); ?>','<?php echo html_escape((string)($row['inout_out_type'] ?? "")); ?>')"><i class="icon-plus icon-white"></i></button></td>
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo $row['inout_appln_pk'] ?></td>
-							<td><?php echo $row['inout_no'] ?></td>
+							<td><?php echo html_escape((string)($row['inout_appln_pk'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['inout_no'] ?? "")); ?></td>
 							<td>
 							<?php 
 								if(trim($row['inout_out_type']) == 'X'){
@@ -62,9 +62,9 @@
 								}
 							?>
 							</td>
-							<td><?php echo $row['inout_dispatch_artical_no'] ?></td>
-							<td><?php echo $row['f_get_lov_name_inout_dispatch_mode'] ?></td>
-							<td><?php echo $row['inout_sndr_name'] ?></td>
+							<td><?php echo html_escape((string)($row['inout_dispatch_artical_no'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['f_get_lov_name_inout_dispatch_mode'] ?? "")); ?></td>
+							<td><?php echo html_escape((string)($row['inout_sndr_name'] ?? "")); ?></td>
 							<td><?php echo $row['inout_out_address'] != '' ? $row['inout_out_address'] : $row['address_1'] ?></td>
 						</tr>
 				<?php
@@ -86,17 +86,20 @@
 function get_details(id,type){
 	if(id == undefined || type == undefined){
 		alert('Wrong input!');
+		return;
 	}
-	$.get('<?php echo base_url()?>admin/pension/case_dispatched_details/'+id+'/'+type,function(data){
-		 var obj = $.parseJSON(data);
-		 if(obj.success == false){
-		 	alert(obj.msg);
+	var esc = function(s){ return $('<div/>').text(s == null ? '' : String(s)).html(); };
+	$.get('<?php echo base_url()?>admin/pension/case_dispatched_details/'+encodeURIComponent(id)+'/'+encodeURIComponent(type),function(data){
+		 var obj = (typeof data === 'string') ? $.parseJSON(data) : data;
+		 if(!obj || obj.success == false){
+		 	alert((obj && obj.msg) ? obj.msg : 'Failed to load details');
+			return;
 		 }
-		 var details = obj.details;
-		 var html = '<table>';
-		 for(row in details){
+		 var details = obj.details || {};
+		 var html = '<table class="table table-bordered">';
+		 for(var row in details){
 		 	if(row != 'p_d_id'){
-		 	 	html += '<tr><td>'+row.toUpperCase()+'</td><td>'+details[row]+'</td><tr>';
+		 	 	html += '<tr><td>'+esc(row.toUpperCase())+'</td><td>'+esc(details[row])+'</td></tr>';
 			}
 		 }
 		 html += '</table>';

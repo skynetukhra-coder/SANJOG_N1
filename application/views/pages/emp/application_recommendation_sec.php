@@ -247,7 +247,6 @@ $sec_autho_dt = isset($members['sec_autho_dt']) ? $members['sec_autho_dt'] : '';
 	</div>
 </div>
 
-<script type="text/javascript" src="<?php echo SITE_BASE_URL?>assets/js/jquery.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy',minDate:'today'});

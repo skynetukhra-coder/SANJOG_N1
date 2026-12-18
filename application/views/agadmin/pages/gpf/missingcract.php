@@ -164,32 +164,30 @@
 							
 							?>
 						 <tr>
-						 	<!--<td style="width:10px"><button class="btn btn-small btn-primary" onclick="get_details('<?php echo $row['request_no'] ?>')"><i class="icon-plus icon-white"></i></button></td>-->
 						 	<td><?php echo $sl++ ?></td>
-							<td><?php echo get_datepicker_date($row['reply_date']) ?></td>
-							<td><?php echo $row['series'] ?></td>
-							<td><?php echo $row['accno'] ?></td>
-							<td><?php //echo $row['misscdmnth'] ?><?php echo $row['misscrdr'] ?></td>
-							<td><a href="<?php echo $fl; ?>" target="_blank"><i class="glyphicon glyphicon-zoom-in text-green"></i><?php //echo $ppath ?><img src="https://agwb.cag.gov.in/assets/images/PDF.png" style="max-height:35px;"/></a></td>
-							<td><?php echo $row['mcode'] ?></td>
-							<td><?php echo $row['payhead'] ?></td>
-							<td><?php echo $row['tcode'] ?></td>
-							<td><?php echo $row['treasury'] ?></td>
-							<td><?php echo $row['dcode'] ?></td>
-							<td><?php echo $row['ddo'] ?></td>
-							<td><?php echo $row['samt'] ?></td>
-							<td><?php echo $row['tvno'] ?></td>
-							<td><?php echo $row['tvdt'] ?></td>
-							<td><?php echo $row['remarks'] ?></td>
-							<td><?php echo $st ?></td>
-							<td><?php echo get_datepicker_date($row['clear_date']) ?></td>
-<!--						<td><?php echo $udt ?></td>		-->
-							<td style="text-align:right"><button style="font-size:24px" onclick="get_details('<?php echo $id ?>,<?php echo $missing_id ?>,<?php echo $series ?>,<?php echo $accno ?>,<?php echo $misscrdr ?>,<?php echo $misscdmnth ?>,<?php echo $samt ?>,<?php echo $ramt ?>,<?php echo $reply_date ?>')"><i class="fa fa-edit" style="font-size:18px;color:#275E93" aria-hidden="true"></i></button></td>
+							<td><?php echo html_escape(get_datepicker_date($row['reply_date'])) ?></td>
+							<td><?php echo html_escape($row['series']) ?></td>
+							<td><?php echo html_escape($row['accno']) ?></td>
+							<td><?php echo html_escape($row['misscrdr']) ?></td>
+							<td><a href="<?php echo html_escape($fl); ?>" target="_blank" rel="noopener noreferrer" aria-label="Download PDF"><i class="glyphicon glyphicon-zoom-in text-green"></i><img src="<?php echo SITE_BASE_URL; ?>assets/images/PDF.png" alt="Download PDF" style="max-height:35px;"/></a></td>
+							<td><?php echo html_escape($row['mcode']) ?></td>
+							<td><?php echo html_escape($row['payhead']) ?></td>
+							<td><?php echo html_escape($row['tcode']) ?></td>
+							<td><?php echo html_escape($row['treasury']) ?></td>
+							<td><?php echo html_escape($row['dcode']) ?></td>
+							<td><?php echo html_escape($row['ddo']) ?></td>
+							<td><?php echo html_escape($row['samt']) ?></td>
+							<td><?php echo html_escape($row['tvno']) ?></td>
+							<td><?php echo html_escape($row['tvdt']) ?></td>
+							<td><?php echo html_escape($row['remarks']) ?></td>
+							<td><?php echo html_escape($st) ?></td>
+							<td><?php echo html_escape(get_datepicker_date($row['clear_date'])) ?></td>
+							<td style="text-align:right"><button type="button" style="font-size:24px" onclick="get_details(<?php echo html_escape(json_encode($id . ',' . $missing_id . ',' . $series . ',' . $accno . ',' . $misscrdr . ',' . $misscdmnth . ',' . $samt . ',' . $ramt . ',' . $reply_date)); ?>)" aria-label="Update Missing Credit"><i class="fa fa-edit" style="font-size:18px;color:#275E93" aria-hidden="true"></i></button></td>
 						</tr>
 				<?php
 						}
 					}else{
-						echo '<tr><td colspan="17">No data found!</td></tr>';
+						echo '<tr><td colspan="19">No data found!</td></tr>';
 					}
 				?>
             </tbody>
@@ -203,17 +201,16 @@
 </div>
 
 <!-- Modal -->
-<div id="Updt_Rec" class="modal fade" tabindex="-1" role="dialog" style="width: 35%; height: 50%;">
-	<div class="modal-dialog" >
-		<div class="modal-content" style="width: 100%;">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">x</span>
-				</button>
-				<h5 class="modal-title" id="UpdateModal">Update Information for Missing Credit</h5>
-			</div>
-			<div class="modal-body">
-				<form class="control-form" id="updmiss" name="updmiss" method="post" class="was-validated">
+<div id="Updt_Rec" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="UpdateModal" aria-hidden="true">
+	<div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+			<span aria-hidden="true">&times;</span>
+		</button>
+		<h5 class="modal-title" id="UpdateModal">Update Information for Missing Credit</h5>
+	</div>
+	<div class="modal-body">
+		<form class="control-form" id="updmiss" name="updmiss" method="post" onsubmit="return submitReplyForm();">
+			<input type="hidden" name="<?php echo $this->security->get_csrf_token_name(); ?>" value="<?php echo $this->security->get_csrf_hash(); ?>" />
 						<div >
 							<div class="form-group">
 								<table class="table table-striped table-bordered table-hover">
@@ -283,16 +280,11 @@
 						</div>
 						
 						<div class="modal-footer">
-							<div class="form-group" align="center" >
-								<div class="input-group" >
-									<div class="col-md-12 col-xs-12 text-center"><input type="submit" class="btn btn-primary" data-toggle="modal" name="Update" value="Update" onclick="submitReplyForm(); ReLoadWindow()"></div>
-								</div>
-							</div>
+							<button type="button" class="btn" data-dismiss="modal">Close</button>
+							<button type="submit" class="btn btn-primary" name="Update">Update</button>
 						</div>
 				</form>
 			</div>
-		</div>
-	</div>
 </div>
 
 <script>
@@ -300,23 +292,22 @@ $(document).ready(function(){
 	$('.datepicker').datepicker({dateFormat:'dd-mm-yy'}); 
 });
 function get_details(id){
-	if(id == undefined){
-		alert('Wrong input!');
+	if(!id){
+		if (window.sanjogToast) sanjogToast('Invalid missing credit record.', 'warning');
+		return;
 	}
-	var fields = id.split(',');
-	var id = fields[0];
-	var mid = fields[1];
-	var series = fields[2];
-	var accno = fields[3];
-	var misscrdr = fields[4];
-	var misscdmnth = fields[5];
-	var samt = fields[6];
-	var ramt = fields[7];
-	var reply_date = fields[8];
-	var uid =(id);
-	var sess = "<?php $_SESSION['unid']="+id+"; ?>";
-	$("#id").val(id);
-	$("#unid").val(id);
+	var fields = String(id).split(',');
+	var recId = fields[0] || '';
+	var mid = fields[1] || '';
+	var series = fields[2] || '';
+	var accno = fields[3] || '';
+	var misscrdr = fields[4] || '';
+	var misscdmnth = fields[5] || '';
+	var samt = fields[6] || '';
+	var ramt = fields[7] || '';
+	var reply_date = fields[8] || '';
+	$("#id").val(recId);
+	$("#unid").val(recId);
 	$("#mid").val(mid);
 	$("#ser").val(series);
 	$("#acc").val(accno);
@@ -325,36 +316,30 @@ function get_details(id){
 	$("#samt").val(samt);
 	$("#ramt").val(ramt);
 	$("#reply_date").val(reply_date);
-	$("#Updt_Rec").modal("toggle");
+	$("#Updt_Rec").modal("show");
 }
 
 function submitReplyForm(){
 	$.ajax({
-			type: "POST",
-			url: "<?php echo ADMIN_BASE_URL?>gpf/missreplyqry" ,
-			cache:false,
-			data: $('form#updmiss').serialize(),
-			success: function(response){
-				$("#Updt_Rec").html(response)
-				$("#Updt_Rec").modal('hide');
-			},
-			error: function(){
-				$("#Updt_Rec").modal('hide');
-			}
-		});
-	}	
+		type: "POST",
+		url: "<?php echo ADMIN_BASE_URL?>gpf/missreplyqry",
+		cache: false,
+		data: $('form#updmiss').serialize(),
+		success: function(response){
+			$("#Updt_Rec").modal('hide');
+			if (window.sanjogToast) { sanjogToast('Missing credit status updated.', 'success'); }
+			ReLoadWindow();
+		},
+		error: function(){
+			$("#Updt_Rec").modal('hide');
+			if (window.sanjogToast) { sanjogToast('Failed to update record. Please retry.', 'error'); }
+		}
+	});
+	return false;
+}	
 
 function ReLoadWindow() {
-    var dt = document.getElementById('reply_date').value;
-        window.location.href = '<?php echo base_url()?>admin/gpf/missingcract/' + dt;
+    var dt = document.getElementById('reply_date').value || '';
+    window.location.href = '<?php echo base_url()?>admin/gpf/missingcract/' + encodeURIComponent(dt);
 }
-/*
-function ReLoadWindow1(){
-     window.location.href = '<?php echo base_url()?>admin/gpf/missingcract' ;
-}
-*/
-$(function () {
-   $('#modal').modal('toggle');
-});
-
 </script>

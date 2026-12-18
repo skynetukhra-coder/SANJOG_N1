@@ -31,7 +31,7 @@
 							</td>
 							<td><?php echo date('d/m/Y',strtotime($row['create_date'])) ?></td>
 							<td style="text-align:center">
-								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo $row['video_id'] ?>')"><i class="icon-remove icon-white"></i> Delete</button>
+								<button class="btn btn-mini btn-danger" onclick="goDelete('<?php echo html_escape((string)($row['video_id'] ?? "")); ?>')"><i class="icon-remove icon-white"></i> Delete</button>
 							</td>
 						</tr>
 				<?php
@@ -50,11 +50,6 @@
   </div>
 </div>
 <script type="text/javascript">
-function goEdit(id,type){
-	if(id != undefined){
-		window.location.href = '<?php echo ADMIN_BASE_URL ?>video/aggssa_edit/'+id;
-	}
-}
 function goDelete(id){
 	if(id != undefined){
 		var conf = confirm('Do you want to delete?');

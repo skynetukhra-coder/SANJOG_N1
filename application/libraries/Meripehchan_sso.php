@@ -88,6 +88,33 @@ class Meripehchan_sso {
     }
 
     /**
+     * Validate and consume OIDC id_token nonce claim when id_token is issued
+     *
+     * @param array $tokenData
+     * @return bool
+     */
+    public function validate_id_token_nonce($tokenData) {
+        $savedNonce = (string)$this->CI->session->userdata('meripehchan_oauth_nonce');
+        $this->CI->session->unset_userdata('meripehchan_oauth_nonce');
+        if (empty($tokenData['id_token']) || !is_string($tokenData['id_token'])) {
+            return true;
+        }
+        $parts = explode('.', $tokenData['id_token']);
+        if (count($parts) !== 3) {
+            return false;
+        }
+        $payloadJson = base64_decode(strtr($parts[1], '-_', '+/'), true);
+        if ($payloadJson === false) {
+            return false;
+        }
+        $claims = json_decode($payloadJson, true);
+        if (!is_array($claims) || $savedNonce === '' || empty($claims['nonce'])) {
+            return false;
+        }
+        return hash_equals($savedNonce, (string)$claims['nonce']);
+    }
+
+    /**
      * Exchange authorization code for tokens
      *
      * @param string $code
@@ -173,7 +200,7 @@ class Meripehchan_sso {
         $this->CI->load->database();
 
         if ($portal === 'emp') {
-            $emp = $this->CI->db->where('meripehchan_sub_id', $subId)->where('status', 'Active')->get('employee_master')->row_array();
+            $emp = $this->CI->db->where('meripehchan_sub_id', $subId)->where('status', 'Active')->get('employee_profiles')->row_array();
             if ($emp) return $emp;
 
             if ($email !== '' || $mobile !== '') {
@@ -191,29 +218,29 @@ class Meripehchan_sso {
                     }
                 }
                 $this->CI->db->group_end();
-                $emp = $this->CI->db->get('employee_master')->row_array();
+                $emp = $this->CI->db->get('employee_profiles')->row_array();
                 if ($emp) {
-                    $this->CI->db->where('empid', $emp['empid'])->update('employee_master', ['meripehchan_sub_id' => $subId]);
+                    $this->CI->db->where('empid', $emp['empid'])->update('employee_profiles', ['meripehchan_sub_id' => $subId]);
                     return $emp;
                 }
             }
         } elseif ($portal === 'subs') {
-            $sub = $this->CI->db->where('meripehchan_sub_id', $subId)->get('subscriber_master')->row_array();
+            $sub = $this->CI->db->where('meripehchan_sub_id', $subId)->get('gpf_subscribers')->row_array();
             if ($sub) return $sub;
 
             if ($mobile !== '') {
-                $sub = $this->CI->db->where('mobile_no', $mobile)->get('subscriber_master')->row_array();
+                $sub = $this->CI->db->where('mobile_no', $mobile)->get('gpf_subscribers')->row_array();
                 if ($sub) {
-                    $this->CI->db->where('subs_id', $sub['subs_id'])->update('subscriber_master', ['meripehchan_sub_id' => $subId]);
+                    $this->CI->db->where('subs_id', $sub['subs_id'])->update('gpf_subscribers', ['meripehchan_sub_id' => $subId]);
                     return $sub;
                 }
             }
         } elseif ($portal === 'ddo') {
-            $ddo = $this->CI->db->where('meripehchan_sub_id', $subId)->get('ddo_master')->row_array();
+            $ddo = $this->CI->db->where('entity_type', 'DDO')->where('meripehchan_sub_id', $subId)->get('stakeholder_masters')->row_array();
             if ($ddo) return $ddo;
 
             if ($email !== '' || $mobile !== '') {
-                $this->CI->db->group_start();
+                $this->CI->db->where('entity_type', 'DDO')->group_start();
                 $first = true;
                 if ($email !== '') {
                     $this->CI->db->where('emailid', $email);
@@ -227,9 +254,9 @@ class Meripehchan_sso {
                     }
                 }
                 $this->CI->db->group_end();
-                $ddo = $this->CI->db->get('ddo_master')->row_array();
+                $ddo = $this->CI->db->get('stakeholder_masters')->row_array();
                 if ($ddo) {
-                    $this->CI->db->where('ddo_cd', $ddo['ddo_cd'])->update('ddo_master', ['meripehchan_sub_id' => $subId]);
+                    $this->CI->db->where('entity_type', 'DDO')->where('ddo_cd', $ddo['ddo_cd'])->update('stakeholder_masters', ['meripehchan_sub_id' => $subId]);
                     return $ddo;
                 }
             }

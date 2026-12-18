@@ -109,7 +109,8 @@ if (isset($_SERVER['HTTP_HOST'])) {
     $raw_host = strtolower(trim((string)$_SERVER['HTTP_HOST']));
     $host_only = preg_replace('/:\d+$/', '', $raw_host);
     if (!in_array($host_only, $allowed_hosts, true) && !in_array($raw_host, $allowed_hosts, true)) {
-        if (!is_cli()) {
+        // Common.php (which defines is_cli()) is loaded after constants.php in CodeIgniter.php.
+        if (!(PHP_SAPI === 'cli' || defined('STDIN'))) {
             header('HTTP/1.1 400 Bad Request');
             exit('Invalid Host header.');
         }

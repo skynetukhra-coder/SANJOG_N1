@@ -88,8 +88,7 @@ class Ddo extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->gpf_model->ddo_registration();
@@ -137,8 +136,7 @@ class Ddo extends MY_Controller {
 			if ($this->form_validation->run() == FALSE){
                $data['error'] = validation_errors();
             }else{
-				$cap_code = $this->session->userdata('cap_data');
-				if($cap_code != $this->input->post('c_image')){
+				if(!verify_captcha($this->input->post('c_image', true))){
 					$data['error'] = $this->lang->line('image_code_not_matched');
 				}else{
 					$reg_status = $this->gpf_model->ddo_forgot_password();
@@ -362,22 +360,22 @@ class Ddo extends MY_Controller {
 		//$pdf->Output();
 	}
 	public function logout(){
-		$data['csrf'] = array(
-				'name' => $this->security->get_csrf_token_name(),
-				'hash' => $this->security->get_csrf_hash()
+		$ddo = $this->session->userdata('ddo_data');
+		if(!$ddo || !is_array($ddo)){
+			redirect('ddo/login');
+			return;
+		}
+		$arr_feed = array(
+			'id'     => $ddo['ddo_cd'] ?? '',
+			'name'   => $ddo['ddo_desc'] ?? '',
+			'mobile' => $ddo['mb_no'] ?? '',
+			'email'  => $ddo['emailid'] ?? '',
 		);
-		$arr_feed['id'] 	= $this->session->userdata('ddo_data')['ddo_cd'];
-		$arr_feed['name'] 	= $this->session->userdata('ddo_data')['ddo_desc'];
-		$arr_feed['mobile'] = $this->session->userdata('ddo_data')['mb_no'];
-		$arr_feed['email']  = $this->session->userdata('ddo_data')['emailid'];
 		$this->session->set_userdata('user_details_for_feedback',$arr_feed);
-		$this->audit_model->log('LOGOUT', 'ddo', $arr_feed['id'] ?? null, 'ddo', null, 'SUCCESS');
+		$this->audit_model->log('LOGOUT', 'ddo', $arr_feed['id'] ?: null, 'ddo', null, 'SUCCESS');
 		$this->session->unset_userdata('ddo_data');
 		$this->session->set_flashdata('success',$this->lang->line('give_your_feedback'));
 		redirect('feedback');
-		$this->load->view('layout/header');
-		$this->load->view('pages/ddo/login',$data);
-		$this->load->view('layout/footer');
 	}
 	
 	public function application_document(){
@@ -403,7 +401,7 @@ class Ddo extends MY_Controller {
 		$data['row'] = array();
 		$data['asign_try'] = array();
 		if(!empty($id)){
-			$data['row'] = $this->db->select('*')->from('ddo_files')->where('ddo_rec_id', (int)$id)->where('ddo_cd', $users)->limit(1)->get()->row_array();
+			$data['row'] = $this->db->select('*, COALESCE(legacy_id, id) AS ddo_rec_id', false)->from('accounts_reports_files')->where('doc_kind', 'DDO_FILE')->where('COALESCE(legacy_id, id) =', (int)$id, false)->where('ddo_cd', $users)->limit(1)->get()->row_array();
 			if(empty($data['row'])){
 				show_404('admin');
 			}

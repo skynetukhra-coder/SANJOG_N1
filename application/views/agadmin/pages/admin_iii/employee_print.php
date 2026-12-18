@@ -103,7 +103,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Name</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['empname']?></div>
+				<div><?php echo html_escape((string)($record['empname'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -114,7 +114,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Designation</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['desig']?></div>
+				<div><?php echo html_escape((string)($record['desig'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -125,7 +125,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Employee PAN</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['empid']?></div>
+				<div><?php echo html_escape((string)($record['empid'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -136,7 +136,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Office ID</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['office_id']?></div>
+				<div><?php echo html_escape((string)($record['office_id'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -147,7 +147,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Addhar Card</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['aadhaar_cardno']?></div>
+				<div><?php echo html_escape((string)($record['aadhaar_cardno'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -202,7 +202,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Contact Details</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['mbno']?><br><?php echo $record['nicmail']?></br><br><?php echo $record['email']?></br></div>
+				<div><?php echo html_escape((string)($record['mbno'] ?? "")); ?><br><?php echo html_escape((string)($record['nicmail'] ?? "")); ?></br><br><?php echo html_escape((string)($record['email'] ?? "")); ?></br></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -213,7 +213,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Last Pay</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['basic_pay']?> of Level <?php echo $record['level_pay']?></div>
+				<div><?php echo html_escape((string)($record['basic_pay'] ?? "")); ?> of Level <?php echo html_escape((string)($record['level_pay'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -224,7 +224,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Net Qualifying Service</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['net_qservice']?></div>
+				<div><?php echo html_escape((string)($record['net_qservice'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -235,7 +235,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Pension Admissible [Rs]</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['emp_pen']?></div>
+				<div><?php echo html_escape((string)($record['emp_pen'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -246,7 +246,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Residuary Pension [Rs]</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['pen_resiry']?></div>
+				<div><?php echo html_escape((string)($record['pen_resiry'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -257,7 +257,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">CVP [Rs]</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['cvp']?></div>
+				<div><?php echo html_escape((string)($record['cvp'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -268,7 +268,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">CVP Bill No</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['cvp_bill_no']?> of <?php echo $record['cvp_bill_mth']?> / <?php echo $record['cvp_bill_yr']?></div>
+				<div><?php echo html_escape((string)($record['cvp_bill_no'] ?? "")); ?> of <?php echo html_escape((string)($record['cvp_bill_mth'] ?? "")); ?> / <?php echo html_escape((string)($record['cvp_bill_yr'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -279,7 +279,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">CRG [Rs]</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['crg']?></div>
+				<div><?php echo html_escape((string)($record['crg'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -290,7 +290,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">CRG Bill No</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['crg_bill_no']?> of <?php echo $record['crg_bill_mth']?> / <?php echo $record['crg_bill_yr']?></div>
+				<div><?php echo html_escape((string)($record['crg_bill_no'] ?? "")); ?> of <?php echo html_escape((string)($record['crg_bill_mth'] ?? "")); ?> / <?php echo html_escape((string)($record['crg_bill_yr'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -301,7 +301,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">CGEGIS [Rs]</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['cgegis']?></div>
+				<div><?php echo html_escape((string)($record['cgegis'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -312,7 +312,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">CGEGIS Bill No</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['cgeis_bill_no']?> of <?php echo $record['cgeis_bill_mth']?> / <?php echo $record['cgeis_bill_yr']?></div>
+				<div><?php echo html_escape((string)($record['cgeis_bill_no'] ?? "")); ?> of <?php echo html_escape((string)($record['cgeis_bill_mth'] ?? "")); ?> / <?php echo html_escape((string)($record['cgeis_bill_yr'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -323,7 +323,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Leave Salary [Rs]</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['leave_salary']?></div>
+				<div><?php echo html_escape((string)($record['leave_salary'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -334,7 +334,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Leave Salary Bill No</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['lsalary_bill_no']?> of <?php echo $record['lsalary_bill_mth']?> / <?php echo $record['lsalary_bill_yr']?></div>
+				<div><?php echo html_escape((string)($record['lsalary_bill_no'] ?? "")); ?> of <?php echo html_escape((string)($record['lsalary_bill_mth'] ?? "")); ?> / <?php echo html_escape((string)($record['lsalary_bill_yr'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -345,7 +345,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">GPF [Rs]</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['gpf']?></div>
+				<div><?php echo html_escape((string)($record['gpf'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -356,7 +356,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">GPF Bill No</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['gpf_bill_no']?> of <?php echo $record['gpf_bill_mth']?> / <?php echo $record['gpf_bill_yr']?></div>
+				<div><?php echo html_escape((string)($record['gpf_bill_no'] ?? "")); ?> of <?php echo html_escape((string)($record['gpf_bill_mth'] ?? "")); ?> / <?php echo html_escape((string)($record['gpf_bill_yr'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -367,7 +367,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Ordinary Family Pension [Rs]</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['fmly_pen_ordi']?></div>
+				<div><?php echo html_escape((string)($record['fmly_pen_ordi'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -378,7 +378,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Enhanced Family Pension [Rs]</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['fmly_pen_enhd']?></div>
+				<div><?php echo html_escape((string)($record['fmly_pen_enhd'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -411,7 +411,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Medical Option</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['med_option']?></div>
+				<div><?php echo html_escape((string)($record['med_option'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -422,7 +422,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">PPO NO</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['ppo_no']?></div>
+				<div><?php echo html_escape((string)($record['ppo_no'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -444,7 +444,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Authority</font></b></div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['pautho']?></div>
+				<div><?php echo html_escape((string)($record['pautho'] ?? "")); ?></div>
 			  </td>
 			</tr>
 			<tr> 
@@ -468,7 +468,7 @@ $pautho_dt = isset($row['pautho_dt']) ? $row['pautho_dt'] : '';
 				<div><b><font size="-1">Address</div>
 			  </td>
 			  <td> 
-				<div><?php echo $record['address1']?>,<br><?php echo $record['postoffice']?>, <?php echo $record['state']?>,</br><br><?php echo $record['pin']?></br></div>
+				<div><?php echo html_escape((string)($record['address1'] ?? "")); ?>,<br><?php echo html_escape((string)($record['postoffice'] ?? "")); ?>, <?php echo html_escape((string)($record['state'] ?? "")); ?>,</br><br><?php echo html_escape((string)($record['pin'] ?? "")); ?></br></div>
 			  </td>
 			</tr>
 		</table>

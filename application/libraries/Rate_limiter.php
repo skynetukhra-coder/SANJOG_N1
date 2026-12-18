@@ -9,7 +9,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Rate_limiter {
 
     protected $CI;
-    protected $table = 'rate_limits';
+    protected $table = 'system_logs';
     protected $enabled;
     protected $defaultMaxAttempts;
     protected $defaultDecayMinutes;
@@ -54,12 +54,12 @@ class Rate_limiter {
         $max = $maxAttempts ?: $this->defaultMaxAttempts;
         $now = time();
 
-        $row = $this->CI->db->where('rate_key', $key)->get($this->table)->row_array();
+        $row = $this->CI->db->where('log_type', 'RATE_LIMIT')->where('rate_key', $key)->get($this->table)->row_array();
         if (!$row) {
             return true;
         }
         if ((int)$row['reset_at'] < $now) {
-            $this->CI->db->where('rate_key', $key)->where('reset_at <', $now)->delete($this->table);
+            $this->CI->db->where('log_type', 'RATE_LIMIT')->where('rate_key', $key)->where('reset_at <', $now)->delete($this->table);
             return true;
         }
 
@@ -79,31 +79,18 @@ class Rate_limiter {
         $decay = ($decayMinutes ?: $this->defaultDecayMinutes) * 60;
         $now = time();
         $resetAt = $now + $decay;
+        $createdAt = date('Y-m-d H:i:s', $now);
 
-        $this->CI->db->trans_start();
-        $row = $this->CI->db->where('rate_key', $key)->get($this->table)->row_array();
-        if ($row) {
-            if ((int)$row['reset_at'] <= $now) {
-                $newHits = 1;
-                $this->CI->db->where('rate_key', $key)->update($this->table, [
-                    'hits' => 1,
-                    'reset_at' => $resetAt
-                ]);
-            } else {
-                $newHits = (int)$row['hits'] + 1;
-                $this->CI->db->set('hits', 'hits + 1', FALSE)->where('rate_key', $key)->update($this->table);
-            }
-        } else {
-            $newHits = 1;
-            $this->CI->db->insert($this->table, [
-                'rate_key' => $key,
-                'hits' => 1,
-                'reset_at' => $resetAt,
-                'created_at' => date('Y-m-d H:i:s')
-            ]);
-        }
-        $this->CI->db->trans_complete();
-        return $newHits;
+        $table = $this->CI->db->dbprefix($this->table);
+        $sql = "INSERT INTO `{$table}` (`log_type`, `rate_key`, `hits`, `reset_at`, `created_at`)
+                VALUES ('RATE_LIMIT', ?, 1, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    `hits` = IF(`reset_at` <= ?, 1, `hits` + 1),
+                    `reset_at` = IF(`reset_at` <= ?, ?, `reset_at`)";
+        $this->CI->db->query($sql, [$key, $resetAt, $createdAt, $now, $now, $resetAt]);
+
+        $row = $this->CI->db->where('log_type', 'RATE_LIMIT')->where('rate_key', $key)->get($this->table)->row_array();
+        return $row ? (int)$row['hits'] : 1;
     }
 
     /**
@@ -114,7 +101,7 @@ class Rate_limiter {
      */
     public function reset($key) {
         if (!$this->enabled) return true;
-        return $this->CI->db->where('rate_key', $key)->delete($this->table);
+        return $this->CI->db->where('log_type', 'RATE_LIMIT')->where('rate_key', $key)->delete($this->table);
     }
 
     /**
@@ -125,7 +112,7 @@ class Rate_limiter {
      */
     public function get_lockout_seconds($key) {
         $now = time();
-        $row = $this->CI->db->where('rate_key', $key)->get($this->table)->row_array();
+        $row = $this->CI->db->where('log_type', 'RATE_LIMIT')->where('rate_key', $key)->get($this->table)->row_array();
         if ($row && $row['reset_at'] > $now) {
             return (int)($row['reset_at'] - $now);
         }

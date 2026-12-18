@@ -59,11 +59,11 @@
 						foreach($results as $row){?>
                                 <tr>
                                     <td><?php echo $sl++ ?></td>
-									<td><?php echo $row['empid']?></td>
-									<td><?php echo $row['emp_name']?></td>
-									<td><?php echo $row['emp_desig']?></td>
-									<td><?php echo $row['pst_year'] ?></td>
-									<td><?php echo $row['tot'] ?></td>
+									<td><?php echo html_escape((string)($row['empid'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_name'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['emp_desig'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['pst_year'] ?? "")); ?></td>
+									<td><?php echo html_escape((string)($row['tot'] ?? "")); ?></td>
                                 </tr>
                                 <?php
 						}

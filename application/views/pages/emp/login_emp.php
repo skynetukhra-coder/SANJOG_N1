@@ -27,12 +27,12 @@ $d = new DateTime();
 					<div class = "row " >	
 				<h4><strong><?php echo $this->lang->line('circular_office_orde'); ?></strong></h4>
 				<hr/>
-					<div style="width:100%; height:150px;">
-						<img width="100%" height="150" src="<?php echo base_url()?>assets/images/notice_header.jpg" alt="not_loaded.png">
+					<div style="width:100%;">
+						<img style="width:100%; height:auto; max-height:150px; object-fit:cover;" src="<?php echo base_url()?>assets/images/notice_header.jpg" alt="Institutional Banner">
 					</div>	
 					<div align = "center" style ="background-color:  #275e93; font-weight: bold; font-size: 3px; letter-spacing:3px; color: #fff" >&nbsp;</div>
-					<div style="width:100%; height:300px;">
-						<img width="100%" height="300" src="<?php echo base_url()?>assets/images/notice_user.jpg" alt="not_loaded.png">
+					<div style="width:100%;">
+						<img style="width:100%; height:auto; max-height:300px; object-fit:cover;" src="<?php echo base_url()?>assets/images/notice_user.jpg" alt="Today's Users Banner">
 					</div>	
 					<div align = "center" style ="background-color:  #275e93; font-weight: bold; font-size: 22px; letter-spacing:1.5px; color: #fff" >Today's Users</div>  
 					<div  >&nbsp;</div>
@@ -68,7 +68,7 @@ $d = new DateTime();
 													<td>
 														<span>
 															<?php if($row['picture']!==''){ ?>
-																<span><img width="80" height="80" src="https://agwb.cag.gov.in/files/agae/picture/<?php echo $row['picture']?>" alt=""></span>
+																<span><img width="80" height="80" src="<?php echo html_escape(sanjog_employee_avatar_url($row['picture'] ?? '', $row['gender'] ?? 'MALE')); ?>" onerror="<?php echo sanjog_employee_avatar_onerror($row['gender'] ?? 'MALE'); ?>" alt="Employee Photo"></span>
 																<?php }else{ 
 																		if($row['gender']=='MALE'){ ?>
 																			<span><img width="80" height="80" src="<?php echo SITE_BASE_URL?>assets/images/dummy-profile-pic-male.jpg" alt=""></span>
@@ -81,7 +81,7 @@ $d = new DateTime();
 													<td style = "text-align: center"><?php echo $row['empname']?></td>
 													<td><?php echo $row['desig'] ?></td>
 													<td><?php echo $row['section'] ?></td>
-													<td><?php //echo $row['mbno'] ?><?php echo $row['nicmail'] ?><br> <?php echo $row['email'] ?></br></td>
+													<td><?php //echo $row['mbno'] ?><?php echo $row['nicmail'] ?><br> <?php echo $row['email'] ?></td>
 												
 												</tr>
 										<?php		
@@ -96,6 +96,7 @@ $d = new DateTime();
 							}?>
 							</tbody>
 					</table>
+				</div>
 			</div>
 			<div class="pagination"><?php echo $this->pagination->create_links();?></div>
 		</div>
@@ -104,6 +105,6 @@ $d = new DateTime();
 
 <script>
 function myFunction() {
-  window.location.href = '<?php echo SITE_BASE_URL ?>emp/notice_board/';
+  window.location.href = '<?php echo SITE_BASE_URL ?>emp/dashboard';
 }
 </script>

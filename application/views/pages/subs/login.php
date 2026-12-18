@@ -11,17 +11,17 @@
 			<div class="msg_cont">
 				<div class="success">
 					<?php if(isset($success) && !empty($success)){
-							echo '<div class="msg alert alert-success">'.$success.'</div>';
+							echo '<div class="msg alert alert-success">'.html_escape($success).'</div>';
 						  }else if($this->session->flashdata('success')){
-							echo '<div class="msg alert alert-success">'.$this->session->flashdata('success').'</div>';
+							echo '<div class="msg alert alert-success">'.html_escape($this->session->flashdata('success')).'</div>';
 						  }
 					 ?>
 				</div>
 				<div class="err">
 					<?php if(isset($error) && !empty($error)){
-							echo '<div class="msg alert alert-danger">'.$error.'</div>';
+							echo '<div class="msg alert alert-danger">'.html_escape($error).'</div>';
 						  }else if($this->session->flashdata('error')){
-							echo '<div class="msg alert alert-danger">'.$this->session->flashdata('error').'</div>';
+							echo '<div class="msg alert alert-danger">'.html_escape($this->session->flashdata('error')).'</div>';
 						  }
 					 ?>
 				</div>
@@ -43,7 +43,7 @@
 					<div class="col-md-7 col-sm-12">
 						<div class="login-inner-card">
 							<div class="heading">
-								<i class="fa fa-user-circle"></i> <?php echo $this->lang->line('subscriber_login'); ?>
+								<i class="fa fa-user"></i> <?php echo $this->lang->line('subscriber_login'); ?>
 							</div>
 							<div class="login-sub-notice">
 								<ul>
@@ -62,7 +62,7 @@
 											<?php
 												if(isset($series_codes)){
 													foreach($series_codes as $code){
-														echo '<option value="'.$code['series'].'">'.$code['series'].'</option>';
+														echo '<option value="'.html_escape($code['series']).'">'.html_escape($code['series']).'</option>';
 													}
 												}
 											?>
@@ -84,7 +84,10 @@
 								<div class="form-group row">
 									<label for="password" class="col-sm-4 control-label"><?php echo $this->lang->line('password'); ?>: <span class="required_star">*</span></label>
 									<div class="col-sm-8">
-										<input id="password" type="password" name="password" class="form-control" autocomplete="off" placeholder="******" required>
+										<div class="password-toggle-group">
+											<input id="password" type="password" name="password" class="form-control" autocomplete="off" placeholder="******" required>
+											<button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('password', this)" title="Show/Hide Password" aria-label="Toggle password visibility"><i class="fa fa-eye" aria-hidden="true"></i></button>
+										</div>
 									</div>
 								</div>
 								<div class="form-group row">
