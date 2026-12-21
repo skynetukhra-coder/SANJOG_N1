@@ -3155,7 +3155,7 @@ class Emp_model extends CI_Model {
 	public function emp_leave_application($empid = 0){
 		$post =  $this->input->post(array('name','desig','leave_basic_pay','section','group_nm','mbno','office_nm','leave_type','leave_dr_year','leave_from','leave_to','leave_day_no','leave_commu_days','half_cl','balance_leave', 'ground','admissibility','childname_hospital','dob_mc_date','avail_from','avail_by','joining_dt','pre_from','pre_to','pre_desc','suff_from','suff_to','suff_desc','leave_address','last_leave_type','last_leave_from','last_leave_to','last_leave_joined_on','application_dt','link_file','block','mc_yes_no','mc_varified','recommendation','recom_date','recom_autho','recom_autho_desig','recom_autho_pan','sanction_desc','approve_date','sanction_autho','sanction_autho_desig','sanction_autho_pan', 'servicebk_record','servicebk_record_dt','leave_status'), TRUE);
 		$post['empid'] = $empid;
-		if($post['mc_yes_no'] = 'Yes'){$post['mc_varified'] = 'Pending';}//		$post['leave_dr_year'] = date('Y');
+		if(($post['mc_yes_no'] ?? '') == 'Yes'){$post['mc_varified'] = 'Pending';}//		$post['leave_dr_year'] = date('Y');
 		$post['leave_dr_year'] = !empty($post['leave_from']) ? date('Y',strtotime($post['leave_from'])) : date('Y',strtotime($post['application_dt']));
 		$post['leave_from'] = !empty($post['leave_from']) ? date('Y-m-d',strtotime($post['leave_from'])) : '';
 		$post['leave_to'] = !empty($post['leave_to']) ? date('Y-m-d',strtotime($post['leave_to'])) : '';

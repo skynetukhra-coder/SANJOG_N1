@@ -8,8 +8,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 <title>AGB</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="16x16">
-<link href="assets/theme/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen">
-<link href="assets/theme/assets/styles.css" rel="stylesheet" media="screen">
+<link href="assets/admin/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen">
+<link href="assets/admin/assets/styles.css" rel="stylesheet" media="screen">
 </head>
 <body>
 <div class="header">
@@ -200,8 +200,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 		    </div>
 	<!-- Page form-->
 </div>
-<script src="assets/theme/vendors/jquery-1.9.1.js"></script>
-<script src="assets/theme/bootstrap/js/bootstrap.min.js"></script>
-<script src="assets/theme/assets/scripts.js"></script>
+<script src="assets/admin/vendors/jquery-1.9.1.js"></script>
+<script src="assets/admin/bootstrap/js/bootstrap.min.js"></script>
+<script src="assets/admin/assets/scripts.js"></script>
 </body>
 </html>
